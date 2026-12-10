@@ -6630,7 +6630,7 @@
             lessonElementStyle(nb).opacity = end ? "0.35" : "";
           }
           post({
-            source: "algorythm-lesson",
+            source: "algorithm-lesson",
             type: "slide",
             slide: slide,
             totalSlides: total,
@@ -6641,7 +6641,7 @@
           var h = Math.max(document.documentElement.scrollHeight, b);
           if (h > 0 && Math.abs(h - lastH) > 2) {
             lastH = h;
-            post({ source: "algorythm-lesson", type: "height", height: h });
+            post({ source: "algorithm-lesson", type: "height", height: h });
           }
         }
         function report() {
