@@ -1,0 +1,28 @@
+---
+title: "Binary Search"
+description: "Find exact matches and insertion boundaries."
+---
+
+# Binary Search
+
+Binary search discards half the remaining search interval at each step. It works when a predicate changes from false to true at most once. On a sorted array, the predicate “value is at least the target” has this property.
+
+## Worked example
+
+Find the leftmost position where a value is at least the target. Keep a half-open search interval `[lo, hi)`. The boundary may be `hi`, including the position just after the last item.
+
+<PythonTrace example="binary-search" />
+
+For target 3, the first middle value is at index 2. Because it matches, keep searching to the left by setting `hi = 2`. Setting `hi = mid` retains the possibility that the boundary itself is at `mid`. The algorithm takes O(log n) time and O(1) auxiliary space.
+
+## Practice
+
+How would you return the index of an exact match or `None`?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    Compute the lower bound. Return its index only if it is below the list
+    length and the value at that index equals the target.
+  </p>
+</details>

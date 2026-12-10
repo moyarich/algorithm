@@ -1,0 +1,1 @@
+../../apps/playground/src/components/lessonSlide/lesson-slide.js

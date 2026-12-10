@@ -1,0 +1,1 @@
+../../apps/playground/src/components/lessonSimulator/lesson-simulator.js

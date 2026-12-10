@@ -1,0 +1,7 @@
+.mf-highlighted-code > span {
+  --_mf-preview-syntax-color: var(
+    --mf-preview-syntax-color,
+    light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit))
+  );
+  color: var(--_mf-preview-syntax-color);
+}

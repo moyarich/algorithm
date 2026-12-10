@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/ui/*": ["./src/components/ui/*"],
+      "@/utils/*": ["./src/components/utils/*"],
+      "@/hooks/*": ["./src/components/hooks/*"],
+      "@/styles/*": ["./src/components/styles/*"]
+    },
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "vite/client",
+      "node",
+      "@moyarich/moyaforge-mdx/virtual",
+      "@moyarich/moyaforge-monaco/vite/react-types"
+    ]
+  },
+  "include": [
+    "src",
+    "*.ts",
+    "./src/components",
+    "./src/components/ui",
+    "./src/components/utils",
+    "./src/components/hooks",
+    "./src/components/styles"
+  ]
+}

@@ -1,0 +1,4745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap"
+    />
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Big O Notation — Interactive Lesson</title>
+    <style>
+      :root {
+        --bg: var(--mf-bg, #0a0b0d);
+        --panel: var(--mf-soft, #12141d);
+        --panel2: color-mix(
+          in srgb,
+          var(--mf-soft, #12141d) 84%,
+          var(--mf-line, #262a41)
+        );
+        --border: var(--mf-line, #262a41);
+        --border2: color-mix(
+          in srgb,
+          var(--mf-line, #262a41) 66%,
+          var(--mf-muted, #9aa3c7)
+        );
+        --text: var(--mf-text, #e0e7ff);
+        --muted: var(--mf-muted, #9aa3c7);
+        --faint: color-mix(
+          in srgb,
+          var(--mf-muted, #9aa3c7) 76%,
+          var(--mf-bg, #0a0b0d)
+        );
+        --sky-300: oklch(82.8% 0.111 230.318);
+        --sky-400: oklch(74.6% 0.16 232.661);
+        --sky-500: oklch(68.5% 0.169 237.323);
+        --indigo-100: oklch(93% 0.034 272.788);
+        --indigo-200: oklch(87% 0.065 274.039);
+        --indigo-300: oklch(78.5% 0.115 274.713);
+        --indigo-400: oklch(67.3% 0.182 276.935);
+        --indigo-500: oklch(58.5% 0.233 277.117);
+        --indigo-600: oklch(51.1% 0.262 276.966);
+        --indigo-700: oklch(45.7% 0.24 277.023);
+        --indigo-900: oklch(35.9% 0.144 278.697);
+        --violet-300: oklch(81.1% 0.111 293.571);
+        --violet-500: oklch(60.6% 0.25 292.717);
+        --purple-900: oklch(38.1% 0.176 304.987);
+        --grad: linear-gradient(
+          135deg,
+          var(--mf-accent, #667eea),
+          color-mix(
+            in srgb,
+            var(--mf-accent, #667eea) 58%,
+            var(--mf-text, #e0e7ff)
+          )
+        );
+        --c1: var(--lesson-color-traversal);
+        --clog: color-mix(
+          in srgb,
+          var(--lesson-color-traversal) 80%,
+          var(--lesson-color-selection)
+        );
+        --cn: var(--lesson-color-selection);
+        --cn2: color-mix(
+          in srgb,
+          var(--lesson-color-selection) 72%,
+          var(--mf-accent, #667eea)
+        );
+        --cexp: color-mix(
+          in srgb,
+          var(--lesson-color-memory) 76%,
+          var(--lesson-color-selection)
+        );
+        --cfac: var(--lesson-color-memory);
+        --mono: "IBM Plex Mono", monospace;
+        --disp: "Fraunces", serif;
+        --sans: "Inter", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      #bgmesh {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .app {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 18px 20px 100px;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 0 14px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-family: var(--disp);
+        font-size: 19px;
+        letter-spacing: 0.2px;
+      }
+      .brand span {
+        background: var(--grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      #curveNav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .curve-chip {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--faint);
+        transition: all 0.3s;
+        white-space: nowrap;
+      }
+      .curve-chip.on {
+        color: var(--bg);
+        font-weight: 500;
+      }
+      main {
+        flex: 1;
+        position: relative;
+        padding-top: 22px;
+      }
+      .slide {
+        display: none;
+        animation: fadein 0.35s ease;
+      }
+      .slide.active {
+        display: block;
+      }
+      @keyframes fadein {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      h1 {
+        font-family: var(--disp);
+        font-weight: 600;
+        font-size: 40px;
+        line-height: 1.15;
+        margin-bottom: 14px;
+        background: var(--grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        width: fit-content;
+      }
+      h2 {
+        font-family: var(--disp);
+        font-weight: 600;
+        font-size: 27px;
+        line-height: 1.2;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 18px 0 6px;
+      }
+      p {
+        color: var(--muted);
+        max-width: 72ch;
+        margin-bottom: 10px;
+      }
+      p strong,
+      li strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      ul {
+        margin: 8px 0 12px 20px;
+        color: var(--muted);
+      }
+      li {
+        margin-bottom: 5px;
+      }
+      .mono,
+      code {
+        font-family: var(--mono);
+        font-size: 0.92em;
+        color: light-dark(
+          color-mix(
+            in srgb,
+            var(--text) 80%,
+            color-mix(
+              in srgb,
+              var(--mf-text, #e0e7ff) 65%,
+              var(--mf-muted, #9aa3c7)
+            )
+          ),
+          color-mix(
+            in srgb,
+            var(--mf-text, #e0e7ff) 65%,
+            var(--mf-muted, #9aa3c7)
+          )
+        );
+      }
+      .badge {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+        font-weight: 500;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .card h4 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .card p {
+        font-size: 13.5px;
+        margin: 0;
+      }
+      .rule {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+        display: inline-block;
+        margin: 3px 6px 3px 0;
+      }
+      .sim {
+        display: block;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 16px;
+      }
+      .sim-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        margin-bottom: 10px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button {
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        background: var(--panel2);
+        border: 1px solid var(--border2);
+        border-radius: 8px;
+        padding: 6px 14px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      button.play {
+        min-width: 86px;
+      }
+      select,
+      input[type="number"] {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: var(--panel2);
+        border: 1px solid var(--border2);
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+      input[type="number"] {
+        width: 72px;
+      }
+      .cells.markers {
+        padding-top: 18px;
+      }
+      .spdbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      input[type="range"] {
+        accent-color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-selection) 72%,
+              var(--mf-accent, #667eea)
+            )
+            52%,
+          var(--lesson-color-selection)
+        );
+        width: 110px;
+      }
+      .stats {
+        margin-left: auto;
+        display: flex;
+        gap: 16px;
+        align-items: baseline;
+        font-family: var(--mono);
+      }
+      .stat-lab {
+        font-size: 11px;
+        color: var(--faint);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .stat-val {
+        font-size: 22px;
+        font-weight: 500;
+      }
+      .inputline {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        background: light-dark(
+          var(--panel),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))
+        );
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        margin-bottom: 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .inputline b {
+        color: var(--cn);
+        font-weight: 500;
+      }
+      .inputline em {
+        color: light-dark(
+          color-mix(
+            in srgb,
+            var(--text) 80%,
+            color-mix(
+              in srgb,
+              var(--mf-text, #e0e7ff) 65%,
+              var(--mf-muted, #9aa3c7)
+            )
+          ),
+          color-mix(
+            in srgb,
+            var(--mf-text, #e0e7ff) 65%,
+            var(--mf-muted, #9aa3c7)
+          )
+        );
+        font-style: normal;
+      }
+      .sim-body {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.15fr);
+        gap: 14px;
+      }
+      @media (max-width: 760px) {
+        .sim-body {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .stats {
+          margin-left: 0;
+        }
+      }
+      pre.code {
+        background: light-dark(
+          var(--panel),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))
+        );
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 0;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+      .cl {
+        display: block;
+        padding: 1px 14px;
+        white-space: pre;
+        color: light-dark(
+          color-mix(
+            in srgb,
+            var(--text) 80%,
+            color-mix(
+              in srgb,
+              var(--mf-text, #e0e7ff) 65%,
+              var(--mf-muted, #9aa3c7)
+            )
+          ),
+          color-mix(
+            in srgb,
+            var(--mf-text, #e0e7ff) 65%,
+            var(--mf-muted, #9aa3c7)
+          )
+        );
+        border-left: 3px solid transparent;
+        transition: background 0.12s;
+      }
+      .cl .cm {
+        color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--mf-muted, #9aa3c7) 76%,
+              var(--mf-bg, #0a0b0d)
+            )
+            88%,
+          var(--lesson-color-selection)
+        );
+      }
+      .cl .kw {
+        color: light-dark(
+          color-mix(in srgb, var(--text) 80%, var(--lesson-color-memory)),
+          var(--lesson-color-memory)
+        );
+      }
+      .cl .nu {
+        color: light-dark(
+          color-mix(
+            in srgb,
+            var(--text) 80%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-warning) 57%,
+              var(--lesson-color-error)
+            )
+          ),
+          color-mix(
+            in srgb,
+            var(--lesson-color-warning) 57%,
+            var(--lesson-color-error)
+          )
+        );
+      }
+      .cl.hot {
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                84%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-selection) 72%,
+                var(--mf-accent, #667eea)
+              )
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              84%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-selection) 72%,
+              var(--mf-accent, #667eea)
+            )
+          )
+        );
+        border-left-color: var(--cn);
+        color: light-dark(var(--text), white);
+        animation: linepulse 0.35s ease;
+      }
+      @keyframes linepulse {
+        0% {
+          background: color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-line, #262a41) 66%,
+                var(--mf-muted, #9aa3c7)
+              )
+              81%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-traversal) 80%,
+              var(--lesson-color-selection)
+            )
+          );
+        }
+        100% {
+          background: light-dark(
+            color-mix(
+              in srgb,
+              var(--bg) 92%,
+              color-mix(
+                in srgb,
+                color-mix(
+                    in srgb,
+                    var(--mf-soft, #12141d) 84%,
+                    var(--mf-line, #262a41)
+                  )
+                  84%,
+                color-mix(
+                  in srgb,
+                  var(--lesson-color-selection) 72%,
+                  var(--mf-accent, #667eea)
+                )
+              )
+            ),
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                84%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-selection) 72%,
+                var(--mf-accent, #667eea)
+              )
+            )
+          );
+        }
+      }
+      .viz {
+        background: light-dark(
+          var(--panel),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))
+        );
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        justify-content: center;
+        min-height: 190px;
+      }
+      .viz-note {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--cn);
+        min-height: 18px;
+        margin-top: 10px;
+      }
+      .rowlab {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--faint);
+        margin-bottom: 4px;
+      }
+      .cells {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .cell {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 4px;
+        border-radius: 7px;
+        border: 1px solid var(--border2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        transition:
+          all 0.18s,
+          opacity 0.6s;
+        position: relative;
+      }
+      .cell.small {
+        min-width: 26px;
+        height: 26px;
+        font-size: 10.5px;
+        padding: 0 2px;
+      }
+      .cell.active {
+        border-color: var(--cn);
+        color: var(--mf-bg, #0a0b0d);
+        background: var(--cn);
+        transform: scale(1.14);
+        font-weight: 500;
+      }
+      .cell.done {
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                82%,
+              var(--mf-accent, #667eea)
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              82%,
+            var(--mf-accent, #667eea)
+          )
+        );
+        border-color: var(--border2);
+        color: var(--text);
+      }
+      .cell.dead {
+        opacity: 0.18;
+        transition:
+          opacity 0.7s ease,
+          background 0.18s,
+          border-color 0.18s;
+      }
+      .pcell.sm {
+        width: 14px;
+        height: 14px;
+      }
+      .cell.mid {
+        border-color: var(--clog);
+        background: var(--clog);
+        color: var(--mf-bg, #0a0b0d);
+        transform: scale(1.14);
+        font-weight: 500;
+      }
+      .cell.found {
+        border-color: var(--c1);
+        background: var(--c1);
+        color: var(--mf-bg, #0a0b0d);
+        transform: scale(1.14);
+        font-weight: 500;
+      }
+      .cell.win {
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                85%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-selection) 72%,
+                var(--mf-accent, #667eea)
+              )
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              85%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-selection) 72%,
+              var(--mf-accent, #667eea)
+            )
+          )
+        );
+        border-color: var(--cn);
+      }
+      .cell.lo::after,
+      .cell.hi::after,
+      .cell.lp::after,
+      .cell.rp::after {
+        position: absolute;
+        top: -16px;
+        font-size: 9px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+      .cell.lo::after {
+        content: "lo";
+      }
+      .cell.hi::after {
+        content: "hi";
+      }
+      .cell.lo.hi::after {
+        content: "lo,hi";
+      }
+      .cell.lp::after {
+        content: "left";
+      }
+      .cell.rp::after {
+        content: "right";
+      }
+      .cell.lp.rp::after {
+        content: "L,R";
+      }
+      .pairgrid {
+        display: grid;
+        gap: 3px;
+        width: max-content;
+      }
+      .pairgrid.tight {
+        gap: 2px;
+      }
+      .pairgrid.tight .pcell {
+        width: 14px;
+        height: 14px;
+      }
+      .stripwrap {
+        position: relative;
+        max-width: 440px;
+        padding-top: 16px;
+      }
+      .strip {
+        display: flex;
+        width: 100%;
+        height: 34px;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid var(--border2);
+        background: light-dark(
+          var(--panel),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-bg, #0a0b0d) 84%,
+                var(--mf-soft, #12141d)
+              )
+              90%,
+            var(--mf-text, #e0e7ff)
+          )
+        );
+      }
+      .strip i {
+        flex: 1;
+        min-width: 0;
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-line, #262a41) 66%,
+                  var(--mf-muted, #9aa3c7)
+                )
+                88%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-selection) 72%,
+                var(--mf-accent, #667eea)
+              )
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-line, #262a41) 66%,
+                var(--mf-muted, #9aa3c7)
+              )
+              88%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-selection) 72%,
+              var(--mf-accent, #667eea)
+            )
+          )
+        );
+        transition:
+          opacity 0.6s,
+          background 0.15s;
+      }
+      .strip.gaps i {
+        border-right: 1px solid
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-bg, #0a0b0d) 84%,
+                var(--mf-soft, #12141d)
+              )
+              90%,
+            var(--mf-text, #e0e7ff)
+          );
+      }
+      .strip.gaps i:last-child {
+        border-right: none;
+      }
+      .strip i.dead {
+        opacity: 0.08;
+      }
+      .strip i.mid {
+        flex: 0 0 5px;
+        background: var(--clog);
+      }
+      .strip i.found {
+        flex: 0 0 5px;
+        background: var(--c1);
+      }
+      .slab {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--muted);
+        display: none;
+        white-space: nowrap;
+      }
+      .stripidx {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--faint);
+        margin-top: 3px;
+        max-width: 440px;
+      }
+      .cells.nowrap {
+        flex-wrap: nowrap;
+        gap: 3px;
+      }
+      .cells.nowrap .cell {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0;
+      }
+      .pcell {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        background: light-dark(
+          var(--panel),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-bg, #0a0b0d) 84%,
+                var(--mf-soft, #12141d)
+              )
+              90%,
+            var(--mf-text, #e0e7ff)
+          )
+        );
+        border: 1px solid var(--border);
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .pcell.done {
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-line, #262a41) 66%,
+                  var(--mf-muted, #9aa3c7)
+                )
+                88%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-selection) 72%,
+                var(--mf-accent, #667eea)
+              )
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-line, #262a41) 66%,
+                var(--mf-muted, #9aa3c7)
+              )
+              88%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-selection) 72%,
+              var(--mf-accent, #667eea)
+            )
+          )
+        );
+        border-color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--mf-line, #262a41) 66%,
+              var(--mf-muted, #9aa3c7)
+            )
+            88%,
+          color-mix(
+            in srgb,
+            var(--lesson-color-selection) 72%,
+            var(--mf-accent, #667eea)
+          )
+        );
+        color: light-dark(
+          color-mix(
+            in srgb,
+            var(--text) 80%,
+            color-mix(
+              in srgb,
+              var(--mf-text, #e0e7ff) 65%,
+              var(--mf-muted, #9aa3c7)
+            )
+          ),
+          color-mix(
+            in srgb,
+            var(--mf-text, #e0e7ff) 65%,
+            var(--mf-muted, #9aa3c7)
+          )
+        );
+      }
+      .pcell.active {
+        background: var(--cn2);
+        border-color: var(--cn2);
+        transform: scale(1.25);
+        color: var(--mf-bg, #0a0b0d);
+      }
+      .pcell.diag {
+        background: var(--c1);
+        border-color: var(--c1);
+        color: var(--mf-bg, #0a0b0d);
+        font-weight: 500;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-content: flex-start;
+      }
+      .chip {
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--border2);
+        color: var(--muted);
+        animation: pop 0.25s ease;
+      }
+      .chip.new {
+        border-color: var(--cexp);
+        color: var(--cexp);
+      }
+      .chip.q {
+        border-color: var(--clog);
+        color: var(--clog);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .membox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .memcell {
+        min-width: 64px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1px dashed var(--border2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        transition: all 0.18s;
+      }
+      .memcell .v {
+        font-size: 15px;
+        color: var(--text);
+      }
+      .memcell .l {
+        font-size: 9.5px;
+        color: var(--faint);
+      }
+      .memcell.hot {
+        border-style: solid;
+        border-color: var(--c1);
+        background: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 92%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                80%,
+              color-mix(
+                in srgb,
+                var(--lesson-color-traversal) 43%,
+                var(--mf-text, #e0e7ff)
+              )
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              80%,
+            color-mix(
+              in srgb,
+              var(--lesson-color-traversal) 43%,
+              var(--mf-text, #e0e7ff)
+            )
+          )
+        );
+      }
+      .treerow {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .tree-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .tnode circle {
+        fill: var(--panel2);
+        stroke: var(--border2);
+        stroke-width: 1.3;
+        transition:
+          fill 0.25s,
+          stroke 0.25s;
+      }
+      .tnode text {
+        fill: var(--muted);
+        font-family: var(--mono);
+        font-size: 11px;
+        text-anchor: middle;
+        dominant-baseline: central;
+        transition: fill 0.25s;
+      }
+      .tnode {
+        transition: opacity 0.5s;
+      }
+      .tnode.active circle {
+        fill: var(--cn);
+        stroke: var(--cn);
+      }
+      .tnode.active text {
+        fill: var(--mf-bg, #0a0b0d);
+        font-weight: 600;
+      }
+      .tnode.done circle {
+        fill: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 88%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                82%,
+              var(--mf-accent, #667eea)
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              82%,
+            var(--mf-accent, #667eea)
+          )
+        );
+      }
+      .tnode.done text {
+        fill: var(--text);
+      }
+      .tnode.found circle {
+        fill: var(--c1);
+        stroke: var(--c1);
+      }
+      .tnode.found text {
+        fill: var(--mf-bg, #0a0b0d);
+        font-weight: 600;
+      }
+      .tnode.dead {
+        opacity: 0.15;
+      }
+      .tedge {
+        stroke: var(--border2);
+        stroke-width: 1.1;
+        transition: opacity 0.5s;
+      }
+      .tedge.dead {
+        opacity: 0.12;
+      }
+      .tnode.hide,
+      .tedge.hide {
+        opacity: 0;
+      }
+      .tnode.keep circle {
+        fill: light-dark(
+          color-mix(
+            in srgb,
+            var(--bg) 88%,
+            color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--mf-soft, #12141d) 84%,
+                  var(--mf-line, #262a41)
+                )
+                82%,
+              var(--mf-accent, #667eea)
+            )
+          ),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-soft, #12141d) 84%,
+                var(--mf-line, #262a41)
+              )
+              82%,
+            var(--mf-accent, #667eea)
+          )
+        );
+      }
+      .tnode.keep text {
+        fill: var(--text);
+      }
+      .tnode.newsub circle {
+        fill: var(--cexp);
+        stroke: var(--cexp);
+      }
+      .tnode.newsub text {
+        fill: var(--mf-bg, #0a0b0d);
+        font-weight: 600;
+      }
+      svg.tsm text {
+        font-size: 8.5px;
+      }
+      .cell.slot {
+        border-style: dashed;
+        color: var(--faint);
+        background: transparent;
+      }
+      .growthbar {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .gb-track {
+        height: 8px;
+        border-radius: 4px;
+        background: light-dark(
+          var(--panel),
+          color-mix(
+            in srgb,
+            color-mix(
+                in srgb,
+                var(--mf-bg, #0a0b0d) 84%,
+                var(--mf-soft, #12141d)
+              )
+              90%,
+            var(--mf-text, #e0e7ff)
+          )
+        );
+        border: 1px solid var(--border);
+        margin-top: 4px;
+        overflow: hidden;
+      }
+      .gb-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 4px;
+        transition: width 0.2s;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13.5px;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      td {
+        color: var(--text);
+      }
+      td.mono {
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      .good {
+        color: var(--c1);
+      }
+      .ok {
+        color: var(--cn);
+      }
+      .bad {
+        color: var(--cexp);
+      }
+      .log {
+        color: var(--clog);
+      }
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: light-dark(
+          var(--bg),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 90%, transparent)
+        );
+        backdrop-filter: blur(6px);
+        border-top: 1px solid var(--border);
+      }
+      body.embed header,
+      body.embed footer {
+        display: none;
+      }
+      body.embed .app {
+        padding-bottom: 100px;
+      }
+      .navbar {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 20px;
+      }
+      .slidecount {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--faint);
+        min-width: 56px;
+        text-align: right;
+      }
+      canvas#finale {
+        width: 100%;
+        background: light-dark(
+          var(--panel),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))
+        );
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-top: 6px;
+      }
+      .zonekey {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0 8px;
+      }
+      .zk {
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 3px 11px;
+        border-radius: 6px;
+        border: 1px solid;
+      }
+      #finLegend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .lg {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        background: var(--panel2);
+        border: 1px solid var(--border2);
+        border-radius: 999px;
+        padding: 5px 12px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .lg i {
+        display: inline-block;
+        width: 16px;
+        height: 4px;
+        border-radius: 2px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .legend i {
+        display: inline-block;
+        width: 18px;
+        height: 3px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      .hint {
+        font-size: 12.5px;
+        color: var(--faint);
+        font-style: italic;
+        margin-top: 6px;
+      }
+      .asciitree {
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--muted);
+        background: light-dark(
+          var(--panel),
+          color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))
+        );
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        white-space: pre;
+        overflow-x: auto;
+        margin: 10px 0;
+      }
+    </style>
+    <style id="lms-embed-overrides">
+      body.embed footer {
+        display: block !important;
+      }
+      body.embed * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(
+            in srgb,
+            var(--mf-bg, #0a0b0d) 67%,
+            color-mix(
+              in srgb,
+              var(--mf-muted, #9aa3c7) 76%,
+              var(--mf-bg, #0a0b0d)
+            )
+          )
+          transparent;
+      }
+      body.embed *::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      body.embed *::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      body.embed *::-webkit-scrollbar-thumb {
+        background-color: light-dark(
+          var(--panel),
+          color-mix(
+            in srgb,
+            var(--mf-bg, #0a0b0d) 67%,
+            color-mix(
+              in srgb,
+              var(--mf-muted, #9aa3c7) 76%,
+              var(--mf-bg, #0a0b0d)
+            )
+          )
+        );
+        border-radius: 9999px;
+      }
+      body.embed *::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--mf-line, #262a41) 67%,
+          white
+        );
+      }
+      body.embed *::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+    </style>
+    <style id="lesson-markup-styles">
+      html [data-lesson-style="s1"][data-lesson-style][data-lesson-style] {
+        opacity: 0.4;
+      }
+      html [data-lesson-style="s2"][data-lesson-style][data-lesson-style] {
+        background: color-mix(
+          in srgb,
+          var(--lesson-color-error) 14.90196078%,
+          transparent
+        );
+        border-color: var(--lesson-color-error);
+        color: color-mix(in srgb, var(--lesson-color-error) 63%, white);
+      }
+      html [data-lesson-style="s3"][data-lesson-style][data-lesson-style] {
+        background: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-warning) 54%,
+              var(--lesson-color-error)
+            )
+            14.90196078%,
+          transparent
+        );
+        border-color: color-mix(
+          in srgb,
+          var(--lesson-color-warning) 54%,
+          var(--lesson-color-error)
+        );
+        color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-warning) 57%,
+              var(--lesson-color-error)
+            )
+            69%,
+          var(--mf-text, #e0e7ff)
+        );
+      }
+      html [data-lesson-style="s4"][data-lesson-style][data-lesson-style] {
+        background: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-warning) 76%,
+              var(--mf-text, #e0e7ff)
+            )
+            14.90196078%,
+          transparent
+        );
+        border-color: color-mix(
+          in srgb,
+          var(--lesson-color-warning) 76%,
+          var(--mf-text, #e0e7ff)
+        );
+        color: color-mix(
+          in srgb,
+          var(--lesson-color-warning) 76%,
+          var(--mf-text, #e0e7ff)
+        );
+      }
+      html [data-lesson-style="s5"][data-lesson-style][data-lesson-style] {
+        background: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--lesson-color-success) 70%,
+                  var(--mf-text, #e0e7ff)
+                )
+                95%,
+              var(--mf-text, #e0e7ff)
+            )
+            14.90196078%,
+          transparent
+        );
+        border-color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-success) 70%,
+              var(--mf-text, #e0e7ff)
+            )
+            95%,
+          var(--mf-text, #e0e7ff)
+        );
+        color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-success) 70%,
+              var(--mf-text, #e0e7ff)
+            )
+            79%,
+          var(--mf-text, #e0e7ff)
+        );
+      }
+      html [data-lesson-style="s6"][data-lesson-style][data-lesson-style] {
+        background: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              color-mix(
+                  in srgb,
+                  var(--lesson-color-success) 70%,
+                  var(--mf-text, #e0e7ff)
+                )
+                88%,
+              var(--mf-bg, #0a0b0d)
+            )
+            14.90196078%,
+          transparent
+        );
+        border-color: color-mix(
+          in srgb,
+          color-mix(
+              in srgb,
+              var(--lesson-color-success) 70%,
+              var(--mf-text, #e0e7ff)
+            )
+            88%,
+          var(--mf-bg, #0a0b0d)
+        );
+        color: color-mix(
+          in srgb,
+          var(--lesson-color-success) 76%,
+          var(--mf-text, #e0e7ff)
+        );
+      }
+    </style>
+    <style id="lesson-runtime-styles"></style>
+    <script src="./lesson-styles.js"></script>
+    <script src="./components/lesson-simulator.js"></script>
+    <script src="./components/lesson-slide.js"></script>
+    <script id="lms-slide-reporter">
+      (function () {
+        var lastH = 0;
+        function post(msg) {
+          try {
+            parent.postMessage(msg, "*");
+          } catch (e) {}
+        }
+        function sendSlide() {
+          var c = document.getElementById("count");
+          if (!c) return;
+          var m = /(\d+)\s*\/\s*(\d+)/.exec(c.textContent || "");
+          if (!m) return;
+          var slide = +m[1],
+            total = +m[2];
+          post({
+            source: "algorythm-lesson",
+            type: "slide",
+            slide: slide,
+            totalSlides: total,
+          });
+        }
+        function sendHeight() {
+          var b = document.body ? document.body.scrollHeight : 0;
+          var h = Math.max(document.documentElement.scrollHeight, b);
+          if (h > 0 && Math.abs(h - lastH) > 2) {
+            lastH = h;
+            post({ source: "algorythm-lesson", type: "height", height: h });
+          }
+        }
+        function report() {
+          sendSlide();
+          sendHeight();
+        }
+        function init() {
+          var c = document.getElementById("count");
+          if (!c) {
+            return setTimeout(init, 300);
+          }
+          try {
+            new MutationObserver(report).observe(c, {
+              childList: true,
+              characterData: true,
+              subtree: true,
+            });
+          } catch (e) {}
+          try {
+            new ResizeObserver(sendHeight).observe(document.body);
+          } catch (e) {}
+          window.addEventListener("resize", sendHeight);
+          report();
+          // Late passes catch layout that settles after load (fonts, simulations).
+          setTimeout(report, 400);
+          setTimeout(report, 1200);
+          setTimeout(sendHeight, 2500);
+        }
+        if (document.readyState === "loading")
+          document.addEventListener("DOMContentLoaded", init);
+        else init();
+      })();
+    </script>
+    <link rel="stylesheet" href="./lesson-theme.css" />
+    <style>
+      :root {
+        --_big-o-primary: light-dark(
+          color-mix(
+            in srgb,
+            var(--mf-accent, var(--lesson-color-selection)) 44%,
+            var(--text)
+          ),
+          color-mix(
+            in srgb,
+            var(--mf-accent, var(--lesson-color-selection)) 28%,
+            var(--text)
+          )
+        );
+      }
+
+      :is(#nextBtn, button.play):not(:disabled) {
+        background: var(--_big-o-primary);
+        color: var(--bg);
+        border-color: transparent;
+        font-weight: 650;
+      }
+
+      :is(#nextBtn, button.play):hover:not(:disabled) {
+        background: color-mix(in srgb, var(--_big-o-primary) 85%, var(--text));
+      }
+
+      button:focus-visible,
+      .lesson-slide-navigation summary:focus-visible {
+        outline: 2px solid var(--_big-o-primary);
+        outline-offset: 3px;
+      }
+
+      .curve-chip.on {
+        background: color-mix(
+          in srgb,
+          var(--lesson-color-selection) 18%,
+          var(--panel)
+        );
+        border-color: color-mix(
+          in srgb,
+          var(--lesson-color-selection) 45%,
+          var(--border2)
+        );
+        color: var(--text);
+      }
+
+      html #finLegend .lg {
+        color: var(--text) !important;
+      }
+
+      html #finLegend .lg i {
+        background: light-dark(
+          var(--_lesson-curve, var(--text)),
+          var(--_lesson-dark-curve, var(--text))
+        ) !important;
+      }
+
+      #finLegend .lg[aria-pressed="true"] {
+        border-color: var(--_big-o-primary);
+        background: color-mix(in srgb, var(--_big-o-primary) 15%, var(--panel));
+      }
+
+      @media (max-width: 34rem) {
+        .navbar {
+          justify-content: space-between;
+        }
+      }
+    </style>
+    <script defer src="./components/lesson-pagination.js"></script>
+    <script defer src="./components/lesson-jump-menu.js"></script>
+    <script defer src="./lesson-slide-navigation.js"></script>
+  </head>
+  <body>
+    <canvas id="bgmesh"></canvas>
+    <div class="app">
+      <header>
+        <div class="brand">Big O <span>·</span> interactive lesson</div>
+        <div id="curveNav"></div>
+        <lesson-jump-menu class="lesson-slide-navigation"></lesson-jump-menu>
+      </header>
+      <main id="slides"></main>
+    </div>
+    <footer>
+      <div class="navbar">
+        <button id="prevBtn" aria-label="Previous lesson">← Previous</button>
+        <lesson-pagination></lesson-pagination>
+        <div class="slidecount" id="count"></div>
+        <button id="nextBtn" aria-label="Next lesson">Next →</button>
+      </div>
+    </footer>
+
+    <template id="lesson-content-1">
+  <div class="kicker">Lesson · time and space complexity</div>
+  <h1>Big O Notation</h1>
+  <p><strong>Big O notation</strong> is a mathematical notation used in computer science to describe the <strong>asymptotic upper bound</strong> of an algorithm's runtime complexity in terms of the input size. It provides a standardized and concise way to express how an algorithm's performance <strong>scales as the input size grows</strong>.</p>
+  <h3>Why do we need Big O?</h3>
+  <p>Not all code is created equal. Some solutions are fast and efficient; others are slow and break down when the data gets big. Big O helps us measure how well our code <strong>scales</strong> as input grows.</p>
+  <p>Whether you're writing a search algorithm for 10 users or 10 million, Big O lets you reason about performance <em>before you even run the code</em> — which is key if you care about speed, cost, or user experience.</p>
+  <p class="hint">Use Next → (or your arrow keys) to move through the lesson. Every code example from the lesson has its own slide with a live simulator — the input is shown above each one, and you control the speed.</p></template>
+    <template id="lesson-content-2">
+  <div class="kicker">Motivation</div>
+  <h2>Why does it matter?</h2>
+  <p>Big O helps you:</p>
+  <div class="grid2">
+    <div class="card"><h4>Compare algorithms</h4><p>Know which one handles large inputs better.</p></div>
+    <div class="card"><h4>Predict performance</h4><p>Understand how code will scale as data grows.</p></div>
+    <div class="card"><h4>Optimize wisely</h4><p>Focus on the slowest part of your code.</p></div>
+    <div class="card"><h4>Plan resources</h4><p>Be smart about memory or CPU usage.</p></div>
+    <div class="card"><h4>Solve problems better</h4><p>Pick the right tools and data structures.</p></div>
+  </div>
+  <p>This is not just interview trivia — software engineers reach for Big O on the job whenever they choose a data structure, design a database query, or debug why a feature slows to a crawl once real user data hits it.</p>
+  <h3>Big O notation — formal rules</h3>
+  <p>
+    <span class="rule">Ignore constants: O(2n) → O(n)</span>
+    <span class="rule">O(0.5n²) → O(n²)</span>
+    <span class="rule">Discard lower-order terms: O(n² + n) → O(n²)</span>
+  </p></template>
+    <template id="lesson-content-3">
+  <div class="kicker">The two questions Big O answers</div>
+  <h2>Time complexity and space complexity</h2>
+  <h3 data-lesson-generated-style="__lesson_fragment_0__" data-lesson-ink>What is time complexity?</h3>
+  <p>Time complexity tells you <strong>how the number of steps in your algorithm grows with input size</strong>.</p>
+  <p>It doesn't measure actual seconds — it shows how the <em>work</em> grows as your input grows. For example, doubling the input might double the work (O(n)), or quadruple it (O(n²)). Push the input 10× larger and that O(n²) cost balloons <strong>100×</strong>. It's a way to predict how your code will scale — before you ever run it and time it.</p>
+  <h3 data-lesson-generated-style="__lesson_fragment_1__" data-lesson-ink>What is space complexity?</h3>
+  <p>Space complexity is <strong>how much memory your algorithm needs to run</strong> — not just for the input, but for any extra variables, data structures, or recursive calls. Think of it as:</p>
+  <p><span class="rule">Space complexity = input space + extra (auxiliary) space</span></p>
+  <p>Efficient code often balances time and space. Using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.</p>
+  <p class="hint">Part one of this lesson covers time complexity (with simulators for every example). Part two covers space complexity the same way.</p></template>
+    <template id="lesson-content-4">
+  <div class="kicker">Time complexity · constant time</div>
+  <!--lesson-fragment-0-->
+  <h2>Accessing an element by index</h2>
+  <p>No matter how large the input, the algorithm will always take the <strong>same amount of time</strong> to complete.</p>
+  <p>The function below requires only <strong>one execution step</strong> whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-5">
+  <div class="kicker">Time complexity · constant time</div>
+  <!--lesson-fragment-0-->
+  <h2>Fixed constants are still O(1)</h2>
+  <p>Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered <strong>O(1) constant time</strong>.</p>
+  <p>This function is <strong>O(26)</strong> — but since 26 is a constant that never changes regardless of input size, we simplify it to <strong>O(1)</strong>. Whether your program processes 1 user or 1 million users, this function will always take exactly the same 26 steps.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-6">
+  <div class="kicker">Time complexity · constant time</div>
+  <!--lesson-fragment-0-->
+  <h2>Touching a fixed number of elements</h2>
+  <p>The same holds even when a function <em>does</em> take input — as long as it only ever touches a <strong>fixed number of elements</strong>.</p>
+  <p>Here <span class="mono">numbers</span> can hold 10 or 10 million values, but we only ever read the first 3. Try changing n to one million below — the operation counter still stops at 3.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-7">
+  <div class="kicker">Time complexity · linear time</div>
+  <!--lesson-fragment-0-->
+  <h2>Iterating through an array</h2>
+  <p>Linear time is achieved when the running time of an algorithm <strong>increases linearly with the length of the input</strong>. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).</p>
+  <p>The function below takes O(n) time (or "linear time") to complete, where n is the number of entries in the array: it will print <strong>10 times if the array has 10 entries, and 100 times if it has 100</strong>. Verify it with the n selector.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-8">
+  <div class="kicker">Time complexity · linear time</div>
+  <!--lesson-fragment-0-->
+  <h2>What if you only loop through half the list?</h2>
+  <p>Even if you loop through just part of the input — say, the first n/2 elements — it's <strong>still considered O(n)</strong>.</p>
+  <p><strong>Why?</strong> Because Big O ignores constant factors. In Big O notation, <span class="mono">n/2</span> simplifies to <span class="mono">n</span> — and <span class="mono">3n</span>, <span class="mono">5n</span>, or <span class="mono">0.1n</span> also simplify to <span class="mono">n</span>.</p>
+  <p>Big O focuses on <strong>growth rate</strong>, not exact steps. Run the simulator at n = 6 and again at n = 20: the operation count is always half of n, so the time still grows <em>linearly</em> as the input gets bigger.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-9">
+  <div class="kicker">Time complexity · logarithmic time</div>
+  <!--lesson-fragment-0-->
+  <h2>Halve the problem every step</h2>
+  <p>When the size of the input data <strong>decreases in each step by a certain factor</strong>, an algorithm has logarithmic time complexity: as input grows, the number of operations grows comparatively much slower.</p>
+  <p>Think of finding a word in a dictionary. You could go through every letter — that's linear O(n). Or you could open the book to the exact center page: if your word comes before it, search the left half; otherwise, the right half. You're <strong>reducing your input size by half every time</strong>, so the operations needed shrink dramatically — that's O(log n).</p>
+  <p>Binary Search takes a sorted list and does exactly this. With every iteration the search list <strong>shrinks by half</strong> — watch the discarded half fade out at each cut. Type any number into the "search for x" box to change the target, and use the n dropdown to grow the list: at n = 1000 a search still takes at most ⌈log₂ 1000⌉ = <strong>10 comparisons</strong> (1000 → 500 → 250 → 125 → … → 1).</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-10">
+  <div class="kicker">Time complexity · logarithmic time</div>
+  <!--lesson-fragment-0-->
+  <h2>Why is searching a balanced BST O(log n)?</h2>
+  <p>In a binary search tree, every node's left subtree holds smaller values and its right subtree holds larger values. That ordering means every comparison lets you <strong>discard an entire subtree</strong>: if x is smaller than the current node, nothing in the right subtree can possibly contain it — so you never look there. It's binary search in tree form. Each comparison moves you down exactly one level, so the total comparisons can never exceed the tree's <strong>height</strong>.</p>
+  <p>The default target below is <strong>x = 7</strong> — a leaf at the center of the bottom level, so the search walks a full root-to-leaf path. Watch half the remaining tree fade away at every comparison. Type another number into "find x" (try one that isn't in the tree, like 20 — even a failed search stays within the height).</p>
+  <!--lesson-fragment-1-->
+  <h3>Why is a balanced tree's height about log n?</h3>
+  <p>A balanced binary tree fills each level before moving to the next, and every level holds <strong>twice as many nodes</strong> as the one above: level 0 has 1 node, level 1 has 2, level 2 has 4, level 3 has 8 — level k holds 2ᵏ nodes. A tree of height h therefore holds roughly 1 + 2 + 4 + … + 2ʰ ≈ 2ʰ⁺¹ nodes. Turning that around: with n nodes, n ≈ 2ʰ, so <strong>h ≈ log₂(n)</strong>. Each time you <em>double</em> the nodes you add only <em>one</em> level — that inverse-of-doubling relationship is exactly what a logarithm is.</p>
+  <h3>Best, average, and worst case in an interview</h3>
+  <ul>
+    <li><strong class="good">Best case — O(1):</strong> the target is at the root. A balanced tree has O(log n) worst-case search time.</li>
+    <li><strong class="good">Average case — O(log n):</strong> a tree built from randomly ordered inserts still tends to stay roughly balanced, so the expected height stays on the order of log n.</li>
+    <li><strong class="bad">Worst case — O(n):</strong> the skewed tree. Insert already-sorted data (7, 6, 5, 4, …) and every node becomes a child on the same side — the tree degenerates into a linked list of height n. Switch the simulator above to "skewed" and search for 1: no comparison discards anything (the right subtrees are all empty), so the same code visits ALL n nodes.</li>
+  </ul>
+  <p>Expert interviewers deliberately bring up the skewed case, because answering "a BST is O(log n)" is only half the truth — that bound holds for the average and balanced cases, not the worst. Naming that trade-off is what separates a memorized answer from real understanding.</p></template>
+    <template id="lesson-content-11">
+  <div class="kicker">Time complexity · quadratic time</div>
+  <!--lesson-fragment-0-->
+  <h2>Two nested for loops</h2>
+  <p>The performance of a quadratic algorithm is directly related to the <strong>squared size</strong> of the input data collection.</p>
+  <p>Below, if the array has n items the outer loop executes n times, and the inner loop executes n times <strong>for each</strong> iteration of the outer loop — n² prints in total. If the size of the array is 10, the loop runs 10×10 times and the function prints <strong>100 times</strong>.</p>
+  <p><strong>Try this experiment:</strong> leave the speed at 0.10s/step and hit ▶ Play for n = 4, then 10, then 100. At n = 4 it finishes in a few seconds; at n = 10 it's 100 prints (~15 seconds); at n = 100 it's <strong>10,000 prints (~20 minutes)</strong> — you'll give up waiting long before it finishes. That runaway growth is exactly what O(n²) means.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-12">
+  <div class="kicker">Nested loops trap · 1 of 3</div>
+  <!--lesson-fragment-0-->
+  <h2>Is it possible for a nested loop to NOT be O(n²)? Yes, absolutely.</h2>
+  <p>Two nested loops do <strong>not</strong> automatically mean O(n²). What matters is <strong>how many times the innermost line runs in total</strong>, not the nesting depth. Case one: the inner loop runs a <strong>constant</strong> number of times.</p>
+  <p>The inner loop below is fixed at 5 regardless of input, so the total is 5n. Drop the constant and it is <strong>O(n)</strong>. Notice in the grid: the column count grows with n, but each column is always exactly 5 tall.</p>
+  <p><strong>Try the same experiment as the last slide:</strong> at 0.10s/step, play n = 4, 10, and 100. Note how the speed difference between n = 4 and n = 100 <strong>shrinks dramatically</strong> compared to the O(n²) version — n = 100 here is only 500 prints (~1 minute), while on the previous slide it was 10,000 (~20 minutes). Same nesting depth, wildly different growth.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-13">
+  <div class="kicker">Nested loops trap · 2 of 3</div>
+  <!--lesson-fragment-0-->
+  <h2>Inner loop iterates over a different input</h2>
+  <p>Case two: the two loops walk <strong>two different inputs</strong>. If the lists are different sizes, the total work is n × m — this is <strong>O(n × m)</strong>, not O(n²).</p>
+  <p>It only becomes O(n²) in the special case where <span class="mono">m</span> equals <span class="mono">n</span>. Try the different n × m shapes below — including the lopsided <strong>6 × 20</strong> — and watch the grid change from tall-and-narrow to wide-and-short. The operation count is always rows × columns.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-14">
+  <div class="kicker">Nested loops trap · 3 of 3</div>
+  <!--lesson-fragment-0-->
+  <h2>The inner pointer never resets</h2>
+  <p>Case three: the classic <strong>two-pointer</strong> pattern. The inner <span class="mono">while</span> loop <em>looks</em> like it adds a factor of n — but across the <strong>entire run</strong>, <span class="mono">left</span> only ever moves forward, at most n times <strong>total</strong>. It never resets back to 0 for each <span class="mono">right</span>.</p>
+  <p>In this simulation the condition keeps the window at most 3 elements wide. Watch the "left has moved" bar: it fills once across the whole run, not once per outer iteration. The whole function is <strong>O(n), not O(n²)</strong>.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-15">
+  <div class="kicker">Time complexity · exponential time</div>
+  <!--lesson-fragment-0-->
+  <h2>Iterating through all subsets of a set</h2>
+  <p>With each addition to the input (n), <strong>the growth rate doubles</strong>, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.</p>
+  <p>The function below generates every subset of a set. The subset count follows an O(2ⁿ) growth curve <strong>starts shallow and then rises rapidly</strong> — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-16">
+  <div class="kicker">Time complexity · factorial time</div>
+  <!--lesson-fragment-0-->
+  <h2>Trying every possible ordering</h2>
+  <p>O(n!) describes algorithms whose running time grows <strong>factorially</strong> with the input size n. Factorial growth is extremely steep, making these algorithms infeasible for large inputs — even for relatively small n (e.g., n = 10), the number of operations becomes overwhelming (10! = 3,628,800).</p>
+  <p>Factorial time typically arises in problems that require generating <strong>all possible permutations</strong> or combinations with constraints. If you have n items and you need to try every possible order, the number of permutations is n!:</p>
+  <ul>
+    <li>For n = 3: <span class="mono">['abc', 'acb', 'bac', 'bca', 'cab', 'cba']</span> → 3! = <strong>6</strong></li>
+    <li>For n = 4: 4! = <strong>24</strong> permutations</li>
+    <li>For n = 10: 10! = <strong>3,628,800</strong> permutations</li>
+  </ul>
+  <p><strong>The key idea:</strong> trying all possible orderings leads to factorial time.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-17">
+  <div class="kicker">Part two</div>
+  <h2>Space complexity</h2>
+  <p>Space complexity is how much <strong>memory</strong> your algorithm needs to run — not just for the input, but for any extra variables, data structures, or recursive calls:</p>
+  <p><span class="rule">Space complexity = input space + extra (auxiliary) space</span></p>
+  <h3>⚠️ How array memory actually works — allocation, not filling</h3>
+  <p>This point trips people up constantly: <strong>an array's memory is allocated as a fixed-size contiguous block the moment the array is created</strong>. The memory is claimed at <em>initialization</em> — before you store a single element. An "empty" array of capacity 1,000 already occupies 1,000 cells of memory. Filling those slots later takes <strong>zero additional space</strong>; the elements just drop into cells that were already yours.</p>
+  <p>This simulator models a dynamic array with capacity doubling (actual Python list growth differs): when the array fills up toward maximum capacity, <strong>a brand-new array with double the size is allocated</strong>, every existing element is copied into it, and the old block is freed. Memory therefore grows in jumps — 4 → 8 → 16 → 32 — and each jump happens at the moment of <em>allocation</em>, not when the elements that will eventually occupy it arrive. The upcoming O(n) slide simulates this simplified model.</p>
+  <p>The next slides walk through the growth classes you saw for time — O(1), O(n), O(n²), O(2ⁿ) — but now the simulators track <strong>memory allocated</strong> instead of operations executed. Then a real-world example: the BFS queue.</p>
+  <p>Efficient code often balances time and space: using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.</p></template>
+    <template id="lesson-content-18">
+  <div class="kicker">Space complexity</div>
+  <!--lesson-fragment-0-->
+  <h2>A fixed amount of memory, regardless of input</h2>
+  <p>The algorithm uses a <strong>fixed, unchanging amount of memory</strong>, regardless of input size — no additional memory is allocated that grows with the input.</p>
+  <p><strong>Why O(1)?</strong> Even though we're iterating over the list, we're not creating any new data structures that grow with it. The only extra space used is for the loop variable <span class="mono">element</span>, which is <strong>reused on each iteration</strong> — watch the single memory cell get overwritten below. (Note the contrast: this same function is O(n) in <em>time</em>, but O(1) in <em>space</em>.)</p>
+  <p>The input array's memory was of course allocated as a fixed block when <em>it</em> was created — but that's <strong>input space</strong>. Here we're measuring the <strong>extra</strong> space the algorithm adds, and that never grows past one variable.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-19">
+  <div class="kicker">Space complexity</div>
+  <!--lesson-fragment-0-->
+  <h2>Memory grows in lockstep with input — via allocation</h2>
+  <p>The algorithm uses a <strong>linear amount of memory, proportional to the input size</strong>. If the input doubles, the space used also doubles. But watch <em>when</em> that memory is actually taken.</p>
+  <p><strong>Why O(n)?</strong> We create a new list <span class="mono">reversed_arr</span> that will end up holding all n elements. The key detail the simulator shows: <span class="mono">reversed_arr = []</span> is <strong>not free</strong> — a fixed block (capacity 4 here) is allocated immediately, shown as dashed empty slots. Appending an element just drops it into an <strong>already-allocated slot</strong>, costing no new memory. The memory counter only jumps when the array <strong>fills to capacity</strong>: a new array of <strong>double the size</strong> is allocated, all elements are copied over, and the old block is freed — 4 → 8 → 16.</p>
+  <p>Run it at n = 16 and watch the counter: it jumps 4 → 8 → 16 at the <em>resize moments</em>, not once per element. The final capacity is at least n but never more than 2n, and O(2n) simplifies to <strong>O(n) space</strong> — with every byte claimed at initialization or resize, not when the elements arrived.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-20">
+  <div class="kicker">Space complexity</div>
+  <!--lesson-fragment-0-->
+  <h2>Memory grows with the square of input</h2>
+  <p>The memory used grows proportionally to the <strong>square of the input size</strong>. If the input doubles, space may quadruple.</p>
+  <p><strong>Why O(n²)?</strong> We're creating an n × n 2D matrix — a list of n lists, each with n elements. The total number of stored elements is n · n, leading to quadratic space usage.</p>
+  <p>Notice <em>when</em> the space is taken: <strong>all n² cells are claimed at initialization</strong> — the list comprehension on lines 2–3 allocates the entire fixed-size block before your logic does anything meaningful with it. The second loop that writes 1s along the diagonal takes <strong>zero additional memory</strong>: it just overwrites cells the program already owns. Allocation is the cost; filling is free.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-21">
+  <div class="kicker">Space complexity</div>
+  <!--lesson-fragment-0-->
+  <h2>Memory doubles with each input element — a branching tree</h2>
+  <p>The memory used <strong>doubles with each additional input element</strong>. For n items there are 2ⁿ possible subsets, so space grows very fast. The clearest way to see <em>why</em> is a tree.</p>
+  <p><strong>The tree picture of O(2ⁿ):</strong> each input element is one level of the tree, and at that level <strong>every node branches into exactly two children</strong> — the left child (·) is the subset <em>without</em> the element, the right child is the subset <em>with</em> it. Because every node splits in two, the number of nodes per level goes 1 → 2 → 4 → 8 → 16: it <strong>doubles at every level</strong>. A binary branching process of depth n therefore ends with <strong>2ⁿ leaves</strong> — and each leaf, read along its root-to-leaf path, spells out one distinct subset.</p>
+  <p><strong>Why is this SPACE and not just time?</strong> Because <span class="mono">result</span> keeps every subset: the left branches are the subsets already stored (carried down unchanged), and each right branch is a <strong>new subset added to memory</strong> — watch them light up violet. All 2ⁿ subsets live in the list simultaneously; storing their individual elements requires Θ(n·2ⁿ) space. This is why whenever you see doubling branches — subsets, naive Fibonacci calls, exhaustive yes/no decisions — a tree is the natural mental model for O(2ⁿ): depth n, factor 2 per level, 2ⁿ nodes at the bottom. Branching alone does not imply exponential auxiliary space.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-22">
+  <div class="kicker">Space complexity · real-world example</div>
+  <!--lesson-fragment-0-->
+  <h2>Breadth-first search stores nodes level by level</h2>
+  <p>In Breadth-First Search (BFS), we use a <strong>queue</strong> to store nodes level by level. The space complexity is O(n) because the bottom level of a balanced tree contains roughly <strong>half of all nodes (n/2)</strong>, which simplifies to O(n).</p>
+  <div class="asciitree">         1              queue size analysis during BFS:
+       /   \             Level 0: [1]                        → 1 node
+      2     3            Level 1: [2, 3]                     → 2 nodes
+    /  \   /  \          Level 2: [4, 5, 6, 7]               → 4 nodes
+   4    5 6    7         Level 3: [8, 9, 10, 11, 12, 13, 14, 15] ≈ n/2</div>
+  <p>Run the simulator and watch the queue chips: the maximum queue size occurs at the bottom level. Since n/2 simplifies to O(n), <strong>BFS has O(n) space complexity</strong>.</p>
+  <!--lesson-fragment-1--></template>
+    <template id="lesson-content-23">
+  <div class="kicker">Reference</div>
+  <h2>Common data structures</h2>
+  <div class="lesson-table-scroll" tabindex="0" role="region" aria-label="Data structure complexity table"><table>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+    <tr><td>Array</td><td class="mono good">O(1)</td><td class="mono ok">O(n)</td><td class="mono ok">O(n)</td><td class="mono ok">O(n)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Linked list</td><td class="mono ok">O(n)</td><td class="mono ok">O(n)</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Stack</td><td class="mono ok">O(n)</td><td class="mono ok">O(n)</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Queue</td><td class="mono ok">O(n)</td><td class="mono ok">O(n)</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Hash table</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono good">O(1)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Tree — BST (average case)</td><td class="mono log">O(log n)</td><td class="mono log">O(log n)</td><td class="mono log">O(log n)</td><td class="mono log">O(log n)</td><td class="mono">O(n)</td></tr>
+    <tr><td>Tree — BST (worst case, unbalanced)</td><td class="mono ok" colspan="4">O(n) — the skewed tree degenerates into a linked list</td><td class="mono">O(n)</td></tr>
+    <tr><td>Graph (adjacency list)</td><td class="mono" colspan="4">add vertex <span class="good">O(1)</span> · add edge <span class="good">O(1)</span> · search DFS/BFS <span class="ok">O(V + E)</span></td><td class="mono">O(V + E)</td></tr>
+  </table></div></template>
+    <template id="lesson-content-24">
+  <div class="kicker">Finale · the complexity chart</div>
+  <h2>The Big-O complexity chart</h2>
+  <p>Every class from this lesson (plus O(n log n), the home of good sorting algorithms), drawn to scale over the classic quality zones. <strong>Click a legend chip below the chart to isolate that curve</strong> — click it again to bring the others back.</p>
+  <div class="zonekey">
+    <span class="zk" data-lesson-style="s2" data-lesson-ink>Horrible</span>
+    <span class="zk" data-lesson-style="s3" data-lesson-ink>Bad</span>
+    <span class="zk" data-lesson-style="s4" data-lesson-ink>Fair</span>
+    <span class="zk" data-lesson-style="s5" data-lesson-ink>Good</span>
+    <span class="zk" data-lesson-style="s6" data-lesson-ink>Excellent</span>
+  </div>
+  <canvas id="finale" height="340"></canvas>
+  <div id="finLegend">
+    <button class="lg" data-i="0" aria-pressed="false"><i aria-hidden="true"></i>O(1)</button>
+    <button class="lg" data-i="1" aria-pressed="false"><i aria-hidden="true"></i>O(log n)</button>
+    <button class="lg" data-i="2" aria-pressed="false"><i aria-hidden="true"></i>O(n)</button>
+    <button class="lg" data-i="3" aria-pressed="false"><i aria-hidden="true"></i>O(n log n)</button>
+    <button class="lg" data-i="4" aria-pressed="false"><i aria-hidden="true"></i>O(n²)</button>
+    <button class="lg" data-i="5" aria-pressed="false"><i aria-hidden="true"></i>O(2ⁿ)</button>
+    <button class="lg" data-i="6" aria-pressed="false"><i aria-hidden="true"></i>O(n!)</button>
+  </div>
+  <h3>The whole lesson in four lines</h3>
+  <ul>
+    <li>Big O describes an <strong>asymptotic upper bound on growth</strong>, not seconds — ignore constants (O(2n) → O(n)), discard lower-order terms (O(n² + n) → O(n²)).</li>
+    <li>Know the ladder: <span class="mono">O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(2ⁿ) → O(n!)</span>.</li>
+    <li>Count <strong>how many times the innermost line runs in total</strong> — not how deeply the loops are nested.</li>
+    <li>Space complexity = input space + <strong>extra (auxiliary) space</strong> — and time can often be traded for space, or vice versa.</li>
+  </ul></template>
+    <script>
+      const C = {
+        o1: "#7dd3fc",
+        olog: "#0ea5e9",
+        on: "#a5b4fc",
+        on2: "#6366f1",
+        oexp: "#8b5cf6",
+        ofac: "#c4b5fd",
+      };
+      const VALS = [
+        7, 12, 3, 9, 5, 14, 8, 2, 11, 6, 15, 4, 10, 1, 13, 17, 19, 16, 18, 20,
+      ];
+
+      /* ---------- code rendering ---------- */
+      function esc(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+      function hl(s) {
+        s = esc(s);
+        s = s.replace(/(#.*$)/, '<span class="cm">$1</span>');
+        s = s.replace(
+          /\b(def|return|from|import|append|pop|while|for|in|if|elif|else|range|print|len|list|deque)\b/g,
+          '<span class="kw">$1</span>',
+        );
+        s = s.replace(/\b(\d+)\b/g, '<span class="nu">$1</span>');
+        return s;
+      }
+      function codeBlock(lines, id) {
+        return (
+          `<pre class="code" id="${id}" data-sim-part="code">` +
+          lines
+            .map(
+              (l, i) => `<span class="cl" data-sim-line="${i}">${hl(l)}</span>`,
+            )
+            .join("") +
+          `</pre>`
+        );
+      }
+      function fmtList(a) {
+        return "[" + a.join(", ") + "]";
+      }
+
+      /* ---------- chapter simulator configuration ---------- */
+      const simulationConfigs = new Map();
+      const sims = {};
+
+      function registerSimulation(id, config) {
+        simulationConfigs.set(id, config);
+      }
+
+      function simHTML(id, codeLines, opts = {}) {
+        const nSel = opts.nOptions
+          ? `<span class="spdbox">${opts.nLabel || "n"} <select id="${id}-n" data-sim-part="size">` +
+            opts.nOptions
+              .map(
+                (v) =>
+                  `<option ${String(v) === String(opts.n) ? "selected" : ""}>${v}</option>`,
+              )
+              .join("") +
+            `</select></span>`
+          : "";
+        const spd0 = opts.speed0 || 650;
+        return `<lesson-simulator id="${id}" class="sim">
+    <div class="sim-head">
+      <div class="controls">
+        <button id="${id}-step" data-sim-part="step">Step</button>
+        <button class="play" id="${id}-play" data-sim-part="play" aria-pressed="false">▶ Play</button>
+        <button id="${id}-reset" data-sim-part="reset">Reset</button>
+        ${nSel}${opts.extra || ""}
+        <span class="spdbox">speed <input type="range" aria-label="Playback speed" id="${id}-spd" data-sim-part="speed" min="100" max="1500" step="50" value="${1600 - spd0}"> <span id="${id}-spdv" data-sim-part="speed-label">${(spd0 / 1000).toFixed(2)}s/step</span></span>
+      </div>
+      <div class="stats">
+        <span><span class="stat-lab">${opts.stat || "operations"} </span><span class="stat-val" data-lesson-generated-style="${lessonStyleKey(`color:${opts.color || C.on}`)}" data-lesson-ink id="${id}-ops" data-sim-part="operations">0</span></span>
+      </div>
+    </div>
+    <div class="inputline" id="${id}-input" data-sim-part="input"></div>
+    <div class="sim-body">
+      ${codeBlock(codeLines, id + "-code")}
+      <div class="viz" id="${id}-viz" data-sim-part="visualization"></div>
+    </div>
+    <div class="viz-note" id="${id}-note" data-sim-part="status" role="status"></div>
+  </lesson-simulator>`;
+      }
+
+      function cellsHTML(
+        values,
+        { small = false, cls = "", markers = false, nowrap = false } = {},
+      ) {
+        return (
+          `<div class="cells${markers ? " markers" : ""}${nowrap ? " nowrap" : ""}">` +
+          values
+            .map(
+              (v, i) =>
+                `<div class="cell ${small ? "small" : ""} ${cls}" data-i="${i}">${v}</div>`,
+            )
+            .join("") +
+          `</div>`
+        );
+      }
+      function cells(el) {
+        return el.querySelectorAll(".cell");
+      }
+      function barHTML() {
+        return `<div class="growthbar"><span class="gb-lab"></span><div class="gb-track"><div class="gb-fill"></div></div></div>`;
+      }
+      function setBar(el, frac, label, color) {
+        const f = el.querySelector(".gb-fill");
+        if (!f) return;
+        lessonElementStyle(f).width = Math.min(frac, 1) * 100 + "%";
+        lessonElementStyle(f).background = color;
+        el.querySelector(".gb-lab").textContent = label;
+      }
+
+      /* =========================================================
+   TIME COMPLEXITY SIMULATORS
+========================================================= */
+
+      /* O(1) — get_first */
+      registerSimulation("s1", {
+        n: 8,
+        nOptions: [1, 8, 20],
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n})`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">my_list (${n} elements)</div>${cellsHTML(VALS.slice(0, n))}</div>` +
+            barHTML();
+          setBar(el, 0, "work done: 0 of 1 step", C.o1);
+        },
+        build(n) {
+          return [
+            {
+              line: 0,
+              note:
+                "Function is called with a list of " +
+                n +
+                " elements — no work has happened yet",
+            },
+            {
+              line: 1,
+              ops: 1,
+              note:
+                "Jump directly to index 0 and return " +
+                VALS[0] +
+                ". One step — whatever the size of n.",
+              fx: (el) => {
+                cells(el)[0].classList.add("active");
+                setBar(el, 1, "work done: 1 of 1 step", C.o1);
+              },
+            },
+            {
+              line: 1,
+              note: "Done in 1 operation. Change n above and run again — the counter never moves past 1. That is O(1).",
+            },
+          ];
+        },
+      });
+
+      /* O(1) — count_vowels_in_alphabet */
+      const ABC = "abcdefghijklmnopqrstuvwxyz";
+      registerSimulation("salpha", {
+        n: null,
+        input: () =>
+          `<b>input:</b> <em>none</em> — the function takes no input at all; the alphabet is hard-coded inside it`,
+        initViz(el) {
+          el.innerHTML =
+            `<div><div class="rowlab">alphabet (always exactly 26 letters)</div>${cellsHTML(ABC.split(""), { small: true })}</div>
+    <div class="membox"><div class="memcell" id="salpha-count"><span class="v">–</span><span class="l">count</span></div></div>` +
+            barHTML();
+          setBar(el, 0, "0 of 26 letters checked", C.o1);
+        },
+        build() {
+          const steps = [
+            { line: 0, note: "Function called — remember, there is no input" },
+            {
+              line: 1,
+              note: 'alphabet = "abc…xyz" — a fixed string of 26 letters',
+              fx: (el) => {},
+            },
+            { line: 2, note: 'vowels = "aeiou"' },
+            {
+              line: 3,
+              note: "count = 0",
+              fx: (el) => {
+                const m = el.querySelector("#salpha-count");
+                m.querySelector(".v").textContent = "0";
+              },
+            },
+          ];
+          let count = 0;
+          for (let i = 0; i < 26; i++) {
+            const L = ABC[i],
+              isV = "aeiou".includes(L);
+            steps.push({
+              line: 4,
+              note:
+                "for letter in alphabet → letter = '" +
+                L +
+                "' (iteration " +
+                (i + 1) +
+                " of 26)",
+              fx: (el) => {
+                cells(el).forEach((c) => c.classList.remove("active"));
+                cells(el)[i].classList.add("active");
+              },
+            });
+            if (isV) {
+              count++;
+              const cNow = count;
+              steps.push({
+                line: 5,
+                ops: i + 1,
+                note: "'" + L + "' is a vowel",
+              });
+              steps.push({
+                line: 6,
+                ops: i + 1,
+                note: "count += 1 → count = " + cNow,
+                fx: (el) => {
+                  cells(el)[i].className = "cell small found";
+                  setBar(
+                    el,
+                    (i + 1) / 26,
+                    i + 1 + " of 26 letters checked",
+                    C.o1,
+                  );
+                  const m = el.querySelector("#salpha-count");
+                  m.classList.add("hot");
+                  m.querySelector(".v").textContent = cNow;
+                },
+              });
+            } else {
+              steps.push({
+                line: 5,
+                ops: i + 1,
+                note: "'" + L + "' is not a vowel — move on",
+                fx: (el) => {
+                  cells(el)[i].className = "cell small done";
+                  setBar(
+                    el,
+                    (i + 1) / 26,
+                    i + 1 + " of 26 letters checked",
+                    C.o1,
+                  );
+                },
+              });
+            }
+          }
+          steps.push({
+            line: 7,
+            note: "return count = 5. Always exactly 26 iterations — O(26) simplifies to O(1), whether your program serves 1 user or 1 million.",
+          });
+          return steps;
+        },
+      });
+
+      /* O(1) — sum_first_three */
+      registerSimulation("ssum", {
+        n: 10,
+        nOptions: [10, 100, 1000, 1000000],
+        input(n) {
+          const shown = VALS.slice(0, Math.min(n, 10));
+          return `<b>input:</b> numbers = <em>[${shown.join(", ")}${n > 10 ? ", … " + (n - 10).toLocaleString() + " more values" : ""}]</em>   (n = ${n.toLocaleString()})`;
+        },
+        initViz(el, n) {
+          const shown = VALS.slice(0, Math.min(n, 10)).map(String);
+          if (n > 10) shown.push("…");
+          el.innerHTML =
+            `<div><div class="rowlab">numbers (n = ${n.toLocaleString()})</div>${cellsHTML(shown)}</div>` +
+            barHTML();
+          setBar(el, 0, "reads: 0 of 3", C.o1);
+        },
+        build(n) {
+          const steps = [
+            { line: 0, note: "Called with " + n.toLocaleString() + " values" },
+          ];
+          steps.push({
+            line: 1,
+            note: "'numbers' can hold 10 or 10 million values…",
+          });
+          steps.push({ line: 2, note: "…but we only ever read the first 3" });
+          for (let i = 0; i < 3; i++) {
+            steps.push({
+              line: 3,
+              ops: i + 1,
+              note: "read numbers[" + i + "] = " + VALS[i],
+              fx: (el) => {
+                cells(el)[i].classList.add("active");
+                setBar(el, (i + 1) / 3, "reads: " + (i + 1) + " of 3", C.o1);
+              },
+            });
+          }
+          steps.push({
+            line: 3,
+            note:
+              "return " +
+              (VALS[0] + VALS[1] + VALS[2]) +
+              ". Exactly 3 reads at n = " +
+              n.toLocaleString() +
+              " — a fixed number of touched elements is still O(1).",
+          });
+          return steps;
+        },
+      });
+
+      /* O(n) — print_all_elements */
+      registerSimulation("sn", {
+        n: 10,
+        nOptions: [5, 10, 15, 20],
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n})`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">my_list (n = ${n})</div>${cellsHTML(VALS.slice(0, n))}</div>` +
+            barHTML();
+          setBar(el, 0, "0 of " + n + " elements printed", C.on);
+        },
+        build(n) {
+          const steps = [
+            { line: 0, note: "Function called with " + n + " elements" },
+          ];
+          for (let i = 0; i < n; i++) {
+            steps.push({
+              line: 1,
+              note: "Loop picks up my_list[" + i + "] = " + VALS[i],
+              fx: (el) => {
+                cells(el).forEach((c) => c.classList.remove("active"));
+                cells(el)[i].classList.add("active");
+              },
+            });
+            steps.push({
+              line: 2,
+              ops: i + 1,
+              note:
+                "print(" +
+                VALS[i] +
+                ") → one operation per element (" +
+                (i + 1) +
+                " of " +
+                n +
+                ")",
+              fx: (el) => {
+                cells(el)[i].classList.remove("active");
+                cells(el)[i].classList.add("done");
+                setBar(
+                  el,
+                  (i + 1) / n,
+                  i + 1 + " of " + n + " elements printed",
+                  C.on,
+                );
+              },
+            });
+          }
+          steps.push({
+            line: 2,
+            note:
+              "Every element visited exactly once → " +
+              n +
+              " prints for " +
+              n +
+              " entries. Double n, double the work: O(n).",
+          });
+          return steps;
+        },
+      });
+
+      /* O(n) — first half */
+      registerSimulation("shalf", {
+        n: 10,
+        nOptions: [6, 10, 16, 20],
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n})`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">my_list (n = ${n}) — only the first half will be visited</div>${cellsHTML(VALS.slice(0, n))}</div>` +
+            barHTML();
+          setBar(
+            el,
+            0,
+            "0 of " + Math.floor(n / 2) + " elements printed",
+            C.on,
+          );
+        },
+        build(n) {
+          const half = Math.floor(n / 2);
+          const steps = [
+            { line: 0, note: "Called with " + n + " elements" },
+            { line: 1, note: "half = " + n + " // 2 = " + half },
+          ];
+          for (let i = 0; i < half; i++) {
+            steps.push({
+              line: 2,
+              note: "i = " + i,
+              fx: (el) => {
+                cells(el).forEach((c) => c.classList.remove("active"));
+                cells(el)[i].classList.add("active");
+              },
+            });
+            steps.push({
+              line: 3,
+              ops: i + 1,
+              note:
+                "print(my_list[" +
+                i +
+                "]) = " +
+                VALS[i] +
+                "  (" +
+                (i + 1) +
+                " of " +
+                half +
+                ")",
+              fx: (el) => {
+                cells(el)[i].classList.remove("active");
+                cells(el)[i].classList.add("done");
+                setBar(
+                  el,
+                  (i + 1) / half,
+                  i + 1 + " of " + half + " printed",
+                  C.on,
+                );
+              },
+            });
+          }
+          steps.push({
+            line: 3,
+            note:
+              half +
+              " operations = n/2. But n/2 still GROWS with n — try n=6 vs n=20. Big O drops the ½: still O(n).",
+          });
+          return steps;
+        },
+      });
+
+      /* O(log n) — binary search */
+      const BSVALS = [2, 5, 8, 12, 16, 23, 38, 45, 56, 61, 72, 84, 91, 99];
+      function genSorted(n) {
+        if (n === 14) return BSVALS;
+        const a = [];
+        let v = 2;
+        for (let i = 0; i < n; i++) {
+          a.push(v);
+          v += 2 + ((i * 7) % 9);
+        }
+        return a;
+      }
+      registerSimulation("slog", {
+        n: 14,
+        nOptions: [14, 40, 100, 1000],
+        target: 2,
+        input(n, sim) {
+          const vals = sim.cfg.vals;
+          const shown =
+            n <= 14
+              ? fmtList(vals)
+              : "[" +
+                vals.slice(0, 5).join(", ") +
+                ", … , " +
+                vals[n - 1] +
+                "]";
+          return `<b>input:</b> lst = <em>${shown}</em>   (n = ${n.toLocaleString()}, sorted) · x = <em>${sim.cfg.target}</em>`;
+        },
+        wire(sim) {
+          const box = document.getElementById("slog-x");
+          box.onchange = () => {
+            const v = box.valueAsNumber;
+            if (Number.isSafeInteger(v)) {
+              sim.cfg.target = v;
+              sim.reset();
+            } else {
+              box.value = sim.cfg.target;
+            }
+          };
+        },
+        initViz(el, n, sim) {
+          const vals = sim.cfg.vals;
+          if (n <= 14) {
+            el.innerHTML =
+              `<div><div class="rowlab">lst — sorted list of ${n} values</div>${cellsHTML(vals.map(String), { small: true, markers: true, nowrap: true })}</div>` +
+              barHTML();
+          } else {
+            el.innerHTML =
+              `<div><div class="rowlab">lst — sorted list of ${n.toLocaleString()} values (each slice = one element; discarded halves fade out)</div>
+        <div class="stripwrap"><span class="slab lo">lo</span><span class="slab hi">hi</span>
+        <div class="strip${n <= 60 ? " gaps" : ""}">${"<i></i>".repeat(n)}</div></div>
+        <div class="stripidx"><span>index 0</span><span>index ${(n - 1).toLocaleString()}</span></div></div>` +
+              barHTML();
+          }
+          setBar(
+            el,
+            1,
+            "search space: " +
+              n.toLocaleString() +
+              " of " +
+              n.toLocaleString() +
+              " values",
+            C.olog,
+          );
+        },
+        build(n, sim) {
+          const vals = (sim.cfg.vals = genSorted(n));
+          const x = sim.cfg.target ?? 2,
+            LAST = n - 1,
+            LOG = Math.floor(Math.log2(n)) + 1;
+          let lo = 0,
+            hi = LAST,
+            ops = 0;
+          const mark =
+            (
+              lo,
+              hi,
+              mid,
+              { found = false, showLo = true, showHi = true } = {},
+            ) =>
+            (el) => {
+              const slices =
+                n <= 14 ? cells(el) : el.querySelectorAll(".strip i");
+              slices.forEach((c, i) => {
+                c.className = n <= 14 ? "cell small" : "";
+                if (i < lo || i > hi) c.classList.add("dead");
+                if (n <= 14 && showLo && i === lo) c.classList.add("lo");
+                if (n <= 14 && showHi && i === hi) c.classList.add("hi");
+                if (i === mid) c.classList.add(found ? "found" : "mid");
+              });
+              const wrap = el.querySelector(".stripwrap");
+              if (wrap) {
+                const put = (cls, idx, show, text) => {
+                  const s = wrap.querySelector(".slab." + cls);
+                  if (!s) return;
+                  lessonElementStyle(s).display = show ? "block" : "none";
+                  lessonElementStyle(s).left =
+                    Math.min(Math.max(((idx + 0.5) / n) * 100, 2), 98) + "%";
+                  if (text) s.textContent = text;
+                };
+                const close =
+                  showLo && showHi && hi >= lo && (hi - lo) / n < 0.06;
+                if (close) {
+                  put("lo", (lo + hi) / 2, true, "lo,hi");
+                  put("hi", 0, false);
+                } else {
+                  put("lo", lo, showLo && hi >= lo, "lo");
+                  put("hi", hi, showHi && hi >= lo, "hi");
+                }
+              }
+              setBar(
+                el,
+                (hi - lo + 1) / n,
+                "search space: " +
+                  Math.max(hi - lo + 1, 0).toLocaleString() +
+                  " of " +
+                  n.toLocaleString() +
+                  " values",
+                C.olog,
+              );
+            };
+          const steps = [
+            {
+              line: 0,
+              note:
+                "Searching for x = " +
+                x +
+                " in a sorted list of " +
+                n.toLocaleString() +
+                " values — no pointers exist yet",
+              fx: mark(0, LAST, -1, { showLo: false, showHi: false }),
+            },
+          ];
+          steps.push({
+            line: 1,
+            note: "low = 0 → the lo pointer appears at index 0",
+            fx: mark(0, LAST, -1, { showHi: false }),
+          });
+          steps.push({
+            line: 2,
+            note:
+              "high = len(lst) - 1 = " +
+              LAST.toLocaleString() +
+              " → the hi pointer appears at index " +
+              LAST.toLocaleString(),
+            fx: mark(0, LAST, -1),
+          });
+          while (lo <= hi) {
+            const mid = lo + Math.floor((hi - lo) / 2);
+            steps.push({
+              line: 4,
+              note:
+                "low (" +
+                lo.toLocaleString() +
+                ") ≤ high (" +
+                hi.toLocaleString() +
+                ") — range still open (" +
+                (hi - lo + 1).toLocaleString() +
+                " candidates left)",
+              fx: mark(lo, hi, -1),
+            });
+            steps.push({
+              line: 5,
+              ops: ++ops,
+              note:
+                "mid = " + mid.toLocaleString() + " → lst[mid] = " + vals[mid],
+              fx: mark(lo, hi, mid),
+            });
+            if (vals[mid] === x) {
+              steps.push({
+                line: 6,
+                note: vals[mid] + " == " + x + " — found it!",
+                fx: mark(lo, hi, mid, { found: true }),
+              });
+              steps.push({
+                line: 7,
+                note:
+                  "Found in " +
+                  ops +
+                  " comparisons. " +
+                  n.toLocaleString() +
+                  " values need at most ⌈log₂ " +
+                  n.toLocaleString() +
+                  "⌉ = " +
+                  LOG +
+                  " halvings — that is O(log n).",
+                fx: mark(lo, hi, mid, { found: true }),
+              });
+              return steps;
+            } else if (vals[mid] < x) {
+              const nl = mid + 1;
+              steps.push({
+                line: 8,
+                note:
+                  vals[mid] +
+                  " < " +
+                  x +
+                  " → the target must be in the RIGHT half",
+                fx: mark(lo, hi, mid),
+              });
+              steps.push({
+                line: 9,
+                note:
+                  "low = mid + 1 = " +
+                  nl.toLocaleString() +
+                  " → the left half fades away: search space cut from " +
+                  (hi - lo + 1).toLocaleString() +
+                  " to " +
+                  (hi - nl + 1).toLocaleString(),
+                fx: mark(nl, hi, -1),
+              });
+              lo = nl;
+            } else {
+              const nh = mid - 1;
+              steps.push({
+                line: 10,
+                note:
+                  vals[mid] +
+                  " > " +
+                  x +
+                  " → the target must be in the LEFT half",
+                fx: mark(lo, hi, mid),
+              });
+              steps.push({
+                line: 11,
+                note:
+                  "high = mid − 1 = " +
+                  nh.toLocaleString() +
+                  " → the right half fades away: search space cut from " +
+                  (hi - lo + 1).toLocaleString() +
+                  " to " +
+                  (nh - lo + 1).toLocaleString(),
+                fx: mark(lo, nh, -1),
+              });
+              hi = nh;
+            }
+          }
+          steps.push({
+            line: 12,
+            note:
+              x +
+              " is not in the list — return -1 after only " +
+              ops +
+              " comparisons (max possible: " +
+              LOG +
+              "). Even a failed search is O(log n).",
+            fx: mark(lo, hi, -1, { showLo: false, showHi: false }),
+          });
+          return steps;
+        },
+      });
+
+      /* ---------- SVG tree helpers (circle nodes + parent→child edges) ---------- */
+      function treeSVG(nodes, W, H, opts = {}) {
+        const r = opts.r || 13,
+          cls = opts.cls || "";
+        let edges = "",
+          groups = "";
+        nodes.forEach((nd, k) => {
+          if (nd.p != null) {
+            const pa = nodes[nd.p];
+            edges += `<line class="tedge${nd.hide ? " hide" : ""}" data-c="${nd.v}" data-k="${k}" x1="${pa.x}" y1="${pa.y}" x2="${nd.x}" y2="${nd.y}"/>`;
+          }
+        });
+        nodes.forEach((nd, k) => {
+          groups += `<g class="tnode${nd.hide ? " hide" : ""}" data-v="${nd.v}" data-k="${k}"><circle cx="${nd.x}" cy="${nd.y}" r="${nd.r || r}"/><text x="${nd.x}" y="${nd.y}">${nd.v}</text></g>`;
+        });
+        return `<svg viewBox="0 0 ${W} ${H}" class="${cls}" data-lesson-generated-style="${lessonStyleKey(`width:100%;max-width:${W}px;display:block`)}">${edges}${groups}</svg>`;
+      }
+      function heapTreeNodes(vals, opts = {}) {
+        // vals[1..n] in heap order; children of k are 2k, 2k+1
+        const y0 = opts.y0 ?? 24,
+          levelH = opts.levelH ?? 52,
+          W = opts.W ?? 340;
+        const nodes = [];
+        for (let k = 1; k < vals.length; k++) {
+          const lvl = Math.floor(Math.log2(k)),
+            idx = k - (1 << lvl);
+          nodes.push({
+            v: vals[k],
+            x: ((idx + 0.5) / (1 << lvl)) * W,
+            y: y0 + lvl * levelH,
+            p: k > 1 ? (k >> 1) - 1 : null,
+          });
+        }
+        return nodes;
+      }
+      const BST_HEAP = [
+        null,
+        8,
+        4,
+        12,
+        2,
+        6,
+        10,
+        14,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+      ]; // balanced BST, values 1–15
+      const SKEW_VALS = [7, 6, 5, 4, 3, 2, 1]; // inserted in this order → all left children
+
+      /* O(log n) — searching a BST, balanced vs skewed */
+      registerSimulation("sbst", {
+        n: "balanced",
+        nOptions: ["balanced", "skewed"],
+        nLabel: "tree shape",
+        target: 7,
+        input(shape, sim) {
+          return shape === "balanced"
+            ? `<b>input:</b> a <em>balanced</em> BST of 15 nodes (values 1–15, root = 8, height = 4 ≈ log₂ 15) · x = <em>${sim.cfg.target}</em>`
+            : `<b>input:</b> a <em>skewed</em> BST built by inserting 7, 6, 5, 4, 3, 2, 1 — every node is a left child; height = 7 = n · x = <em>${sim.cfg.target}</em>`;
+        },
+        wire(sim) {
+          const box = document.getElementById("sbst-x");
+          box.onchange = () => {
+            const v = box.valueAsNumber;
+            if (Number.isSafeInteger(v)) {
+              sim.cfg.target = v;
+              sim.reset();
+            } else {
+              box.value = sim.cfg.target;
+            }
+          };
+          const sel = document.getElementById("sbst-n");
+          const orig = sel.onchange;
+          sel.onchange = () => {
+            sim.cfg.target = sel.value === "balanced" ? 7 : 1;
+            box.value = sim.cfg.target;
+            orig();
+          };
+        },
+        initViz(el, shape) {
+          if (shape === "balanced") {
+            el.innerHTML =
+              `<div><div class="rowlab">balanced BST — every left child is smaller, every right child is larger</div>
+        ${treeSVG(heapTreeNodes(BST_HEAP), 340, 196)}</div>` + barHTML();
+            setBar(el, 0, "nodes visited: 0 of height 4", C.olog);
+          } else {
+            const nodes = SKEW_VALS.map((v, i) => ({
+              v,
+              x: 292 - i * 39,
+              y: 20 + i * 31,
+              p: i ? i - 1 : null,
+            }));
+            el.innerHTML =
+              `<div><div class="rowlab">skewed BST — sorted inserts made every node a left child</div>
+        ${treeSVG(nodes, 340, 222)}</div>` + barHTML();
+            setBar(el, 0, "nodes visited: 0 of height 7 = n", C.olog);
+          }
+        },
+        build(shape, sim) {
+          const x = sim.cfg.target ?? (shape === "balanced" ? 7 : 1);
+          // tree as id → {v,l,r}
+          const T = {};
+          if (shape === "balanced") {
+            for (let k = 1; k <= 15; k++)
+              T[k] = {
+                v: BST_HEAP[k],
+                l: 2 * k <= 15 ? 2 * k : null,
+                r: 2 * k + 1 <= 15 ? 2 * k + 1 : null,
+              };
+          } else {
+            SKEW_VALS.forEach((v, i) => {
+              T[i + 1] = {
+                v,
+                l: i + 1 < SKEW_VALS.length ? i + 2 : null,
+                r: null,
+              };
+            });
+          }
+          const H = shape === "balanced" ? 4 : 7;
+          const desc = (id) => {
+            const out = [];
+            const st = [id];
+            while (st.length) {
+              const c = st.pop();
+              if (c == null) continue;
+              out.push(T[c].v);
+              st.push(T[c].l, T[c].r);
+            }
+            return out;
+          };
+          const mk = (cur, path, dead, found) => (el) => {
+            el.querySelectorAll(".tnode").forEach((g) => {
+              const v = +g.dataset.v;
+              g.classList.remove("active", "done", "found", "dead");
+              if (dead.has(v)) g.classList.add("dead");
+              else if (v === cur) g.classList.add(found ? "found" : "active");
+              else if (path.includes(v)) g.classList.add("done");
+            });
+            el.querySelectorAll(".tedge").forEach((e) =>
+              e.classList.toggle("dead", dead.has(+e.dataset.c)),
+            );
+            setBar(
+              el,
+              path.length / H + (cur != null ? 1 / H : 0),
+              "nodes visited: " +
+                (path.length + (cur != null ? 1 : 0)) +
+                " of height " +
+                H,
+              C.olog,
+            );
+          };
+          let id = 1,
+            ops = 0;
+          const path = [],
+            dead = new Set();
+          const steps = [
+            {
+              line: 0,
+              note:
+                "search called: start at the root (node = " +
+                T[1].v +
+                "), looking for x = " +
+                x,
+              fx: mk(T[1].v, [], new Set()),
+            },
+          ];
+          while (id != null) {
+            const nd = T[id],
+              v = nd.v;
+            steps.push({
+              line: 1,
+              note: "node is not None (node = " + v + ") — keep going",
+              fx: mk(v, path.slice(), new Set(dead)),
+            });
+            steps.push({
+              line: 2,
+              ops: ++ops,
+              note: "comparison " + ops + ": is " + x + " == " + v + "?",
+              fx: mk(v, path.slice(), new Set(dead)),
+            });
+            if (x === v) {
+              steps.push({
+                line: 3,
+                note: "Yes — found " + x + "!",
+                fx: mk(v, path.slice(), new Set(dead), true),
+              });
+              steps.push({
+                line: 3,
+                note:
+                  shape === "balanced"
+                    ? "Found in " +
+                      ops +
+                      " comparisons — one root-to-leaf path. Each comparison discarded a whole subtree and dropped one level, so comparisons ≤ height ≈ log₂ n. O(log n)."
+                    : "Found in " +
+                      ops +
+                      " comparisons. In this skewed tree no comparison ever discards anything (the right subtrees are all empty), so the walk touches up to ALL n nodes. O(n)!",
+                fx: mk(v, path.slice(), new Set(dead), true),
+              });
+              return steps;
+            } else if (x < v) {
+              const cut = nd.r != null ? desc(nd.r) : [];
+              cut.forEach((u) => dead.add(u));
+              steps.push({
+                line: 4,
+                note:
+                  x +
+                  " < " +
+                  v +
+                  " → x must be in the LEFT subtree. The entire RIGHT subtree of " +
+                  v +
+                  (cut.length
+                    ? " (" +
+                      cut.length +
+                      " node" +
+                      (cut.length > 1 ? "s" : "") +
+                      ") fades away — discarded in ONE comparison"
+                    : " is empty — nothing to discard!"),
+                fx: mk(v, path.slice(), new Set(dead)),
+              });
+              path.push(v);
+              steps.push({
+                line: 5,
+                note:
+                  "node = node.left" +
+                  (nd.l ? " → move down to " + T[nd.l].v : " → None"),
+                fx: mk(nd.l ? T[nd.l].v : null, path.slice(), new Set(dead)),
+              });
+              id = nd.l;
+            } else {
+              const cut = nd.l != null ? desc(nd.l) : [];
+              cut.forEach((u) => dead.add(u));
+              steps.push({
+                line: 6,
+                note:
+                  x +
+                  " > " +
+                  v +
+                  " → x must be in the RIGHT subtree. The entire LEFT subtree of " +
+                  v +
+                  (cut.length
+                    ? " (" +
+                      cut.length +
+                      " node" +
+                      (cut.length > 1 ? "s" : "") +
+                      ") fades away — discarded in ONE comparison"
+                    : " is empty — nothing to discard!"),
+                fx: mk(v, path.slice(), new Set(dead)),
+              });
+              path.push(v);
+              steps.push({
+                line: 7,
+                note:
+                  "node = node.right" +
+                  (nd.r ? " → move down to " + T[nd.r].v : " → None"),
+                fx: mk(nd.r ? T[nd.r].v : null, path.slice(), new Set(dead)),
+              });
+              id = nd.r;
+            }
+          }
+          steps.push({
+            line: 1,
+            note: "node is None — we fell off the tree",
+            fx: mk(null, path.slice(), new Set(dead)),
+          });
+          steps.push({
+            line: 8,
+            note:
+              x +
+              " is not in the tree — return None after only " +
+              ops +
+              " comparisons (never more than the height" +
+              (shape === "balanced" ? " ≈ log₂ n" : " = n in a skewed tree") +
+              ").",
+            fx: mk(null, path.slice(), new Set(dead)),
+          });
+          return steps;
+        },
+      });
+
+      /* O(n²) — all ordered pairs (canvas grid, scales to n=1000) */
+      registerSimulation("sn2", {
+        n: 6,
+        speed0: 100,
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${n <= 20 ? fmtList(VALS.slice(0, n)) : "[" + VALS.slice(0, 6).join(", ") + ", … " + (n - 6).toLocaleString() + " more values]"}</em>   (n = ${n.toLocaleString()} → n² = ${(n * n).toLocaleString()} prints)`,
+        initViz(el, n, sim) {
+          const cell = Math.min(22, 320 / n),
+            px = Math.max(1, Math.round(cell * n));
+          el.innerHTML =
+            `<div><div class="rowlab">every (first_item, second_item) pair — an n × n grid</div>
+      <canvas id="sn2-cv" width="${px * 2}" height="${px * 2}" data-lesson-generated-style="${lessonStyleKey(`width:${px}px;height:${px}px;background:#141625;border:1px solid var(--border);border-radius:6px`)}"></canvas></div>` +
+            barHTML();
+          const cv = el.querySelector("#sn2-cv"),
+            ctx = cv.getContext && cv.getContext("2d");
+          if (ctx) ctx.scale(2, 2);
+          sim.g = { ctx, cell, n, prev: null };
+          setBar(
+            el,
+            0,
+            "0 of " + (n * n).toLocaleString() + " pairs printed",
+            C.on2,
+          );
+        },
+        build: function* (n, sim) {
+          const paint = (i, j, color) => {
+            const g = sim.g,
+              inset = g.cell > 6 ? 1 : 0;
+            if (!g.ctx) return;
+            g.ctx.fillStyle = color;
+            g.ctx.fillRect(
+              j * g.cell + inset,
+              i * g.cell + inset,
+              g.cell - 2 * inset,
+              g.cell - 2 * inset,
+            );
+          };
+          const name = (i) => (i < 20 ? VALS[i] : "item " + i);
+          yield {
+            line: 0,
+            note: "Each row of the grid = one full pass of the inner loop",
+          };
+          let ops = 0;
+          for (let i = 0; i < n; i++) {
+            yield {
+              line: 1,
+              note:
+                "Outer loop: first_item = " +
+                name(i) +
+                " (row " +
+                (i + 1) +
+                " of " +
+                n.toLocaleString() +
+                ")",
+            };
+            for (let j = 0; j < n; j++) {
+              const o = ++ops,
+                I = i,
+                J = j;
+              if (n <= 10)
+                yield {
+                  line: 2,
+                  note: "  inner loop: second_item = " + name(j),
+                };
+              yield {
+                line: n <= 10 ? 3 : o % 2 ? 3 : 2,
+                ops: o,
+                note: "print(" + name(i) + ", " + name(j) + ")",
+                fx: (el) => {
+                  const g = sim.g;
+                  if (g.prev) paint(g.prev[0], g.prev[1], "#3d4478");
+                  paint(I, J, C.on2);
+                  g.prev = [I, J];
+                  setBar(
+                    el,
+                    o / (n * n),
+                    o.toLocaleString() +
+                      " of " +
+                      (n * n).toLocaleString() +
+                      " pairs printed",
+                    C.on2,
+                  );
+                },
+              };
+            }
+          }
+          yield {
+            line: 3,
+            note:
+              n.toLocaleString() +
+              " × " +
+              n.toLocaleString() +
+              " = " +
+              (n * n).toLocaleString() +
+              " prints. If n = 10 the loop runs 10×10 = 100 times. Double n → quadruple the work: O(n²).",
+            fx: () => {
+              const g = sim.g;
+              if (g.prev) paint(g.prev[0], g.prev[1], "#3d4478");
+            },
+          };
+        },
+      });
+
+      /* Nested exception 1 — constant inner loop (canvas, scales to n=1000) */
+      registerSimulation("sconst", {
+        n: 6,
+        speed0: 100,
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${n <= 20 ? fmtList(VALS.slice(0, n)) : "[" + VALS.slice(0, 6).join(", ") + ", … " + (n - 6).toLocaleString() + " more values]"}</em>   (n = ${n.toLocaleString()}) — the inner loop is fixed at 5 no matter what → 5n = ${(5 * n).toLocaleString()} prints`,
+        initViz(el, n, sim) {
+          const colW = Math.min(22, 320 / n),
+            rowH = colW >= 10 ? 22 : 14,
+            W = Math.max(1, Math.round(colW * n)),
+            H = rowH * 5;
+          el.innerHTML =
+            `<div><div class="rowlab">n columns (one per element) × 5 rows (inner loop is ALWAYS 5)</div>
+      <canvas id="sconst-cv" width="${W * 2}" height="${H * 2}" data-lesson-generated-style="${lessonStyleKey(`width:${W}px;height:${H}px;background:#141625;border:1px solid var(--border);border-radius:6px`)}"></canvas></div>` +
+            barHTML();
+          const cv = el.querySelector("#sconst-cv"),
+            ctx = cv.getContext && cv.getContext("2d");
+          if (ctx) ctx.scale(2, 2);
+          sim.g = { ctx, colW, rowH, n, prev: null };
+          setBar(
+            el,
+            0,
+            "0 of " + (5 * n).toLocaleString() + " prints (5n)",
+            C.on,
+          );
+        },
+        build: function* (n, sim) {
+          const paint = (i, j, color) => {
+            const g = sim.g,
+              inset = g.colW > 6 ? 1 : 0;
+            if (!g.ctx) return;
+            g.ctx.fillStyle = color;
+            g.ctx.fillRect(
+              i * g.colW + inset,
+              j * g.rowH + 1,
+              g.colW - 2 * inset,
+              g.rowH - 2,
+            );
+          };
+          const name = (i) => (i < 20 ? VALS[i] : "item " + i);
+          let ops = 0;
+          for (let i = 0; i < n; i++) {
+            yield {
+              line: 0,
+              note:
+                "Outer loop: item = " +
+                name(i) +
+                " (" +
+                (i + 1) +
+                " of n = " +
+                n.toLocaleString() +
+                ")",
+            };
+            for (let j = 0; j < 5; j++) {
+              const o = ++ops,
+                I = i,
+                J = j;
+              yield {
+                line: n <= 10 ? 2 : o % 2 ? 2 : 1,
+                ops: o,
+                note:
+                  "print(" +
+                  name(i) +
+                  ", " +
+                  j +
+                  ")  — inner loop always runs exactly 5 times",
+                fx: (el) => {
+                  const g = sim.g;
+                  if (g.prev) paint(g.prev[0], g.prev[1], "#39406e");
+                  paint(I, J, C.on);
+                  g.prev = [I, J];
+                  setBar(
+                    el,
+                    o / (5 * n),
+                    o.toLocaleString() +
+                      " of " +
+                      (5 * n).toLocaleString() +
+                      " prints (5n)",
+                    C.on,
+                  );
+                },
+              };
+            }
+          }
+          yield {
+            line: 2,
+            note:
+              "Total = 5 × " +
+              n.toLocaleString() +
+              " = " +
+              (5 * n).toLocaleString() +
+              ". The 5 never changes with input, so drop the constant: O(5n) → O(n), NOT O(n²).",
+            fx: () => {
+              const g = sim.g;
+              if (g.prev) paint(g.prev[0], g.prev[1], "#39406e");
+            },
+          };
+        },
+      });
+
+      /* Nested exception 2 — two different inputs O(n×m) */
+      const LA = ["a1", "a2", "a3", "a4", "a5", "a6"],
+        LB = Array.from({ length: 20 }, (_, i) => "b" + (i + 1));
+      registerSimulation("snm", {
+        n: "4 × 3",
+        nOptions: ["3 × 5", "4 × 3", "5 × 4", "6 × 3", "6 × 20"],
+        nLabel: "n × m",
+        speed0: 100,
+        input(dim) {
+          const [n, m] = dim.split("×").map((s) => +s.trim());
+          return `<b>input:</b> list_a = <em>${fmtList(LA.slice(0, n))}</em> (n = ${n}) · list_b = <em>${fmtList(LB.slice(0, m))}</em> (m = ${m})`;
+        },
+        initViz(el, dim) {
+          const [n, m] = dim.split("×").map((s) => +s.trim());
+          const tight = m > 10,
+            sz = tight ? 14 : 22;
+          el.innerHTML =
+            `<div><div class="rowlab">n rows (list_a) × m columns (list_b)</div>
+      <div class="pairgrid${tight ? " tight" : ""}" data-lesson-generated-style="${lessonStyleKey(`grid-template-columns:repeat(${m},${sz}px)`)}">` +
+            Array.from(
+              { length: n * m },
+              (_, k) => `<div class="pcell" data-k="${k}"></div>`,
+            ).join("") +
+            `</div></div>` +
+            barHTML();
+          setBar(el, 0, "0 of " + n * m + " pairs (n × m)", C.on2);
+        },
+        build(dim) {
+          const [n, m] = dim.split("×").map((s) => +s.trim());
+          const steps = [];
+          let ops = 0;
+          for (let i = 0; i < n; i++) {
+            steps.push({
+              line: 0,
+              note:
+                "Outer loop: a = " +
+                LA[i] +
+                " (" +
+                (i + 1) +
+                " of n = " +
+                n +
+                ")",
+            });
+            for (let j = 0; j < m; j++) {
+              const k = i * m + j,
+                o = ++ops;
+              steps.push({
+                line: 2,
+                ops: o,
+                note: "print(" + LA[i] + ", " + LB[j] + ")",
+                fx: (el) => {
+                  el.querySelectorAll(".pcell").forEach((c) =>
+                    c.classList.remove("active"),
+                  );
+                  const c = el.querySelector(`[data-k="${k}"]`);
+                  c.classList.add("active");
+                  setTimeout(() => {
+                    c.classList.remove("active");
+                    c.classList.add("done");
+                  }, 250);
+                  setBar(
+                    el,
+                    o / (n * m),
+                    o + " of " + n * m + " pairs (n × m)",
+                    C.on2,
+                  );
+                },
+              });
+            }
+          }
+          steps.push({
+            line: 2,
+            note:
+              n +
+              " × " +
+              m +
+              " = " +
+              n * m +
+              " operations → O(n × m). It only becomes O(n²) in the special case where m equals n.",
+          });
+          return steps;
+        },
+      });
+
+      /* Nested exception 3 — two pointers O(n) */
+      registerSimulation("stp", {
+        n: 10,
+        nOptions: [8, 10, 14],
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n}) — condition: keep the window at most 3 wide`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">my_list — watch the two pointers: left never resets, it only moves forward</div>${cellsHTML(VALS.slice(0, n), { markers: true })}</div>` +
+            barHTML();
+          setBar(el, 0, "left has moved 0 times total", C.on);
+        },
+        build(n) {
+          let left = 0,
+            ops = 0,
+            leftMoves = 0;
+          const mark = (l, r) => (el) => {
+            cells(el).forEach((c, i) => {
+              c.className = "cell";
+              if (i >= l && i <= r) c.classList.add("win");
+              if (i === l) c.classList.add("lp");
+              if (i === r) c.classList.add("rp");
+            });
+          };
+          const steps = [{ line: 0, note: "left = 0", fx: mark(0, 0) }];
+          for (let right = 0; right < n; right++) {
+            steps.push({
+              line: 1,
+              ops: ++ops,
+              note:
+                "for: right = " +
+                right +
+                " (window = elements " +
+                left +
+                "…" +
+                right +
+                ")",
+              fx: mark(left, right),
+            });
+            while (left < right - 2) {
+              left++;
+              leftMoves++;
+              const l = left,
+                moves = leftMoves;
+              steps.push({
+                line: 3,
+                ops: ++ops,
+                note:
+                  "while: window too wide → left += 1 (left has now moved " +
+                  leftMoves +
+                  " times TOTAL across the whole run)",
+                fx: (el) => {
+                  mark(l, right)(el);
+                  setBar(
+                    el,
+                    moves / n,
+                    "left has moved " +
+                      moves +
+                      " times total (max n = " +
+                      n +
+                      ")",
+                    C.on,
+                  );
+                },
+              });
+            }
+            steps.push({
+              line: 4,
+              note:
+                "window = my_list[" +
+                left +
+                ":" +
+                (right + 1) +
+                "] = " +
+                fmtList(VALS.slice(left, right + 1)),
+              fx: mark(left, right),
+            });
+          }
+          steps.push({
+            line: 4,
+            note:
+              "Looks nested, but: right moved " +
+              n +
+              " times, left moved " +
+              leftMoves +
+              " times TOTAL → " +
+              ops +
+              " ≈ 2n operations, not n² = " +
+              n * n +
+              ". O(n)!",
+          });
+          return steps;
+        },
+      });
+
+      /* O(2^n) — all subsets */
+      registerSimulation("sexp", {
+        n: 4,
+        nOptions: [3, 4, 5],
+        input: (n) =>
+          `<b>input:</b> my_set = <em>${fmtList(
+            "abcde"
+              .slice(0, n)
+              .split("")
+              .map((c) => "'" + c + "'"),
+          )}</em>   (n = ${n} → 2^${n} = ${Math.pow(2, n)} subsets)`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">all_subsets (each new element clones every existing subset)</div><div class="chips"><span class="chip">[ ]</span></div></div>` +
+            barHTML();
+          setBar(
+            el,
+            1 / Math.pow(2, n),
+            "1 of " + Math.pow(2, n) + " subsets",
+            C.oexp,
+          );
+        },
+        build(n) {
+          const letters = "abcde".slice(0, n).split("");
+          const total = Math.pow(2, n);
+          let all = [[]];
+          const steps = [
+            {
+              line: 1,
+              ops: 1,
+              note: "all_subsets = [[]] — start with one subset: the empty set",
+            },
+          ];
+          letters.forEach((L) => {
+            steps.push({
+              line: 2,
+              note:
+                "for element in my_set → element = '" +
+                L +
+                "'. We will clone every existing subset and add '" +
+                L +
+                "' to each clone",
+            });
+            const snapshot = all.slice();
+            snapshot.forEach((sub) => {
+              const nu = sub.concat([L]);
+              all.push(nu);
+              const count = all.length;
+              steps.push({
+                line: 3,
+                note:
+                  "  for subset in all_subsets → subset = [" +
+                  sub.join(",") +
+                  "]",
+              });
+              steps.push({
+                line: 4,
+                ops: count,
+                note:
+                  "[" +
+                  sub.join(",") +
+                  "] + " +
+                  L +
+                  " → [" +
+                  nu.join(",") +
+                  "]   (subsets: " +
+                  count +
+                  ")",
+                fx: (el) => {
+                  el.querySelectorAll(".chip").forEach((c) =>
+                    c.classList.remove("new"),
+                  );
+                  const chip = document.createElement("span");
+                  chip.className = "chip new";
+                  chip.textContent = "[" + nu.join(",") + "]";
+                  el.querySelector(".chips").appendChild(chip);
+                  setBar(
+                    el,
+                    count / total,
+                    count + " of " + total + " subsets",
+                    C.oexp,
+                  );
+                },
+              });
+            });
+            steps.push({
+              line: 2,
+              note:
+                "after '" +
+                L +
+                "': " +
+                all.length +
+                " subsets — the count just DOUBLED (" +
+                all.length / 2 +
+                " → " +
+                all.length +
+                ")",
+            });
+          });
+          steps.push({
+            line: 5,
+            note:
+              "n = " +
+              n +
+              " elements → 2^" +
+              n +
+              " = " +
+              total +
+              " subsets. Add one input element and the subset count doubles. Copying all subset elements costs Θ(n·2ⁿ) time.",
+          });
+          return steps;
+        },
+      });
+
+      /* O(n!) — all permutations */
+      function perms(a) {
+        if (a.length <= 1) return [a.slice()];
+        let out = [];
+        a.forEach((x, i) =>
+          perms(a.slice(0, i).concat(a.slice(i + 1))).forEach((p) =>
+            out.push([x].concat(p)),
+          ),
+        );
+        return out;
+      }
+      registerSimulation("sfac", {
+        n: 3,
+        nOptions: [3, 4],
+        input: (n) =>
+          `<b>input:</b> arr = <em>${fmtList(
+            "abcd"
+              .slice(0, n)
+              .split("")
+              .map((c) => "'" + c + "'"),
+          )}</em>   (n = ${n} → ${n}! = ${perms("abcd".slice(0, n).split("")).length} orderings)`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">every possible ordering of the input</div><div class="chips"></div></div>` +
+            barHTML();
+          const t = perms("abcd".slice(0, n).split("")).length;
+          setBar(
+            el,
+            0,
+            "0 of " + t + " orderings (" + n + "! = " + t + ")",
+            C.ofac,
+          );
+        },
+        build(n) {
+          const P = perms("abcd".slice(0, n).split(""));
+          const total = P.length;
+          const steps = [
+            {
+              line: 0,
+              note:
+                "Try every possible ordering of " +
+                n +
+                " items via recursive swaps",
+            },
+          ];
+          P.forEach((p, i) => {
+            steps.push({ line: 3, note: "swap elements into position, then…" });
+            steps.push({
+              line: 5,
+              note: "…recurse deeper (generate_permutations(arr, start + 1))",
+            });
+            steps.push({
+              line: 2,
+              ops: i + 1,
+              note:
+                "base case reached → print " +
+                fmtList(p.map((c) => "'" + c + "'")),
+              fx: (el) => {
+                el.querySelectorAll(".chip").forEach((c) =>
+                  c.classList.remove("new"),
+                );
+                const chip = document.createElement("span");
+                chip.className = "chip new";
+                chip.textContent = p.join("");
+                el.querySelector(".chips").appendChild(chip);
+                setBar(
+                  el,
+                  (i + 1) / total,
+                  i + 1 + " of " + total + " orderings",
+                  C.ofac,
+                );
+              },
+            });
+            steps.push({
+              line: 6,
+              note: "swap back (undo) and try the next branch",
+            });
+          });
+          steps.push({
+            line: 2,
+            note:
+              n +
+              "! = " +
+              total +
+              " orderings. n=3 → 6, n=4 → 24, n=10 → 3,628,800. Factorial growth is the steepest curve in this lesson.",
+          });
+          return steps;
+        },
+      });
+
+      /* =========================================================
+   SPACE COMPLEXITY SIMULATORS
+========================================================= */
+
+      /* O(1) space — print_all_elements */
+      registerSimulation("sps1", {
+        n: 8,
+        nOptions: [5, 8, 12, 16],
+        stat: "extra memory",
+        input: (n) =>
+          `<b>input:</b> my_list = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n})`,
+        initViz(el, n) {
+          el.innerHTML = `<div><div class="rowlab">my_list (input — doesn't count as extra space)</div>${cellsHTML(VALS.slice(0, n))}</div>
+    <div><div class="rowlab">extra (auxiliary) memory — ONE reused variable</div>
+    <div class="membox"><div class="memcell" id="sps1-var"><span class="v">–</span><span class="l">element</span></div></div></div>`;
+        },
+        build(n) {
+          const steps = [
+            {
+              line: 0,
+              note:
+                "Called with " +
+                n +
+                " elements — watch the extra-memory panel, not the input",
+            },
+          ];
+          for (let i = 0; i < n; i++) {
+            steps.push({
+              line: 1,
+              ops: 1,
+              note:
+                "element = " +
+                VALS[i] +
+                " — the SAME single variable is overwritten, no new memory allocated",
+              fx: (el) => {
+                cells(el).forEach((c) => c.classList.remove("active"));
+                cells(el)[i].classList.add("active");
+                const m = el.querySelector("#sps1-var");
+                m.classList.add("hot");
+                m.querySelector(".v").textContent = VALS[i];
+              },
+            });
+            steps.push({
+              line: 2,
+              ops: 1,
+              note: "print(" + VALS[i] + ")",
+              fx: (el) => {
+                cells(el)[i].classList.remove("active");
+                cells(el)[i].classList.add("done");
+              },
+            });
+          }
+          steps.push({
+            line: 2,
+            note:
+              "The loop visited all " +
+              n +
+              " elements (O(n) TIME) but extra memory stayed at 1 variable throughout: O(1) SPACE.",
+          });
+          return steps;
+        },
+      });
+
+      /* O(n) space — reverse_list, with real array allocation (capacity + doubling) */
+      registerSimulation("spsn", {
+        n: 8,
+        nOptions: [5, 8, 12, 16],
+        stat: "allocated cells",
+        input: (n) =>
+          `<b>input:</b> arr = <em>${fmtList(VALS.slice(0, n))}</em>   (n = ${n})`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">arr (input)</div>${cellsHTML(VALS.slice(0, n))}</div>
+    <div id="spsn-out"><div class="rowlab">reversed_arr — not created yet</div></div>` +
+            barHTML();
+          setBar(el, 0, "0 cells allocated", C.on);
+        },
+        build(n) {
+          const renderOut = (vals, cap) => (el) => {
+            const slots = vals
+              .map(String)
+              .concat(Array(cap - vals.length).fill(""));
+            el.querySelector("#spsn-out").innerHTML =
+              `<div class="rowlab">reversed_arr — capacity ${cap} (dashed = allocated but empty)</div>` +
+              `<div class="cells">` +
+              slots
+                .map(
+                  (v, i) =>
+                    `<div class="cell ${i < vals.length ? "done" : "slot"}">${v}</div>`,
+                )
+                .join("") +
+              `</div>`;
+            setBar(
+              el,
+              vals.length / cap,
+              vals.length + " of capacity " + cap + " filled",
+              C.on,
+            );
+          };
+          const steps = [{ line: 0, note: "Called with " + n + " elements" }];
+          let cap = 4;
+          const filled = [];
+          steps.push({
+            line: 1,
+            ops: 4,
+            note: 'reversed_arr = [] — but "empty" is NOT free! The array is allocated as a FIXED block up front: capacity 4. Those 4 cells are claimed from memory NOW, before a single element is stored.',
+            fx: renderOut([], 4),
+          });
+          for (let i = n - 1; i >= 0; i--) {
+            steps.push({
+              line: 2,
+              note: "i = " + i,
+              fx: (el) => {
+                cells(el.querySelector("div")).forEach((c) =>
+                  c.classList.remove("active"),
+                );
+                cells(el)[i].classList.add("active");
+              },
+            });
+            if (filled.length === cap) {
+              const newCap = cap * 2,
+                count = filled.length;
+              cap = newCap;
+              const snapshot = filled.slice();
+              steps.push({
+                line: 3,
+                ops: newCap,
+                note:
+                  "reversed_arr is FULL (" +
+                  count +
+                  " of " +
+                  count +
+                  "). A NEW array of DOUBLE the capacity (" +
+                  newCap +
+                  ") is allocated, all " +
+                  count +
+                  " elements are copied over, and the old block is freed. Notice the memory counter jumps at ALLOCATION — before any new element arrives.",
+                fx: renderOut(snapshot, newCap),
+              });
+            }
+            filled.push(VALS[i]);
+            const snap = filled.slice(),
+              capNow = cap,
+              idx = i;
+            steps.push({
+              line: 3,
+              ops: capNow,
+              note:
+                "append(arr[" +
+                idx +
+                "] = " +
+                VALS[idx] +
+                ") → drops into an ALREADY-allocated slot (" +
+                snap.length +
+                " of " +
+                capNow +
+                " filled). Filling takes no new memory.",
+              fx: (el) => {
+                cells(el)[idx].classList.remove("active");
+                cells(el)[idx].classList.add("done");
+                renderOut(snap, capNow)(el);
+              },
+            });
+          }
+          steps.push({
+            line: 4,
+            note:
+              "return reversed_arr — final capacity " +
+              cap +
+              " ≥ n = " +
+              n +
+              " (never more than 2n). O(2n) simplifies to O(n) space — and every one of those cells was claimed at initialization or resize, not when elements arrived.",
+          });
+          return steps;
+        },
+      });
+
+      /* O(n²) space — identity matrix */
+      registerSimulation("spsn2", {
+        n: 5,
+        nOptions: [4, 5, 6, 8],
+        stat: "memory cells",
+        input: (n) =>
+          `<b>input:</b> n = <em>${n}</em> — the function will allocate an n × n matrix (${n * n} cells)`,
+        initViz(el, n) {
+          el.innerHTML =
+            `<div><div class="rowlab">identity — an n × n matrix in memory</div>
+      <div class="pairgrid" data-lesson-generated-style="${lessonStyleKey(`grid-template-columns:repeat(${n},22px)`)}">` +
+            Array.from(
+              { length: n * n },
+              (_, k) => `<div class="pcell" data-k="${k}"></div>`,
+            ).join("") +
+            `</div></div>` +
+            barHTML();
+          setBar(el, 0, "0 of " + n * n + " cells allocated", C.on2);
+        },
+        build(n) {
+          const steps = [
+            { line: 0, note: "create_identity_matrix(" + n + ")" },
+          ];
+          let mem = 0;
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              const k = i * n + j,
+                m = ++mem;
+              steps.push({
+                line: j === 0 ? 2 : 1,
+                ops: m,
+                note:
+                  "allocate identity[" +
+                  i +
+                  "][" +
+                  j +
+                  "] = 0   (" +
+                  m +
+                  " of " +
+                  n * n +
+                  " cells)",
+                fx: (el) => {
+                  const c = el.querySelector(`[data-k="${k}"]`);
+                  c.classList.add("done");
+                  c.textContent = "0";
+                  setBar(
+                    el,
+                    m / (n * n),
+                    m + " of " + n * n + " cells allocated",
+                    C.on2,
+                  );
+                },
+              });
+            }
+          }
+          for (let i = 0; i < n; i++) {
+            const k = i * n + i;
+            steps.push({ line: 3, note: "i = " + i });
+            steps.push({
+              line: 4,
+              ops: n * n,
+              note:
+                "identity[" +
+                i +
+                "][" +
+                i +
+                "] = 1 (no new memory — just writing into existing cells)",
+              fx: (el) => {
+                const c = el.querySelector(`[data-k="${k}"]`);
+                c.classList.add("diag");
+                c.textContent = "1";
+              },
+            });
+          }
+          steps.push({
+            line: 5,
+            note:
+              "Total stored: " +
+              n +
+              " × " +
+              n +
+              " = " +
+              n * n +
+              " cells. Double n → quadruple the memory: O(n²) space.",
+          });
+          return steps;
+        },
+      });
+
+      /* O(2^n) space — power set as a binary branching tree */
+      registerSimulation("spexp", {
+        n: 4,
+        nOptions: [3, 4, 5],
+        stat: "subsets stored",
+        input: (n) =>
+          `<b>input:</b> arr = <em>${fmtList(
+            "abcde"
+              .slice(0, n)
+              .split("")
+              .map((c) => "'" + c + "'"),
+          )}</em>   (n = ${n} → a tree of depth ${n} with 2^${n} = ${Math.pow(2, n)} leaves)`,
+        initViz(el, n, sim) {
+          const total = 1 << (n + 1); // heap positions 1..2^(n+1)-1
+          const letters = "abcde".slice(0, n).split("");
+          const vals = [null];
+          for (let k = 1; k < total; k++) {
+            const lvl = Math.floor(Math.log2(k));
+            vals.push(k === 1 ? "∅" : k % 2 ? letters[lvl - 1] : "·");
+          }
+          const r = n === 3 ? 12 : 8,
+            levelH = n === 3 ? 48 : 42;
+          const nodes = heapTreeNodes(vals, { y0: 20, levelH });
+          nodes.forEach((nd, i) => {
+            nd.r = r;
+            nd.hide = i > 0;
+          }); // only the root visible at start
+          const H = 20 + n * levelH + r + 6;
+          el.innerHTML =
+            `<div><div class="rowlab">every element doubles the branches: left = WITHOUT it (·), right = WITH it. Read a root-to-leaf path to spell out one subset.</div>
+      ${treeSVG(nodes, 340, H, { r, cls: n === 3 ? "" : "tsm" })}</div>` +
+            barHTML();
+          setBar(
+            el,
+            1 / Math.pow(2, n),
+            "level 0: 1 subset (the empty set)",
+            C.oexp,
+          );
+        },
+        build(n) {
+          const letters = "abcde".slice(0, n).split("");
+          const total = Math.pow(2, n);
+          const subsetOf = (k) => {
+            // decode heap position into its subset via branch bits
+            const lvl = Math.floor(Math.log2(k));
+            const out = [];
+            for (let b = lvl - 1; b >= 0; b--)
+              if ((k >> b) & 1) out.push(letters[lvl - 1 - b]);
+            return out;
+          };
+          const reveal = (k, cls) => (el) => {
+            const g = el.querySelector(`.tnode[data-k="${k - 1}"]`),
+              e = el.querySelector(`.tedge[data-k="${k - 1}"]`);
+            if (g) {
+              g.classList.remove("hide");
+              if (cls) g.classList.add(cls);
+            }
+            if (e) e.classList.remove("hide");
+          };
+          const steps = [
+            {
+              line: 1,
+              ops: 1,
+              note: "result = [[]] — one subset in memory: the empty set ∅ (the root of the tree)",
+              fx: (el) => {
+                const g = el.querySelector('.tnode[data-k="0"]');
+                if (g) g.classList.add("keep");
+              },
+            },
+          ];
+          for (let lvl = 1; lvl <= n; lvl++) {
+            const L = letters[lvl - 1];
+            steps.push({
+              line: 2,
+              note:
+                "item = '" +
+                L +
+                "' — every one of the " +
+                (1 << (lvl - 1)) +
+                " existing subsets now branches in TWO: without '" +
+                L +
+                "' (left, ·) and with '" +
+                L +
+                "' (right)",
+            });
+            let stored = 1 << (lvl - 1);
+            for (let p = 1 << (lvl - 1); p < 1 << lvl; p++) {
+              const lk = 2 * p,
+                rk = 2 * p + 1;
+              const leftSet = subsetOf(lk),
+                rightSet = subsetOf(rk);
+              steps.push({
+                line: 3,
+                note:
+                  "left branch: [" +
+                  leftSet.join(",") +
+                  "] — the subset WITHOUT '" +
+                  L +
+                  "' (already stored, just carried down)",
+                fx: reveal(lk, "keep"),
+              });
+              stored++;
+              const s = stored;
+              steps.push({
+                line: 3,
+                ops: s,
+                note:
+                  "right branch: NEW subset [" +
+                  rightSet.join(",") +
+                  "] stored → memory now holds " +
+                  s +
+                  " subsets",
+                fx: (el) => {
+                  reveal(rk, "newsub")(el);
+                  setBar(
+                    el,
+                    s / total,
+                    "level " +
+                      lvl +
+                      ": storing… " +
+                      s +
+                      " of " +
+                      total +
+                      " subsets",
+                    C.oexp,
+                  );
+                },
+              });
+            }
+            steps.push({
+              line: 2,
+              note:
+                "after '" +
+                L +
+                "': level " +
+                lvl +
+                " has " +
+                (1 << lvl) +
+                " nodes — the leaf count just DOUBLED (" +
+                (1 << (lvl - 1)) +
+                " → " +
+                (1 << lvl) +
+                "). One more element = one more level = ×2.",
+              fx: (el) =>
+                setBar(
+                  el,
+                  (1 << lvl) / total,
+                  "level " +
+                    lvl +
+                    ": " +
+                    (1 << lvl) +
+                    " of " +
+                    total +
+                    " subsets",
+                  C.oexp,
+                ),
+            });
+          }
+          steps.push({
+            line: 4,
+            note:
+              "return result — a binary tree of depth n = " +
+              n +
+              " has 2^" +
+              n +
+              " = " +
+              total +
+              " leaves, and ALL of them live in memory at once. Branching by 2 at every level is exactly why trees are the natural picture of O(2ⁿ).",
+          });
+          return steps;
+        },
+      });
+
+      /* BFS queue space */
+      registerSimulation("sbfs", {
+        n: 15,
+        stat: "max queue size",
+        input: () =>
+          `<b>input:</b> a balanced binary tree of n = <em>15</em> nodes (4 levels; bottom level has 8 nodes ≈ n/2)`,
+        initViz(el) {
+          el.innerHTML =
+            `<div><div class="rowlab">balanced binary tree — 15 nodes, 4 levels</div>
+    ${treeSVG(heapTreeNodes([null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]), 340, 196)}</div>
+    <div><div class="rowlab">queue (front → back)</div><div class="chips" id="sbfs-q"></div></div>` +
+            barHTML();
+          setBar(el, 0, "queue size: 0 (peak 0)", C.on);
+        },
+        build() {
+          const n = 15;
+          let queue = [1],
+            maxQ = 1;
+          const drawQ =
+            (q, cur, peak = maxQ) =>
+            (el) => {
+              const box = el.querySelector("#sbfs-q");
+              box.innerHTML =
+                q.map((v) => `<span class="chip q">${v}</span>`).join("") ||
+                '<span class="chip" data-lesson-style="s1">empty</span>';
+              el.querySelectorAll(".tnode").forEach((c) => {
+                if (+c.dataset.v === cur) {
+                  c.classList.remove("done");
+                  c.classList.add("active");
+                }
+              });
+              setBar(
+                el,
+                q.length / 8,
+                "queue size: " + q.length + " (peak " + peak + ")",
+                C.on,
+              );
+            };
+          const steps = [
+            {
+              line: 1,
+              ops: 1,
+              note: "queue = [root] — one node waiting",
+              fx: drawQ([1], null),
+            },
+          ];
+          while (queue.length) {
+            const node = queue.shift();
+            const snapPop = queue.slice();
+            steps.push({
+              line: 2,
+              note:
+                "queue is not empty (" +
+                (snapPop.length + 1) +
+                " waiting) — keep going",
+            });
+            steps.push({
+              line: 3,
+              note: "pop node " + node + " from the front",
+              fx: drawQ(snapPop, node),
+            });
+            steps.push({
+              line: 4,
+              note: "visit(node " + node + ")",
+              fx: (el) => {
+                el.querySelectorAll(".tnode").forEach((c) => {
+                  if (+c.dataset.v === node) {
+                    c.classList.remove("active");
+                    c.classList.add("done");
+                  }
+                });
+              },
+            });
+            const l = 2 * node,
+              r = 2 * node + 1;
+            if (l <= n) {
+              queue.push(l);
+              maxQ = Math.max(maxQ, queue.length);
+              const s = queue.slice(),
+                mq = maxQ;
+              steps.push({
+                line: 5,
+                ops: mq,
+                note: "append left child " + l + " → queue size " + s.length,
+                fx: drawQ(s, null),
+              });
+            }
+            if (r <= n) {
+              queue.push(r);
+              maxQ = Math.max(maxQ, queue.length);
+              const s = queue.slice(),
+                mq = maxQ;
+              steps.push({
+                line: 6,
+                ops: mq,
+                note: "append right child " + r + " → queue size " + s.length,
+                fx: drawQ(s, null),
+              });
+            }
+          }
+          steps.push({
+            line: 2,
+            note:
+              "queue empty — done. Peak queue size was " +
+              maxQ +
+              " ≈ n/2 (the bottom level of " +
+              n +
+              " nodes). n/2 simplifies to O(n) space.",
+            fx: drawQ([], null),
+          });
+          return steps;
+        },
+      });
+
+      /* =========================================================
+   SLIDES
+========================================================= */
+      const CURVES = ["O(1)", "O(log n)", "O(n)", "O(n²)", "O(2ⁿ)", "O(n!)"];
+      const badge = (t, c) =>
+        `<span class="badge" data-lesson-generated-style="${lessonStyleKey(`background:${c}22;color:${c};border:1px solid ${c}55`)}" data-lesson-ink>${t}</span>`;
+
+      const slides = [
+        /* 0 — intro */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-1"),
+        },
+
+        /* 1 — why it matters + rules */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-2"),
+        },
+
+        /* 2 — time vs space definitions */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-3", [lessonStyleKey(`color:${C.on}`), lessonStyleKey(`color:${C.olog}`)]),
+        },
+
+        /* 3 — O(1) get_first */
+        {
+          curve: 0,
+          html: LessonSlide.content("lesson-content-4", [badge("O(1) — constant time", C.o1), simHTML("s1", ["def get_first(my_list):", "    return my_list[0]"], { n: 8, nOptions: [1, 8, 20], color: C.o1 })]),
+        },
+
+        /* 4 — O(1) alphabet */
+        {
+          curve: 0,
+          html: LessonSlide.content("lesson-content-5", [badge("O(1) — key insight", C.o1), simHTML("salpha", ["def count_vowels_in_alphabet():", '    alphabet = "abcdefghijklmnopqrstuvwxyz"', '    vowels = "aeiou"', "    count = 0", "    for letter in alphabet:  # always exactly 26 iterations", "        if letter in vowels:", "            count += 1", "    return count"], { color: C.o1 })]),
+        },
+
+        /* 5 — O(1) sum_first_three */
+        {
+          curve: 0,
+          html: LessonSlide.content("lesson-content-6", [badge("O(1) — even with input", C.o1), simHTML("ssum", ["def sum_first_three(numbers):", "    # 'numbers' can hold 10 or 10 million values,", "    # but we only ever read the first 3", "    return numbers[0] + numbers[1] + numbers[2]"], { n: 10, nOptions: [10, 100, 1000, 1000000], color: C.o1 })]),
+        },
+
+        /* 6 — O(n) */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-7", [badge("O(n) — linear time", C.on), simHTML("sn", ["def print_all_elements(my_list):", "    for element in my_list:", "        print(element)"], { n: 10, nOptions: [5, 10, 15, 20], color: C.on })]),
+        },
+
+        /* 7 — O(n) half */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-8", [badge("O(n) — common question", C.on), simHTML("shalf", ["def print_first_half(my_list):", "    half = len(my_list) // 2", "    for i in range(half):", "        print(my_list[i])"], { n: 10, nOptions: [6, 10, 16, 20], color: C.on })]),
+        },
+
+        /* 8 — O(log n) binary search */
+        {
+          curve: 1,
+          html: LessonSlide.content("lesson-content-9", [badge("O(log n) — logarithmic time", C.olog), simHTML(
+    "slog",
+    [
+      "def binarySearch(lst, x):",
+      "    low = 0",
+      "    high = len(lst)-1",
+      "",
+      "    while low <= high:",
+      "        mid = low + (high-low)//2",
+      "        if lst[mid] == x:",
+      "            return mid",
+      "        elif lst[mid] < x:",
+      "            low = mid + 1",
+      "        else:",
+      "            high = mid - 1",
+      "    return -1",
+    ],
+    {
+      n: 14,
+      nOptions: [14, 40, 100, 1000],
+      color: C.olog,
+      extra:
+        '<span class="spdbox">search for x <input type="number" id="slog-x" value="2"></span>',
+    },
+  )]),
+        },
+
+        /* 9 — BST search */
+        {
+          curve: 1,
+          html: LessonSlide.content("lesson-content-10", [badge("O(log n) — in trees", C.olog), simHTML("sbst", ["def search(node, x):", "    while node:", "        if x == node.val:", "            return node        # found!", "        elif x < node.val:", "            node = node.left   # discard the RIGHT subtree", "        else:", "            node = node.right  # discard the LEFT subtree", "    return None                # not in the tree"], { n: "balanced", nOptions: ["balanced", "skewed"], nLabel: "tree shape", color: C.olog, extra: '<span class="spdbox">find x <input type="number" id="sbst-x" value="7"></span>' })]),
+        },
+
+        /* 10 — O(n²) */
+        {
+          curve: 3,
+          html: LessonSlide.content("lesson-content-11", [badge("O(n²) — quadratic time", C.on2), simHTML("sn2", ["def print_all_possible_ordered_pairs(my_list):", "    for first_item in my_list:      # O(n)", "        for second_item in my_list: # O(n)", "            print(first_item, second_item)"], { n: 6, nOptions: [4, 6, 10, 100], speed0: 100, color: C.on2 })]),
+        },
+
+        /* 11 — nested exception intro + constant inner */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-12", [badge("Nested but O(n)", C.on), simHTML("sconst", ["for item in my_list:        # n times", "    for i in range(5):      # always 5, regardless of input", "        print(item, i)"], { n: 6, nOptions: [4, 6, 10, 100], speed0: 100, color: C.on })]),
+        },
+
+        /* 12 — nested exception n×m */
+        {
+          curve: 3,
+          html: LessonSlide.content("lesson-content-13", [badge("Nested → O(n × m)", C.on2), simHTML("snm", ["for a in list_a:            # n times", "    for b in list_b:        # m times", "        print(a, b)"], { n: "4 × 3", nOptions: ["3 × 5", "4 × 3", "5 × 4", "6 × 3", "6 × 20"], nLabel: "n × m", speed0: 100, color: C.on2 })]),
+        },
+
+        /* 13 — nested exception two-pointer */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-14", [badge("Two pointers → O(n)", C.on), simHTML("stp", ["left = 0", "for right in range(n):          # looks nested...", "    while left < right - 2:     # ...but left only", "        left += 1               # moves FORWARD: n times total", "    window = my_list[left:right+1]"], { n: 10, nOptions: [8, 10, 14], color: C.on })]),
+        },
+
+        /* 14 — O(2^n) */
+        {
+          curve: 4,
+          html: LessonSlide.content("lesson-content-15", [badge("O(2ⁿ) — exponential time", C.oexp), simHTML("sexp", ["def generate_all_subsets(my_set):", "    all_subsets = [[]]", "    for element in my_set:", "        for subset in all_subsets[:]: ", "            all_subsets.append(subset + [element])", "    return all_subsets"], { n: 4, nOptions: [3, 4, 5], color: C.oexp })]),
+        },
+
+        /* 15 — O(n!) */
+        {
+          curve: 5,
+          html: LessonSlide.content("lesson-content-16", [badge("O(n!) — factorial time", C.ofac), simHTML("sfac", ["def generate_permutations(arr, start=0):", "    if start == len(arr):", "        print(arr); return", "    for i in range(start, len(arr)):", "        arr[start], arr[i] = arr[i], arr[start]", "        generate_permutations(arr, start + 1)  # recurse", "        arr[start], arr[i] = arr[i], arr[start]  # swap back"], { n: 3, nOptions: [3, 4], color: C.ofac })]),
+        },
+
+        /* 16 — space intro */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-17"),
+        },
+
+        /* 17 — O(1) space */
+        {
+          curve: 0,
+          html: LessonSlide.content("lesson-content-18", [badge("O(1) — constant space", C.o1), simHTML("sps1", ["def print_all_elements(my_list):", "    for element in my_list:", "        print(element)"], { n: 8, nOptions: [5, 8, 12, 16], stat: "extra memory", color: C.o1 })]),
+        },
+
+        /* 18 — O(n) space */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-19", [badge("O(n) — linear space", C.on), simHTML("spsn", ["def reverse_list(arr):", "    reversed_arr = []   # model: initial capacity 4", "    for i in range(len(arr) - 1, -1, -1):", "        reversed_arr.append(arr[i])  # model: doubles when full", "    return reversed_arr"], { n: 8, nOptions: [5, 8, 12, 16], stat: "allocated cells", color: C.on })]),
+        },
+
+        /* 19 — O(n²) space */
+        {
+          curve: 3,
+          html: LessonSlide.content("lesson-content-20", [badge("O(n²) — quadratic space", C.on2), simHTML("spsn2", ["def create_identity_matrix(n):", "    identity = [[0 for _ in range(n)]", "                for _ in range(n)]", "    for i in range(n):", "        identity[i][i] = 1", "    return identity"], { n: 5, nOptions: [4, 5, 6, 8], stat: "memory cells", color: C.on2 })]),
+        },
+
+        /* 20 — O(2^n) space */
+        {
+          curve: 4,
+          html: LessonSlide.content("lesson-content-21", [badge("O(2ⁿ) — exponential space", C.oexp), simHTML("spexp", ["def power_set(arr):", "    result = [[]]", "    for item in arr:", "        result += [subset + [item] for subset in result]", "    return result"], { n: 4, nOptions: [3, 4, 5], stat: "subsets stored", color: C.oexp })]),
+        },
+
+        /* 21 — BFS queue */
+        {
+          curve: 2,
+          html: LessonSlide.content("lesson-content-22", [badge("🌳 BFS queue space — O(n)", C.on), simHTML("sbfs", ["def bfs(root):  # deque imported from collections", "    queue = deque([root])", "    while queue:", "        node = queue.popleft()", "        visit(node)", "        if node.left:  queue.append(node.left)", "        if node.right: queue.append(node.right)"], { stat: "max queue size", color: C.on })]),
+        },
+
+        /* 22 — data structures */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-23"),
+        },
+
+        /* 23 — finale */
+        {
+          curve: null,
+          html: LessonSlide.content("lesson-content-24"),
+        },
+      ];
+
+      /* ---------- render & navigation ---------- */
+      const main = document.getElementById("slides"),
+        nav = document.getElementById("curveNav");
+      main.replaceChildren(...slides.map((slide, index) => LessonSlide.create(slide.html, index)));
+
+      nav.innerHTML = CURVES.map(
+        (l, i) => `<span class="curve-chip" data-i="${i}">${l}</span>`,
+      ).join("");
+
+      for (const simulator of main.querySelectorAll("lesson-simulator")) {
+        simulator.configure(simulationConfigs.get(simulator.id));
+        sims[simulator.id] = simulator;
+      }
+
+      let cur = 0;
+      function go(i) {
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        Object.values(sims).forEach((s) => s.pause());
+        cur = i;
+        document
+          .querySelectorAll(".slide")
+          .forEach((el) => el.classList.toggle("active", +el.dataset.i === i));
+
+        document.getElementById("count").textContent =
+          i + 1 + " / " + slides.length;
+        document.getElementById("prevBtn").disabled = i === 0;
+        document.getElementById("nextBtn").disabled = i === slides.length - 1;
+        const c = slides[i].curve;
+        document.querySelectorAll(".curve-chip").forEach((el) => {
+          const on = +el.dataset.i === c;
+          el.classList.toggle("on", on);
+        });
+        if (i === slides.length - 1) drawFinale();
+        window.scrollTo({ top: 0 });
+      }
+      /* ---------- embed mode: ?slide={number} hides chrome, pins to one slide ---------- */
+      const EMBED_SLIDE = (() => {
+        try {
+          const v = new URLSearchParams(window.location.search).get("slide");
+          if (v == null) return null;
+          const n = parseInt(v);
+          return isNaN(n) ? null : n;
+        } catch (e) {
+          return null;
+        }
+      })();
+      if (EMBED_SLIDE != null) document.body.classList.add("embed");
+
+      document.getElementById("prevBtn").onclick = () => go(cur - 1);
+      document.getElementById("nextBtn").onclick = () => go(cur + 1);
+
+      document.addEventListener("keydown", (e) => {
+        if (EMBED_SLIDE != null) return; // navigation shortcuts disabled in embed mode
+        if (
+          ["SELECT", "INPUT", "TEXTAREA", "BUTTON"].includes(
+            e.target.tagName,
+          ) ||
+          e.target.isContentEditable
+        )
+          return;
+        if (e.key === "ArrowRight") go(cur + 1);
+        if (e.key === "ArrowLeft") go(cur - 1);
+      });
+
+      /* ---------- finale chart: zones + distinct curves + interactive legend ---------- */
+      const FIN = {
+        drawn: false,
+        focus: null,
+        curves: [
+          { label: "O(1)", col: "#4ade80", f: (n) => 1 },
+          {
+            label: "O(log n)",
+            col: "#38bdf8",
+            f: (n) => (n <= 1 ? 0 : Math.log2(n)),
+          },
+          { label: "O(n)", col: "#fde047", f: (n) => n },
+          {
+            label: "O(n log n)",
+            col: "#fb923c",
+            f: (n) => (n <= 1 ? 0 : n * Math.log2(n)),
+          },
+          { label: "O(n^2)", col: "#f87171", f: (n) => n * n },
+          { label: "O(2^n)", col: "#e879f9", f: (n) => Math.pow(2, n) },
+          {
+            label: "O(n!)",
+            col: "#ffffff",
+            f: (n) =>
+              n <= 1 ? 1 : Math.sqrt(2 * Math.PI * n) * Math.pow(n / Math.E, n),
+          }, // smooth Stirling factorial — no staircase steps
+        ],
+      };
+      const finaleCurveTokens = [
+        "green",
+        "blue",
+        "gold",
+        "orange",
+        "red",
+        "purple",
+      ];
+      function drawFinChart(progress) {
+        const root = document.documentElement;
+        const light = root.dataset.courseTheme === "light";
+        const styles = getComputedStyle(root);
+        const token = (name, fallback) =>
+          light ? styles.getPropertyValue(name).trim() || fallback : fallback;
+        const cv = document.getElementById("finale");
+        const ctx = cv.getContext && cv.getContext("2d");
+        if (!ctx) return;
+        const W = (cv.width = cv.clientWidth * 2),
+          H = (cv.height = 680);
+        lessonElementStyle(cv).height = "340px";
+        const padL = 64,
+          padB = 54,
+          top = 16,
+          R = W - 16;
+        const maxN = 60,
+          maxY = maxN * Math.log2(maxN); // O(n log n) exits exactly at the top-right corner
+        const X = (n) => padL + (n / maxN) * (R - padL),
+          Y = (v) => H - padB - (v / maxY) * (H - padB - top);
+        const axisY = H - padB;
+        ctx.clearRect(0, 0, W, H);
+
+        // exit x of a curve through the top edge (n where f(n)=maxY)
+        const exitN = (f) => {
+          let n = 0.001;
+          while (n < maxN && f(n) < maxY) n += 0.05;
+          return Math.min(n, maxN);
+        };
+        const xN2top = X(exitN(FIN.curves[4].f));
+
+        // ---- quality zones: straight sectors fanning from the origin (no square edges) ----
+        const zone = (pts, fill) => {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          pts.slice(1).forEach((p) => ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.fill();
+        };
+        const yLog = Y(FIN.curves[1].f(maxN)),
+          yN = Y(FIN.curves[2].f(maxN));
+        zone(
+          [
+            [padL, axisY],
+            [R, axisY],
+            [R, yLog],
+          ],
+          "rgba(74,222,128,0.22)",
+        ); // Excellent
+        zone(
+          [
+            [padL, axisY],
+            [R, yLog],
+            [R, yN],
+          ],
+          "rgba(163,230,53,0.15)",
+        ); // Good
+        zone(
+          [
+            [padL, axisY],
+            [R, yN],
+            [R, top],
+          ],
+          "rgba(253,224,71,0.11)",
+        ); // Fair
+        zone(
+          [
+            [padL, axisY],
+            [R, top],
+            [xN2top, top],
+          ],
+          "rgba(251,146,60,0.13)",
+        ); // Bad
+        zone(
+          [
+            [padL, axisY],
+            [xN2top, top],
+            [padL, top],
+          ],
+          "rgba(248,113,113,0.20)",
+        ); // Horrible
+
+        // zone labels (inside where there is room)
+        ctx.font = "600 21px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = token("--_lesson-chart-red", "rgba(252,165,165,0.9)");
+        ctx.fillText("Horrible", (padL + xN2top) / 2, top + 96);
+        ctx.fillStyle = token(
+          "--_lesson-chart-orange",
+          "rgba(253,186,116,0.85)",
+        );
+        ctx.fillText(
+          "Bad",
+          (xN2top + R) / 2,
+          (top + (axisY + top) / 2) / 2 + 20,
+        );
+        ctx.fillStyle = token("--_lesson-chart-gold", "rgba(253,224,71,0.8)");
+        ctx.fillText("Fair", R - 90, (yN + top) / 2 + 40);
+        ctx.fillStyle = token("--_lesson-chart-green", "rgba(190,242,100,0.9)");
+        ctx.fillText("Good", R - 280, (yLog + yN) / 2 + 16);
+        ctx.textAlign = "left"; // Excellent zone is a thin sliver — it is labeled in the chip key above the chart
+
+        // ---- axes ----
+        ctx.strokeStyle = token("--mf-muted", "#2c3155");
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, top);
+        ctx.lineTo(padL, axisY);
+        ctx.lineTo(R, axisY);
+        ctx.stroke();
+        ctx.fillStyle = token("--mf-text", "#9aa3c7");
+        ctx.font = "20px IBM Plex Mono, monospace";
+        ctx.save();
+        ctx.translate(24, (top + axisY) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillText("operations", 0, 0);
+        ctx.restore();
+        ctx.textAlign = "center";
+        ctx.fillText("input size n →", (padL + R) / 2, H - 16);
+        ctx.textAlign = "left";
+
+        // ---- curves (smooth exit through the top edge, never clamped) ----
+        const upto = maxN * progress;
+        const labelPts = [];
+        const yO1 = axisY - 8; // O(1): flat horizontal, visibly above the axis but below where O(log n) ends — log n correctly crosses the constant
+        FIN.curves.forEach((c, i) => {
+          const color = token(
+            i < finaleCurveTokens.length
+              ? "--_lesson-chart-" + finaleCurveTokens[i]
+              : "--mf-text",
+            c.col,
+          );
+          const dim = FIN.focus != null && FIN.focus !== i;
+          ctx.globalAlpha = dim ? 0.1 : 1;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = FIN.focus === i ? 7 : 4.5;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          if (i === 0) {
+            // O(1): constant time = a flat horizontal line
+            ctx.beginPath();
+            ctx.moveTo(X(0), yO1);
+            ctx.lineTo(X(upto), yO1);
+            ctx.stroke();
+            if (progress >= 1)
+              labelPts.push({
+                i,
+                txt: c.label,
+                col: color,
+                x: R - 8,
+                y: yO1 - 10,
+                align: "right",
+                dim,
+              });
+            ctx.globalAlpha = 1;
+            return;
+          }
+          ctx.beginPath();
+          let prev = null,
+            exited = false,
+            exitPt = null;
+          for (let n = 0; n <= upto; n += 0.08) {
+            const v = c.f(n);
+            if (v > maxY) {
+              // interpolate a clean exit through the top edge
+              if (prev) {
+                const t = (maxY - prev.v) / (v - prev.v);
+                const xn = prev.n + (n - prev.n) * t;
+                ctx.lineTo(X(xn), Y(maxY));
+                exitPt = [X(xn), top];
+              }
+              exited = true;
+              break;
+            }
+            const x = X(n),
+              y = Y(v);
+            prev ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+            prev = { n, v };
+          }
+          ctx.stroke();
+          // curve name label
+          if (progress >= 1 && prev) {
+            if (exited && exitPt && exitPt[0] < R - 180)
+              labelPts.push({
+                i,
+                txt: c.label,
+                col: color,
+                x: exitPt[0] + 10,
+                y: top + 24,
+                align: "left",
+                top: true,
+                dim,
+              });
+            else if (exited && exitPt)
+              labelPts.push({
+                i,
+                txt: c.label,
+                col: color,
+                x: R - 8,
+                y: top + 24,
+                align: "right",
+                dim,
+              });
+            else
+              labelPts.push({
+                i,
+                txt: c.label,
+                col: color,
+                x: R - 8,
+                y: Math.max(Y(c.f(maxN)) - 10, top + 24),
+                align: "right",
+                dim,
+              });
+          }
+          ctx.globalAlpha = 1;
+        });
+        // nudge overlapping right-edge labels apart
+        const rightLabels = labelPts
+          .filter((l) => l.align === "right")
+          .sort((a, b) => b.y - a.y);
+        for (let k = 1; k < rightLabels.length; k++)
+          if (rightLabels[k - 1].y - rightLabels[k].y < 26)
+            rightLabels[k].y = rightLabels[k - 1].y - 26;
+        // stagger crowded top-exit labels vertically
+        const topLabels = labelPts
+          .filter((l) => l.top)
+          .sort((a, b) => a.x - b.x);
+        for (let k = 1; k < topLabels.length; k++)
+          if (topLabels[k].x - topLabels[k - 1].x < 130)
+            topLabels[k].y = topLabels[k - 1].y + 28;
+        ctx.font = "600 20px IBM Plex Mono, monospace";
+        labelPts.forEach((l) => {
+          ctx.globalAlpha = l.dim ? 0.12 : 1;
+          ctx.fillStyle = l.col;
+          ctx.textAlign = l.align;
+          ctx.fillText(l.txt, l.x, l.y);
+        });
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "left";
+      }
+      function drawFinale() {
+        if (FIN.drawn) {
+          drawFinChart(1);
+          return;
+        }
+        FIN.drawn = true;
+        let t = 0;
+        (function anim() {
+          t += 0.022;
+          drawFinChart(Math.min(t, 1));
+          if (t < 1) requestAnimationFrame(anim);
+        })();
+      }
+      window.addEventListener("resize", () => {
+        if (cur === slides.length - 1 && FIN.drawn) drawFinChart(1);
+      });
+      new MutationObserver(() => {
+        if (cur === slides.length - 1 && FIN.drawn) drawFinChart(1);
+      }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-course-theme"],
+      });
+      document.querySelectorAll("#finLegend .lg").forEach((btn) => {
+        const token = finaleCurveTokens[Number(btn.dataset.i)];
+        const style = lessonElementStyle(btn);
+        style.setProperty(
+          "--_lesson-curve",
+          token ? "var(--_lesson-chart-" + token + ")" : "var(--text)",
+        );
+        style.setProperty(
+          "--_lesson-dark-curve",
+          FIN.curves[Number(btn.dataset.i)].col,
+        );
+        btn.onclick = () => {
+          const i = +btn.dataset.i;
+          FIN.focus = FIN.focus === i ? null : i;
+          document.querySelectorAll("#finLegend .lg").forEach((b) => {
+            b.setAttribute("aria-pressed", String(FIN.focus === +b.dataset.i));
+          });
+          if (FIN.drawn) drawFinChart(1);
+        };
+      });
+
+      /* ---------- graph-network mesh background ---------- */
+      (function () {
+        const cv = document.getElementById("bgmesh");
+        if (!cv || !cv.getContext) return;
+        function draw() {
+          const W = (cv.width = window.innerWidth),
+            H = (cv.height = window.innerHeight);
+          const ctx = cv.getContext("2d");
+          if (!ctx) return;
+          ctx.clearRect(0, 0, W, H);
+          let seed = 42;
+          const rnd = () => {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+          };
+          const gap = 120,
+            pts = [];
+          for (let y = -gap; y < H + gap; y += gap)
+            for (let x = -gap; x < W + gap; x += gap)
+              pts.push([x + rnd() * gap * 0.85, y + rnd() * gap * 0.85]);
+          ctx.strokeStyle = "rgba(255,255,255,0.11)";
+          ctx.lineWidth = 0.5;
+          const maxD = gap * gap * 1.8;
+          for (let i = 0; i < pts.length; i++)
+            for (let j = i + 1; j < pts.length; j++) {
+              const dx = pts[i][0] - pts[j][0],
+                dy = pts[i][1] - pts[j][1];
+              if (dx * dx + dy * dy < maxD) {
+                ctx.beginPath();
+                ctx.moveTo(pts[i][0], pts[i][1]);
+                ctx.lineTo(pts[j][0], pts[j][1]);
+                ctx.stroke();
+              }
+            }
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          pts.forEach((p) => {
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 1.9, 0, 6.2832);
+            ctx.fill();
+          });
+        }
+        draw();
+        window.addEventListener("resize", draw);
+      })();
+      go(EMBED_SLIDE != null ? EMBED_SLIDE - 1 : 0);
+    </script>
+  </body>
+</html>

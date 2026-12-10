@@ -1,0 +1,88 @@
+lesson-pagination {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+lesson-pagination > nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(0.15rem, 0.6vw, 0.375rem);
+}
+
+lesson-pagination > nav > button {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0.125rem 0.3rem;
+  border: 1px solid var(--border2);
+  border-radius: 0.375rem;
+  color: var(--text);
+  background: var(--panel);
+  font: 600 0.75rem/1 var(--sans, system-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+lesson-pagination > nav > button:hover {
+  background: color-mix(in srgb, var(--text) 10%, var(--panel));
+}
+
+lesson-pagination > nav > button[aria-current="page"] {
+  background: color-mix(in srgb, var(--mf-accent, var(--text)) 18%, var(--panel));
+  border-color: color-mix(in srgb, var(--mf-accent, var(--text)) 58%, var(--text));
+}
+
+lesson-pagination button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.lesson-page-gap {
+  padding-inline: 0.15rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
+@media (max-width: 44rem) {
+  footer .navbar:has(lesson-pagination) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+
+  .navbar:has(lesson-pagination) > #prevBtn {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .navbar:has(lesson-pagination) > #count {
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .navbar:has(lesson-pagination) > #nextBtn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .navbar:has(lesson-pagination) > :is(#prevBtn, #nextBtn) {
+    min-inline-size: 0;
+    padding-inline: 0.5rem;
+  }
+
+  .navbar > lesson-pagination {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  lesson-pagination > nav > button {
+    min-inline-size: 2.25rem;
+    min-block-size: 2.75rem;
+  }
+}

@@ -1,0 +1,571 @@
+@import "./lesson-palette.css";
+@import "./components/lesson-pagination.css";
+
+html:root {
+  color-scheme: dark;
+}
+
+html[data-course-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-course-theme] {
+  --_lesson-accent: color-mix(in srgb, var(--mf-accent) 65%, var(--mf-text));
+  --bg: var(--mf-bg);
+  --panel: var(--mf-soft);
+  --panel2: color-mix(in srgb, var(--mf-soft) 85%, var(--mf-line));
+  --border: var(--mf-line);
+  --border2: color-mix(in srgb, var(--mf-line) 65%, var(--mf-muted));
+  --text: var(--mf-text);
+  --muted: color-mix(in srgb, var(--mf-muted) 75%, var(--mf-text));
+  --faint: var(--muted);
+  --grad: linear-gradient(135deg, var(--_lesson-accent), var(--mf-text));
+}
+
+html[data-course-theme] :is(header, footer) {
+  background-color: var(--bg);
+}
+
+html[data-course-theme="light"] {
+  --c1: color-mix(in srgb, var(--lesson-color-traversal) 42%, var(--mf-text));
+  --clog: color-mix(in srgb, var(--lesson-color-traversal) 32%, var(--mf-text));
+  --cn: color-mix(in srgb, var(--lesson-color-selection) 45%, var(--mf-text));
+  --cn2: color-mix(in srgb, var(--lesson-color-selection) 35%, var(--mf-text));
+  --cexp: color-mix(in srgb, var(--lesson-color-memory) 45%, var(--mf-text));
+  --cfac: color-mix(in srgb, var(--lesson-color-memory) 38%, var(--mf-text));
+  --cred: color-mix(in srgb, var(--lesson-color-error) 45%, var(--mf-text));
+  --_lesson-active: color-mix(in srgb, var(--mf-accent) 12%, var(--mf-bg));
+}
+
+html[data-course-theme="light"] .vnav {
+  background: var(--bg);
+}
+
+html[data-course-theme="light"]
+  :is(.vb.go, .cell.active, .cell.found, .pcell.active, .pcell.diag, .qc2.out) {
+  background: var(--_lesson-active);
+  color: var(--text);
+}
+
+html[data-course-theme="light"] :is(.cl .kw, .cl.hot .kw) {
+  color: var(--cexp);
+}
+
+html[data-course-theme="light"] :is(.cl .st, .cl.hot .st) {
+  color: color-mix(
+    in srgb,
+    var(--lesson-color-success) 45%,
+    var(--mf-text, #e0e7ff)
+  );
+}
+
+html[data-course-theme="light"] :is(.cl .nu, .cl.hot .nu) {
+  color: color-mix(
+    in srgb,
+    color-mix(
+        in srgb,
+        var(--lesson-color-warning) 54%,
+        var(--lesson-color-error)
+      )
+      44%,
+    var(--mf-text, #e0e7ff)
+  );
+}
+
+html[data-course-theme="light"] :is(.cl .cm, .cl.hot .cm) {
+  color: var(--muted);
+}
+
+html[data-course-theme="light"] :is(.slide, .pane, .viz) [data-lesson-ink] {
+  color: var(--text) !important;
+}
+
+html[data-course-theme="light"] svg text {
+  fill: var(--text);
+  paint-order: stroke fill;
+  stroke: var(--bg);
+  stroke-width: 1.5px;
+}
+
+html[data-course-theme="light"] {
+  --_lesson-chart-green: color-mix(
+    in srgb,
+    var(--lesson-color-success) 45%,
+    var(--mf-text, #e0e7ff)
+  );
+  --_lesson-chart-blue: color-mix(
+    in srgb,
+    var(--lesson-color-traversal) 43%,
+    var(--mf-text, #e0e7ff)
+  );
+  --_lesson-chart-gold: color-mix(
+    in srgb,
+    var(--lesson-color-warning) 43%,
+    var(--mf-text, #e0e7ff)
+  );
+  --_lesson-chart-orange: color-mix(
+    in srgb,
+    color-mix(
+        in srgb,
+        var(--lesson-color-warning) 54%,
+        var(--lesson-color-error)
+      )
+      44%,
+    var(--mf-text, #e0e7ff)
+  );
+  --_lesson-chart-red: color-mix(
+    in srgb,
+    var(--lesson-color-error) 48%,
+    var(--mf-text, #e0e7ff)
+  );
+  --_lesson-chart-purple: color-mix(
+    in srgb,
+    var(--lesson-color-memory) 48%,
+    var(--mf-text, #e0e7ff)
+  );
+}
+
+html[data-course-theme="light"]
+  svg
+  :is(
+    [fill="color-mix(in srgb, var(--mf-bg, #0a0b0d) 84%, var(--mf-soft, #12141d))" i],
+    [fill="var(--mf-soft, #12141d)" i],
+    [fill="color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))" i],
+    [fill="color-mix(in srgb, var(--mf-line, #262a41) 58%, color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41)))" i]
+  ) {
+  fill: var(--panel);
+}
+
+html[data-course-theme="light"]
+  svg
+  :is(
+    [fill="color-mix(in srgb, color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41)) 74%, color-mix(in srgb, var(--lesson-color-traversal) 43%, var(--mf-text, #e0e7ff)))" i],
+    [fill="color-mix(in srgb, var(--lesson-color-traversal) 3.1372549%, transparent)" i]
+  ) {
+  fill: color-mix(in srgb, var(--_lesson-chart-blue) 10%, var(--bg));
+}
+
+html[data-course-theme="light"]
+  svg
+  :is(
+    [stroke="var(--mf-line, #262a41)" i],
+    [stroke="color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))" i],
+    [stroke="color-mix(in srgb, color-mix(in srgb, var(--mf-muted, #9aa3c7) 76%, var(--mf-bg, #0a0b0d)) 86%, var(--mf-accent, #667eea))" i]
+  ) {
+  stroke: var(--mf-muted);
+}
+
+html[data-course-theme="light"]
+  svg
+  text:is(
+    [fill="var(--lesson-color-traversal)" i],
+    [fill="var(--lesson-color-selection)" i]
+  ) {
+  fill: var(--_lesson-chart-blue);
+}
+
+html[data-course-theme="light"]
+  svg
+  text:is(
+    [fill="var(--lesson-color-warning)" i],
+    [fill="color-mix(in srgb, var(--lesson-color-warning) 54%, var(--lesson-color-error))" i]
+  ) {
+  fill: var(--_lesson-chart-gold);
+}
+
+html[data-course-theme="light"]
+  svg
+  text[fill="color-mix(in srgb, var(--lesson-color-success) 76%, var(--mf-text, #e0e7ff))" i] {
+  fill: var(--_lesson-chart-green);
+}
+
+html[data-course-theme="light"] #finLegend .lg {
+  color: var(--_lesson-curve, var(--text)) !important;
+}
+
+html[data-course-theme="light"] #finLegend .lg i {
+  background: var(--_lesson-curve, var(--text)) !important;
+}
+
+#langTabs[hidden] {
+  display: none;
+}
+
+#toolbar:has(> #langTabs[hidden]):has(> #simTabs:empty):has(> #tbCtl:empty) {
+  display: none;
+}
+
+.lesson-slide-navigation {
+  display: block;
+  position: relative;
+  z-index: 45;
+  flex: none;
+  margin-inline-start: auto;
+  font: 600 0.875rem / 1.4 var(--sans, system-ui);
+}
+
+.lesson-slide-navigation summary {
+  cursor: pointer;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.lesson-slide-navigation nav {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline-end: 0;
+  inline-size: min(23rem, calc(100vw - 3rem));
+  max-block-size: min(26rem, 60dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 8px 24px var(--mf-shadow, #0002);
+}
+
+.lesson-slide-navigation ol {
+  margin: 0;
+  padding-inline-start: 2.5rem;
+  color: var(--muted);
+}
+
+.lesson-slide-navigation li {
+  margin: 0;
+}
+
+.lesson-slide-navigation button {
+  display: block;
+  inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lesson-slide-navigation button:is(:hover, [aria-current]) {
+  background: var(--panel2);
+}
+
+body.embed .lesson-slide-navigation {
+  display: none;
+}
+
+.lesson-slide-navigation .lesson-slide-list {
+  max-block-size: min(18rem, 42dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+html:root {
+  --lesson-font-family: "Inter", system-ui, sans-serif;
+  --lesson-gutter: clamp(0.75rem, 2.5vw, 1.5rem);
+  --lesson-gap: 0.625rem;
+  --sans: var(--lesson-font-family);
+  --disp: var(--lesson-font-family);
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+.app > header {
+  column-gap: var(--lesson-gap);
+  row-gap: 0.5rem;
+  padding: 0.5rem var(--lesson-gutter);
+  align-items: center;
+}
+
+.app > header .brand {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.app > header #curveNav {
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.app > header .curve-chip,
+#toolbar :is(.langtab, .simtab, .langlab) {
+  font-family: var(--lesson-font-family);
+}
+
+#toolbar {
+  gap: 0.4rem var(--lesson-gap);
+  padding: 0.4rem var(--lesson-gutter);
+}
+
+.slide :is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.slide h1 {
+  font-size: clamp(1.375rem, 4.5vw, 2.125rem);
+  margin-block-end: 0.625rem;
+}
+
+.slide h2 {
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  margin-block-end: 0.5rem;
+}
+
+.slide .kicker {
+  font-family: var(--lesson-font-family);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.pane.p1:not(.collapsed) > .pb {
+  padding: var(--lesson-gutter);
+}
+
+footer > .navbar {
+  gap: var(--lesson-gap);
+  padding: 0.5rem var(--lesson-gutter);
+}
+
+@media (max-width: 48rem) {
+  .app > header .brand {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .app > header #curveNav {
+    order: 1;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block-end: 0.15rem;
+  }
+
+  .app > header .curve-chip {
+    flex: none;
+  }
+
+  .lesson-slide-navigation summary {
+    font-size: 0.75rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+}
+
+/* Diagram states share the algorithm palette across the graph and tree chapters. */
+html :is(svg.graph, svg.tree) {
+  --diagram-neutral: var(--muted);
+  --diagram-active: var(--lesson-color-traversal);
+  --diagram-queued: var(--lesson-color-memory);
+  --diagram-visited: var(--lesson-color-success);
+  --diagram-path: var(--lesson-color-warning);
+  --diagram-error: var(--lesson-color-error);
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah) {
+  --diagram-edge: var(--diagram-neutral);
+}
+
+html :is(svg.graph, svg.tree) .ed,
+html
+  :is(svg.graph, svg.tree)
+  .ed:is(.live, .spine, .vio, .tree, .made, .ret, .gold, .pair, .bad) {
+  stroke: light-dark(
+    color-mix(in oklch, var(--diagram-edge) 58%, var(--text)),
+    var(--diagram-edge)
+  );
+}
+
+html :is(svg.graph, svg.tree) .ah,
+html
+  :is(svg.graph, svg.tree)
+  .ah:is(.live, .spine, .vio, .tree, .made, .ret, .gold, .pair, .bad) {
+  fill: light-dark(
+    color-mix(in oklch, var(--diagram-edge) 58%, var(--text)),
+    var(--diagram-edge)
+  );
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah):is(.live, .spine) {
+  --diagram-edge: var(--diagram-active);
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah).vio {
+  --diagram-edge: var(--diagram-queued);
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah):is(.tree, .made, .ret) {
+  --diagram-edge: var(--diagram-visited);
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah):is(.gold, .pair) {
+  --diagram-edge: var(--diagram-path);
+}
+
+html :is(svg.graph, svg.tree) :is(.ed, .ah).bad {
+  --diagram-edge: var(--diagram-error);
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.cur, .pick, .comp1) {
+  --diagram-state: var(--diagram-active);
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.stk, .comp2) {
+  --diagram-state: var(--diagram-queued);
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.done, .hit) {
+  --diagram-state: var(--diagram-visited);
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.gold, .comp3) {
+  --diagram-state: var(--diagram-path);
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.bad, .comp4) {
+  --diagram-state: var(--diagram-error);
+}
+
+html :is(svg.graph, svg.tree) .nd .nb {
+  fill: var(--panel);
+  stroke: var(--diagram-neutral);
+}
+
+html
+  :is(svg.graph, svg.tree)
+  .nd:is(
+    .cur,
+    .pick,
+    .stk,
+    .done,
+    .hit,
+    .bad,
+    .gold,
+    .comp1,
+    .comp2,
+    .comp3,
+    .comp4
+  )
+  .nb {
+  fill: light-dark(
+    color-mix(in srgb, var(--diagram-state) 72%, var(--bg)),
+    color-mix(in srgb, var(--diagram-state) 37%, var(--bg))
+  );
+  stroke: light-dark(
+    color-mix(in oklch, var(--diagram-state) 56%, var(--text)),
+    var(--diagram-state)
+  );
+  stroke-width: 2.4;
+}
+
+html :is(svg.graph, svg.tree) .nd:is(.cur, .pick, .hit) .nb {
+  stroke-width: 3.2;
+}
+
+html :is(svg.graph, svg.tree) .nd.stk .nb {
+  stroke-dasharray: 4 2;
+}
+
+html :is(svg.graph, svg.tree) .nd.ghost .nb {
+  fill: transparent;
+  stroke-dasharray: 3 3;
+}
+
+html :is(svg.graph, svg.tree) .nd .nv,
+html
+  :is(svg.graph, svg.tree)
+  .nd:is(
+    .cur,
+    .pick,
+    .stk,
+    .done,
+    .hit,
+    .bad,
+    .gold,
+    .comp1,
+    .comp2,
+    .comp3,
+    .comp4
+  )
+  .nv {
+  fill: var(--text);
+  stroke: none;
+  font-family: var(--sans);
+  font-weight: 650;
+}
+
+.lesson-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 57.5rem) {
+  .app:has(> main > #ide) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .app:has(> main > #ide) > main {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .app:has(> main > #ide) > footer {
+    flex: none;
+  }
+
+  .app > main > #ide {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    overflow: hidden auto !important;
+  }
+
+  #ide > :is(.pane, #toolbar, #statusbar) {
+    flex: none;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  #ide > .gutter {
+    display: none !important;
+  }
+
+  #ide #tbCtl,
+  #ide #tbCtl > .sim-head {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  #ide #tbCtl > .sim-head {
+    flex-wrap: wrap;
+  }
+
+  #ide :is(.selbox, #langTabs) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  #ide .selbox select {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+lesson-slide.slide.active,
+.pane > .pb > lesson-slide.slide {
+  display: block;
+}

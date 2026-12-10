@@ -1,0 +1,44 @@
+{
+  "name": "algorythm-moyaforge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "trace:generate": "python3 scripts/generate-python-traces.py"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "@mdx-js/react": "^3.1.1",
+    "@moyarich/moyaforge": "^0.1.0",
+    "@moyarich/moyaforge-mdx": "^0.1.1",
+    "@moyarich/moyaforge-search-sqlite": "^0.1.1",
+    "@types/is-hotkey": "^0.1.10",
+    "is-hotkey": "^0.2.1",
+    "lucide-react": "^1.56.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@mdx-js/rollup": "^3.1.1",
+    "@monaco-editor/react": "^4.7.0",
+    "@moyarich/moyaforge-cli": "^0.2.0",
+    "@moyarich/moyaforge-monaco": "^0.1.1",
+    "@shikijs/rehype": "^4.5.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "csstype": "^3.2.3",
+    "monaco-editor": "^0.58.0",
+    "shiki": "^4.5.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  }
+}

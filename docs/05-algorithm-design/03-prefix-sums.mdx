@@ -1,0 +1,26 @@
+---
+title: Prefix Sums
+description: Precompute cumulative totals and answer range-sum queries in constant time.
+---
+
+# Prefix Sums
+
+Build an array where `prefix[i]` is the sum of the first i values. Start it with zero so a range beginning at index zero uses the same formula as every other range. The sum of indices in the half-open interval `[left, right)` is `prefix[right] - prefix[left]`.
+
+## Worked example
+
+<PythonTrace example="prefix-sums" />
+
+Building prefix sums takes O(n) time and O(n) space. Each subsequent range query takes O(1) time. If the input changes, update or rebuild the prefix array before using it again.
+
+## Practice
+
+For `[2, -1, 4, 3, -2]`, find the sum of `[1, 4)`.
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    The prefix array is [0, 2, 1, 5, 8, 6]. Subtract prefix[1] from prefix[4] to
+    get 8 − 2 = 6.
+  </p>
+</details>

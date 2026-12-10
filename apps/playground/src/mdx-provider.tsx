@@ -1,0 +1,36 @@
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { PreviewCode } from "@/ui/PreviewCode/index.js";
+import { BookOpen } from "lucide-react";
+import { MDXProvider } from "@mdx-js/react";
+import { DocumentationLink } from "@moyarich/moyaforge/headless";
+import { CodeBlock } from "@/ui/CodeBlock/index.js";
+import { CodeGroup, CodeTab } from "@/ui/CodeGroup/index.js";
+import { Card } from "@/ui/Card/index.js";
+import { CustomBlock } from "@/ui/CustomBlock/index.js";
+import { CoursePythonTrace } from "./course-examples/CoursePythonTrace.js";
+
+function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
+  return (
+    <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
+      <table {...props} />
+    </div>
+  );
+}
+
+const components = {
+  PythonTrace: CoursePythonTrace,
+  PreviewCode,
+  a: DocumentationLink,
+  BookOpen,
+  pre: CodeBlock,
+  table: ResponsiveTable,
+  CodeBlock,
+  CodeGroup,
+  CodeTab,
+  CustomBlock,
+  Card,
+};
+
+export function PlaygroundMdxProvider({ children }: { children: ReactNode }) {
+  return <MDXProvider components={components}>{children}</MDXProvider>;
+}
