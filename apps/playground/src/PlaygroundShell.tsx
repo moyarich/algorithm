@@ -28,7 +28,7 @@ export function PlaygroundShell({
     : null;
   return (
     <DocumentationSite
-      title="Algorythm"
+      title="Algorithm"
       pages={routes}
       currentPath={page?.path}
       onNavigate={navigate}
