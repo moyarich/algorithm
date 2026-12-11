@@ -276,7 +276,7 @@ Two things to carry forward. **The receipt never disappeared** while tax() ran: 
 
 Cost here is fixed: always 2 calls, never more than 2 frames, so both time and space are O(1).
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="ordinary" />
 
 ## A line of people, and one question passed backwards
 
@@ -481,7 +481,7 @@ Here is the iterative factorial. Step it and compare the frame strip with the pr
 
 Identical time, and the loop wins on space. **This is why factorial is a teaching example rather than a recommendation.** The data, a plain number counting down, has no nested structure, so recursion buys nothing here. The comparison changes once the data is nested.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="iterative" />
 
 ## No base case, or one that can never be reached
 
@@ -509,7 +509,7 @@ Different languages report the failure differently:
 
 This is not a rare edge case. It is the **guaranteed outcome** of forgetting a base case or writing a recursive case that doesn't reliably shrink toward one. Whenever you see one of these errors, find the base case and confirm by hand that every call moves closer to it.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="overflow" />
 
 ## Four questions for problems without a formula
 
@@ -588,7 +588,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="slice" />
 
 ## Every call copies the rest of the pile
 
@@ -600,7 +600,7 @@ Here the copies are n-1, n-2, … 1, 0, which sums to n(n−1)/2. So the tree st
 
 **This is why "work per call" is in the time formula.** Counting nodes alone would have given O(n) for a function that is quadratic.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="slice" />
 
 ## The same two ingredients, with no copies
 
@@ -610,7 +610,7 @@ Now the work per call is O(1), so n + 1 nodes gives O(n) time, and the only thin
 
 **The transferable habit:** whenever a recursive case slices an array or string, as in arr[1:], s[1:] or arr[:mid], stop and ask whether an index or a pair of pointers could express the same "smaller problem" without a copy.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="index" />
 
 ## When recursion is the better choice
 
@@ -831,7 +831,7 @@ Think of looking someone up in a printed index. You don't read from the top; you
 
 For scale: a million sorted names is **20 comparisons**, and a billion is 30. This is also why the recursive version is easy to convert to a loop. The chain never needs to remember anything on the way back up, which makes it O(1) space as a while loop.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="binary" />
 
 ## What happens when a function calls itself twice
 
@@ -1066,7 +1066,7 @@ The same function both times: the accumulator has moved the multiply *before* th
 
 The middle row is the important one. The code is correctly tail-recursive and the accumulator is doing its job, and it saves **nothing**.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="tail" />
 
 ## Python and most JavaScript engines do not do this
 
