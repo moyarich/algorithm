@@ -20,8 +20,8 @@ heapTest("empty and singleton heaps", ({ minHeap: heap }) => {
 test("bottom-up construction, duplicates, and negative values", () => {
   const input = [...mixedValues];
   const heap = new BinaryHeap<number>((a,b)=>a-b,input);
-  assert.deepEqual(drain(heap), sortedValues);
-  assert.deepEqual(input, mixedValues);
+  assert.deepEqual(drain(heap), [...sortedValues]);
+  assert.deepEqual(input, [...mixedValues]);
 });
 
 test("max comparator and mixed updates", () => {

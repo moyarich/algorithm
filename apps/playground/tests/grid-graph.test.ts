@@ -12,6 +12,6 @@ test("fill preserves input and disconnected colors",()=>{
 test("diagonal land remains separate",()=>assert.equal(gridFrames([[1,0],[0,1]],"islands").at(-1)?.result,2));
 test("maze shortest path and unreachable target",()=>{
  const frame=gridFrames(reachableMaze,"maze").at(-1)!;
- assert.equal(frame.result,2);assert.deepEqual(frame.path,expectedMazePath);
+ assert.equal(frame.result,2);assert.deepEqual(frame.path,expectedMazePath.map(([r,c])=>[r,c] as const));
  assert.equal(gridFrames(blockedMaze,"maze").at(-1)?.result,-1);
 });
