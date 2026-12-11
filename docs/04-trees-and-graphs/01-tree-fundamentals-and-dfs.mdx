@@ -502,7 +502,7 @@ A linked list has the same recursive structure, but it is usually traversed with
 
 For the same reason, iterative tree code requires an explicit stack (slide ⟦r:iterDfs⟧). Removing the recursion does not remove the bookkeeping. It transfers responsibility for the bookkeeping to the programmer.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="preorder" />
 
 ## The three-part recursive template
 
@@ -571,7 +571,7 @@ int solve(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="depth" />
 
 ## Two traversal strategies: depth-first and breadth-first
 
@@ -607,7 +607,7 @@ All three orders are depth-first, all three are O(n) in time and O(h) in space, 
 
 **Postorder is the most frequently used of the three.** Every problem in Lecture 2 except Path Sum uses postorder, because most tree problems require a value computed from the children. Preorder is used when information must travel downward.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator compareOrders />
 
 ## Preorder: node → left → right
 
@@ -621,7 +621,7 @@ In the simulator, compare the step at which a node is **reached** with the step 
 
 Run the simulator on Tree A, then select Tree B. On the skewed tree the output is 1 2 3 4, which is the same result as traversing a linked list, and the stack reaches a depth of four frames.
 
-<TraversalSimulator mode="preorder" tree />
+<TreeDfsSimulator mode="preorder" />
 
 ## Inorder: left → node → right
 
@@ -633,7 +633,7 @@ The first observation to make in the simulator is that **no output is produced a
 
 The main application appears in Trees II. In a **binary search tree**, every left descendant is smaller than its node and every right descendant is larger. Inorder traversal of such a tree produces the values in **sorted order** in O(n) time and performs no comparisons. A large proportion of binary-search-tree problems follow from this single property.
 
-<TraversalSimulator mode="inorder" tree />
+<TreeDfsSimulator mode="inorder" />
 
 ## Postorder: left → right → node
 
@@ -653,7 +653,7 @@ In the simulator, note the direction in which values move. Values are returned *
 
 **A problem stated as "for every node, use information from its subtrees" requires postorder, and the task is to determine the combine step.** Recognizing this form of statement is the main skill taught in Lecture 2.
 
-<TraversalSimulator mode="postorder" tree />
+<TreeDfsSimulator mode="postorder" />
 
 ## The three orders compared on one tree
 
@@ -676,7 +676,7 @@ Three observations follow.
     <tr><td>postorder</td><td>last</td><td>compute from children · free · evaluate</td></tr>
   </tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator compareOrders />
 
 ## Exercise: producing a traversal order
 
@@ -732,7 +732,7 @@ When pre(2) returns, pre(1) resumes at the next line, which is the call on the r
 
 Four of the seven calls receive None and return immediately. In every tree **most calls are base-case calls**: there are n + 1 of them, against n calls on real nodes.
 
-<TraversalSimulator mode="preorder" tree />
+<TreeDfsSimulator mode="preorder" />
 
 ## Simulator: identical code on two tree shapes
 
@@ -755,7 +755,7 @@ The counter reaches one more than the number of nodes on the path. This is corre
 
 - **Output space is counted separately.** A traversal that returns a list of n values requires O(n) output space regardless of shape. State which measure you are using: auxiliary space is O(h), and total space including the output is O(n).
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="preorder" initialExample={2} />
 
 ## Iterative depth-first traversal with an explicit stack
 
@@ -779,7 +779,7 @@ This is the one line in the function that is not obvious. A stack is last in, fi
 
 Iterative inorder and postorder traversals are harder to write than preorder. They require either a flag recording whether a node's left subtree has been processed, or a two-stack construction. Preorder is the version to know from memory.
 
-<TraversalSimulator mode="dfs" tree />
+<TreeDfsSimulator mode="preorder" />
 
 ## Maximum Depth of Binary Tree
 
@@ -860,7 +860,7 @@ int maxDepth(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="depth" />
 
 ## Same Tree
 
@@ -987,7 +987,7 @@ TreeNode invertTree(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="invert" />
 
 ## Lecture 1 summary
 
@@ -1204,7 +1204,7 @@ Two observations follow. First, **a node cannot access its parent**, because the
 
 Second, some problems require both directions at once: information passed down and values returned up. Validating a binary search tree is the standard example. Each node receives a permitted range of values from above and returns a verdict upward. That problem is covered in Trees II.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="depth" />
 
 ## The two templates
 
@@ -1294,7 +1294,7 @@ boolean solve(TreeNode root, int target) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="depth" />
 
 ## Return one thing, track another
 
@@ -1372,7 +1372,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="diameter" initialExample={6} />
 
 ## Path Sum
 
@@ -1724,11 +1724,11 @@ int height(TreeNode node) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="balance" />
 
 ## Simulator: propagation of the −1 sentinel
 
-Heights are displayed on the edges as frames return, and the |left − right| computation is shown at the node performing it. Note the behavior at node **2**. It returns −1, and from that point the traversal performs no further measurement. The entire right subtree of the root is never visited.
+Return heights appear at the nodes as frames return; a value of −1 identifies an unbalanced subtree. Note the behavior at node **2**. It returns −1, and from that point the traversal performs no further measurement. The entire right subtree of the root is never visited.
 
 Run the balanced tree as well. Every node satisfies the condition, every return value is an actual height, and the value returned at the root is a height rather than the sentinel.
 
@@ -1742,7 +1742,7 @@ Run the balanced tree as well. Every node satisfies the condition, every return 
 
 **The general technique:** when a recursive function calls a second recursive helper at every node, the same values are being computed repeatedly. Determine whether the helper can return the additional information instead. Applying that question here reduces O(n²) to O(n), and the same question is what converts naive recursion into dynamic programming.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="balance" initialExample={5} />
 
 ## Diameter of Binary Tree
 
@@ -1752,7 +1752,7 @@ Two points in the problem statement must be clarified first.
 
 - **The length is measured in edges, not nodes.** The highlighted path contains 5 nodes and 4 edges, so the answer is 4. The LeetCode version of this problem counts edges. A single node has diameter 0. Using the wrong convention produces an off-by-one error on every test case.
 
-- **The path may join any two nodes.** It is not restricted to root-to-leaf paths, although the longest path can always be chosen between two leaves. The path may turn at any node in the tree.
+- **The path may join any two nodes.** It is not restricted to root-to-leaf paths, although its endpoints have degree at most one in the underlying undirected tree. The path may turn at any node in the tree.
 
 ### The key property
 
@@ -1817,18 +1817,18 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="diameter" initialExample={6} />
 
 ## Simulator: the returned value differs from the answer
 
-At each node the candidate path is drawn as an arc labeled with its length, and the **best so far** value is updated when the candidate exceeds it. Note that the value returned along each edge is a **height**. The answer is held only in the accumulator.
+At each node the trace reports the candidate path length and updates the **best so far** when the candidate exceeds it. Note that the value returned along each edge is a **height**. The answer is held only in the accumulator.
 
 At the end of the run, compare the winning path with the candidate at the root. The candidate at the root is shorter, so a function that examined only the root would return an incorrect answer. Such a function still returns the correct answer on a symmetric test tree, which is why this error is often not detected by testing.
 
 time **O(n)** · one height computed per node
 space **O(h)** plus one integer accumulator
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeDfsSimulator mode="diameter" initialExample={6} />
 
 ## Summary of all seven problems
 
