@@ -23,8 +23,6 @@ Use pairs of indices for grid paths and sequence problems. Then replace whole ta
 
 The central question: before computing a state, which answers must already be available?
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## From Memoization to Tabulation
 
 A **state** identifies a subproblem. Its **recurrence** describes the answer using answers to other states. A **base case** gives a known answer without applying that recurrence.
@@ -69,7 +67,7 @@ Follow code alongside its state, estimate time and memory, and keep only the val
 
 Use the checks to predict results before running the code. A correct answer matters, but the reason an update is valid matters just as much.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="dp-state" />
 
 ## Why Use an Iterative Table?
 
@@ -81,7 +79,7 @@ For example, recursively requesting `ways(10000)` can exceed a language or runti
 
 Choose the implementation from the state space and its dependencies. Neither approach is always faster.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="dp-order" />
 
 ## A Table of Answers
 
@@ -131,8 +129,6 @@ Dynamic programming is useful when a large task can reuse solutions to overlappi
 <table><thead><tr><th>Application</th><th>What a state can represent</th></tr></thead><tbody><tr><td>Text comparison</td><td>A comparison of two text prefixes. Longest common subsequence helps explain one way to align unchanged text.</td></tr><tr><td>Spelling suggestions</td><td>The edit cost between prefixes of the typed word and a candidate word.</td></tr><tr><td>Sequence alignment</td><td>The best alignment score for prefixes of two DNA or protein sequences.</td></tr><tr><td>Scheduling</td><td>The best value from a compatible group of jobs. House Robber is a restricted nonadjacent-choice model.</td></tr><tr><td>Grid movement</td><td>The number or cost of routes to a location under specified movement rules.</td></tr><tr><td>Paragraph layout</td><td>The best total line-break cost for a prefix of the text.</td></tr></tbody></table>
 
 In Part 2, grid paths and longest common subsequence make two of these state definitions concrete.
-
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## The Five Questions for Tabulation
 
@@ -786,7 +782,7 @@ Each cell stores one subproblem’s answer. The last cell counts ten paths.
 
 We will count grid paths, minimize a path’s cost, and compare string subsequences. Then we will reduce memory by keeping only the values that later steps still need. The state definitions and recurrences will stay the same.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## What you will learn
 
@@ -818,7 +814,7 @@ Replace a full table with rolling rows or one array. Identify which reads need t
 
 **Question 6: Space.** Which earlier answers will future states still read, and can any needed value be overwritten?
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="dp-storage" />
 
 ## When one state variable is not enough
 
@@ -853,8 +849,6 @@ Two-dimensional DP is useful when a decision depends on progress in two directio
 <table><thead><tr><th>Application</th><th>Connection to the lesson</th></tr></thead><tbody><tr><td>Document and code comparison</td><td>Common subsequences model text retained in order between two versions.</td></tr><tr><td>Biological sequence comparison</td><td>Alignment tables compare progress through two sequences and assign scores to matches or changes.</td></tr><tr><td>Spelling correction and fuzzy matching</td><td>Edit-distance tables count the changes needed to turn one prefix into another.</td></tr><tr><td>Routing through a restricted cost map</td><td>Minimum-cost paths combine a cell’s cost with the best allowed predecessor.</td></tr><tr><td>Content-aware image resizing</td><td>Seam carving finds low-cost connected paths through pixel-energy values.</td></tr><tr><td>Capacity planning</td><td>Item and capacity states describe which choices are still possible.</td></tr></tbody></table>
 
 Our grid examples allow only right and down moves. A real routing problem with other moves needs a state model and algorithm suited to those rules.
-
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Count paths across a grid
 
@@ -1639,7 +1633,9 @@ Check the final answer location and compute complexity from states and work per 
 
 When compressing a table, identify which reads need old values and which need new values. Preserve any answer before its final use.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=86"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="dp-order" />
+
+<CourseExercise exercise="dp-storage" />
 
 ## Practice the six questions
 
@@ -1649,4 +1645,4 @@ For each problem, write the state, transition, base cases, iteration order, answ
 
 For extra practice, compress Edit Distance to one row and identify the value that must be preserved. For Coin Change II, explain what information the usual `O(amount)` array retains.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=87"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="dp-practice" />
