@@ -1,7 +1,7 @@
 type ListFrame = { nodes: number[]; active: number; note: string };
 export function listFrames(values: readonly number[], mode: "traverse" | "reverse" | "insert" | "delete" | "middle"): ListFrame[] {
   const frames: ListFrame[] = [{ nodes: [...values], active: -1, note: "Start at head" }];
-  const add = (nodes: number[], active: number, note: string) => frames.push({ nodes: [...nodes], active, note });
+  const add = (nodes: readonly number[], active: number, note: string) => frames.push({ nodes: [...nodes], active, note });
   if (mode === "reverse") {
     const reversed: number[] = [];
     const remaining = [...values];

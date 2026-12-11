@@ -8,3 +8,10 @@ export const test = base.extend<{ root: TreeNode }>({
     await use(fromLevelOrder([1, 2, 3])!);
   },
 });
+
+export const levelTree = [3, 9, 20, null, null, 15, 7] as const;
+export const traversalCases = [
+  ["preorder", [1, 2, 4, 5, 3, 6]],
+  ["inorder", [4, 2, 5, 1, 3, 6]],
+  ["postorder", [4, 5, 2, 6, 3, 1]],
+] as const;
