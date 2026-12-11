@@ -15,10 +15,6 @@ import { RecursionSimulator, LinkedListSimulator } from "./components/TracePlaye
 
 import { SequenceSimulator, HeapSimulator } from "./components/DataStructureSimulator/DataStructureSimulator.js";
 
-import { TraversalSimulator } from "./components/TraversalSimulator/TraversalSimulator.js";
-
-import { DesignSimulator } from "./components/DesignSimulator/DesignSimulator.js";
-
 import { CourseExercise } from "./components/CourseExercise/CourseExercise.js";
 
 import { GraphAlgorithmsSimulator } from "./components/GraphAlgorithmsSimulator/GraphAlgorithmsSimulator.js";
@@ -119,8 +115,6 @@ const components = {
   GraphAlgorithmsSimulator,
   GrowthSimulator,
   CourseExercise,
-  DesignSimulator,
-  TraversalSimulator,
   SequenceSimulator,
   HeapSimulator,
   RecursionSimulator,

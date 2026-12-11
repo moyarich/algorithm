@@ -46,7 +46,7 @@ export function matrixFrames({mode,strategy,rows,columns,grid,first,second,broke
    record("Write state ("+r+", "+c+") = "+table[row][c]);
    if(strategy==="array"){diagonal=saved;record("Preserve old upper value as next diagonal");}
   }
-  if(strategy==="rows"){table[0]=[...table[1]];table[1].fill(null);active=null;dependencies=[];record("Promote completed row to previous row");}
+  if(strategy==="rows"){[table[0],table[1]]=[table[1],table[0]];table[1].fill(null);active=null;dependencies=[];record("Promote completed row to previous row");}
  }
  result=table[strategy==="full"?m-1:0][n-1]!;
  if(strategy==="full"){

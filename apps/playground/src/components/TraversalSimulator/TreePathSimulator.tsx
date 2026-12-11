@@ -83,7 +83,7 @@ export function TreePathSimulator({mode}:{mode:"same"|"symmetric"|"path"|"paths"
       </>}/>
     </section>;
   }
-  const all=mode==="paths",root=fromLevelOrder(index===1?[]:all?[5,4,8,11,null,13,4,7,2,null,null,5,1]:[5,4,8,11,null,null,7]);
+  const all=mode==="paths",root=fromLevelOrder(index===1?[]:all?[5,4,8,11,null,13,4,7,2,null,null,5,1]:[5,4,8,10,null,null,7]);
   return <section aria-label="Root-to-leaf path sum">
     <label>Tree <select value={index} onChange={e=>setIndex(Number(e.target.value))}><option value={0}>Lesson tree</option><option value={1}>Empty tree</option></select></label>{" "}
     <label>Target <input type="number" min={-100} max={100} value={target} onChange={e=>setTarget(Math.max(-100,Math.min(100,Math.trunc(Number(e.target.value)||0))))}/></label>
