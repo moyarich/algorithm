@@ -1,3 +1,6 @@
+import { DiagramNode } from "../TracePlayer/DiagramNode.js";
+import { DiagramArrow, DiagramEdge } from "../TracePlayer/DiagramEdge.js";
+import type { Point } from "../TracePlayer/DiagramEdgeGeometry.js";
 import { useId, useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
@@ -19,24 +22,18 @@ const directed: Graph[] = [
 
 function GraphDiagram({graph,frame,isDirected}: {graph:Graph;frame:Frame;isDirected:boolean}) {
   const marker = useId();
-  const points = Array.from({length:graph.size}, (_,i) => {
+  const points: Point[] = Array.from({length:graph.size}, (_,i) => {
     const angle = -Math.PI/2 + 2*Math.PI*i/graph.size;
     return [150+90*Math.cos(angle),110+80*Math.sin(angle)];
   });
-  return <svg viewBox="0 0 300 220" role="img" aria-label={isDirected?"Directed graph":"Undirected graph"} style={{width:"100%",maxWidth:420}}>
-    <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="currentColor"/></marker></defs>
+  return <svg viewBox="0 0 300 220" role="img" aria-label={isDirected?"Directed graph":"Undirected graph"} className="simulator-diagram simulator-diagram-compact">
+    <DiagramArrow id={marker}/>
     {graph.edges.map(([a,b],i) => {
-      const [x,y]=points[a], [u,v]=points[b];
       const selected = !!frame.edge && ((frame.edge[0]===a && frame.edge[1]===b)||(!isDirected && frame.edge[0]===b && frame.edge[1]===a));
       const reverse = isDirected && graph.edges.some(([s,t]) => s===b && t===a);
-      const length=Math.hypot(u-x,v-y)||1;
-      const dx=(u-x)/length,dy=(v-y)/length;
-      const offset=reverse?6:0;
-      const sx=x+dx*17-dy*offset,sy=y+dy*17+dx*offset;
-      const ex=u-dx*20-dy*offset,ey=v-dy*20+dx*offset;
-      return <path key={i} d={a===b?"M "+(x-10)+" "+(y-13)+" C "+(x-42)+" "+(y-55)+", "+(x+42)+" "+(y-55)+", "+(x+10)+" "+(y-13):"M "+sx+" "+sy+" L "+ex+" "+ey} stroke="currentColor" strokeWidth={selected?4:1.5} fill="none" markerEnd={isDirected?"url(#"+marker+")":undefined}/>;
+      return <DiagramEdge key={i} from={points[a]} to={points[b]} radius={17} marker={isDirected?marker:undefined} offset={reverse?6:0} active={selected}/>;
     })}
-    {points.map(([x,y],i) => <g key={i}><circle cx={x} cy={y} r={17} fill={frame.states[i]==="ACTIVE"?"var(--mf-accent,#667eea)":frame.states[i]==="UNSEEN"?"var(--mf-bg,white)":"var(--mf-soft,#aaa)"} stroke="currentColor" strokeWidth={frame.states[i]==="ACTIVE"?3:1}/><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize={13}>{i}</text></g>)}
+    {points.map(([x,y],i)=><DiagramNode key={i} x={x} y={y} radius={17} label={i} fontSize={13} active={frame.states[i]==="ACTIVE"} emphasized={frame.states[i]==="ACTIVE"} visited={frame.states[i]!=="UNSEEN"}/>)}
   </svg>;
 }
 

@@ -1,3 +1,6 @@
+import { DiagramNode } from "../TracePlayer/DiagramNode.js";
+import { DiagramArrow, DiagramEdge } from "../TracePlayer/DiagramEdge.js";
+import type { Point } from "../TracePlayer/DiagramEdgeGeometry.js";
 import { useId, useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
@@ -22,15 +25,11 @@ function HeapView({heap}:{heap:Proposal[]}) {
 
 function NetworkDiagram({network,frame}:{network:Network;frame:DistanceFrame}) {
   const id=useId();
-  const points=network.size===4?[[40,90],[150,35],[150,145],[275,90]]:Array.from({length:network.size},(_,i)=>[45+i*100,90]);
-  return <svg viewBox="0 0 320 180" role="img" aria-label="Directed weighted network" style={{width:"100%",maxWidth:450}}>
-    <defs><marker id={id} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="currentColor"/></marker></defs>
-    {network.edges.map((edge,i)=>{
-      const [a,b,w]=edge,[x,y]=points[a-1],[u,v]=points[b-1];
-      const length=Math.hypot(u-x,v-y)||1,dx=(u-x)/length,dy=(v-y)/length;
-      return <g key={i}><line x1={x+dx*16} y1={y+dy*16} x2={u-dx*20} y2={v-dy*20} stroke="currentColor" strokeWidth={frame.edge===edge?4:1.5} markerEnd={"url(#"+id+")"}/><text x={(x+u)/2-dy*12} y={(y+v)/2+dx*12} textAnchor="middle" fill="currentColor" fontSize={12}>{w}</text></g>;
-    })}
-    {points.map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r={16} fill={frame.current?.[1]===i+1?"var(--mf-accent,#667eea)":frame.settled.includes(i+1)?"var(--mf-soft,#aaa)":"var(--mf-bg,white)"} stroke="currentColor"/><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="currentColor">{i+1}</text></g>)}
+  const points: Point[]=network.size===4?[[40,90],[150,35],[150,145],[275,90]]:Array.from({length:network.size},(_,i)=>[45+i*100,90]);
+  return <svg viewBox="0 0 320 180" role="img" aria-label="Directed weighted network" className="simulator-diagram simulator-diagram-compact">
+    <DiagramArrow id={id}/>
+    {network.edges.map((edge,i)=>{const [a,b,w]=edge;return <DiagramEdge key={i} from={points[a-1]} to={points[b-1]} radius={16} marker={id} active={frame.edge===edge} label={w}/>;})}
+    {points.map(([x,y],i)=><DiagramNode key={i} x={x} y={y} radius={16} label={i+1} active={frame.current?.[1]===i+1} visited={frame.settled.includes(i+1)}/>)}
   </svg>;
 }
 

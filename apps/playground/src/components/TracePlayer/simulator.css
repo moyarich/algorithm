@@ -155,3 +155,8 @@
   border: 3px solid #d18b21;
   font-weight: 700;
 }
+
+.simulator-diagram-compact { max-inline-size: 450px; }
+.simulator-diagram-circle[data-visited="true"]:not([data-active="true"]) { fill: var(--_mf-soft, transparent); stroke-dasharray: 3 2; }
+.simulator-diagram-edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.simulator-diagram-edge[data-active="true"] { stroke-width: 4; }
