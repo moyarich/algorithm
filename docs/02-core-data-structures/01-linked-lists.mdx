@@ -1352,7 +1352,7 @@ def merge_sorted(a, b):
     return dummy.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="merge" />
 
 ## Removing adjacent duplicates in place
 
@@ -1425,7 +1425,7 @@ PHASE 3 — walk both inward, comparing
            =       =       =        all equal → round trip ✓
 ```
 
-The phase chips at the top of the visualization track where you are. Run the round trip, then the one-way booking:
+The simulation labels each phase. Run the round trip, then the one-way booking. The interactive version also restores the reversed half before returning; the shorter teaching code below leaves it reversed.
 
 ```python
 def is_palindrome(head):
@@ -1458,7 +1458,7 @@ def is_palindrome(head):
     return True
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="palindrome" />
 
 ## Reversing a sublist, and its boundary re-links
 
@@ -1509,7 +1509,7 @@ def reverse_between(head, m, n):
     return dummy.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="sublist" />
 
 ## Summary and self-assessment
 
