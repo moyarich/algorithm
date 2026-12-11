@@ -35,6 +35,8 @@ import { ListStructureSimulator } from "./components/LinkedListOperations/ListSt
 
 import { LinkedListAssessment } from "./components/LinkedListOperations/LinkedListAssessment.js";
 
+import { StackPatternSimulator } from "./components/DataStructureSimulator/StackPatternSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -44,6 +46,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  StackPatternSimulator,
   LinkedListAssessment,
   ListStructureSimulator,
   LinkedListOperations,

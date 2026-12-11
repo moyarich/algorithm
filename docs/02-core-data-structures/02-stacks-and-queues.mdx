@@ -343,7 +343,7 @@ The important frame is the fifth push. The array is full, so the code allocates 
 
 - **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="array-stack" />
 
 ## The same stack on a linked list
 
@@ -351,7 +351,7 @@ This is the diagram from the linked list lesson with one name changed: **the hea
 
 The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="linked-stack" />
 
 ## The stack you already have
 
@@ -468,13 +468,13 @@ Both cases are standard tests. The main path works without them, so they are eas
 
 - **Openers left over at the end.** The input "(((". The loop completes with no error, but the answer is still False. The final test for an empty stack is a required step of the algorithm.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="parentheses" />
 
 ## Valid Parentheses
 
 **The problem.** Given a string containing only ( ) &#123; &#125; [ ], return whether it is validly balanced *and* correctly nested.
 
-The simulator draws an arc between the two characters of every matched pair. At the end of a valid string, the arcs show the nesting. The selector holds three inputs. Run all three: the second and third inputs are the two failure cases.
+The simulator records every matched pair and highlights the current character. Run the balanced input and each failure case.
 
 ### Why the dictionary maps closer → opener
 
@@ -521,7 +521,7 @@ for (char ch : s.toCharArray()) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="parentheses" />
 
 ## The nested-structure family
 
@@ -596,7 +596,7 @@ Swap them and "3 4 -" gives 1 instead of −1. Addition and multiplication are c
 
 - **Integer division rounding direction.** LeetCode specifies truncation *toward zero*, so -7 / 2 is −3. The Python operator // rounds down instead, giving −4. Use int(a / b) in Python and plain / in Java. This is a difference between the languages.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="rpn" />
 
 ## Pattern B: stacks that carry extra state
 
@@ -638,13 +638,13 @@ Push to the second stack only when the value is **less than or equal to** the cu
    it only records values that were ever a minimum.
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="min-stack" />
 
 ## Min Stack
 
-The simulator shows the two stacks side by side. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
+The simulator shows the main stack and minimum-history stack. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
 
-Then set the selector to &lt; and run the same trace. Compare the step where get_min returns the wrong value.
+Then enable the broken strict comparison and run the same trace. Compare the step where get_min returns the wrong value.
 
 ### Three bugs in this design
 
@@ -654,7 +654,7 @@ Then set the selector to &lt; and run the same trace. Compare the step where get
 
 - **Comparing by identity rather than by value.** In Java, Integer objects outside the cached −128…127 range are not interned, so val == mins.peek() can be false for two boxed 1000s. Use .equals(), or keep primitives. This bug passes small test inputs and fails on large ones.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="min-stack" />
 
 ## Pattern C: recursion is a stack
 
@@ -911,13 +911,13 @@ If the answer involves a distance or a position, such as "how many days until" o
    total pops in this trace: six, not 8² = 64.
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="temperatures" />
 
 ## Daily Temperatures
 
 **The problem.** Given a list of daily temperatures, return for each day the number of days you must wait for a warmer one. If no warmer day comes, the answer is 0.
 
-Bar height is the temperature, so you can see which day is warmer. The inner while loop has its own highlight color, so you can tell which of the two loops is running. Every resolved pair draws an arc labeled with its distance. When the chart is complete, the arcs give the whole answer array.
+Bar height is the temperature. The simulator highlights unresolved indices, records each resolved pair, and updates the answer array as warmer days arrive.
 
 **Run the other two inputs.** Strictly increasing: every day resolves the day before it immediately, and the stack never holds more than one entry. Strictly decreasing: no day resolves, the stack grows to the full length, and every answer stays 0. Both extremes still run in O(n) time.
 
@@ -983,7 +983,7 @@ int[] previousGreater(int[] nums) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="temperatures" />
 
 ## The monotonic stack family
 
