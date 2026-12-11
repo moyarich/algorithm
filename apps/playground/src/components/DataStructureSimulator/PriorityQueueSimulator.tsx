@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { BinaryHeap } from "./BinaryHeap.js";
+import { HeapTree } from "./HeapViews.js";
 
 type Mode="merge"|"rooms"|"lazy"|"priority"|"records"|"negate"|"stones"|"kth-max"|"kth-min"|"closest"|"frequent"|"stream"|"scoreboard";
 type Entry={priority:number;label:string;order:number;source?:number;offset?:number};
@@ -112,15 +113,6 @@ export function priorityFrames(mode:Mode,k=2,example=0):Frame[]{
   return frames;
 }
 
-function HeapTree({entries}:{entries:Entry[]}){
-  const depth=Math.max(1,Math.floor(Math.log2(Math.max(1,entries.length)))+1);
-  const position=(i:number)=>{const d=Math.floor(Math.log2(i+1));return [(i+1-2**d+0.5)*480/2**d,30+d*65];};
-  return <svg viewBox={"0 0 480 "+(depth*65)} role="img" aria-label="Heap tree with priority keys" style={{width:"100%",maxWidth:600}}>
-    {entries.map((_,i)=>{if(!i)return null;const [x,y]=position(i),[px,py]=position(Math.floor((i-1)/2));return <line key={i} x1={px} y1={py} x2={x} y2={y} stroke="currentColor"/>;})}
-    {entries.map((e,i)=>{const [x,y]=position(i);return <g key={e.order}><circle cx={x} cy={y} r={22} fill="var(--mf-bg,white)" stroke="currentColor" strokeWidth={i===0?3:1}/><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize={12}>{e.priority}</text></g>;})}
-  </svg>;
-}
-
 export function PriorityQueueSimulator({mode}:{mode:Mode}){
   const [example,setExample]=useState(0);
   const [k,setK]=useState(mode==="stream"||mode==="scoreboard"?3:2);
@@ -132,7 +124,7 @@ export function PriorityQueueSimulator({mode}:{mode:Mode}){
     <TracePlayer key={mode+":"+k+":"+example} frames={priorityFrames(mode,k,example)} render={frame=><>
       <p role="status">{frame.note}</p>
       <p>Size: {frame.heap.length} · Root: {frame.heap[0]?.label??"Empty"}</p>
-      <HeapTree entries={frame.heap}/>
+      <HeapTree values={frame.heap.map(entry=>entry.priority)} active={frame.heap.length?[0]:[]} label="Heap tree with priority keys"/>
       <table aria-label="Heap array"><thead><tr><th>Index</th><th>Priority</th><th>Payload</th><th>Tie-breaker</th></tr></thead><tbody>{frame.heap.map((e,i)=><tr key={e.order}><td>{i}</td><td>{e.priority}</td><td>{e.label}</td><td>{e.order}</td></tr>)}</tbody></table>
       {frame.sources&&<table aria-label="Sorted sources"><thead><tr><th>Source</th><th>Committed</th><th>Unread</th></tr></thead><tbody>{frame.sources.map((row,i)=><tr key={i}><td>{i}</td><td>{row.slice(0,frame.positions?.[i]??0).join(", ")||"—"}</td><td>{row.slice(frame.positions?.[i]??0).join(", ")||"—"}</td></tr>)}</tbody></table>}
       {frame.assignments&&<table aria-label="Meeting assignments"><thead><tr><th>Room</th><th>Start</th><th>End</th></tr></thead><tbody>{frame.assignments.map((a,i)=><tr key={i}><td>{a.room}</td><td>{a.start}</td><td>{a.end}</td></tr>)}</tbody></table>}

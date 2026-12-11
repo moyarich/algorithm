@@ -43,6 +43,8 @@ import { NestedTraversalSimulator } from "./components/DataStructureSimulator/Ne
 
 import { PriorityQueueSimulator } from "./components/DataStructureSimulator/PriorityQueueSimulator.js";
 
+import { HeapStructureSimulator } from "./components/DataStructureSimulator/HeapStructureSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -52,6 +54,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  HeapStructureSimulator,
   PriorityQueueSimulator,
   NestedTraversalSimulator,
   QueuePatternSimulator,
