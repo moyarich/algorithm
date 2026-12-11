@@ -80,7 +80,7 @@ A rule that reports a cycle whenever it sees any visited neighbor would reject e
 | graph[1] = [0] | The same edge can be followed from 1 to 0. |
 | Stack entry: (1, 0) | Process vertex 1 with parent 0. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" initialExample={1} />
 
 ## The parent check detects an undirected cycle
 
@@ -98,7 +98,7 @@ Here, visited means **discovered and added to the stack**, not fully processed. 
 | neighbor is not visited | Mark visited and push (neighbor, node). |
 | neighbor is visited and is not parent | Report a cycle. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
 
 ## Detect cycles across the whole graph
 
@@ -119,7 +119,7 @@ When a component’s stack becomes empty, continue the outer loop. Return `false
 | parent in each stack entry | Identify the arrival edge for that vertex. |
 | outer loop over all vertices | Start a search in every unseen component. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
 
 ## Execute undirected cycle detection
 
@@ -131,7 +131,7 @@ Compare the triangle with the two acyclic components and the graph whose later c
 
 Follow the explicit stack entries, the current `node` and `parent`, and the visited set. Use Back to compare a neighbor before and after it is marked visited and pushed.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
 
 ## Find the edge that closes the cycle
 
@@ -151,7 +151,7 @@ An isolated vertex is also a component. The algorithm marks it visited, pushes i
 
 **Space:** the visited set and explicit stack need O(V) additional space. The adjacency list needs O(V + E) space when built from the edge list. This implementation stores its pending work in the explicit stack and does not depend on recursive call depth.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" initialExample={3} />
 
 ## Represent dependencies with directed edges
 
@@ -170,7 +170,7 @@ Define the arrow convention before constructing the graph. Some problem statemen
 | 2 | Build tests |
 | 3 | Package release |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## Convert prerequisite pairs into arrows
 
@@ -199,7 +199,7 @@ A visited set records only that a vertex was encountered. It does not tell us wh
 
 The undirected parent rule does not apply here. In a directed graph, an edge from a vertex to its DFS parent is a real directed edge; together with the discovery edge, it forms a two-edge cycle. We need states that describe the current DFS call path.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## Three DFS states: UNSEEN, ACTIVE, DONE
 
@@ -217,7 +217,7 @@ An edge to a DONE vertex is safe to skip because that vertex’s outgoing work h
 | ACTIVE | Its call is on the current unfinished path. | Report a directed cycle. |
 | DONE | Its outgoing work finished without a cycle. | Skip its completed work. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## Decide what an inspected edge means
 
@@ -239,7 +239,7 @@ If we add `[0,3]`, course 0 now requires course 3. The graph contains `0 → 1 �
 
 Build prerequisite-to-course edges and use three-state DFS to detect a directed cycle. If any search reports a cycle, return `false`. If every vertex finishes without one, return `true`. Notice that this final answer is the opposite of “has a cycle.”
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## Execute Course Schedule with three-state DFS
 
@@ -251,7 +251,7 @@ The helper `dfs(course)` returns `true` when that course’s outgoing work finis
 
 Use Back to review the line that changes a vertex from ACTIVE to DONE. That change happens after its outgoing neighbors finish, not when the vertex is first visited.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## Check every vertex, including isolated courses
 
@@ -263,7 +263,7 @@ A self-loop, such as `4 → 4`, is also a directed cycle. It means a course requ
 
 With no prerequisite pairs, every course can be completed. Each vertex has an empty adjacency list and moves from UNSEEN to ACTIVE to DONE. The full algorithm takes O(V + E) time and O(V) additional state and call-stack space; graph storage takes O(V + E).
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" initialExample={2} />
 
 ## Directed acyclic graphs
 
@@ -277,7 +277,7 @@ Prerequisites that can all be satisfied form a DAG. At least one vertex in every
 
 That fact gives us a starting point for building an order: there is some task with no remaining prerequisite. We will first define the required order, then see how DFS and a queue-based algorithm construct one.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="directed-cycle" />
 
 ## What is a topological order?
 
@@ -295,7 +295,7 @@ A directed graph has a topological order exactly when it is a DAG. A directed cy
 | [0,2,1,3] | Yes | 1 and 2 have no requirement between them. |
 | [0,1,3,2] | No | 2 must appear before 3. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dfs-topological" />
 
 ## Build a valid task order
 
@@ -348,7 +348,7 @@ Do not append on first visit and call it a topological order. DFS discovery orde
 | Return from 0 | [3,1,2,0] |
 | Reverse after all calls finish | [0,2,1,3] |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dfs-topological" />
 
 ## Execute DFS topological sorting
 
@@ -360,7 +360,7 @@ Try the cyclic input as well. A partial finish list is not a valid answer if ano
 
 Stop at the source line that appends a vertex. Check that its outgoing work is complete, then follow the new entry in the finish list. Use Back to compare this event with the earlier call-entry event.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dfs-topological" />
 
 ## Predict the DFS finish order
 

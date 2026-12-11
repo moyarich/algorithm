@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
-type Mode = "spread" | "union-find";
+import { GraphDepthFirstSimulator, type DepthFirstMode } from "./GraphDepthFirstSimulator.js";
+
+type Mode = "spread" | "union-find" | DepthFirstMode;
 type SpreadFrame = { grid: number[][]; minute: number; fresh: number; note: string };
 const grids = [
   { label: "Two sources", grid: [[2,1,1,0],[1,1,0,1],[0,1,1,2]] },
@@ -104,6 +106,8 @@ function UnionFind() {
     </>}/>
   </>;
 }
-export function GraphAlgorithmsSimulator({mode}: {mode: Mode}) {
-  return mode === "spread" ? <Spread/> : <UnionFind/>;
+export function GraphAlgorithmsSimulator({mode, initialExample = 0}: {mode: Mode; initialExample?: number}) {
+  if (mode === "spread") return <Spread/>;
+  if (mode === "union-find") return <UnionFind/>;
+  return <GraphDepthFirstSimulator key={mode+initialExample} mode={mode} initialExample={initialExample}/>;
 }
