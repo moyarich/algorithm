@@ -504,7 +504,7 @@ class Solution {
 
 Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
 
-<DesignSimulator mode="subsets" />
+<RecordedSimulator example="subsets-binary" />
 
 ## Predict the order of recorded subsets
 
@@ -687,7 +687,7 @@ class Solution {
 
 Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
 
-<DesignSimulator mode="subsets" />
+<RecordedSimulator example="subsets-loop" />
 
 ## Compare the subset formulations
 
@@ -873,7 +873,7 @@ class Solution {
 
 Time O(n · n!); auxiliary space O(n), excluding output.
 
-<DesignSimulator mode="permutations" />
+<RecordedSimulator example="permutations" />
 
 ## An alternative: fix positions by swapping
 
@@ -1087,7 +1087,7 @@ class Solution {
 
 Output costs Θ(k · C(n,k)); auxiliary space O(k), excluding output.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="combinations" />
 
 ## Choose the correct availability rule
 
@@ -1305,7 +1305,7 @@ class Solution {
 
 Depth d = ⌊target / min(candidates)⌋. A loose bound is O(d · n^(d+1)) time and O(d) auxiliary space, excluding output and sorting.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="combination-sum" />
 
 ## Bound the Combination Sum search
 
@@ -1719,7 +1719,7 @@ class Solution {
 
 Correct version: O(n · n!) time and O(n) auxiliary space.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="permutations-bug" />
 
 ## Practice: write the state before the code
 
@@ -1992,7 +1992,7 @@ class Solution {
 
 O(φⁿ) time · O(n) stack
 
-<RecursionSimulator mode="fibonacci" />
+<RecordedSimulator example="fibonacci-naive" />
 
 ## What overlapping subproblems means
 
@@ -2159,7 +2159,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<RecursionSimulator mode="memo" />
+<RecordedSimulator example="fibonacci-memo" />
 
 ## Add the cache around a correct recurrence
 
@@ -2408,6 +2408,8 @@ Correct key: O(n) states × O(1) work
 
 <CourseExercise exercise="dynamic-programming-i-59" />
 
+<RecordedSimulator example="cache-key" />
+
 ## Choose a representation and a safe sentinel
 
 Use an array when integer keys occupy a small, bounded range. Use a map when keys are sparse or have several fields. The representation should make “not yet computed” distinguishable from every valid result.
@@ -2580,7 +2582,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=63"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="stairs" />
 
 ## Changing the staircase rules
 
@@ -2798,7 +2800,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="house-robber" />
 
 ## Extend take-or-skip reasoning
 
@@ -3033,7 +3035,7 @@ class Solution {
 
 O(amount × coin types) time · O(amount) memo and stack
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecordedSimulator example="coin-change" />
 
 ## Coin Change does work for each denomination
 

@@ -21,6 +21,8 @@ import { DesignSimulator } from "./components/DesignSimulator/DesignSimulator.js
 
 import { CourseExercise } from "./components/CourseExercise/CourseExercise.js";
 
+import { RecordedSimulator } from "./components/RecordedSimulator/RecordedSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -31,6 +33,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 
 const components = {
   GrowthSimulator,
+  RecordedSimulator,
   CourseExercise,
   DesignSimulator,
   TraversalSimulator,
