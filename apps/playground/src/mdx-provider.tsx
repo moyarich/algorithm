@@ -39,6 +39,8 @@ import { StackPatternSimulator } from "./components/DataStructureSimulator/Stack
 
 import { QueuePatternSimulator } from "./components/DataStructureSimulator/QueuePatternSimulator.js";
 
+import { NestedTraversalSimulator } from "./components/DataStructureSimulator/NestedTraversalSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -48,6 +50,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  NestedTraversalSimulator,
   QueuePatternSimulator,
   StackPatternSimulator,
   LinkedListAssessment,

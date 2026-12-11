@@ -53,8 +53,6 @@ These two structures also connect three earlier topics. Recursion runs on a stac
 
 - Write breadth-first search on a nested structure and on a grid, say what changes for a graph, and explain why it finds shortest paths
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Where stacks and queues actually run
 
 Stacks and queues are not only interview topics. The table below lists places where production software depends on them.
@@ -97,8 +95,6 @@ Every problem in this lesson reduces to these two questions:
 2 · What should **one entry** hold? A character? An index? A tuple? A whole partial result?
 
 The first question chooses the structure. The second question is the harder one, and it is where most of the design work happens.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Building on what you already know
 
@@ -148,8 +144,6 @@ A general-purpose structure must support any request, and that support costs tim
 - Using a stack to replace recursion, and the four-step recipe for doing it
 
 - The monotonic stack, and why its nested loop is not O(n²)
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## LIFO: last in, first out
 
@@ -298,7 +292,7 @@ Python raises RecursionError at roughly 1,000 frames by default. Java throws Sta
                                               not your algorithm's
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<StackPatternSimulator mode="array-stack" />
 
 ## Two ways to build one
 
@@ -326,8 +320,6 @@ The linked version is the better choice in two situations:
 **A short summary answer:** "I would use a dynamic array for cache locality and amortized O(1) push. I would switch to a linked list if worst-case push latency mattered, for example in real-time or hard-deadline code, because amortized O(1) still contains one slow call."
 
 The answer names the cost trade-off, and it separates amortized cost from worst-case cost.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## A stack on a fixed-length array
 
@@ -376,8 +368,6 @@ Every major language ships a stack in its standard library. **In a timed intervi
 The second sentence states the reason for the choice.
 
 One warning about the Python entry. **list.pop(0) and list.pop() look almost identical, and their costs differ by a factor of n.** pop() removes the last element in constant time. pop(0) removes the first element and shifts every remaining element down one slot. In a loop, that one character turns an O(n) algorithm into an O(n²) algorithm. The output is still correct, so there is no warning. Lecture 2 covers this case again for BFS.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## How to recognize a stack problem
 
@@ -428,8 +418,6 @@ Every opener needs a closer, and you must store the openers until their partners
    "level by level" / "fewest steps"   →  queue  (Lecture 2)
    "extreme within a sliding window"   →  monotonic DEQUE (Lecture 2)
 ```
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Pattern A: matching and nested structures
 
@@ -572,8 +560,6 @@ At ( push the running result and the current sign. At ) restore them and combine
 
 **A stack element does not have to be one character.** It can be a tuple, an object, an index, a partial string, or a saved sign. Deciding what one entry holds is the design step for these problems. Once the entry is defined, the scan follows from it.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Evaluate Reverse Polish Notation
 
 **The problem.** Evaluate an expression written in postfix form: ["2","1","+","3","*"] means (2 + 1) * 3 and should give 9.
@@ -704,25 +690,25 @@ There are two reasons:
 
 - **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<NestedTraversalSimulator mode="flatten" />
 
 ## Recursion and an application stack, stepped together
 
 The task is to **flatten a nested list**: turn [1, [2, 3], [4, [5]], 6] into [1, 2, 3, 4, 5, 6]. A nested list is a list whose elements may themselves be lists, which is the shape of every JSON document and every configuration file you have read. It needs a stack for the same reason recursion does: while you are inside a sublist, **the elements after it still have to be remembered**.
 
-Two implementations share one code panel and advance in step. **The indigo highlight marks the line in flatten_recursive. The sky-blue highlight marks the line in flatten_iterative that does the same work.** Below the code, the call stack that belongs to flatten_recursive and the application stack that belongs to flatten_iterative grow side by side, each under its own function's name.
+Select the recursive or explicit-stack implementation and step through its pending state and output. Both produce the same flattened list.
 
 Four steps are worth examining:
 
-- **Pushing the elements in reverse.** The recursive version sets the order implicitly: its for loop walks the elements left to right. The iterative version must push them right to left to get the same result, because a stack reverses whatever it is given. The simulator gives this two steps.
+- **Pushing the elements in reverse.** The recursive version sets the order implicitly: its for loop walks the elements left to right. The iterative version must push them right to left to get the same result, because a stack reverses whatever it is given. The explicit-stack trace shows each push.
 
 - **The frame that does almost no work.** A recursive call on a plain value allocates a whole frame, tests one condition, appends one item, and returns. On the iterative side the same element costs one pop.
 
-- **The step where the two depth counters disagree.** One frame against four entries at step 5, and four frames against one entry at step 23. The frame keeps the position of its for loop in a single number. The application stack has to write out every element still waiting. **The two numbers are not measuring the same thing.**
+- **The step where the two depth counters disagree.** Compare the entry counts at corresponding stages of the two traces. The frame keeps the position of its for loop in a single number. The application stack has to write out every element still waiting. **The two numbers are not measuring the same thing.**
 
-- **The step where three frames pop at once.** The runtime performs this unwinding for you, and the frames it holds until then are what it costs.
+- **The return steps.** The runtime performs this unwinding for you, and the frames it holds until then are what it costs.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<NestedTraversalSimulator mode="flatten" />
 
 ## Recursion → iteration: the four-step procedure
 
@@ -852,8 +838,6 @@ while (!s2.isEmpty()) {
   }
 }
 ```
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Pattern D: the monotonic stack
 
@@ -1042,8 +1026,6 @@ Greedy monotonic construction. The shape is different here: **the stack is the o
 
 All four variants scan left to right. The two choices are the pop condition and which element you read the answer from. **Confusing those two choices is the most common way to write a monotonic solution that is nearly correct.** To check, decide whether the answer belongs to the element you just popped or to the element now visible beneath it.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Lecture 1: what to keep
 
 ### The objectives, revisited
@@ -1095,8 +1077,6 @@ pattern D · **monotonic**: the stack holds sorted elements awaiting an answer
 1. **Daily Temperatures**: the monotonic pattern. This is the hardest of the three, so do it last.
 
 **Lecture 2** changes exactly one thing: items leave from the other end. Breadth-first search is one consequence of that change.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## FIFO: first-in, first-out
 
@@ -1419,8 +1399,6 @@ Kafka, SQS, and RabbitMQ take the name and the FIFO ordering, and then add durab
 **priority queue**: the most extreme item
 **monotonic deque**: the most extreme item within a window
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Stack or queue? Deciding from the problem statement
 
 This slide is the Lecture 2 counterpart to the recognition slide in Module 4.
@@ -1453,8 +1431,6 @@ This rule decides a large part of graph and grid problems. Module 10 explains th
 ```
 
 Compare the two output lines. **The queue hands items back in order of increasing depth.** The stack does not: it reaches 5, nested three deep, before it reaches 6, which sits at depth 1, because it follows a sublist all the way down before it comes back. This is why only the queue version can answer "how far away is the nearest X", and why only it can group the values by depth.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Two stacks make a queue
 
@@ -1711,21 +1687,21 @@ while (!queue.isEmpty()) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<NestedTraversalSimulator mode="levels" />
 
 ## Level order: the same nested list, walked with a queue
 
 This is **simulator 7 with one word changed**. The list is the same, the loop is the same, and pop() has become popleft(). The stack produced 1 2 3 4 5 6 in depth-first order. The queue produces [[1, 6], [2, 3, 4], [5]]: the values grouped by the depth they sit at. **The container chose the order, not the algorithm.**
 
-**The simulator draws the depth boundary as an object in the queue lane.** The boundary is placed when n is recorded, and it is consumed as the inner loop runs. Watch the elements of [2, 3] land on the far side of it, and watch a dequeued list contribute *nothing* to the group being built: it is not a value, so it only forwards its elements.
+**The simulator records the number of original level items remaining.** The boundary is placed when n is recorded, and it is consumed as the inner loop runs. Watch the elements of [2, 3] land on the far side of it, and watch a dequeued list contribute *nothing* to the group being built: it is not a value, so it only forwards its elements.
 
-Then **switch the selector to broken** and run the version that re-reads len(queue) inside the loop. It returns [[1,6], [2,3], [4], [], [5]] instead of [[1,6], [2,3,4], [5]] — five groups where there are three, one of them empty. It still handles every element exactly once and in the same order. **Only the grouping is wrong, so this bug can pass a casual test.**
+Then **enable the broken variant** and run the version that re-reads len(queue) inside the loop. It returns [[1,6], [2,3], [4], [], [5]] instead of [[1,6], [2,3,4], [5]] — five groups where there are three, one of them empty. It still handles every element exactly once and in the same order. **Only the grouping is wrong, so this bug can pass a casual test.**
 
 ### Queue versus stack, on the same input
 
-**Both walks handle every element once, so the time cost is the same. The space cost differs.** The queue holds O(w) items, where w is the largest number of items at one depth. The stack holds O(d), where d is the deepest nesting. **A wide, shallow structure is cheap for the stack and expensive for the queue. A deep, narrow one is the reverse.**
+**Both walks handle every element once, so the time cost is the same. The space cost differs.** The queue holds O(w) items, where w is the largest number of items at one depth. A recursive traversal or an explicit stack of iterator frames holds O(d), where d is the deepest nesting. The demonstrated explicit stack that pushes every sibling can instead hold O(n) pending items. **A wide, shallow structure is cheap for the stack and expensive for the queue. A deep, narrow one is the reverse.**
 
-Choose by the shape of the input, and by which order the question asks for. A flat list of a million values with one nested pair at the end is a million queue entries and two stack frames.
+Choose by the shape of the input, and by which order the question asks for. A flat list of a million values can require a million queue entries or pending explicit-stack items, but only a few recursive frames.
 
 ### Four bugs
 
@@ -1737,7 +1713,7 @@ Choose by the shape of the input, and by which order the question asks for. A fl
 
 - **Using list.pop(0) instead of deque.popleft()** → O(n²) total time, with no error message. This is the pop(0) trap from Module 8. It costs the most here, because the queue holds many items at once.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<NestedTraversalSimulator mode="levels" />
 
 ## BFS beyond nested lists
 
@@ -1794,13 +1770,11 @@ The invariant is that the queue holds only nodes at distance d and distance d+1,
 
 Shortest path in a binary matrix, number of islands, rotting oranges, walls and gates, 01 matrix, word ladder, open the lock, bipartite checking, and topological sort with the Kahn algorithm, where the queue holds the nodes whose in-degree has dropped to zero. **Each of these is this loop with a different neighbor function.**
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Grid BFS: shortest path
 
 The distance labels fill outward, and the frontier forms a ring. At any moment, every cell in the queue is at the same distance from the start, or at most one more. This is why the first arrival at the goal gives the shortest path.
 
-For the first two cells, each of the four direction probes is a separate frame. Each frame shows one rejection reason: off the board, a wall, or already visited. After that, the four verdicts are shown together in one frame. Then **switch the selector to walled** to watch the queue drain without reaching the goal.
+Each direction probe gets a separate frame, including its rejection reason: off the board, a wall, or already visited. Then **switch the selector to walled** to watch the queue drain without reaching the goal.
 
 ### Four bugs
 
@@ -1812,7 +1786,7 @@ For the first two cells, each of the four direction probes is a separate frame. 
 
 - **Returning 0 rather than −1 when the goal is unreachable.** 0 is a valid distance: it is the answer when the start cell is the goal. The two cases must return different values.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<NestedTraversalSimulator mode="grid" />
 
 ## Types of stack and queue interview problems
 
@@ -1860,8 +1834,6 @@ Fourteen families: seven for stacks and seven for queues. Each family is defined
 
 **Six of the fourteen families above are BFS families.** The tree and graph lessons next week apply this queue to new definitions of the word neighbor. The traversal loop in simulators 16 and 17 is the same loop those lessons use.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Complexity and pitfalls: one page for the week
 
 <table><tbody>
@@ -1906,8 +1878,6 @@ Fourteen families: seven for stacks and seven for queues. Each family is defined
 All four use the same argument: **a while loop inside a for loop is not automatically O(n²).** Count the total number of operations across the whole run, not the worst case of a single iteration.
 
 To make this argument for a specific algorithm, name the elements that can be popped at most once, then count the total pops.
-
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## What to keep, and what comes next
 
@@ -1977,4 +1947,3 @@ one input · three access orders
 
 Click a shape to isolate it.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
