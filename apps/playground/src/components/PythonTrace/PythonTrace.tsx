@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./python-trace.css";
+import { useTracePlayback } from "../TracePlayer/useTracePlayback.js";
 
 export type TraceCase = {
   label: string;
@@ -17,22 +18,13 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
   const inputId = useId();
   const code = useRef<HTMLPreElement>(null);
   const [caseIndex, setCaseIndex] = useState(0);
-  const [step, setStep] = useState(-1);
-  const [playing, setPlaying] = useState(false);
   const current = cases[caseIndex];
   const last = current.steps.length - 1;
+  const playback = useTracePlayback(last, -1, 480);
+  const { index: step, playing, finished } = playback;
   const snapshot = current.steps[step];
-  const finished = step === last;
   const line = snapshot?.line;
 
-  useEffect(() => {
-    if (!playing || finished) return;
-    const timer = window.setTimeout(() => {
-      setStep(step + 1);
-      if (step + 1 >= last) setPlaying(false);
-    }, 480);
-    return () => window.clearTimeout(timer);
-  }, [playing, finished, step, last]);
 
   useEffect(() => {
     const panel = code.current;
@@ -50,13 +42,8 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
     }
   }, [line]);
 
-  function moveTo(index: number) {
-    setStep(index);
-  }
-
   function reset() {
-    setPlaying(false);
-    moveTo(-1);
+    playback.reset();
     if (code.current) code.current.scrollTop = 0;
   }
 
@@ -79,16 +66,13 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
           ))}
         </select>
         <div className="python-trace-actions">
-          <button type="button" aria-pressed={playing} onClick={() => {
-            if (finished) moveTo(-1);
-            setPlaying(!playing);
-          }}>
+          <button type="button" aria-pressed={playing} disabled={last < 0} onClick={playback.toggle}>
             {playing ? "Pause" : "Run"}
           </button>
-          <button type="button" disabled={finished} onClick={() => { setPlaying(false); moveTo(Math.min(step + 1, last)); }}>
+          <button type="button" disabled={finished} onClick={playback.step}>
             Step
           </button>
-          <button type="button" disabled={step < 0} onClick={() => { setPlaying(false); moveTo(Math.max(step - 1, -1)); }}>
+          <button type="button" disabled={step < 0} onClick={playback.back}>
             Back
           </button>
           <button type="button" disabled={step < 0 && !playing} onClick={reset}>

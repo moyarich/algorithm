@@ -11,7 +11,8 @@ import { CoursePythonTrace } from "./course-examples/CoursePythonTrace.js";
 
 import { GrowthSimulator } from "./components/GrowthSimulator/GrowthSimulator.js";
 
-import { RecursionSimulator, LinkedListSimulator } from "./components/TracePlayer/TracePlayer.js";
+import { RecursionSimulator } from "./components/RecursionSimulator/RecursionSimulator.js";
+import { LinkedListSimulator } from "./components/LinkedListSimulator/LinkedListSimulator.js";
 
 import { SequenceSimulator, HeapSimulator } from "./components/DataStructureSimulator/DataStructureSimulator.js";
 
