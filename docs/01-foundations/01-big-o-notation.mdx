@@ -3,9 +3,354 @@ title: "Big O Notation"
 description: "Compare how time and space grow with input size."
 ---
 
-<iframe
-  className="course-lesson"
-  src={import.meta.env.BASE_URL + "lessons/big-o-lesson.html"}
-  title="Big O Notation"
-  allowFullScreen
-/>
+## Big O Notation
+**Big O notation** is a mathematical notation used in computer science to describe the **asymptotic upper bound** of an algorithm's runtime complexity in terms of the input size. It provides a standardized and concise way to express how an algorithm's performance **scales as the input size grows**.
+### Why do we need Big O?
+Not all code is created equal. Some solutions are fast and efficient; others are slow and break down when the data gets big. Big O helps us measure how well our code **scales** as input grows.
+Whether you're writing a search algorithm for 10 users or 10 million, Big O lets you reason about performance *before you even run the code* — which is key if you care about speed, cost, or user experience.
+
+## Why does it matter?
+Big O helps you:
+#### Compare algorithms
+Know which one handles large inputs better.
+#### Predict performance
+Understand how code will scale as data grows.
+#### Optimize wisely
+Focus on the slowest part of your code.
+#### Plan resources
+Be smart about memory or CPU usage.
+#### Solve problems better
+Pick the right tools and data structures.
+This is not just interview trivia — software engineers reach for Big O on the job whenever they choose a data structure, design a database query, or debug why a feature slows to a crawl once real user data hits it.
+### Big O notation — formal rules
+Ignore constants: O(2n) → O(n)
+O(0.5n²) → O(n²)
+Discard lower-order terms: O(n² + n) → O(n²)
+
+## Time complexity and space complexity
+### What is time complexity?
+Time complexity tells you **how the number of steps in your algorithm grows with input size**.
+It doesn't measure actual seconds — it shows how the *work* grows as your input grows. For example, doubling the input might double the work (O(n)), or quadruple it (O(n²)). Push the input 10× larger and that O(n²) cost balloons **100×**. It's a way to predict how your code will scale — before you ever run it and time it.
+### What is space complexity?
+Space complexity is **how much memory your algorithm needs to run** — not just for the input, but for any extra variables, data structures, or recursive calls. Think of it as:
+Space complexity = input space + extra (auxiliary) space
+Efficient code often balances time and space. Using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+
+## Accessing an element by index
+No matter how large the input, the algorithm will always take the **same amount of time** to complete.
+The function below requires only **one execution step** whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
+
+```python
+def get_first(my_list):
+    return my_list[0]
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Fixed constants are still O(1)
+Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered **O(1) constant time**.
+This function is **O(26)** — but since 26 is a constant that never changes regardless of input size, we simplify it to **O(1)**. Whether your program processes 1 user or 1 million users, this function will always take exactly the same 26 steps.
+
+```python
+def count_vowels_in_alphabet():
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    vowels = "aeiou"
+    count = 0
+    for letter in alphabet:  # always exactly 26 iterations
+        if letter in vowels:
+            count += 1
+    return count
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Touching a fixed number of elements
+The same holds even when a function *does* take input — as long as it only ever touches a **fixed number of elements**.
+Here numbers can hold 10 or 10 million values, but we only ever read the first 3. Try changing n to one million below — the operation counter still stops at 3.
+
+```python
+def sum_first_three(numbers):
+    # 'numbers' can hold 10 or 10 million values,
+    # but we only ever read the first 3
+    return numbers[0] + numbers[1] + numbers[2]
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Iterating through an array
+Linear time is achieved when the running time of an algorithm **increases linearly with the length of the input**. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).
+The function below takes O(n) time (or "linear time") to complete, where n is the number of entries in the array: it will print **10 times if the array has 10 entries, and 100 times if it has 100**. Verify it with the n selector.
+
+```python
+def print_all_elements(my_list):
+    for element in my_list:
+        print(element)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What if you only loop through half the list?
+Even if you loop through just part of the input — say, the first n/2 elements — it's **still considered O(n)**.
+**Why?** Because Big O ignores constant factors. In Big O notation, n/2 simplifies to n — and 3n, 5n, or 0.1n also simplify to n.
+Big O focuses on **growth rate**, not exact steps. Run the simulator at n = 6 and again at n = 20: the operation count is always half of n, so the time still grows *linearly* as the input gets bigger.
+
+```python
+def print_first_half(my_list):
+    half = len(my_list) // 2
+    for i in range(half):
+        print(my_list[i])
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Halve the problem every step
+When the size of the input data **decreases in each step by a certain factor**, an algorithm has logarithmic time complexity: as input grows, the number of operations grows comparatively much slower.
+Think of finding a word in a dictionary. You could go through every letter — that's linear O(n). Or you could open the book to the exact center page: if your word comes before it, search the left half; otherwise, the right half. You're **reducing your input size by half every time**, so the operations needed shrink dramatically — that's O(log n).
+Binary Search takes a sorted list and does exactly this. With every iteration the search list **shrinks by half** — watch the discarded half fade out at each cut. Type any number into the "search for x" box to change the target, and use the n dropdown to grow the list: at n = 1000 a search still takes at most ⌈log₂ 1000⌉ = **10 comparisons** (1000 → 500 → 250 → 125 → … → 1).
+
+```python
+def binarySearch(lst, x):
+    low = 0
+    high = len(lst)-1
+
+    while low <= high:
+        mid = low + (high-low)//2
+        if lst[mid] == x:
+            return mid
+        elif lst[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why is searching a balanced BST O(log n)?
+In a binary search tree, every node's left subtree holds smaller values and its right subtree holds larger values. That ordering means every comparison lets you **discard an entire subtree**: if x is smaller than the current node, nothing in the right subtree can possibly contain it — so you never look there. It's binary search in tree form. Each comparison moves you down exactly one level, so the total comparisons can never exceed the tree's **height**.
+The default target below is **x = 7** — a leaf at the center of the bottom level, so the search walks a full root-to-leaf path. Watch half the remaining tree fade away at every comparison. Type another number into "find x" (try one that isn't in the tree, like 20 — even a failed search stays within the height).
+### Why is a balanced tree's height about log n?
+A balanced binary tree fills each level before moving to the next, and every level holds **twice as many nodes** as the one above: level 0 has 1 node, level 1 has 2, level 2 has 4, level 3 has 8 — level k holds 2ᵏ nodes. A tree of height h therefore holds roughly 1 + 2 + 4 + … + 2ʰ ≈ 2ʰ⁺¹ nodes. Turning that around: with n nodes, n ≈ 2ʰ, so **h ≈ log₂(n)**. Each time you *double* the nodes you add only *one* level — that inverse-of-doubling relationship is exactly what a logarithm is.
+### Best, average, and worst case in an interview
+- **Best case — O(1):** the target is at the root. A balanced tree has O(log n) worst-case search time.
+- **Average case — O(log n):** a tree built from randomly ordered inserts still tends to stay roughly balanced, so the expected height stays on the order of log n.
+- **Worst case — O(n):** the skewed tree. Insert already-sorted data (7, 6, 5, 4, …) and every node becomes a child on the same side — the tree degenerates into a linked list of height n. Switch the simulator above to "skewed" and search for 1: no comparison discards anything (the right subtrees are all empty), so the same code visits ALL n nodes.
+Expert interviewers deliberately bring up the skewed case, because answering "a BST is O(log n)" is only half the truth — that bound holds for the average and balanced cases, not the worst. Naming that trade-off is what separates a memorized answer from real understanding.
+
+```python
+def search(node, x):
+    while node:
+        if x == node.val:
+            return node        # found!
+        elif x < node.val:
+            node = node.left   # discard the RIGHT subtree
+        else:
+            node = node.right  # discard the LEFT subtree
+    return None                # not in the tree
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Two nested for loops
+The performance of a quadratic algorithm is directly related to the **squared size** of the input data collection.
+Below, if the array has n items the outer loop executes n times, and the inner loop executes n times **for each** iteration of the outer loop — n² prints in total. If the size of the array is 10, the loop runs 10×10 times and the function prints **100 times**.
+**Try this experiment:** leave the speed at 0.10s/step and hit ▶ Play for n = 4, then 10, then 100. At n = 4 it finishes in a few seconds; at n = 10 it's 100 prints (~15 seconds); at n = 100 it's **10,000 prints (~20 minutes)** — you'll give up waiting long before it finishes. That runaway growth is exactly what O(n²) means.
+
+```python
+def print_all_possible_ordered_pairs(my_list):
+    for first_item in my_list:      # O(n)
+        for second_item in my_list: # O(n)
+            print(first_item, second_item)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Is it possible for a nested loop to NOT be O(n²)? Yes, absolutely.
+Two nested loops do **not** automatically mean O(n²). What matters is **how many times the innermost line runs in total**, not the nesting depth. Case one: the inner loop runs a **constant** number of times.
+The inner loop below is fixed at 5 regardless of input, so the total is 5n. Drop the constant and it is **O(n)**. Notice in the grid: the column count grows with n, but each column is always exactly 5 tall.
+**Try the same experiment as the last slide:** at 0.10s/step, play n = 4, 10, and 100. Note how the speed difference between n = 4 and n = 100 **shrinks dramatically** compared to the O(n²) version — n = 100 here is only 500 prints (~1 minute), while on the previous slide it was 10,000 (~20 minutes). Same nesting depth, wildly different growth.
+
+```python
+for item in my_list:        # n times
+    for i in range(5):      # always 5, regardless of input
+        print(item, i)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Inner loop iterates over a different input
+Case two: the two loops walk **two different inputs**. If the lists are different sizes, the total work is n × m — this is **O(n × m)**, not O(n²).
+It only becomes O(n²) in the special case where m equals n. Try the different n × m shapes below — including the lopsided **6 × 20** — and watch the grid change from tall-and-narrow to wide-and-short. The operation count is always rows × columns.
+
+```python
+for a in list_a:            # n times
+    for b in list_b:        # m times
+        print(a, b)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The inner pointer never resets
+Case three: the classic **two-pointer** pattern. The inner while loop *looks* like it adds a factor of n — but across the **entire run**, left only ever moves forward, at most n times **total**. It never resets back to 0 for each right.
+In this simulation the condition keeps the window at most 3 elements wide. Watch the "left has moved" bar: it fills once across the whole run, not once per outer iteration. The whole function is **O(n), not O(n²)**.
+
+```python
+left = 0
+for right in range(n):          # looks nested...
+    while left < right - 2:     # ...but left only
+        left += 1               # moves FORWARD: n times total
+    window = my_list[left:right+1]
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Iterating through all subsets of a set
+With each addition to the input (n), **the growth rate doubles**, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.
+The function below generates every subset of a set. The subset count follows an O(2ⁿ) growth curve **starts shallow and then rises rapidly** — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.
+
+```python
+def generate_all_subsets(my_set):
+    all_subsets = [[]]
+    for element in my_set:
+        for subset in all_subsets[:]: 
+            all_subsets.append(subset + [element])
+    return all_subsets
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Trying every possible ordering
+O(n!) describes algorithms whose running time grows **factorially** with the input size n. Factorial growth is extremely steep, making these algorithms infeasible for large inputs — even for relatively small n (e.g., n = 10), the number of operations becomes overwhelming (10! = 3,628,800).
+Factorial time typically arises in problems that require generating **all possible permutations** or combinations with constraints. If you have n items and you need to try every possible order, the number of permutations is n!:
+- For n = 3: ['abc', 'acb', 'bac', 'bca', 'cab', 'cba'] → 3! = **6**
+- For n = 4: 4! = **24** permutations
+- For n = 10: 10! = **3,628,800** permutations
+**The key idea:** trying all possible orderings leads to factorial time.
+
+```python
+def generate_permutations(arr, start=0):
+    if start == len(arr):
+        print(arr); return
+    for i in range(start, len(arr)):
+        arr[start], arr[i] = arr[i], arr[start]
+        generate_permutations(arr, start + 1)  # recurse
+        arr[start], arr[i] = arr[i], arr[start]  # swap back
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Space complexity
+Space complexity is how much **memory** your algorithm needs to run — not just for the input, but for any extra variables, data structures, or recursive calls:
+Space complexity = input space + extra (auxiliary) space
+### ⚠️ How array memory actually works — allocation, not filling
+This point trips people up constantly: **an array's memory is allocated as a fixed-size contiguous block the moment the array is created**. The memory is claimed at *initialization* — before you store a single element. An "empty" array of capacity 1,000 already occupies 1,000 cells of memory. Filling those slots later takes **zero additional space**; the elements just drop into cells that were already yours.
+This simulator models a dynamic array with capacity doubling (actual Python list growth differs): when the array fills up toward maximum capacity, **a brand-new array with double the size is allocated**, every existing element is copied into it, and the old block is freed. Memory therefore grows in jumps — 4 → 8 → 16 → 32 — and each jump happens at the moment of *allocation*, not when the elements that will eventually occupy it arrive. The upcoming O(n) slide simulates this simplified model.
+The next slides walk through the growth classes you saw for time — O(1), O(n), O(n²), O(2ⁿ) — but now the simulators track **memory allocated** instead of operations executed. Then a real-world example: the BFS queue.
+Efficient code often balances time and space: using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+
+## A fixed amount of memory, regardless of input
+The algorithm uses a **fixed, unchanging amount of memory**, regardless of input size — no additional memory is allocated that grows with the input.
+**Why O(1)?** Even though we're iterating over the list, we're not creating any new data structures that grow with it. The only extra space used is for the loop variable element, which is **reused on each iteration** — watch the single memory cell get overwritten below. (Note the contrast: this same function is O(n) in *time*, but O(1) in *space*.)
+The input array's memory was of course allocated as a fixed block when *it* was created — but that's **input space**. Here we're measuring the **extra** space the algorithm adds, and that never grows past one variable.
+
+```python
+def print_all_elements(my_list):
+    for element in my_list:
+        print(element)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Memory grows in lockstep with input — via allocation
+The algorithm uses a **linear amount of memory, proportional to the input size**. If the input doubles, the space used also doubles. But watch *when* that memory is actually taken.
+**Why O(n)?** We create a new list reversed_arr that will end up holding all n elements. The key detail the simulator shows: reversed_arr = [] is **not free** — a fixed block (capacity 4 here) is allocated immediately, shown as dashed empty slots. Appending an element just drops it into an **already-allocated slot**, costing no new memory. The memory counter only jumps when the array **fills to capacity**: a new array of **double the size** is allocated, all elements are copied over, and the old block is freed — 4 → 8 → 16.
+Run it at n = 16 and watch the counter: it jumps 4 → 8 → 16 at the *resize moments*, not once per element. The final capacity is at least n but never more than 2n, and O(2n) simplifies to **O(n) space** — with every byte claimed at initialization or resize, not when the elements arrived.
+
+```python
+def reverse_list(arr):
+    reversed_arr = []   # model: initial capacity 4
+    for i in range(len(arr) - 1, -1, -1):
+        reversed_arr.append(arr[i])  # model: doubles when full
+    return reversed_arr
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Memory grows with the square of input
+The memory used grows proportionally to the **square of the input size**. If the input doubles, space may quadruple.
+**Why O(n²)?** We're creating an n × n 2D matrix — a list of n lists, each with n elements. The total number of stored elements is n · n, leading to quadratic space usage.
+Notice *when* the space is taken: **all n² cells are claimed at initialization** — the list comprehension on lines 2–3 allocates the entire fixed-size block before your logic does anything meaningful with it. The second loop that writes 1s along the diagonal takes **zero additional memory**: it just overwrites cells the program already owns. Allocation is the cost; filling is free.
+
+```python
+def create_identity_matrix(n):
+    identity = [[0 for _ in range(n)]
+                for _ in range(n)]
+    for i in range(n):
+        identity[i][i] = 1
+    return identity
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Memory doubles with each input element — a branching tree
+The memory used **doubles with each additional input element**. For n items there are 2ⁿ possible subsets, so space grows very fast. The clearest way to see *why* is a tree.
+**The tree picture of O(2ⁿ):** each input element is one level of the tree, and at that level **every node branches into exactly two children** — the left child (·) is the subset *without* the element, the right child is the subset *with* it. Because every node splits in two, the number of nodes per level goes 1 → 2 → 4 → 8 → 16: it **doubles at every level**. A binary branching process of depth n therefore ends with **2ⁿ leaves** — and each leaf, read along its root-to-leaf path, spells out one distinct subset.
+**Why is this SPACE and not just time?** Because result keeps every subset: the left branches are the subsets already stored (carried down unchanged), and each right branch is a **new subset added to memory** — watch them light up violet. All 2ⁿ subsets live in the list simultaneously; storing their individual elements requires Θ(n·2ⁿ) space. This is why whenever you see doubling branches — subsets, naive Fibonacci calls, exhaustive yes/no decisions — a tree is the natural mental model for O(2ⁿ): depth n, factor 2 per level, 2ⁿ nodes at the bottom. Branching alone does not imply exponential auxiliary space.
+
+```python
+def power_set(arr):
+    result = [[]]
+    for item in arr:
+        result += [subset + [item] for subset in result]
+    return result
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Breadth-first search stores nodes level by level
+In Breadth-First Search (BFS), we use a **queue** to store nodes level by level. The space complexity is O(n) because the bottom level of a balanced tree contains roughly **half of all nodes (n/2)**, which simplifies to O(n).
+1              queue size analysis during BFS:
+/   \             Level 0: [1]                        → 1 node
+2     3            Level 1: [2, 3]                     → 2 nodes
+/  \   /  \          Level 2: [4, 5, 6, 7]               → 4 nodes
+4    5 6    7         Level 3: [8, 9, 10, 11, 12, 13, 14, 15] ≈ n/2
+Run the simulator and watch the queue chips: the maximum queue size occurs at the bottom level. Since n/2 simplifies to O(n), **BFS has O(n) space complexity**.
+
+```python
+def bfs(root):  # deque imported from collections
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        visit(node)
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Common data structures
+
+
+<table><tbody>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+    <tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Stack</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Queue</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Hash table</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (average case)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (worst case, unbalanced)</td><td colSpan="4">O(n) — the skewed tree degenerates into a linked list</td><td>O(n)</td></tr>
+    <tr><td>Graph (adjacency list)</td><td colSpan="4">add vertex <span>O(1)</span> · add edge <span>O(1)</span> · search DFS/BFS <span>O(V + E)</span></td><td>O(V + E)</td></tr>
+  </tbody></table>
+
+
+
+## The Big-O complexity chart
+Every class from this lesson (plus O(n log n), the home of good sorting algorithms), drawn to scale over the classic quality zones. **Click a legend chip below the chart to isolate that curve** — click it again to bring the others back.
+### The whole lesson in four lines
+- Big O describes an **asymptotic upper bound on growth**, not seconds — ignore constants (O(2n) → O(n)), discard lower-order terms (O(n² + n) → O(n²)).
+- Know the ladder: O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(2ⁿ) → O(n!).
+- Count **how many times the innermost line runs in total** — not how deeply the loops are nested.
+- Space complexity = input space + **extra (auxiliary) space** — and time can often be traded for space, or vice versa.
+
+<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
