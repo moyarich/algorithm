@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { memoDefaults, coinValues, impossibleCoins } from "./fixtures/algorithms.js";
-import { memoFrames,type MemoOptions } from "../src/components/DesignSimulator/MemoDecisions.ts";
+import { memoDefaults, coinValues, impossibleCoins } from "./fixtures.js";
+import { memoFrames,type MemoOptions } from "../../../src/components/DesignSimulator/MemoDecisions.ts";
 const run=(options:Partial<MemoOptions>)=>memoFrames({...memoDefaults,...options}).at(-1)!;
 test("Fibonacci preserves answer with fewer calls",()=>{
  const naive=run({memo:false}),cached=run({});

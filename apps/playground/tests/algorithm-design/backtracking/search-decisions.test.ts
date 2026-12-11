@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { subsetValues } from "./fixtures/algorithms.js";
-import { searchFrames } from "../src/components/DesignSimulator/SearchDecisions.ts";
+import { subsetValues } from "./fixtures.js";
+import { searchFrames } from "../../../src/components/DesignSimulator/SearchDecisions.ts";
 const final=(...args:Parameters<typeof searchFrames>)=>searchFrames(...args).at(-1)!;
 test("subset strategies enumerate identical subsets",()=>{
  const a=final(subsetValues,"subsets-binary"),b=final(subsetValues,"subsets-loop");

@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { houseValues, houseCases, coinValues } from "./fixtures/algorithms.js";
-import { tabulationFrames } from "../src/components/DesignSimulator/TabulationDecisions.ts";
+import { houseValues, houseCases, coinValues } from "./fixtures.js";
+import { tabulationFrames } from "../../../src/components/DesignSimulator/TabulationDecisions.ts";
 const last=(...args:Parameters<typeof tabulationFrames>)=>tabulationFrames(...args).at(-1)!;
 test("stairs full and rolling agree at all selectable sizes",()=>{for(let n=0;n<=10;n++)assert.equal(last("stairs",[],n).result,last("stairs",[],n,"rolling").result);assert.equal(last("stairs",[],5).result,8);});
 test("overwriting old state corrupts rolling update",()=>assert.notEqual(last("stairs",[],5,"rolling",true).result,8));

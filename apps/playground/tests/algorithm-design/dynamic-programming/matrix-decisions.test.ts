@@ -1,7 +1,7 @@
 import { assert, test } from "vitest";
-import { matrixDefaults, matrixStrategies } from "./fixtures/algorithms.js";
-import { minimumCostGrid } from "./fixtures/grids.js";
-import { matrixFrames,type MatrixOptions } from "../src/components/DesignSimulator/MatrixDecisions.ts";
+import { matrixDefaults, matrixStrategies } from "./fixtures.js";
+import { minimumCostGrid } from "../../trees-and-graphs/grids/fixtures.js";
+import { matrixFrames,type MatrixOptions } from "../../../src/components/DesignSimulator/MatrixDecisions.ts";
 const run=(options:Partial<MatrixOptions>)=>matrixFrames({...matrixDefaults,...options}).at(-1)!;
 test("path counts agree across storage strategies",()=>{for(const strategy of matrixStrategies){assert.equal(run({strategy}).result,10);assert.equal(run({strategy,rows:1}).result,1);assert.equal(run({strategy,columns:1}).result,1);}});
 test("minimum path sum agrees across strategies",()=>{for(const strategy of matrixStrategies)assert.equal(run({mode:"min-path",strategy}).result,7);});
