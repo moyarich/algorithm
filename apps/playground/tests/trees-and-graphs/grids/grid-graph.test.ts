@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { disconnectedColors, paintedColors, reachableMaze, blockedMaze, expectedMazePath } from "./fixtures/grids.js";
-import { gridNeighbors, gridFrames } from "../src/components/GraphRepresentationSimulator/GridGraph.ts";
+import { disconnectedColors, paintedColors, reachableMaze, blockedMaze, expectedMazePath } from "./fixtures.js";
+import { gridNeighbors, gridFrames } from "../../../src/components/GraphRepresentationSimulator/GridGraph.ts";
 test("bounds and walls filter candidates",()=>assert.deepEqual(gridNeighbors([[0,0,0],[0,1,0],[0,1,0]],[1,0],v=>v===0),[[0,0],[2,0]]));
 test("same-color flood fill terminates",()=>assert.equal(gridFrames([[1,1],[1,1]],"fill",[0,0],[1,1],1).at(-1)?.result,0));
 test("fill preserves input and disconnected colors",()=>{

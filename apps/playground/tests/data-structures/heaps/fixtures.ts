@@ -1,5 +1,5 @@
 import { test as base } from "vitest";
-import { BinaryHeap } from "../../src/components/DataStructureSimulator/BinaryHeap.ts";
+import { BinaryHeap } from "../../../src/components/DataStructureSimulator/BinaryHeap.ts";
 
 export const mixedValues = [7, -2, 5, 5, 0, -2, 9] as const;
 export const sortedValues = [-2, -2, 0, 5, 5, 7, 9] as const;

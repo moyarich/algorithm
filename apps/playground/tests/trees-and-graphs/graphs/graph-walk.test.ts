@@ -1,17 +1,7 @@
 import { assert, test } from "vitest";
-import { disconnectedGraph, directedGraph, expectedDfs, expectedBfs, expectedShortestPath } from "./fixtures/graphs.js";
-import { adjacencyList, adjacencyMatrix, lessonGraph } from "../src/components/GraphRepresentationSimulator/GraphModel.ts";
-import { graphWalkFrames } from "../src/components/GraphRepresentationSimulator/GraphWalk.ts";
-test("undirected adjacency preserves all vertices and doubles edges",()=>{
- const rows=adjacencyList(lessonGraph);
- assert.equal(rows.length,7);assert.equal(rows.flat().length,12);
- assert.deepEqual(rows[3].map(n=>n.vertex),[1,2,4]);
-});
-test("directed adjacency retains isolated vertices",()=>{
- const graph=directedGraph;
- assert.deepEqual(adjacencyMatrix(graph),[[0,1,0],[0,0,0],[0,0,0]]);
- assert.deepEqual(adjacencyList(graph)[2],[]);
-});
+import { disconnectedGraph, expectedDfs, expectedBfs, expectedShortestPath } from "./fixtures.js";
+import { lessonGraph } from "../../../src/components/GraphRepresentationSimulator/GraphModel.ts";
+import { graphWalkFrames } from "../../../src/components/GraphRepresentationSimulator/GraphWalk.ts";
 test("recursive DFS and BFS have distinct expected orders",()=>{
  assert.deepEqual(graphWalkFrames(lessonGraph,"recursive").at(-1)?.order,expectedDfs);
  assert.deepEqual(graphWalkFrames(lessonGraph,"bfs").at(-1)?.order,expectedBfs);

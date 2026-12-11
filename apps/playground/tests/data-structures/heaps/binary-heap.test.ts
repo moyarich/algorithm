@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { mixedValues, sortedValues, test as heapTest } from "./fixtures/heaps.js";
-import { BinaryHeap } from "../src/components/DataStructureSimulator/BinaryHeap.ts";
+import { mixedValues, sortedValues, test as heapTest } from "./fixtures.js";
+import { BinaryHeap } from "../../../src/components/DataStructureSimulator/BinaryHeap.ts";
 
 function drain<T>(heap: BinaryHeap<T>): T[] {
   const result: T[] = [];

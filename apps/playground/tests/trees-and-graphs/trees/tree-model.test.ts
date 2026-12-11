@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { sparseTree, skewedTree, duplicateTree, test as treeTest } from "./fixtures/trees.js";
-import { fromLevelOrder, treeRows } from "../src/components/TraversalSimulator/TreeModel.ts";
+import { sparseTree, skewedTree, duplicateTree, test as treeTest } from "./fixtures.js";
+import { fromLevelOrder, treeRows } from "../../../src/components/TraversalSimulator/TreeModel.ts";
 
 test("empty trees",()=>{
   assert.equal(fromLevelOrder([]),null);
