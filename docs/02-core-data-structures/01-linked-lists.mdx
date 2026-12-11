@@ -628,7 +628,7 @@ def insert_at_tail(self, data):
     cur.next = new_node
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="append" />
 
 ## Insertion after a held node: the O(1) case
 
@@ -663,7 +663,7 @@ def insert_after(self, node, data):
     node.next = new_node         # 2. then relink the predecessor
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="insert-after" />
 
 ## Deletion by value, and the need for a predecessor
 
@@ -719,7 +719,7 @@ def delete(self, data):
     return True
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="delete" />
 
 ## The five edge cases: empty, single, first, last, absent
 
@@ -745,7 +745,7 @@ Two things worth noticing. **The "last song" case needs no special handling** â€
 
 Every function in the rest of this lesson gets held up against it, and so should every linked list function you ever write. Most linked list bugs that reach production are one of these five, not a flaw in the main logic.
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="delete" />
 
 ## Defect analysis: assignment to a loop variable
 
@@ -799,7 +799,7 @@ def delete_broken(self, data):
         cur = cur.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="delete" />
 
 ## The sentinel, or dummy head, node
 
@@ -906,7 +906,7 @@ void delete(String data) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="remove-all" />
 
 ## Removing all matching nodes, with and without a sentinel
 
@@ -937,7 +937,7 @@ def remove_all(head, val):
     return dummy.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="remove-all" />
 
 ## Complexity of each operation
 
@@ -1181,7 +1181,7 @@ static Node reverseRecursive(Node head) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="reverse-bug" />
 
 ## Locating the middle node in a single pass
 
@@ -1277,7 +1277,7 @@ def has_cycle(head):
     return False
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="cycle" />
 
 ## Locating the kth node from the end
 
@@ -1317,7 +1317,7 @@ def delete_nth_from_end(head, n):
     return dummy.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="nth" />
 
 ## Merging two sorted lists by relinking
 
@@ -1379,7 +1379,7 @@ def remove_duplicates(head):
     return head
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListOperations mode="dedupe" />
 
 ## Five recurring patterns
 
