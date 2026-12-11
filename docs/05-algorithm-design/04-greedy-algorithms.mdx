@@ -23,8 +23,6 @@ Use timelines to understand scheduling, meeting rooms, and balloon intervals. Le
 
 For each problem, first understand the goal, work a small example, explain the decision rule, and then connect that reasoning to code and changing state.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Warm-up: making change
 
 You need to give **63 cents** in change using as few coins as possible. You may use any number of **25-, 10-, 5-, and 1-cent coins**.
@@ -80,8 +78,6 @@ Greedy reasoning is useful when a decision has a clear priority and we can show 
 These models appear in booking systems, job assignment, and resource scheduling. A real system may add priorities, setup times, or other constraints that require different reasoning.
 
 For example, maximizing the *number* of accepted appointments differs from maximizing their *revenue*. An earliest-finish rule can be correct for the first objective and fail for the second.
-
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## From backtracking and DP to greedy
 
@@ -716,7 +712,7 @@ A minimum or maximum objective, a useful sort order, or a small amount of needed
 
 Ask: **What information or alternatives am I leaving out, and why can none of them change the answer?**
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-safe" />
 
 ## Try to break a proposed rule
 
@@ -752,7 +748,7 @@ A proof for divisible quantities does not automatically apply to indivisible ite
 
 For the whole-item version, comparing combinations matters: taking the best value per unit of weight can leave space that the remaining items cannot use. This is why a familiar DP approach is useful here. Greedy and DP are ways to reason about choices; the problem constraints determine which simplifications are valid.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<KnapsackSimulator />
 
 ## Choose an approach from the required answer
 
@@ -774,7 +770,7 @@ Use the same sequence when you solve a new problem: explain a direct solution, i
 
 **Next: intervals.** The input will often look similar, but the objective will change. Selecting some meetings, accommodating all meetings, and covering every interval with a point require different decisions.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-safe" />
 
 ## Intervals: put the decisions in order
 
@@ -794,7 +790,7 @@ We will first define what the ranges mean and what the problem asks us to minimi
 
 These problems share an input format. They need different decisions because their goals differ.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare />
 
 ## Practical uses of intervals
 
@@ -805,8 +801,6 @@ An interval can represent time, distance, or another ordered quantity. The impor
 A single sensor check may satisfy every window containing that instant. A job needs a resource for its whole duration. These are different models even when the inputs look similar.
 
 Words such as *booking*, *range*, *window*, or *time slot* suggest drawing intervals on a line. They do not, by themselves, identify the right algorithm.
-
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## The goal determines what choices are allowed
 
@@ -820,7 +814,7 @@ State the objective in one sentence before proposing the greedy choice. A choice
 
 The next question is whether a start or end belongs to the interval. That determines what happens when two ranges just touch.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-objective" />
 
 ## Define the endpoints first
 
@@ -1551,7 +1545,7 @@ Before coding, answer three questions:
 
 This guide proposes a starting point. A modified objective, such as maximizing total payment, can invalidate the earliest-finish selection rule.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-objective" />
 
 ## Common mistakes to check before submitting
 
@@ -1593,7 +1587,7 @@ Sorting may reorder the caller’s array. Copy it first if the caller needs the 
 
 Passing examples checks the implementation on those inputs. To justify the algorithm, explain why its choices preserve a best possible result, or why the number of resources it uses is unavoidable.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=79"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-errors" />
 
 ## Final check: results and reasoning
 
@@ -1651,7 +1645,7 @@ Translate the rule directly. Include sorting and data-structure costs in the com
 
 Greedy is useful when we can justify committing to one local choice. Some DP problems can be simplified this way; many cannot. The proof determines which case we have.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="greedy-safe" />
 
 ## Practice: apply and justify the rule
 
@@ -1669,4 +1663,3 @@ Rebuild each solution from the problem statement. Write a sentence explaining wh
 
 **Practice task:** Choose three problems. Implement a small brute-force reference, propose a greedy rule, and compare them on many small generated inputs. Investigate any mismatch, then write a proof for the corrected rule.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=82"} target="_blank" rel="noreferrer">Open interactive demonstration</a>

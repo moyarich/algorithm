@@ -6,10 +6,11 @@ import heapExercises from "./heap-exercises.json";
 import treeExercises from "./tree-exercises.json";
 import bstExercises from "./bst-exercises.json";
 import representationExercises from "./representation-exercises.json";
+import greedyExercises from "./greedy-exercises.json";
 type Option = { id: string; label: string };
 type Field = { id: string; label: string; answer: string; aliases?: string[] };
 type Exercise = { type: "set" | "sequence" | "inputs" | "classify" | "topological"; prompt: string; options?: Option[]; fields?: Field[]; expected?: string[]; explanation: string; diagram?: string; precedence?: [string,string][]; grid?: number[][] };
-const registry = { ...exercises, ...graphExercises, ...linkedListExercises, ...heapExercises, ...treeExercises, ...bstExercises, ...representationExercises } as Record<string, Exercise>;
+const registry = { ...exercises, ...graphExercises, ...linkedListExercises, ...heapExercises, ...treeExercises, ...bstExercises, ...representationExercises, ...greedyExercises } as Record<string, Exercise>;
 const normalize = (value: string) => value.trim().toLowerCase().replace(/−/g, "-").replace(/\s+/g, "");
 function Plain({ value }: { value: string }) {
   // Repository-authored exercise text uses a small set of inline HTML tags.

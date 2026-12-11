@@ -1,4 +1,4 @@
-import { BinaryHeap } from "../DataStructureSimulator/BinaryHeap.js";
+import { BinaryHeap } from "../DataStructureSimulator/BinaryHeap.ts";
 
 export type Interval=readonly [start:number,end:number];
 export type IntervalMode="finish"|"start"|"duration"|"conflicts"|"replace"|"dp"|"exhaustive"|"merge"|"heap"|"sweep"|"count"|"arrows"|"overlap";

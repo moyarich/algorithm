@@ -1,5 +1,6 @@
 export type GreedyFrame={note:string;active:number|null;state:string;values:(number|string)[];chosen:number[];result?:string};
 export function coinFrames(amount:number,coins:readonly number[],strategy:"greedy"|"dp"):GreedyFrame[]{
+ if(!Number.isInteger(amount)||amount<0||coins.some(c=>!Number.isInteger(c)||c<=0))throw new Error("Expected nonnegative integer amount and positive integer denominations");
  const frames:GreedyFrame[]=[],chosen:number[]=[],ordered=[...coins].sort((a,b)=>b-a);
  let remaining=amount;
  const record=(note:string,active:number|null,values:(number|string)[],result?:string)=>frames.push({note,active,values:[...values],chosen:[...chosen],state:"Remaining: "+remaining,result});
