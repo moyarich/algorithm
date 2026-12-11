@@ -836,7 +836,7 @@ Non-overlapping Intervals and Meeting Rooms II allow touching intervals. Minimum
 
 Write the endpoint convention before writing the overlap comparison. This determines whether equality belongs in the test.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="overlap" initialExample={9} />
 
 ## How two intervals can relate
 
@@ -856,7 +856,7 @@ Why are there two comparisons?
 
 Without an ordering assumption, either interval might be entirely before the other. Two half-open intervals are disjoint when `a.end ≤ b.start` or `b.end ≤ a.start`. Negating that condition gives the overlap test above.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="overlap" initialExample={9} />
 
 ## Sorting lets us process related ranges together
 
@@ -874,7 +874,7 @@ The summary depends on the task. A maximum end is enough for merging a group. Co
 
 We will next change the goal to keeping separate requests. The sorting order and the update rule must serve that new objective.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="merge" initialExample={4} />
 
 ## Select the most compatible requests
 
@@ -890,7 +890,7 @@ One possible answer above is `[1,3)`, `[4,7)`, and `[8,10)`: three requests. Wor
 
 We need a rule that finds a largest compatible group on every valid input. We will first recall the direct approach, test a few plausible rules, and then explain the rule that works.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare />
 
 ## Recall the direct approach: take or skip
 
@@ -920,7 +920,7 @@ Backtracking uses **O(2ⁿ)** time in the worst case and **O(n)** stack space. M
 
 Greedy needs a stronger claim: one choice can replace every competing first choice without reducing the best possible answer.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="exhaustive" compare />
 
 ## Starting first does not mean finishing first
 
@@ -936,7 +936,7 @@ This does not mean start order is useless. It means that sorting by start and ac
 
 Later we will sort by start while replacing a previously chosen interval when a conflict has an earlier end. That replacement is essential.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="start" initialExample={2} compare />
 
 ## The shortest request can block two others
 
@@ -956,7 +956,7 @@ Duration measures how long a request lasts. It does not describe which other req
 
 One valid counterexample is enough to disprove a proposed greedy rule.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="duration" initialExample={3} compare />
 
 ## Counting conflicts is not enough
 
@@ -982,7 +982,7 @@ M has a uniquely smallest conflict count. No tie-breaking rule can repair this f
 
 We have rejected three plausible rules. Next, consider when the resource becomes available again after the choice.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="conflicts" initialExample={10} compare />
 
 ## Finish earlier to leave room for later requests
 
@@ -998,7 +998,7 @@ This suggests a rule: **choose the available request with the earliest end, then
 
 The claim is about the ending time, not the request’s duration. A long request ending early can be a better first choice than a short request ending late. We will now show why the rule cannot reduce the best possible number of requests.
 
-<DesignSimulator mode="intervals" />
+<IntervalSimulator compare />
 
 ## Why the earlier finish cannot reduce the answer
 
@@ -1038,7 +1038,7 @@ Optional: compare the schedules after every accepted request
 
 This alternative is called a **stays-ahead argument**. Compare greedy’s k-th accepted interval with the k-th interval of any valid schedule. The first greedy end is smallest. Inductively, the competing k-th interval is available after greedy’s previous interval, so greedy’s k-th end is no larger. If another schedule accepted more intervals, its next interval would also be available to greedy, a contradiction.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare />
 
 ## Removing the fewest means keeping the most
 
@@ -1056,7 +1056,7 @@ If the input has 4 intervals and the largest compatible group has 3, exactly `4 
 
 This reframing lets us use the selection rule we just justified. We do not need a new greedy proof for the removal count.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare initialExample={7} />
 
 ## What the DP baseline would compare
 
@@ -1129,7 +1129,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="dp" compare />
 
 ## Remove intervals: end order
 
@@ -1153,7 +1153,7 @@ Predict: can [3,5) now be kept?
 
 Yes. It starts exactly at the retained end, 3. Touching requests are compatible. The complete example keeps four intervals and removes two.
 
-<DesignSimulator mode="intervals" />
+<IntervalSimulator compare />
 
 ## Start order needs a replacement rule
 
@@ -1171,7 +1171,7 @@ Why is replacement safe for earlier accepted requests? The new interval starts n
 
 Sorting by start alone was the failed rule. Sorting by start *and keeping the earlier end on every conflict* is the correct variant.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="replace" initialExample={2} compare />
 
 ## Remove intervals: start order
 
@@ -1195,7 +1195,7 @@ Predict: what if the current interval finishes later?
 
 Keep the existing end and remove the current interval. Equal ends are interchangeable for future compatibility. Both sorting variants return two removals on the lesson input.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=62"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="replace" initialExample={7} />
 
 ## Interval removal: cost and boundary checks
 
@@ -1208,7 +1208,7 @@ An in-place API mutates the input; it does not guarantee constant auxiliary memo
 - Do not initialize the frontier to zero when endpoints may be negative. Use negative infinity, a suitable wider sentinel, or the first interval.
 - Return the number *removed* when that is what the problem requests.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=63"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare initialExample={1} />
 
 ## Meeting Rooms II: every request must fit
 
@@ -1224,7 +1224,7 @@ Now **every meeting must take place**. Given half-open meeting intervals, find t
 
 This is a resource-allocation problem, not a selection problem. Rejecting an overlapping meeting is not an allowed action.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=64"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="heap" initialExample={5} />
 
 ## Count simultaneous meetings before allocating rooms
 
@@ -1240,7 +1240,7 @@ Three overlapping meetings cannot share fewer than three rooms. We can also achi
 
 The **peak** is the largest active count observed at any time. We will now find this answer efficiently, first by assigning rooms and then by counting starts and ends.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=65"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="count" initialExample={5} />
 
 ## A direct method: count at each meeting start
 
@@ -1299,7 +1299,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=66"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="count" initialExample={5} />
 
 ## Track when each allocated room is available
 
@@ -1333,7 +1333,7 @@ A valid assignment uses three rooms. Idle time does not remove an allocated room
 
 Every increase in allocated rooms is forced by a number of rooms that simultaneous meetings require. The algorithm therefore reaches the minimum possible count.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=67"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="heap" initialExample={5} />
 
 ## Meeting rooms: min-heap
 
@@ -1349,7 +1349,7 @@ If the smallest end is at or before the next start, that room can be reused. Pop
 
 After the first three meetings, the heap contains ends 4, 5, and 6. For `[5,9)`, the minimum is 4, and `4 ≤ 5`. Reuse that room by replacing 4 with 9. Three rooms remain allocated; we do not need a fourth.
 
-The room lanes show which meetings share a room. The heap shows availability entries, with the minimum at its root. An idle room can still appear there. The highlighted meeting is the one currently being assigned.
+Room labels show which meetings share a room. The heap array shows availability entries, with the minimum at its root. An idle room can still appear there. The highlighted meeting is the one currently being assigned.
 
 **Check your understanding:** pop only one entry when reusing a room. After each complete iteration, the heap has one entry for each allocated room. Between the separate pop and push lines, the reused room’s entry is temporarily absent.
 
@@ -1357,7 +1357,7 @@ Predict: why can ends 5 and 6 remain at start 8?
 
 They represent rooms that are already free. Reuse the room with end 5 for [8,10); the room with end 6 remains available. A different algorithm that removes all ended meetings must separately record its maximum heap size.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="heap" initialExample={5} />
 
 ## For a count, separate starts from ends
 
@@ -1379,7 +1379,7 @@ When do we still need the original pairs?
 
 The separate arrays answer how many rooms are needed. To output each meeting’s room assignment, preserve the meeting records and use room identifiers with the availability heap.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=69"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="sweep" initialExample={5} />
 
 ## Meeting rooms: event sweep
 
@@ -1395,15 +1395,15 @@ The earlier event determines the next change in demand. A start increases `activ
 
 Just before time 5, two meetings are active. The next start and end both equal 5, so `5 &lt; 5` is false: process the end and reduce `active` to 1. Next process the start, restoring it to 2. The earlier peak of 3 stays unchanged.
 
-The two arrays show unprocessed events and their pointers. The count graph and event times show how demand changes as those events are processed. Advance only the pointer for the event just processed.
+The timeline marks each event time, and the active and peak counters show how demand changes.
 
-**Check your understanding:** `active` need not be zero when the loop finishes. It stops after the last start because later ends cannot increase `peak`.
+**Check your understanding:** `active` need not be zero when the loop finishes. The algorithm can stop after the last start because later ends cannot increase `peak`; this trace processes the remaining ends as well.
 
 Predict: what would processing the start first do?  
 
 It would temporarily increase demand before freeing the room. For touching meetings such as [1,2) and [2,3), that would incorrectly report two rooms instead of one.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="sweep" initialExample={5} />
 
 ## Minimum Arrows: cover every closed interval
 
@@ -1421,7 +1421,7 @@ First reason through the example manually: 6 lies inside both [1,6] and [2,8]. T
 
 Notice the change from meetings: a balloon needs one point anywhere in its closed range, not a resource for its entire duration.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=71"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="arrows" initialExample={6} />
 
 ## Why place the arrow at the earliest end?
 
@@ -1443,7 +1443,7 @@ Another way to justify the minimum count
 
 Each balloon that forces a new arrow starts strictly after the previous such balloon ends. These particular balloons have no common points with one another, so every solution needs a separate arrow for each. The greedy algorithm uses exactly that many.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=72"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="arrows" initialExample={6} />
 
 ## Minimum arrows: execution
 
@@ -1471,7 +1471,7 @@ Initialization and numeric boundaries
 
 Initialize the coordinate below every possible input, or handle the first balloon separately. Java uses a long sentinel below every int coordinate. Use Integer.compare for sorting endpoints; subtraction can overflow. The scan takes O(n) time and O(1) state; sorting makes total time O(n log n), with sorting-dependent memory.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=73"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="arrows" initialExample={6} />
 
 ## Touching boundaries: compare the two models
 
@@ -1483,7 +1483,7 @@ Expected results
 
 <table><thead><tr><th>Problem</th><th>Correct comparison</th><th>Correct result</th><th>With the other comparison</th></tr></thead><tbody><tr><td>Minimum Arrows</td><td><code>start &gt; arrow_x</code></td><td>2 arrows, at 2 and 4</td><td>4 arrows</td></tr><tr><td>Interval removal</td><td><code>start ≥ prev_end</code></td><td>0 removed</td><td>2 removed</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator mode="arrows" initialExample={1} compare />
 
 ## Compare the three interval problems
 
@@ -1493,7 +1493,7 @@ All three use sorted intervals and a summary of previous decisions. Their object
 
 State the meaning of the frontier in a sentence. A variable named `end` is not enough to tell whether it represents a chosen interval, a room’s availability, or an arrow position.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=75"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare initialExample={1} />
 
 ## Now connect each sorting order to its purpose
 
@@ -1509,7 +1509,7 @@ A future request may fit after A but not after B. Every request that starts afte
 
 Sorting by start can also solve selection if each conflict keeps the smaller end. Both variants use the same earlier-finish reasoning, but only the start-sorted version needs to consider replacing the previous candidate.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=76"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<IntervalSimulator compare />
 
 ## Check: endpoint rules and sorting order
 
