@@ -139,7 +139,7 @@ The simulation has processed vertex 0, which discovered 1 and 2. Both were marke
 
 Click the edge that makes the algorithm report a cycle when inspected from vertex 2. Use the visited set and parent value to explain your choice. The question concerns this exact point in the trace, so selecting any edge of the triangle is not enough.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-9" />
 
 ## A disconnected graph can contain a cycle
 
@@ -187,7 +187,7 @@ After constructing the arrows, check the shared requirement for course 3. Both c
 | [3, 1] | 1 must be completed before 3. |
 | [3, 2] | 2 must be completed before 3. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-12" />
 
 ## A visited destination does not prove a directed cycle
 
@@ -225,7 +225,7 @@ For each inspected edge, decide which action the three-state DFS should take. Us
 
 Choose **recurse** for an unseen destination, **report a cycle** for an active destination, or **skip completed work** for a done destination. Each situation below is an independent point in a DFS execution.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-15" />
 
 ## Course Schedule: can every course be completed?
 
@@ -305,7 +305,7 @@ This exercise accepts every valid topological order of the graph. After 0, you m
 
 After selecting an order, use **Check answer**. If the order breaks a requirement, inspect the reported edge and move its prerequisite earlier. Include every vertex exactly once; selecting an allowed first task is only the first step.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-21" />
 
 ## Recognize when topological sorting applies
 
@@ -370,7 +370,7 @@ Do not click a vertex merely because DFS reaches it. Wait until you have mentall
 
 This exercise has one expected finish sequence because the traversal order is specified. That differs from the earlier task-order exercise, which accepted any sequence satisfying the prerequisites.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-25" />
 
 ## Indegree measures unfinished prerequisites
 
@@ -493,7 +493,7 @@ The ordinary BFS from Graphs I finds a path with the fewest edges. That also min
 
 Select the vertices of the minimum-cost route, starting at 1 and ending at 4. Follow the arrows and include every intermediate vertex. After checking your answer, compare both the edge count and the total cost. These are different measurements of the same route.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-33" />
 
 ## Dijkstra requires nonnegative weights
 
@@ -602,7 +602,7 @@ Choose the entries in the order they will be popped. Compare distance first and 
 
 The important distinction is between **removing an entry** and **processing a vertex’s outgoing edges**. Only a current entry triggers those edge checks. After this exercise, explain why keeping stale entries is safe even though it uses extra heap space.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-42" />
 
 ## Interpret the result and analyze the cost
 
@@ -681,7 +681,7 @@ Click every cell in that minute-2 set. Do not include the initial sources or the
 
 The order of your clicks does not matter because cells in the same layer are reached at the same time. After checking, compare your selected set with the displayed time labels. A BFS implementation may enqueue that set in a particular order, but that order does not change the elapsed minute.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-48" />
 
 ## Handle spread boundaries explicitly
 
@@ -777,7 +777,7 @@ After checking, trace `find(4)` and identify the pointer that path halving would
 | 4 | 3 |
 | 5 | 5 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-54" />
 
 ## Redundant Connection: identify the removable edge
 
@@ -807,7 +807,7 @@ Click the edge that the algorithm returns. Test each edge at the moment it is pr
 
 The problem’s tie rule says the last qualifying edge in input order, not the last edge in the whole list. Removing `[1,5]` would isolate vertex 5. It is later in the list, but it is not a valid removal. After checking, trace the preexisting path between the endpoints of your chosen edge.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-57" />
 
 ## Union-Find costs and limits
 
@@ -855,4 +855,4 @@ For independent practice, implement Course Schedule, Course Schedule II, Network
 
 If an explanation is unclear, revisit the corresponding rule: active-path detection in slide 14, topological order in slide 20, remaining indegree in slide 26, relaxation in slide 38, time layers in slide 45, or representatives in slide 51. You should be able to justify both the algorithm’s result and its input restrictions.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="graphs-ii-60" />
