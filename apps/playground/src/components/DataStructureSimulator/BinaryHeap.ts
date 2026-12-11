@@ -2,7 +2,11 @@ export type HeapEvent<T> = { kind: "initialize" | "append" | "replace-root" | "r
 
 export class BinaryHeap<T> {
   readonly values:T[]=[];
-  constructor(private readonly compare:(a:T,b:T)=>number,initial:readonly T[]=[],private readonly observe?:(event:HeapEvent<T>)=>void){
+  private readonly compare:(a:T,b:T)=>number;
+  private readonly observe?: (event:HeapEvent<T>)=>void;
+  constructor(compare:(a:T,b:T)=>number,initial:readonly T[]=[],observe?:(event:HeapEvent<T>)=>void){
+    this.compare=compare;
+    this.observe=observe;
     for(const value of initial)this.values.push(value);
     this.emit("initialize",[]);
     for(let i=Math.floor(this.values.length/2)-1;i>=0;i--)this.down(i);
