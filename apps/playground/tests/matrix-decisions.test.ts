@@ -1,10 +1,11 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { assert, test } from "vitest";
+import { matrixDefaults, matrixStrategies } from "./fixtures/algorithms.js";
+import { minimumCostGrid } from "./fixtures/grids.js";
 import { matrixFrames,type MatrixOptions } from "../src/components/DesignSimulator/MatrixDecisions.ts";
-const run=(options:Partial<MatrixOptions>)=>matrixFrames({mode:"paths",strategy:"full",rows:3,columns:4,grid:[[1,3,1],[1,5,1],[4,2,1]],first:"abcde",second:"ace",...options}).at(-1)!;
-test("path counts agree across storage strategies",()=>{for(const strategy of ["full","rows","array"] as const){assert.equal(run({strategy}).result,10);assert.equal(run({strategy,rows:1}).result,1);assert.equal(run({strategy,columns:1}).result,1);}});
-test("minimum path sum agrees across strategies",()=>{for(const strategy of ["full","rows","array"] as const)assert.equal(run({mode:"min-path",strategy}).result,7);});
-test("reconstructed minimum path has correct cost",()=>{const grid=[[1,3,1],[1,5,1],[4,2,1]],f=run({mode:"min-path",grid});assert.equal(f.path.reduce((sum,[r,c])=>sum+grid[r][c],0),7);assert.deepEqual(f.path[0],[0,0]);assert.deepEqual(f.path.at(-1),[2,2]);});
-test("LCS variants agree and reconstruct",()=>{for(const strategy of ["full","rows","array"] as const){assert.equal(run({mode:"lcs",strategy}).result,3);assert.equal(run({mode:"lcs",strategy,first:""}).result,0);}assert.equal(run({mode:"lcs"}).sequence,"ace");});
+const run=(options:Partial<MatrixOptions>)=>matrixFrames({...matrixDefaults,...options}).at(-1)!;
+test("path counts agree across storage strategies",()=>{for(const strategy of matrixStrategies){assert.equal(run({strategy}).result,10);assert.equal(run({strategy,rows:1}).result,1);assert.equal(run({strategy,columns:1}).result,1);}});
+test("minimum path sum agrees across strategies",()=>{for(const strategy of matrixStrategies)assert.equal(run({mode:"min-path",strategy}).result,7);});
+test("reconstructed minimum path has correct cost",()=>{const grid=minimumCostGrid,f=run({mode:"min-path",grid});assert.equal(f.path.reduce((sum,[r,c])=>sum+grid[r][c],0),7);assert.deepEqual(f.path[0],[0,0]);assert.deepEqual(f.path.at(-1),[2,2]);});
+test("LCS variants agree and reconstruct",()=>{for(const strategy of matrixStrategies){assert.equal(run({mode:"lcs",strategy}).result,3);assert.equal(run({mode:"lcs",strategy,first:""}).result,0);}assert.equal(run({mode:"lcs"}).sequence,"ace");});
 test("lost diagonal creates a false match",()=>{assert.equal(run({mode:"lcs",strategy:"array",first:"a",second:"aa",broken:true}).result,2);assert.equal(run({mode:"lcs",strategy:"array",first:"a",second:"aa"}).result,1);});
 test("rolling storage retains only the live rows",()=>{assert.equal(run({strategy:"rows"}).table.length,2);assert.equal(run({strategy:"array"}).table.length,1);});

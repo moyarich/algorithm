@@ -1,11 +1,11 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { assert, test } from "vitest";
+import { coinValues, knapsackItems } from "./fixtures/algorithms.js";
 import { coinFrames,cookieFrames,jumpFrames,gasFrames } from "../src/components/DesignSimulator/GreedyDecisions.ts";
 import { knapsackFrames } from "../src/components/DesignSimulator/KnapsackDecisions.ts";
 import { intervalFrames,overlaps } from "../src/components/DesignSimulator/IntervalDecisions.ts";
 test("coin counterexample",()=>{
- assert.equal(coinFrames(6,[1,3,4],"greedy").at(-1)?.result,"3 coins");
- assert.equal(coinFrames(6,[1,3,4],"dp").at(-1)?.result,"2 coins");
+ assert.equal(coinFrames(6,coinValues,"greedy").at(-1)?.result,"3 coins");
+ assert.equal(coinFrames(6,coinValues,"dp").at(-1)?.result,"2 coins");
 });
 test("cookie matching handles insufficient cookies",()=>assert.equal(cookieFrames([3,1,2,2],[1,3,2,1]).at(-1)?.result,"3 satisfied children"));
 test("jump strategies agree",()=>{
@@ -22,7 +22,7 @@ test("gas strategies agree on unique feasible start",()=>{
  }
 });
 test("fractional optimum differs from whole-item greedy and DP",()=>{
- const items=[{name:"A",weight:10,value:60},{name:"B",weight:20,value:100},{name:"C",weight:30,value:120}];
+ const items=knapsackItems;
  assert.equal(knapsackFrames(items,50,"fractional").at(-1)?.result,240);
  assert.equal(knapsackFrames(items,50,"whole-greedy").at(-1)?.result,160);
  assert.equal(knapsackFrames(items,50,"whole-dp").at(-1)?.result,220);

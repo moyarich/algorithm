@@ -21,6 +21,10 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: apps/playground/package-lock.json
+      - name: Resolve Vitest lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          node --input-type=module -e 'import {execFileSync} from "node:child_process"; import {readFileSync} from "node:fs"; const before=JSON.parse(execFileSync("git",["show","HEAD:apps/playground/package-lock.json"],{encoding:"utf8"})); const after=JSON.parse(readFileSync("package-lock.json","utf8")); const changed=Object.fromEntries(Object.entries(after.packages).filter(([key,value])=>JSON.stringify(before.packages[key])!==JSON.stringify(value))); const removed=Object.keys(before.packages).filter(key=>!(key in after.packages)); console.log("LOCKFILE_DELTA="+JSON.stringify({changed,removed}));'
       - run: npm ci
       - run: npm test
       - run: npm run typecheck

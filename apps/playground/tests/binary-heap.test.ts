@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { assert, test } from "vitest";
+import { mixedValues, sortedValues, test as heapTest } from "./fixtures/heaps.js";
 import { BinaryHeap } from "../src/components/DataStructureSimulator/BinaryHeap.ts";
 
 function drain<T>(heap: BinaryHeap<T>): T[] {
@@ -8,8 +8,7 @@ function drain<T>(heap: BinaryHeap<T>): T[] {
   return result;
 }
 
-test("empty and singleton heaps", () => {
-  const heap = new BinaryHeap<number>((a,b)=>a-b);
+heapTest("empty and singleton heaps", ({ minHeap: heap }) => {
   assert.equal(heap.peek(), undefined);
   assert.equal(heap.pop(), undefined);
   heap.push(4);
@@ -19,10 +18,10 @@ test("empty and singleton heaps", () => {
 });
 
 test("bottom-up construction, duplicates, and negative values", () => {
-  const input = [7, -2, 5, 5, 0, -2, 9];
+  const input = [...mixedValues];
   const heap = new BinaryHeap<number>((a,b)=>a-b,input);
-  assert.deepEqual(drain(heap), [-2,-2,0,5,5,7,9]);
-  assert.deepEqual(input, [7,-2,5,5,0,-2,9]);
+  assert.deepEqual(drain(heap), sortedValues);
+  assert.deepEqual(input, mixedValues);
 });
 
 test("max comparator and mixed updates", () => {

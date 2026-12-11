@@ -1838,12 +1838,12 @@ Fourteen families: seven for stacks and seven for queues. Each family is defined
 
 <table><tbody>
     <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th><th>Notes</th></tr>
-    <tr><td><strong>Stack (array)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)*</td><td>O(1)</td><td>O(n)</td><td>*amortized: the doubling copy</td></tr>
+    <tr><td><strong>Stack (array)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)&#42;</td><td>O(1)</td><td>O(n)</td><td>&#42;amortized: the doubling copy</td></tr>
     <tr><td><strong>Stack (linked)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>worst case, plus one pointer per node</td></tr>
     <tr><td><strong>Queue (circular array)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(capacity)</td><td>fixed capacity, chosen in advance</td></tr>
     <tr><td><strong>Queue (linked)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>needs both a head and a tail pointer</td></tr>
     <tr><td><strong>Deque</strong></td><td>O(1) both ends</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>the default choice for both</td></tr>
-    <tr><td><strong>Queue via 2 stacks</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(1)*</td><td>O(n)</td><td>*amortized: 4 moves per element</td></tr>
+    <tr><td><strong>Queue via 2 stacks</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(1)&#42;</td><td>O(n)</td><td>&#42;amortized: 4 moves per element</td></tr>
     <tr><td><strong>Naive list queue</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>pop(0): never do this</td></tr>
     <tr><td><strong>BFS (level order)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(max width)</td><td>time O(n) · DFS is O(depth) space</td></tr>
     <tr><td><strong>BFS (grid)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(r × c)</td><td>time O(r × c)</td></tr>

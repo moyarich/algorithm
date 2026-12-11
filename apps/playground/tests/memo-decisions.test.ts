@@ -1,7 +1,7 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { assert, test } from "vitest";
+import { memoDefaults, coinValues, impossibleCoins } from "./fixtures/algorithms.js";
 import { memoFrames,type MemoOptions } from "../src/components/DesignSimulator/MemoDecisions.ts";
-const run=(options:Partial<MemoOptions>)=>memoFrames({mode:"fibonacci",n:6,values:[2,7,9,3,1],memo:true,...options}).at(-1)!;
+const run=(options:Partial<MemoOptions>)=>memoFrames({...memoDefaults,...options}).at(-1)!;
 test("Fibonacci preserves answer with fewer calls",()=>{
  const naive=run({memo:false}),cached=run({});
  assert.equal(naive.result,8);assert.equal(naive.calls,25);
@@ -19,8 +19,8 @@ test("robber recurrence and cache-key collision",()=>{
  assert.equal(run({mode:"robber",values:[2,1,1,2]}).result,4);
 });
 test("coin change caches both feasible and infeasible values",()=>{
- assert.equal(run({mode:"coins",n:6,values:[1,3,4]}).result,2);
- const impossible=run({mode:"coins",n:7,values:[2,4]});
+ assert.equal(run({mode:"coins",n:6,values:coinValues}).result,2);
+ const impossible=run({mode:"coins",n:7,values:impossibleCoins});
  assert.equal(impossible.result,-1);assert.ok(impossible.cache.some(entry=>entry.value===Infinity));
  assert.equal(run({mode:"coins",n:0,values:[2]}).result,0);
 });
