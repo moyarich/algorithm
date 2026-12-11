@@ -73,3 +73,85 @@
 .simulator-panel table {
   max-inline-size: 100%;
 }
+
+.simulator-diagram {
+  inline-size: 100%;
+  max-inline-size: 580px;
+}
+
+.simulator-diagram-wide {
+  max-inline-size: 640px;
+}
+
+.simulator-diagram-circle {
+  fill: var(--_mf-bg, transparent);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.simulator-diagram-circle[data-active="true"] {
+  fill: var(--_mf-soft, transparent);
+  stroke: var(--_mf-accent, currentColor);
+  stroke-width: 2;
+}
+
+.simulator-diagram-circle[data-emphasized="true"] {
+  stroke-width: 3;
+}
+
+.simulator-diagram-circle[data-rejected="true"] {
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+
+.simulator-diagram-node[role="button"] {
+  cursor: pointer;
+}
+
+.simulator-diagram-node:focus-visible {
+  outline: none;
+}
+
+.simulator-diagram-node:focus-visible .simulator-diagram-circle {
+  stroke: var(--_mf-accent, currentColor);
+  stroke-width: 4;
+  stroke-dasharray: 3 2;
+}
+
+.simulator-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.simulator-token {
+  border: 1px solid currentColor;
+  padding: 8px;
+}
+
+.simulator-token[data-active="true"] {
+  border-color: var(--_mf-accent, currentColor);
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 700;
+}
+
+.simulator-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.simulator-state-cell {
+  border: 1px solid currentColor;
+  text-align: center;
+  min-inline-size: 30px;
+}
+
+.simulator-state-cell[data-dependency="true"] {
+  border: 2px solid var(--_mf-accent, #547fc7);
+  font-weight: 700;
+}
+
+.simulator-state-cell[data-current="true"] {
+  border: 3px solid #d18b21;
+  font-weight: 700;
+}
