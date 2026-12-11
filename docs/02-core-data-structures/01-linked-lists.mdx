@@ -165,7 +165,7 @@ That is genuinely all of it. Sit with that — you probably expected something l
 
 ### Constructing a list by hand
 
-Three songs, assembled one statement at a time. Watch which pane each line touches — **variables on the left, objects on the right**:
+Three songs, assembled one statement at a time. Watch which pane each line touches — **variable references and node objects**:
 
 Notice that the three nodes existed before any of them were connected, and that connecting them wrote nothing but next fields. No value was copied and no object moved.
 
@@ -226,7 +226,7 @@ def build_playlist():
     return head
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="construct" />
 
 ## Linked lists are better than arrays when reordering elements
 
@@ -292,21 +292,21 @@ That final clause is the part almost everyone forgets, and it is where interview
 
 On the next two slides you will perform this drag yourself — on a playlist you can grab with the mouse — and watch each structure pay for it, one memory write per click.
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="array-move" />
 
 ## Reordering an array: measuring the cost
 
 You now have everything the picture needs: head is an arrow, next is a reference to the following node, None ends the chain. Before spending that on a linked list, though, **watch the array do the same job** — because the whole argument depends on knowing exactly what it costs.
 
-**The middle pane is a real music player.** Grab a song by its  handle and drop it somewhere else; the green row is the one to drag and the dashed row is where it goes. The moment you let go, that gesture becomes the input to the code.
+Choose a song and destination position in the simulator, then step through the resulting array writes.
 
 Look at that code first. **It is two ordinary library calls** — a pop and an insert — and it is genuinely how you would write this. No loops, nothing clumsy, nothing to optimise. Which is exactly the problem: **the source gives you no hint of what it costs.** The right-hand pane is that same playlist as it actually sits in memory, and it does.
 
 Three things to notice as you step it, because between them they are the entire reason linked lists exist:
 
-- **The code panel barely moves.** Line 1 stays highlighted for copy after copy after copy. One line of source, one memmove underneath it, and as many element copies as there are songs in the way.
+- **The operation may require many writes.** Each shift copies one song into the open slot.
 
-- **Watch the hole travel.** pop leaves a gap where the song was, and a list is not allowed to have gaps — so that gap is walked all the way to the end, one copy at a time. Then insert walks a gap back down to the destination to make room. **Two block moves for one gesture.**
+- **Watch the hole travel.** The example below holds the selected song, shifts the intervening slots and fills the destination. A library pop followed by insert may perform two block moves instead.
 
 - **Every copy touches a song the user never asked about.** They asked for one change; the machine performed several. Push the playlist up to 6 and the number climbs with it — and the 10,000-song playlist from Module 1 is the same arithmetic, ~10,000 times over.
 
@@ -323,20 +323,20 @@ def move_in_array(playlist, old, dest):
     playlist[dest] = temp             # drop it into the slot that came free
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="array-move" />
 
 ## Reordering a linked list: three reference writes
 
-**Identical player, identical four songs, identical gesture.** The difference is only in the right-hand pane: instead of one block of slots, **each song is its own node holding a reference to whichever song plays next**. Nothing sits next to anything, so nothing has to get out of the way.
+**Identical four songs, identical source and destination positions.** The difference is only in the right-hand pane: instead of one block of slots, **each song is its own node holding a reference to whichever song plays next**. Nothing sits next to anything, so nothing has to get out of the way.
 
-**Watch the player rows while you step.** The dragged song goes dashed and is labelled *unlinked* — it has left the chain — and it is still sitting in exactly the same place. That is the whole idea, and it is easier to see than to say.
+**Watch the node table while you step.** The selected song temporarily leaves the reachable chain, but retains its original object identity. That is the whole idea, and it is easier to see than to say.
 
 ### The two structures compared
 
 <table><tbody>
     <tr><th>the identical gesture</th><th>array</th><th>linked list</th></tr>
     <tr><td>Songs physically relocated</td><td>up to n − 1</td><td>0</td></tr>
-    <tr><td>Writes performed</td><td>distance + 1</td><td>3, always</td></tr>
+    <tr><td>Writes performed</td><td>distance + 1</td><td>3 for a nontrivial move</td></tr>
     <tr><td>Cost of a longer drag</td><td>more</td><td>identical</td></tr>
     <tr><td>Finding the position</td><td>O(1) — arithmetic</td><td>O(n) — a walk</td></tr>
   </tbody></table>
@@ -351,7 +351,7 @@ Worth trying before you move on, because each one isolates something:
 
 - **Turn the playlist up to 6**, then re-run the same drag. The array's number would grow with it; three stays three.
 
-- If you want the chain larger, **collapse a column** with the  button in any pane header — the diagram takes the space back.
+
 
 ```python
 def move_in_list(head, node, before, target, dest):
@@ -369,7 +369,7 @@ def move_in_list(head, node, before, target, dest):
     return head
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="list-move" />
 
 ## Reference semantics: mutating an object versus rebinding a variable
 
@@ -421,7 +421,7 @@ y = new Node("Drift");   // this REPOINTS y at a different object
 System.out.println(x.data);  // "Sunrise"  ← x is untouched
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="alias" />
 
 ## Dereferencing a chain of references
 
@@ -1060,7 +1060,7 @@ the user is viewing [docs] and presses BACK
   O(1) against O(n), for one of the most-pressed buttons in the browser.
 ```
 
-So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is the frustration Module 5 ended on: **removal with no search at all**. Close a page from the middle of the history and watch the write log:
+So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is the frustration Module 5 ended on: **removal with no search at all**. Select removal of the current page and watch the reference writes:
 
 ```python
 class DNode:
@@ -1080,7 +1080,7 @@ def delete_node(self, node):
         self.tail = node.prev        # node was the tail
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="doubly" />
 
 ## Circular linked lists
 
@@ -1098,7 +1098,7 @@ The one thing to remember: **while cur is not None never terminates here.** Ther
 
 You will see a cycle drawn as an actual loop in 7.3, where the loop is a *bug* rather than a design choice — a chain that was never meant to close.
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<ListStructureSimulator mode="circular" />
 
 ## In-place reversal of a linked list
 

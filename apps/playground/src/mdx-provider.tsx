@@ -31,6 +31,8 @@ import { RecursiveTreeSimulator } from "./components/RecursionExamples/Recursive
 
 import { LinkedListOperations } from "./components/LinkedListOperations/LinkedListOperations.js";
 
+import { ListStructureSimulator } from "./components/LinkedListOperations/ListStructureSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -40,6 +42,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  ListStructureSimulator,
   LinkedListOperations,
   RecursiveTreeSimulator,
   RecursionExamples,
