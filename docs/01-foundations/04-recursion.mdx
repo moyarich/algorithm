@@ -81,7 +81,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="count" />
 
 ## Trusting the recursive call
 
@@ -141,7 +141,7 @@ fib(1) fib(0)                             ← depth 3
 
 Same height, very different node counts. **Those two numbers are the two costs.** The next slide turns them into an analysis.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## Reading time and space off the tree
 
@@ -171,7 +171,7 @@ That "on the side" matters: a memo dictionary, an output list, or a copied slice
 
 So naive Fibonacci is very expensive in *time* and cheap in *space*, a distinction that only appears once you separate the two questions. Every simulator from here on shows both numbers live, and states the verdict when the run ends.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="fibonacci" />
 
 ## Stack frames and the call stack
 
@@ -236,7 +236,7 @@ Most examples pair this panel with a second one: the **real thing** being walked
 
 Nothing in these panels animates. Each step is a still image, and ← Back returns you to the previous still exactly as it was.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## Three ways of seeing it
 
@@ -300,7 +300,7 @@ Run it at 3 people, then at 5. The rule never changes, but two numbers grow with
 
 The space cost is the easier of the two to overlook. Those frozen people are not free: in real code each one is a frame the machine has to remember.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="count" />
 
 ## The same count, as a transcript
 
@@ -354,7 +354,7 @@ You'll most often meet factorials in **counting problems**: n! is the number of 
 
 We are not using it for that reason, though. We are using it because of a detail visible directly in the definition above.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## The pattern in the definition
 
@@ -376,7 +376,7 @@ The chain has to stop somewhere. By convention 0! is 1 rather than 0, so that th
 
 **0! is our base case**, the one value we can state as a fact with no computation. And n! = n × (n-1)! is our recursive case.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## Translating the definition into code
 
@@ -423,7 +423,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## Tracing factorial by hand
 
@@ -433,7 +433,7 @@ Notice what the **longest line** tells you. To finish, the machine has to be hol
 
 If you ever need to check a recursive function by hand, this is the fastest way: write one rewrite per line and see whether it collapses.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## The tree of calls, and the stack beside it
 
@@ -443,7 +443,7 @@ Stop at the moment fact(0) returns and read it: every node is drawn, every frame
 
 **The work a recursive function does after its recursive call has not happened yet at the moment that call is made.** It happens on the way back up.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## What stack depth costs
 
@@ -467,7 +467,7 @@ However wide the execution tree gets, only one root-to-leaf path is ever on the 
 
 Recursion trades memory for expressiveness. Whether that is worth it depends on how tall the tree can get on real input.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## The iterative version, for contrast
 
@@ -882,7 +882,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="fibonacci" />
 
 ## Two children per node, and the tree fans out
 
@@ -894,7 +894,7 @@ Naive Fibonacci is very expensive in time, at O(2ⁿ), because the tree roughly 
 
 Watch the left branch finish *entirely* before the right one starts. The tree looks simultaneous, but execution is strictly depth-first.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="fibonacci" />
 
 ## The same question, asked repeatedly
 
@@ -920,7 +920,7 @@ Here is the whole tree for fib(5) at once. Look at *what repeats*, not just the 
 
 The diagnosis came from the tree, not from a profiler. Count the nodes, count the *distinct* nodes, and if those two numbers diverge you already know the fix.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="fibonacci" />
 
 ## Memoization: storing answers as you get them
 
@@ -958,7 +958,7 @@ The comment thread, the file walk and all_people. You never revisit the same com
 
 The property to look for is not whether the function is recursive. It is **whether two different paths can ask the same question.**
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="memo" />
 
 ## Choosing between recursion and iteration
 
@@ -1129,7 +1129,7 @@ Read it as two columns: every → has a matching ← at the same indent. **Unmat
 
 **The call stack panel** lists every currently open frame with the arguments it was called with. For a recursive function that panel *is* the live-stack strip from these simulators, generated automatically while the program is paused.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="factorial" />
 
 ## Every example in this lesson, costed
 
@@ -1182,4 +1182,4 @@ Every recursive function produces one of these three shapes, and you can predict
 
 - Use recursion when **the problem's own definition is recursive**, as with nested data and trees, and check the height before you ship.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionSimulator mode="fibonacci" />

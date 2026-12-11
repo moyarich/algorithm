@@ -155,7 +155,7 @@ Nothing about the structure changed; only the interpretation of the value did. h
 
 The next slide gives that structure its code — it is two very small classes — and builds a list one statement at a time.
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="traverse" />
 
 ## The Node and LinkedList classes
 
@@ -439,7 +439,7 @@ def read_song(head, hops):
     return node.data         # crashes if node is None
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="traverse" />
 
 ## Why indexed access is O(n)
 
@@ -462,7 +462,7 @@ addr 2004: [ Drift   │ →None  ]    But nothing about "4820" and "3"
 
 The array knows where element *k* is because of arithmetic. The linked list can only know by walking. No cleverness gets around this — **the information simply is not there.**
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="traverse" />
 
 ## The five core operations, and the significance of ordering
 
@@ -552,7 +552,7 @@ def traverse(self):
         cur = cur.next
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="traverse" />
 
 ## Insertion at the head: two writes, and their order
 
@@ -584,7 +584,7 @@ def insert_at_head(self, data):
     self.head = new_node         # 2. now move head
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="insert" />
 
 ## Insertion at the tail, and the empty-list case
 
@@ -1139,7 +1139,7 @@ def reverse(head):
     return prev             # cur is None; prev is the new first stop
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="reverse" />
 
 ## Reversal without saving the successor
 
@@ -1212,7 +1212,7 @@ def find_middle(head):
     return slow
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/linked-lists-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<LinkedListSimulator mode="middle" />
 
 ## Cycle detection in constant space
 
