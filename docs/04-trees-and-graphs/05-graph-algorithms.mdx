@@ -15,8 +15,6 @@ We will study these questions in two halves. First, you will detect cycles and c
 
 For each method, focus on three things: the question it answers, the state it maintains, and the rule that makes each step correct. You will trace complete programs and practice making the same decisions yourself.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Where these graph algorithms are used
 
 A graph algorithm becomes useful when its input matches the relationships in a problem. Start by deciding what a vertex represents, what an edge represents, and what the result should tell you.
@@ -36,21 +34,17 @@ A graph algorithm becomes useful when its input matches the relationships in a p
 | Several starting cells; equal move time | When is each cell first reached? | Multi-source BFS |
 | New undirected links | Are the endpoints already connected? | Union-Find |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## How to work through the lesson
 
 **Lecture 1 covers cycles and dependency orders.** We begin with undirected cycle detection, then explain why directed graphs need a different test. After that, we use directed acyclic graphs to introduce two topological-sorting methods: DFS and Kahn’s algorithm.
 
 **Lecture 2 covers weighted paths and additional graph patterns.** We build Dijkstra’s algorithm from distance records and a priority queue, extend BFS to several starting points, and use Union-Find to answer connectivity questions.
 
-The reading slides explain one idea at a time and place diagrams next to the relevant explanation in the same reading surface. Simulation slides show the program beside its graph and execution state. Choose **Python, JavaScript, or Java** with the language selector. Use **Step** to inspect a change, **Back** to review it, and **Restart** to begin the example again.
+The reading slides explain one idea at a time and place diagrams next to the relevant explanation in the same reading surface. Interactive simulations show the graph or data structure and execution state. Use **Step** to inspect a change, **Back** to review it, and **Reset** to begin the example again.
 
 Some exercises ask you to select vertices or edges. Read the ordering rule before you click: a graph may allow several valid answers, while a specified DFS trace has one answer. Use the explanation after an attempt to check your reasoning.
 
 We assume you already know adjacency lists, directed and undirected edges, DFS, BFS, visited sets, stacks, queues, and Big-O notation. We will explain the new state and rules each algorithm adds.
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## What does a cycle tell us?
 
@@ -62,7 +56,9 @@ For prerequisites, a directed cycle means the requirements cannot all be satisfi
 
 We need separate detection rules for these two graph types. An undirected traversal must recognize the edge it just used to arrive. A directed traversal must distinguish a vertex on the current unfinished DFS path from a vertex whose work is complete.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+<GraphAlgorithmsSimulator mode="directed-cycle" initialExample={1} />
 
 ## An undirected edge appears twice
 
@@ -326,8 +322,6 @@ Before choosing this method, state the vertices, define the arrow direction, and
 | Can one vertex reach another? | DFS or BFS. |
 | Return a minimum travel cost. | A shortest-path algorithm with the right weight assumptions. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## DFS builds the order when calls return
 
 DFS can construct a topological order by recording when each vertex finishes. Keep the same UNSEEN, ACTIVE, and DONE states so that a directed cycle is still detected. Add one list called `finish`.
@@ -391,7 +385,7 @@ The queue contains ready work. It does not contain every vertex encountered alon
 | 2 | 1 | No; waits for 0 |
 | 3 | 2 | No; waits for 1 and 2 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="kahn" />
 
 ## Release a dependent after all prerequisites finish
 
@@ -411,7 +405,7 @@ If several vertices are ready, selecting any of them preserves correctness. A no
 | 2 | [3] | 0 | [0,1,2] |
 | 3 | [] | 0 | [0,1,2,3] |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="kahn" />
 
 ## Course Schedule II: execute Kahn’s algorithm
 
@@ -423,7 +417,7 @@ At the update from 2 to 1 for course 3, confirm that 3 stays out of the queue. A
 
 Try the cyclic example. An empty queue only means no more vertices are ready. It does not by itself mean that every course was processed. The final count distinguishes a completed order from a blocked graph.
 
-<TraversalSimulator mode="topological" />
+<GraphAlgorithmsSimulator mode="kahn" />
 
 ## Why Kahn’s algorithm can stop early
 
@@ -440,7 +434,7 @@ Both DFS topological sorting and Kahn’s algorithm take O(V + E) time and O(V) 
 | DFS | Append on finish, then reverse. | An edge reaches an ACTIVE vertex. |
 | Kahn | Append each zero-indegree vertex removed from the queue. | The queue empties before all vertices are processed. |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="kahn" initialExample={1} />
 
 ## Lecture 1 checkpoint
 
@@ -455,8 +449,6 @@ Before moving to weighted paths, explain the four rules below in your own words.
 **Kahn’s algorithm:** what does remaining indegree count, and why does processing fewer than V vertices prove that a complete order is impossible?
 
 We have used the graph’s structure to detect cycles and satisfy prerequisites. In the second half, the requested result changes. We will compare path costs, start searches from several sources, and maintain connected groups as edges arrive. The state and processing order will change to match each question.
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Weighted paths answer a different question
 
@@ -503,7 +495,11 @@ The restriction matters because Dijkstra repeatedly finishes the vertex with the
 
 Consider `S → A` with cost 2, `S → B` with cost 5, and `B → A` with cost −4. Finishing A at cost 2 would be premature: the route through B costs 1. Negative edges require a different shortest-path method. Zero-cost edges are valid; adding zero does not reduce the cost already accumulated.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<svg viewBox="0 0 300 140" role="img" aria-label="Negative edge counterexample: direct cost 2, indirect cost 1" style={{width:"100%",maxWidth:420}}>
+  <path d="M45 65 L250 65 L240 59 M250 65 L240 71 M45 75 L143 116 L135 104 M143 116 L132 118 M157 116 L255 75 L243 76 M255 75 L249 86" fill="none" stroke="currentColor" />
+  <text x="27" y="70" fill="currentColor">S</text><text x="263" y="70" fill="currentColor">A</text><text x="146" y="134" fill="currentColor">B</text>
+  <text x="145" y="55" fill="currentColor">2</text><text x="81" y="110" fill="currentColor">5</text><text x="208" y="110" fill="currentColor">−4</text>
+</svg>
 
 ## A priority queue removes the smallest priority
 
@@ -629,7 +625,7 @@ Suppose a city grid contains several clinics, and moving between adjacent open c
 
 The sources do not take turns running complete searches. They expand together: first all distance-0 cells, then distance-1 cells, then distance-2 cells. This computes all nearest-source distances in one traversal. It applies when every move has equal cost, such as one minute of spread between adjacent cells. Different travel costs require a weighted shortest-path method instead.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="spread" />
 
 ## Keep one time layer separate from the next
 
@@ -645,7 +641,7 @@ Mark a cell as discovered when it is enqueued. If two sources are adjacent to th
 | During the layer | Append newly discovered cells for the following layer |
 | End of the layer | Increase elapsed time by one |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="spread" />
 
 ## Rotting Oranges: model simultaneous spread
 
@@ -708,7 +704,7 @@ DFS and BFS can answer a connectivity query by searching the current graph. Repe
 
 The structure supports two main operations: `find(x)` identifies the group containing `x`, and `union(a, b)` merges the groups containing the two vertices. It does not find the actual route between them. This makes it useful for incremental undirected connectivity and for detecting when an incoming edge closes a cycle.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="union-find" />
 
 ## Disjoint sets and representatives
 
@@ -726,7 +722,7 @@ The implementation stores a parent pointer for every vertex. Following pointers 
 | 4 | 4 | 4 |
 | 5 | 4 | 4 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
 
 ## Find a representative and shorten the pointers
 
@@ -742,7 +738,7 @@ This shortens future searches without changing which set any vertex belongs to. 
 | Halve the path | 4 | parent[4] = parent[3] = 1 |
 | Move | 1 | Vertex 1 is a root; return 1 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
 
 ## Union roots by rank
 
@@ -759,7 +755,7 @@ For example, the components rooted at 1 and 3 each have rank 1 after merging pai
 | rank A < rank B | parent[A] = B | None |
 | Equal ranks; choose A | parent[B] = A | rank[A] += 1 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
 
 ## Check component membership
 
@@ -825,8 +821,6 @@ For Redundant Connection, the first rejected edge is the last input edge on the 
 | Can a directed signal reach a vertex? | No: direction requires a different method |
 | Remove an edge and split a component | Not supported by this basic structure |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Choose an algorithm from the required result
 
 Begin with what the problem asks you to return. A valid dependency order, a minimum travel cost, a spread time, and a connectivity answer are different results. Seeing an adjacency list or a grid is not enough to choose the algorithm.
@@ -844,8 +838,6 @@ Use those answers to choose the method below. A problem can require more than on
 | Minimum total nonnegative edge cost | Dijkstra | Tentative distance + min-heap |
 | Nearest source or simultaneous equal-rate spread | Multi-source BFS | All sources at distance 0 |
 | Connectivity as undirected edges are added | Union-Find | Representative of each component |
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Final assessment and independent practice
 

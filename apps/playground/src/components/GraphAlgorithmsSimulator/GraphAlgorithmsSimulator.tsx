@@ -5,7 +5,9 @@ import { GraphDepthFirstSimulator, type DepthFirstMode } from "./GraphDepthFirst
 
 import { WeightedGraphSimulator } from "./WeightedGraphSimulator.js";
 
-type Mode = "spread" | "union-find" | "dijkstra" | "priority-queue" | DepthFirstMode;
+import { KahnSimulator } from "./KahnSimulator.js";
+
+type Mode = "kahn" | "spread" | "union-find" | "dijkstra" | "priority-queue" | DepthFirstMode;
 type SpreadFrame = { grid: number[][]; minute: number; fresh: number; note: string };
 const grids = [
   { label: "Two sources", grid: [[2,1,1,0],[1,1,0,1],[0,1,1,2]] },
@@ -96,8 +98,8 @@ function Spread() {
   </>;
 }
 
-function UnionFind() {
-  const [index,setIndex] = useState(0);
+function UnionFind({initialExample=0}:{initialExample?:number}) {
+  const [index,setIndex] = useState(initialExample);
   return <>
     <label>Example <select value={index} onChange={e => setIndex(Number(e.target.value))}>{networks.map((n,i) => <option key={n.label} value={i}>{n.label}</option>)}</select></label>
     <TracePlayer key={index} frames={unionFrames(networks[index].edges)} render={frame => <>
@@ -109,8 +111,9 @@ function UnionFind() {
   </>;
 }
 export function GraphAlgorithmsSimulator({mode, initialExample = 0}: {mode: Mode; initialExample?: number}) {
+  if (mode === "kahn") return <KahnSimulator key={initialExample} initialExample={initialExample}/>;
   if (mode === "dijkstra" || mode === "priority-queue") return <WeightedGraphSimulator key={mode} mode={mode}/>;
   if (mode === "spread") return <Spread/>;
-  if (mode === "union-find") return <UnionFind/>;
+  if (mode === "union-find") return <UnionFind key={initialExample} initialExample={initialExample}/>;
   return <GraphDepthFirstSimulator key={mode+initialExample} mode={mode} initialExample={initialExample}/>;
 }
