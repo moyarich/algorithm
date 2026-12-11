@@ -931,7 +931,7 @@ boolean isSameTree(TreeNode p, TreeNode q) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="same" />
 
 ## Invert Binary Tree
 
@@ -1435,13 +1435,13 @@ boolean hasPathSum(TreeNode root, int target) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="path" />
 
 ## Simulator: passing the target down the tree
 
-Each node displays the target remaining to be found below it. The highlighted path is the root-to-leaf path currently being tested. Focus on the following three points.
+The call-frame table displays the target remaining to be found below each node. The highlighted path is the root-to-leaf path currently being tested. Focus on the following three points.
 
-- **Every frame holds its own target.** Pane 3 lists them. When one branch fails and the next begins, the new branch receives the parent's value again. No undo operation is required, because no value is shared between frames.
+- **Every frame holds its own target.** The call-frame table lists them. When one branch fails and the next begins, the new branch receives the parent's value again. No undo operation is required, because no value is shared between frames.
 
 - **The leaf test.** Both leaves are tested. Calls that receive None return before the test is reached.
 
@@ -1453,7 +1453,7 @@ time **O(n)** worst case
 space **O(h)**
 best case: returns at the first qualifying path
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="path" />
 
 ## Path Sum II: the append, recurse, undo cycle
 
@@ -1463,11 +1463,11 @@ The path itself must now be recorded, not only the remaining total. A list is th
 
 Two errors are common in this problem.
 
-- **Omitting the pop.** The list then retains every node the traversal has visited, so the second path is reported as [5, 4, 11, 8, 7]. The symptom is paths that are too long and contain nodes from unrelated branches.
+- **Omitting the pop.** The list then retains nodes from earlier branches, so later saved paths can contain unrelated nodes. The symptom is paths that are too long and contain nodes from unrelated branches.
 
 - **Appending the list itself instead of a copy.** out then holds several references to the same list object. The subsequent pop operations empty that list, so every entry in the result is empty. The symptom is a result of the correct length containing incorrect contents.
 
-The counters in pane 3 show the invariant: **the number of appends equals the number of pops when the traversal finishes**. One undo per modification. This is the definition of backtracking, and it is the mechanism used in permutation generation, N-queens, sudoku solvers and maze search.
+The append and pop counters show the invariant: **the number of appends equals the number of pops when the traversal finishes**. One undo per modification. This is the definition of backtracking, and it is the mechanism used in permutation generation, N-queens, sudoku solvers and maze search.
 
 time **O(n·h)** · visiting is O(n), copying one path is O(h)
 space **O(h)** plus the size of the output
@@ -1516,7 +1516,7 @@ void pathSum(TreeNode root, int target,
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="paths" />
 
 ## Symmetric Tree
 
@@ -1591,11 +1591,11 @@ boolean isMirror(TreeNode a, TreeNode b) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="symmetric" />
 
 ## Simulator: two positions advancing in mirror image
 
-One tree is traversed as two. The dashed vertical line marks the mirror. The dashed horizontal line joins the pair of nodes currently being compared. The two positions move in **opposite** directions: when a moves left, b moves right.
+One tree is traversed as two. The diagram highlights both nodes currently being compared. The two positions move in **opposite** directions: when a moves left, b moves right.
 
 Run the symmetric tree first, then select the second tree. In the second case the mismatch is detected by the **structural** base case, not a or not b, before any value comparison is performed. This demonstrates that comparing values alone is not sufficient.
 
@@ -1611,7 +1611,7 @@ space **O(h)**
     <tr><td>Merge Two Binary Trees</td><td>the same pairing as Same Tree, constructing a new node from each pair rather than comparing them</td></tr>
   </tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreePathSimulator mode="symmetric" />
 
 ## Balanced Binary Tree
 
