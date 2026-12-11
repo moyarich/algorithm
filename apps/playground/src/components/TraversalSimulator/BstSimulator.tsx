@@ -3,7 +3,7 @@ import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { fromLevelOrder, treeRows, type TreeNode } from "./TreeModel.js";
 import { TreeDiagram } from "./TreeDiagram.js";
 
-type Mode="search"|"insert"|"local"|"bounds"|"inorder"|"validate-inorder"|"kth"|"rank"|"lca";
+type Mode="delete"|"search"|"insert"|"local"|"bounds"|"inorder"|"validate-inorder"|"kth"|"rank"|"lca";
 type Frame={note:string;nodes:ReturnType<typeof treeRows>;active:number|null;seen:number[];stack:number[];output:number[];ranges:Record<number,string>;counts:Record<number,number>;result?:string;rank:number;height:number;rejected?:number};
 const reference=[8,3,10,1,6,null,14,null,null,4,7,13];
 const ordered=[8,3,10,1,6,14,4,7,13];
@@ -31,6 +31,25 @@ export function bstFrames(mode:Mode,example=0,target=7,k=3,p=4,q=7):Frame[]{
       }
     }
     result="Not found";record(result);return frames;
+  }
+  if(mode==="delete"){
+    function remove(node:TreeNode|null,value:number):TreeNode|null{
+      if(!node){record("Value not found");return null;}
+      mark(node);record("Compare deletion target "+value+" with "+node.value,node);
+      if(value<node.value)node.left=remove(node.left,value);
+      else if(value>node.value)node.right=remove(node.right,value);
+      else{
+        if(!node.left||!node.right){record(!node.left&&!node.right?"Remove leaf":"Replace node by its only child",node);return node.left??node.right;}
+        let successor=node.right;
+        while(successor.left){mark(successor);record("Find inorder successor",successor);successor=successor.left;}
+        mark(successor);record("Successor is "+successor.value,successor);
+        const replacement=successor.value;
+        node.right=remove(node.right,replacement);
+        node.value=replacement;
+      }
+      return node;
+    }
+    root=remove(root,target);result="Deletion complete";record("Finished");return frames;
   }
   if(mode==="insert"){
     let nextId=treeRows(root).length;
@@ -93,12 +112,12 @@ export function bstFrames(mode:Mode,example=0,target=7,k=3,p=4,q=7):Frame[]{
   result=mode==="validate-inorder"?"true":mode==="kth"?"Rank out of range":output.join(", ");record("Finished");return frames;
 }
 export function BstSimulator({mode,initialExample=0}:{mode:Mode;initialExample?:number}){
-  const [example,setExample]=useState(initialExample),[target,setTarget]=useState(mode==="insert"?5:7),[k,setK]=useState(3),[pair,setPair]=useState(0);
+  const [example,setExample]=useState(initialExample),[target,setTarget]=useState(mode==="insert"?5:mode==="delete"?3:7),[k,setK]=useState(3),[pair,setPair]=useState(0);
   const pairs=[[4,7],[1,14],[13,14],[3,7],[6,6]];
   const validation=["local","bounds","validate-inorder"].includes(mode);
   return <section aria-label="Binary search tree simulation">
     {(validation||mode==="insert")&&<label>Example <select value={example} onChange={e=>setExample(Number(e.target.value))}>{(validation?["Reference BST","Ancestor-bound violation","Duplicate value"]:["Insert one value","Build reference order","Build sorted order"]).map((label,i)=><option key={i} value={i}>{label}</option>)}</select></label>}
-    {(mode==="search"||mode==="insert"&&example===0)&&<label> Target <input type="number" min={-99} max={99} value={target} onChange={e=>setTarget(Math.max(-99,Math.min(99,Math.trunc(Number(e.target.value)||0))))}/></label>}
+    {(mode==="search"||mode==="delete"||mode==="insert"&&example===0)&&<label> Target <input type="number" min={-99} max={99} value={target} onChange={e=>setTarget(Math.max(-99,Math.min(99,Math.trunc(Number(e.target.value)||0))))}/></label>}
     {(mode==="kth"||mode==="rank")&&<label> k <input type="number" min={1} max={9} value={k} onChange={e=>setK(Math.max(1,Math.min(9,Math.trunc(Number(e.target.value)||1))))}/></label>}
     {mode==="lca"&&<label>Targets <select value={pair} onChange={e=>setPair(Number(e.target.value))}>{pairs.map(([a,b],i)=><option key={i} value={i}>{a} and {b}</option>)}</select></label>}
     <TracePlayer key={mode+":"+example+":"+target+":"+k+":"+pair} frames={bstFrames(mode,example,target,k,...pairs[pair] as [number,number])} render={frame=><>

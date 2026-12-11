@@ -57,6 +57,8 @@ import { TreeBfsSimulator } from "./components/TraversalSimulator/TreeBfsSimulat
 
 import { BstSimulator } from "./components/TraversalSimulator/BstSimulator.js";
 
+import { TreeOrderAssessment } from "./components/TraversalSimulator/TreeOrderAssessment.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -66,6 +68,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  TreeOrderAssessment,
   BstSimulator,
   TreeBfsSimulator,
   TreeStructureExamples,

@@ -41,19 +41,17 @@ Recursion, Big-O notation, linked lists, stacks and queues, and Trees I. In part
 
 ### How to use this lesson
 
-- Each slide with a **simulator** loads it into the panes on the right. Press **Step** to execute one line. **Back** returns to the previous state and **Restart** begins again.
+- Each interactive simulator is embedded directly in the lesson. Use **Step**, **Back**, and **Reset** to explore the trace.
 
-- Most simulators have a selector in the toolbar. Use it to run the same code on a different tree, a different target value, or a different k.
+- Most simulators have inline selectors. Use it to run the same code on a different tree, a different target value, or a different k.
 
 - Two slides are **trainers**. The tree is clickable, you select nodes in order, and each selection is checked as you make it. A wrong selection is rejected and the reason is stated.
 
-- Questions marked  and  hide their answers. Commit to an answer before opening one.
+- Interactive checkpoints include answer feedback.
 
-- Every code panel can be shown in **Python, JavaScript or Java**.
+- Code examples are provided in Python, JavaScript and Java where available.
 
 Lecture 1 is thirteen slides on breadth-first search and the problems it solves. Lecture 2 is the binary search tree. The two are independent: BFS does not require an ordering, and the BST material does not require a queue.
-
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## How BFS and BSTs are used in the real world
 
@@ -98,8 +96,6 @@ Every BST figure quoted above assumes the tree is **balanced**. A plain binary s
 That is why the production systems in the table use self-balancing variants — red-black trees, AVL trees, B-trees — rather than the plain BST you will write this week. Slides ⟦r:sortedInput⟧ and ⟦r:balance⟧ cover the failure, and slide ⟦r:selfBal⟧ names the fixes.
 
 The examples in this lesson use small trees of integers, because the algorithms depend on the shape of the tree and not on the data stored in it. In production a node may hold an order, a directory entry, a DOM element or a database page. The algorithms are identical.
-
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Why DFS does not produce level order
 
@@ -609,9 +605,9 @@ return result;           // one reversal: O(n)
 
 ## Exercise: produce the traversal order
 
-The tree in the right-hand pane is clickable. Select nodes in the order the question asks for. **Each click is checked the moment you make it**, so the recorded answer is always a correct prefix, and a rejected click is never added.
+The inline tree diagram is clickable. Select nodes in the order the question asks for. **Each click is checked the moment you make it**, so the recorded answer is always a correct prefix, and a rejected click is never added.
 
-When a click is rejected the panel says which position is wrong and why, in terms of the definition rather than in terms of the answer. Click an already-selected node to rewind to it. **Show the right order** reveals the full sequence with badges and, for the side views, the sight lines from the viewer.
+When a click is rejected the panel says which position is wrong and why, in terms of the definition rather than in terms of the answer. Click an already-selected node to rewind to it. **Show the right order** reveals the full sequence with numbered nodes.
 
 ### Work through all four questions
 
@@ -623,9 +619,9 @@ When a click is rejected the panel says which position is wrong and why, in term
 
 - **Zigzag order** last. The common mistake is clicking in traversal order rather than committed order on the odd levels.
 
-The code panel changes with the question, so the answer you are producing by hand and the code that produces it are always side by side.
+The task selector changes the expected traversal and feedback rule.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeOrderAssessment mode="bfs" />
 
 ## Minimum depth and the early exit
 
@@ -878,7 +874,7 @@ The array format [3, 9, 20, null, null, 15, 7] that problem sets hand you **is**
 
 Some problems accept either; maximum depth is one. When both work, write the one you can get correct fastest, and state the trade-off.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="tree-choice" />
 
 ## Checkpoint: breadth-first search
 
@@ -897,7 +893,7 @@ Answer each of these before opening it. If you cannot, the slide to revisit is n
     <tr><td>LC 107 Binary Tree Level Order Traversal II</td><td>Reverse once at the end</td></tr>
   </tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="bfs-checkpoint" />
 
 ## Adding an ordering rule to a binary tree
 
@@ -1221,7 +1217,7 @@ Some tasks are **ordered** — the sequence matters, and the panel says which po
 
 - **Task 10**, which nodes have a finite lower bound. This is the bounds algorithm from the next two slides, asked before you have seen the code.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeOrderAssessment mode="bst" />
 
 ## Validating a BST: a common incorrect solution
 
@@ -1604,7 +1600,7 @@ The fix is to rebalance during insert and delete. You do not implement these her
     <tr><td><strong>Treap / skip list</strong></td><td>Balanced with high probability</td><td>Concurrent structures</td></tr>
   </tbody></table>
 
-All of them keep h at O(log n), so search, insert and delete stay O(log n) whatever order the data arrives in.
+Balanced search trees guarantee logarithmic height; randomized structures generally provide expected logarithmic operation costs rather than a deterministic worst-case guarantee.
 
 ### Where these are used
 
@@ -1632,7 +1628,7 @@ Deletion is not in this week's problem set, but you should recognise the three c
 
 **Why the inorder successor works in case 3.** It is the next value in sorted order, so putting it in the deleted node's place leaves the inorder sequence sorted with exactly one value removed. And the successor is the leftmost node of the right subtree, so it has no left child, which is why deleting it always falls into case 1 or case 2.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="delete" />
 
 ## Reference summary
 
@@ -1750,8 +1746,8 @@ while (node != null) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="tree-choice" />
 
 ## Checkpoint: binary search trees
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="bst-checkpoint" />
