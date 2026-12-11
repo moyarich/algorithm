@@ -929,7 +929,7 @@ The catch is h. Slides ⟦r:bstH⟧ and ⟦r:balance⟧ cover what happens when 
 
 1. Why balance decides whether a BST is fast or useless
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="search" />
 
 ## The binary search tree property
 
@@ -969,7 +969,7 @@ In the second tree, node 4 sits in the right subtree of 5, so it must be greater
 
 A node is not constrained by its parent. It is constrained by **every ancestor above it**. Hold on to that — it becomes the validation algorithm.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="bounds" />
 
 ## Searching a binary search tree
 
@@ -989,7 +989,7 @@ Each search examined **four nodes**: three comparisons redirected it downward, a
 
 Notice where the failed search ends: at the empty slot below node 4. That is exactly where the value 5 would go if you inserted it, which is the whole of the insert algorithm on slide ⟦r:bstInsert⟧.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="search" />
 
 ## Search, one comparison at a time
 
@@ -1031,7 +1031,7 @@ TreeNode searchBST(TreeNode root, int target) {
 }
 ```
 
-<TraversalSimulator mode="search" tree />
+<BstSimulator mode="search" />
 
 ## The cost of BST operations
 
@@ -1052,7 +1052,7 @@ Interview phrasing
 
 Say O(h) first, then explain when h is log n. Saying O(log n) without the balance caveat is exactly the answer interviewers probe, because it suggests you have memorised the result rather than understood it.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="search" />
 
 ## Inserting into a binary search tree
 
@@ -1072,13 +1072,13 @@ It never restructures the tree and never moves an existing node. That is what ma
 
 The same set of values can build a well-balanced tree or a straight line, depending only on the order they arrive in. Slide ⟦r:sortedInput⟧ is about this.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="insert" />
 
 ## Insert, and building a tree from a list of values
 
 The **run** selector offers three things.
 
-- insert 5 — the single insert, line by line. Every time the code checks if not node.left, the candidate slot is drawn as a dashed circle. If the slot is occupied the circle dissolves and the descent continues; if it is empty, that is where the node goes.
+- insert 5 — the single insert, line by line. The trace records each comparison, followed reference, and newly attached leaf.
 
 - build 8,3,10,1,6,14,4,7,13 — the nine values of the reference tree, inserted into an empty tree in an order that produces a well-shaped result.
 
@@ -1120,7 +1120,7 @@ TreeNode insertIntoBST(TreeNode root, int val) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="insert" />
 
 ## Inserting sorted values produces a chain
 
@@ -1136,7 +1136,7 @@ The result has height n and search costs O(n), which is the same cost as a plain
 
 - A balanced BST implementation — an AVL or red-black tree — rotates on insert specifically to prevent this.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="insert" initialExample={2} />
 
 ## Inorder traversal gives sorted order
 
@@ -1183,7 +1183,7 @@ At node 8:  [ everything in the left subtree ]  8  [ everything in the right sub
                      recurse                               recurse
 ```
 
-<TraversalSimulator mode="inorder" tree />
+<BstSimulator mode="inorder" />
 
 ## Inorder traversal, both versions
 
@@ -1205,7 +1205,7 @@ Switch the **version** selector to iter. The call stack is replaced by an explic
 
 The iterative version is required for the kth-smallest problem, because it is the only one that can stop cleanly part-way through. The recursive version needs a flag or an exception to do the same thing.
 
-<TraversalSimulator mode="inorder" tree />
+<BstSimulator mode="inorder" />
 
 ## Exercise: ten questions about one tree
 
@@ -1272,7 +1272,7 @@ boolean isValidBST(TreeNode root) {                        // WRONG
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="local" initialExample={1} />
 
 ## Validation by bounds
 
@@ -1325,11 +1325,11 @@ boolean validate(TreeNode node, long low, long high) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="bounds" />
 
 ## Validate by bounds, one call at a time
 
-Each node's range label appears at the moment its call is made, not before, so you watch the constraints propagate downward rather than seeing them all at once. The range check on line 6 is shown with real numbers on both sides.
+Each node's permitted range appears in the range table at the moment its call is made, so you watch the constraints propagate downward rather than seeing them all at once. The current range check is shown with actual values.
 
 ### Run both
 
@@ -1339,7 +1339,7 @@ Each node's range label appears at the moment its call is made, not before, so y
 
 The short-circuit is worth noticing. It is not an optimisation you have to add — Python, JavaScript and Java all evaluate and lazily, so writing the natural expression already gives you the early exit.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="bounds" />
 
 ## Validation by inorder
 
@@ -1386,17 +1386,17 @@ inorder of the invalid tree:   3   5   4   7   8
                               5 then 4 DECREASES  ->  return false
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="validate-inorder" />
 
 ## Validate by inorder, one pop at a time
 
-The sequence strip along the bottom builds the inorder order one card at a time, with a comparison badge between every adjacent pair: green &lt; when the sequence increases, red &ge; when it does not. The previous card is highlighted, so line 12 reads visually as one card against the next.
+The popped sequence grows one value at a time. The trace compares each value with its predecessor and highlights the violating node.
 
 On run B the strip shows 3, then 5, then 4 arrives, and the badge between 5 and 4 turns red. The traversal stops after three pops out of five nodes: once the sequence has stopped increasing there is nothing left to check.
 
 The stack pane is the same explicit stack as the inorder simulator. The only new code is the four lines between the pop and the descent to the right child.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="validate-inorder" />
 
 ## The kth smallest element
 
@@ -1457,17 +1457,17 @@ k = 3 on the reference tree:
     time: O(h + k), not O(n)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="kth" />
 
 ## Kth smallest, step by step
 
-The counter count / k sits at the top of the stack pane, and the values popped so far build along the bottom of the tree pane. When the answer is found, every node that was **never pushed** is faded and boxed with a count, and the callout underneath names separately the nodes that were pushed but never popped.
+The trace displays the popped values, count / k, and separate counts for nodes never pushed and nodes pushed but not popped.
 
 ### Change k and run it again
 
 This is the point of the simulator. At k = 1 the traversal dives down the left spine, pops once and returns: three nodes touched out of nine. At k = 9 the whole tree is walked. Watching the visited region grow with k makes O(h + k) concrete in a way the formula does not.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="kth" />
 
 ## Optimising for repeated kth-smallest queries
 
@@ -1520,7 +1520,7 @@ at a node whose left subtree holds L nodes:
 each step drops one level · query cost O(h)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="rank" />
 
 ## Lowest common ancestor
 
@@ -1547,19 +1547,19 @@ Start at the root and compare **both** targets with the current node.
 
 One node per level, no backtracking, no recursion needed: **O(h) time and O(1) space.**
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="lca" />
 
 ## Lowest common ancestor, one comparison at a time
 
-The two targets carry labels for the whole run, so the goal is always visible. Both comparisons are shown stacked with real numbers, because the algorithm is entirely the question *do the two comparisons agree?* When they agree, the walk continues; when they disagree, the current node is the answer.
+The selected targets remain visible and each comparison is reported with actual values, because the algorithm is entirely the question *do the two comparisons agree?* When they agree, the walk continues; when they disagree, the current node is the answer.
 
-As with the search simulator, the discarded subtree fades. Because both targets are eliminated from a side together, you see the search space closing in around them rather than branching.
+The highlighted nodes show the single descent path, without visiting discarded subtrees.
 
 ### Run all five cases
 
 That is the important one. When node.val == p.val, *neither* the "both smaller" nor the "both larger" branch is taken, because 3 &lt; 3 and 3 &gt; 3 are both false. Control falls through to else and the node is returned. **The definition "a node is its own descendant" is handled with no special-case code at all.**
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="lca" />
 
 ## Balance and its effect on cost
 
@@ -1570,10 +1570,10 @@ For a BST, balance is what makes the structure worth using. Without it, every co
 ### Bounds on height
 
 best case **h = floor(log₂ n) + 1**
-random insertion order **h ≈ 1.39 log₂ n**
+random insertion order **expected h = Θ(log n)**
 worst case **h = n**
 
-Random insertion order gives an expected height of about 1.39 log₂ n, which is acceptable. Sorted insertion order gives n. Real data is often already sorted, so production systems do not depend on the input order being favourable.
+Random insertion order gives expected logarithmic height, but does not guarantee balance. Sorted insertion order gives n. Real data is often already sorted, so production systems do not depend on the input order being favourable.
 
 ### Comparison with other structures
 
@@ -1590,7 +1590,7 @@ Random insertion order gives an expected height of about 1.39 log₂ n, which is
 
 Read the degenerate column against the linked-list column. It is worse or equal on every row, and it uses more memory per element. **A BST with no balance guarantee can be worse than the simple structure it was meant to beat.**
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BstSimulator mode="insert" initialExample={1} />
 
 ## Self-balancing trees, and where BSTs are used
 
