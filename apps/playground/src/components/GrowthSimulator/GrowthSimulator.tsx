@@ -1,43 +1,17 @@
-import { useEffect, useState } from "react";
-
-export type Growth = "constant" | "alphabet" | "first-three" | "linear" | "half" | "binary" | "tree" | "square" | "five" | "product" | "two-pointers" | "subsets" | "permutations" | "constant-space" | "linear-space" | "square-space" | "branching" | "breadth" | "chart";
-
-export function growthCount(kind: Growth, n: number, m: number): number {
-  switch (kind) {
-    case "constant": case "constant-space": return 1;
-    case "alphabet": return 26;
-    case "first-three": return 3;
-    case "half": return Math.floor(n / 2);
-    case "binary": case "tree": return Math.floor(Math.log2(n)) + 1;
-    case "square": case "square-space": return n * n;
-    case "five": return 5 * n;
-    case "product": return n * m;
-    case "two-pointers": return 2 * n;
-    case "subsets": case "branching": return 2 ** n;
-    case "permutations": return Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1);
-    case "breadth": return 2 ** Math.floor(Math.log2(n + 1) - 1);
-    default: return n;
-  }
-}
+import { useState } from "react";
+import { useTracePlayback } from "../TracePlayer/useTracePlayback.js";
+import { growthCount, type Growth } from "./GrowthCount.js";
 
 export function GrowthSimulator({ kind }: { kind: Growth }) {
   const [n, setN] = useState(8);
   const [m, setM] = useState(4);
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(250);
   const total = growthCount(kind, n, m);
+  const playback = useTracePlayback(total, 0, speed);
+  const { index: step, playing } = playback;
   const visible = Math.min(total, 100);
   const unit = kind.includes("space") || kind === "breadth" || kind === "branching" ? "memory units" : "operations";
-  useEffect(() => {
-    if (!playing || step >= total) return;
-    const timer = window.setTimeout(() => {
-      setStep(Math.min(total, step + 1));
-      if (step + 1 >= total) setPlaying(false);
-    }, speed);
-    return () => window.clearTimeout(timer);
-  }, [playing, step, total, speed]);
-  function reset() { setPlaying(false); setStep(0); }
+  const reset = playback.reset;
   if (kind === "chart") {
     const curves: Growth[] = ["constant", "binary", "linear", "square", "subsets", "permutations"];
     return <section aria-label="Complexity growth comparison">
@@ -52,9 +26,9 @@ export function GrowthSimulator({ kind }: { kind: Growth }) {
       <label>Delay <select value={speed} onChange={e => setSpeed(Number(e.target.value))}><option value={100}>0.10s</option><option value={250}>0.25s</option><option value={650}>0.65s</option></select></label>
     </div>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBlock: 12 }}>
-      <button type="button" onClick={() => { if (step >= total) setStep(0); setPlaying(!playing); }}>{playing ? "Pause" : "Play"}</button>
-      <button type="button" onClick={() => { setPlaying(false); setStep(Math.min(total, step + 1)); }}>Step</button>
-      <button type="button" onClick={() => { setPlaying(false); setStep(Math.max(0, step - 1)); }}>Back</button>
+      <button type="button" aria-pressed={playing} onClick={playback.toggle}>{playing ? "Pause" : "Play"}</button>
+      <button type="button" disabled={step >= total} onClick={playback.step}>Step</button>
+      <button type="button" disabled={step === 0} onClick={playback.back}>Back</button>
       <button type="button" onClick={reset}>Reset</button>
     </div>
     <p aria-live="polite">{step.toLocaleString()} / {total.toLocaleString()} {unit}</p>
