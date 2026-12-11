@@ -8,3 +8,5 @@ export const test = base.extend<{ minHeap: BinaryHeap<number> }>({
     await use(new BinaryHeap<number>((a, b) => a - b));
   },
 });
+
+export const heapTraceCases = ["push","pop","build"] as const;
