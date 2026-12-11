@@ -25,7 +25,7 @@ Learn priority queues, heap order, array indexing, sift up, sift down, and three
 
 Use bounded heaps, frequency maps, streams, frontier nodes, and changing priorities.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapStructureSimulator mode="peek" />
 
 ## Connections to earlier lessons
 
@@ -34,8 +34,6 @@ A heap combines ideas you already know. The new part is the relationship between
 <table><thead><tr><th>Earlier topic</th><th>Connection in this lesson</th></tr></thead><tbody><tr><td>Trees and BFS</td><td>A complete tree has levels. Reading those levels from left to right gives the heap array.</td></tr><tr><td>Arrays</td><td>Index arithmetic finds parents and children without explicit pointers.</td></tr><tr><td>Queues</td><td>The interface still supports adding and removing items; priority decides what leaves next.</td></tr><tr><td>Greedy algorithms</td><td>A heap can implement a selection rule efficiently. The rule still needs its own correctness argument.</td></tr><tr><td>Dijkstra</td><td>The frontier uses distance as its priority. We will inspect insertions and stale entries.</td></tr></tbody></table>
 
 Backtracking and dynamic programming explore or combine alternatives. A heap does not choose an overall problem-solving strategy: it efficiently manages the candidates that another algorithm needs.
-
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Learning Objectives (Lecture 1)
 
@@ -47,11 +45,9 @@ By the end of this lecture you will be able to:
 1. Map a heap between its tree form and its **array form** using index formulas.
 1. Implement **push**, **pop**, and **peek** using **heapify up** and **heapify down**.
 1. Justify the costs: **O(log n)** push/pop, **O(1)** peek, **O(n)** build.
-1. Use built-in priority queues in **Python, Java, and JavaScript**, including custom comparators.
+1. Use standard priority queues in **Python and Java**, and a comparator-based implementation in **JavaScript**.
 1. Recognize problems that need repeated access to the smallest or largest element.
 1. Decide between a heap and plain sorting.
-
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Priority can differ from arrival order
 
@@ -99,8 +95,6 @@ Use a priority queue when the next item depends on a value that can differ from 
 
 For example, a log merger can compare only the earliest unread record from each server. It does not need to load and sort all of the logs together.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Comparing implementations
 
 Suppose we need a min-priority queue. Existing structures make one operation cheap at the expense of another.
@@ -109,7 +103,7 @@ Suppose we need a min-priority queue. Existing structures make one operation che
 
 Here **n** is the number of items currently stored. With many interleaved insertions and removals while the collection stays large, the heap avoids a full scan or shift on every operation. These bounds compare growth rates; they do not predict exact execution time.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-7" />
 
 ## Check: Pick the Structure
 
@@ -538,7 +532,7 @@ Apply the rule before calculating. You can revisit the preceding slides without 
 
 The Python `heapq` module operates on a plain list. The classic functions implement a min-heap; the root is `heap[0]`.
 
-This slide is a Python API reference. The language selector continues to control the common examples and simulations.
+This section is a Python API reference. The interactive examples model the same heap operations independently of language.
 
 ```text
 import heapq
@@ -557,8 +551,6 @@ heapq.heapreplace(heap, 4)        # remove minimum, then insert
 `heappushpop` can return the incoming value. `heapreplace` always removes the old root and requires a nonempty heap. These operations are not interchangeable.
 
 `nlargest(k, items)` and `nsmallest(k, items)` provide selection helpers. Their implementations can use a scan, a bounded heap, or sorting depending on k and the input size. The general small-k bound is O(n log k).
-
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Python: representing a max-heap
 
@@ -609,8 +601,6 @@ Key facts:
 - `offer`/`add` push; `poll` pops; `peek` peeks. (`remove()`/`element()` throw on empty instead of returning `null`.)
 - Iterating over a `PriorityQueue` (for-each, `toString`) does **not** give sorted order. Only repeated `poll()` does.
 - `remove(Object)` and `contains` exist but are **O(n)**.
-
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## JavaScript: a reusable priority queue
 
@@ -671,15 +661,11 @@ class PriorityQueue {
 
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Cheat Sheet: Three Languages Side by Side
 
 <table><thead><tr><th>Task</th><th>Python</th><th>Java</th><th>JavaScript class</th></tr></thead><tbody><tr><td>Create min-heap</td><td><code>h = []</code></td><td><code>new PriorityQueue&lt;&gt;()</code></td><td><code>new PriorityQueue()</code></td></tr><tr><td>Create max-heap</td><td>Negate numeric values</td><td><code>Collections.reverseOrder()</code> comparator</td><td><code>(a,b) =&gt; b-a</code> comparator</td></tr><tr><td>Push</td><td><code>heapq.heappush(h,x)</code></td><td><code>h.offer(x)</code></td><td><code>h.push(x)</code></td></tr><tr><td>Peek</td><td><code>h[0]</code></td><td><code>h.peek()</code></td><td><code>h.peek()</code></td></tr><tr><td>Pop</td><td><code>heapq.heappop(h)</code></td><td><code>h.poll()</code></td><td><code>h.pop()</code></td></tr><tr><td>Size</td><td><code>len(h)</code></td><td><code>h.size()</code></td><td><code>h.size()</code></td></tr><tr><td>O(n) build</td><td><code>heapq.heapify(h)</code></td><td><code>new PriorityQueue&lt;&gt;(collection)</code> with natural order</td><td><code>PriorityQueue.heapify(items, compare)</code></td></tr><tr><td>Custom order</td><td>Tuples / <code>__lt__</code></td><td>Comparator</td><td>Compare function</td></tr></tbody></table>
 
 Repeated insertion into an initially empty queue is O(n log n) in the worst case. In particular, the Java max-heap examples below use repeated `offer` calls; do not count that setup as O(n).
-
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Records and lexicographic order
 
@@ -745,7 +731,7 @@ Apply the rule before calculating. You can revisit the preceding slides without 
 
 <table><thead><tr><th>Pitfall</th><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td>Treating the heap list as sorted</td><td><code>heap[1]</code> assumed to be the 2nd smallest (it&#x27;s not!)</td><td>Only <code>heap[0]</code> is guaranteed to be the minimum; pop to get the next</td></tr><tr><td>Forgetting one negation (Python max-heap)</td><td>Answers come out negative or in the wrong order</td><td>Negate in, negate out</td></tr><tr><td>Popping an empty heap</td><td><code>IndexError</code> (Python) / <code>null</code> → NPE (Java) / an exception (this lesson’s JS class)</td><td>Check <code>if heap:</code> / <code>!pq.isEmpty()</code> first</td></tr><tr><td>Uncomparable tie (Python)</td><td><code>TypeError</code> on push/pop</td><td>Add a counter or index as tie-breaker</td></tr><tr><td><code>a - b</code> comparator overflow (Java)</td><td>Wrong order on extreme values</td><td><code>Integer.compare(a, b)</code></td></tr><tr><td>Printing/iterating a <code>PriorityQueue</code></td><td>&quot;Unsorted&quot; output</td><td>Expected. Only polling yields sorted order</td></tr><tr><td>Modifying an item&#x27;s priority in place</td><td>Heap silently breaks</td><td>Push a new entry and skip stale ones later (&quot;lazy deletion&quot;, Slide 86)</td></tr><tr><td>Sorting a JS array on every insert</td><td>O(n log n) per push → TLE</td><td>Use a real heap</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-40" />
 
 ## Recognizing heap problems
 
@@ -755,7 +741,7 @@ Consider a heap when you need repeated access to a minimum or maximum while the 
 
 The words alone do not prove the approach. Identify what the heap would store, what the priority means, and why the root is the next value the algorithm needs.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-41" />
 
 ## Heap vs Sorting
 
@@ -772,7 +758,7 @@ Both can give you &quot;the smallest.&quot; When should you use which?
 
 We&#x27;ll return to this decision in detail at the end of Lecture 2.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapStructureSimulator mode="cost" />
 
 ## Last Stone Weight: the problem
 
@@ -846,7 +832,7 @@ You may also see quickselect used for this problem. It is outside the scope of t
 
 The Java full-heap simulation uses repeated insertion with a reverse comparator; its build cost is O(n log n).
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapStructureSimulator mode="cost" />
 
 ## Kth Largest: a full max-heap
 
@@ -954,8 +940,6 @@ Last Stone Weight removes the largest. Kth Largest keeps the k largest with a mi
 
 <table><thead><tr><th>Parent</th><th>Left child</th><th>Right child</th></tr></thead><tbody><tr><td><code>(i−1)//2</code> if i&gt;0</td><td><code>2i+1</code></td><td><code>2i+2</code></td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Lecture 1 Check-In Quiz
 
 Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
@@ -986,8 +970,6 @@ Combine a heap with frequency maps or the current front of sorted lists.
 
 Choose the next available item and handle priorities that change.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Bridge from Lecture 1 & Objectives
 
 In Lecture 1 you built a heap from scratch, used built-in heaps in three languages, and saw a surprising trick: **a min-heap of size k finds the k-th largest element.**
@@ -1006,8 +988,6 @@ By the end of this lecture you will be able to:
 1. Connect all of this back to **Dijkstra&#x27;s algorithm**.
 1. Recognize when **plain sorting is simpler and good enough**.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Recognizing Top-K Problems
 
 **Tell-tale phrasing:**
@@ -1024,7 +1004,7 @@ By the end of this lecture you will be able to:
 
 Quick test: **&quot;Do I need only the best k out of n, where k is usually much smaller than n?&quot;** If yes, think size-k heap.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-60" />
 
 ## The bounded top-k template
 
@@ -1088,7 +1068,7 @@ The rule that removes all confusion: **pick the heap whose root is the item you 
 
 **Alternative approach (also valid):** put *everything* in the &quot;natural&quot; heap (max-heap for largest) and pop k times. It&#x27;s simpler to reason about but costs O(n + k log n) time and **O(n) space**. The size-k version uses **O(k) space**, which matters a lot for big data and streams.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-60" />
 
 ## Check: Which Heap?
 
@@ -1108,7 +1088,7 @@ When k is a fixed small number, this is linear in n. When k grows proportionally
 
 These are asymptotic bounds, not a claim that heaps always run faster. For static data or k close to n, a sort may be simpler.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=62"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapStructureSimulator mode="cost" />
 
 ## Compare n and k
 
@@ -1194,7 +1174,7 @@ For counts &#123;1:3, 2:2, 3:1, 4:4&#125;, read value 4 from bucket 4 and value 
 
 The heap method generalizes to other ranking keys. However, **streaming frequencies change over time**: the simple count-then-rank algorithm is a batch algorithm. Maintaining exact live frequency rankings requires updating counts and handling changed priorities; the numeric stream pattern on the next slides does not solve that automatically.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=69"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="frequent" />
 
 ## Processing a numeric stream
 
@@ -1300,8 +1280,6 @@ The heap approach gets O(N log k) because every node is pushed once and popped o
 
 Divide &amp; conquer is a great alternative (it reuses your merge-two-lists code from the Linked Lists lesson). The heap version generalizes better, e.g. to streams of sorted data.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=77"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Tie-breaking for linked-list nodes
 
 Python cannot usually order ListNode payloads. If we push (node.val, node), two equal values would force a comparison between node objects.
@@ -1380,8 +1358,6 @@ Python imports are shown in the code. Java examples use `java.util.*`; helper re
 
 These are pattern previews. Each problem has additional constraints, such as cooldowns or forbidden adjacent characters. Define which candidates are eligible before selecting from a heap.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=83"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Dijkstra: inspect the priority queue
 
 <table><thead><tr><th></th><th>BFS</th><th>Dijkstra</th></tr></thead><tbody><tr><td>Frontier structure</td><td>FIFO queue</td><td>Min-heap</td></tr><tr><td>Next candidate</td><td>Oldest discovered</td><td>Smallest tentative distance</td></tr><tr><td>Assumptions</td><td>Unweighted / equal edge costs</td><td>Nonnegative edge weights</td></tr></tbody></table>
@@ -1447,8 +1423,6 @@ Heaps are powerful, but they&#x27;re not always the right answer. **If sorting g
 
 Example of sorting being enough: &quot;Return the k closest points&quot; with n = 100 and k = 50. Sort by distance and slice. One line, totally fine.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=87"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Check: Heap or Sort?
 
 Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
@@ -1459,19 +1433,17 @@ Use the definitions from the preceding slides. Select every answer that applies,
 
 Use the questions below to connect the required operations to a suitable structure. This is a starting point for reasoning, not a substitute for checking constraints.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=89"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-89" />
 
 ## Pattern Catalog
 
 <table><thead><tr><th>Pattern</th><th>Heap holds</th><th>Heap type</th><th>Size</th><th>Complexity</th><th>Problems</th></tr></thead><tbody><tr><td><strong>Repeated extract + reinsert</strong></td><td>All items</td><td>Depends on rule</td><td>n</td><td>O(n log n)</td><td>Last Stone Weight, Connect Ropes</td></tr><tr><td><strong>K-th / Top-K (static)</strong></td><td>The k best so far</td><td>Opposite of goal</td><td>k</td><td>O(n log k)</td><td>Kth Largest, K Closest, Top K Frequent</td></tr><tr><td><strong>K-th / Top-K (stream)</strong></td><td>The k best so far, persisted</td><td>Opposite of goal</td><td>k</td><td>O(log k) per item</td><td>Kth Largest in a Stream</td></tr><tr><td><strong>Count then rank</strong></td><td>(count, item) pairs</td><td>Min for top-k</td><td>k</td><td>O(n + m log k)</td><td>Top K Frequent, Top K Frequent Words</td></tr><tr><td><strong>K-way merge</strong></td><td>One frontier item per input</td><td>Min</td><td>k</td><td>O(N log k)</td><td>Merge K Sorted Lists, Kth Smallest in Sorted Matrix</td></tr><tr><td><strong>Scheduling / resources</strong></td><td>Busy resources or ready tasks</td><td>Min on time</td><td>varies</td><td>O(n log n)</td><td>Meeting Rooms II, Single-Threaded CPU</td></tr><tr><td><strong>Greedy next-best</strong></td><td>Available choices</td><td>Depends</td><td>varies</td><td>O(n log n)</td><td>IPO, Task Scheduler, Reorganize String</td></tr><tr><td><strong>Shortest path / MST</strong></td><td>(distance, node) candidates</td><td>Min</td><td>O(E)</td><td>O((V+E) log V)</td><td>Dijkstra, Prim, Network Delay Time</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=90"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Common Mistakes in Pattern Problems
 
 <table><thead><tr><th>Mistake</th><th>Example</th><th>Fix</th></tr></thead><tbody><tr><td>Using the &quot;natural&quot; heap for size-k</td><td>Max-heap of size k for k <strong>largest</strong> → evicts the biggest, which is what you wanted to keep</td><td>Evict the worst: <strong>min</strong>-heap for k largest</td></tr><tr><td>Forgetting to cap the heap</td><td>Push everything, never pop → O(n log n) time, O(n) space</td><td><code>if len(heap) &gt; k: pop</code></td></tr><tr><td>Wrong tuple order</td><td><code>(num, freq)</code> ranks by value, not frequency</td><td>Priority first: <code>(freq, num)</code></td></tr><tr><td>Comparing payloads on ties</td><td><code>(val, node)</code> in Merge K → <code>TypeError</code></td><td><code>(val, i, node)</code></td></tr><tr><td>Pushing all nodes in Merge K up front</td><td>Heap grows to N → O(N log N)</td><td>Push only the frontier; refill from the same list</td></tr><tr><td>Updating priorities in place</td><td>Changing a value already in the heap</td><td>Lazy deletion: push new, skip stale</td></tr><tr><td>Re-sorting per stream item</td><td><code>nums.append(x); nums.sort()</code></td><td>Persistent size-k heap</td></tr><tr><td>Assuming the heap&#x27;s contents are sorted</td><td>Returning <code>heap</code> when the problem wants sorted output</td><td>Pop k times, or sort the k results (O(k log k))</td></tr><tr><td>Over-engineering</td><td>Writing a heap for n = 10 static items</td><td>Sort, or scan</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=91"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-40" />
 
 ## Complexity Cheat Sheet
 
@@ -1481,7 +1453,7 @@ Use the questions below to connect the required operations to a suitable structu
 
 Here n is input size, m is distinct-value count, N is total merged node count, k is the retention size or source count, and V/E are graph vertices/edges. For simple graphs, Dijkstra is commonly written O((V+E) log V). The merge bound includes scanning k heads, even when many lists are empty.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=92"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="heap-92" />
 
 ## Lecture 2 recap
 
@@ -1521,8 +1493,6 @@ Model the heap entries precisely. Reuse availability times or skip obsolete dist
 
 Prefer a simple sort for static input when you need most or all values in order.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=93"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Final Quiz
 
 Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
@@ -1558,8 +1528,6 @@ Apply the rule before calculating. You can revisit the preceding slides without 
 - 295 Find Median from Data Stream *(two heaps; a preview of next steps)*
 - 871 Minimum Number of Refueling Stops *(greedy + max-heap of &quot;missed&quot; options)*
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=95"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Looking ahead
 
 You now have the structure and patterns needed for the core problems in this lesson. Before writing a heap solution, state what one entry represents, what its priority means, and what remains true after each update.
@@ -1568,4 +1536,3 @@ You now have the structure and patterns needed for the core problems in this les
 
 These are next steps, not additional requirements for this lesson. Repeatedly popping into a separate output array is O(n log n), but that separate output is not an in-place heapsort.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=96"} target="_blank" rel="noreferrer">Open interactive demonstration</a>

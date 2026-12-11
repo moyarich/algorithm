@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { BinaryHeap } from "../DataStructureSimulator/BinaryHeap.js";
+import { HeapTree, HeapArray } from "../DataStructureSimulator/HeapViews.js";
 
 type Proposal = readonly [distance: number, vertex: number];
 type Edge = readonly [from: number, to: number, weight: number];
@@ -65,17 +66,10 @@ export function dijkstraFrames(network:Network): DistanceFrame[] {
 }
 
 function HeapView({heap}:{heap:Proposal[]}) {
-  const levels=heap.length?Math.floor(Math.log2(heap.length))+1:1;
-  const positions=heap.map((_,i)=>{
-    const level=Math.floor(Math.log2(i+1));
-    return [(i-(2**level-1)+0.5)*320/2**level,25+level*55];
-  });
+  const values=heap.map(pair);
   return <>
-    <p>Heap array: {heap.map(pair).join(" · ")||"Empty"}</p>
-    {heap.length>0&&<svg viewBox={"0 0 320 "+(levels*55)} role="img" aria-label="Binary min-heap" style={{width:"100%",maxWidth:400}}>
-      {positions.slice(1).map(([x,y],i)=>{const [px,py]=positions[Math.floor(i/2)];return <line key={i} x1={px} y1={py} x2={x} y2={y} stroke="currentColor"/>;})}
-      {positions.map(([x,y],i)=><g key={i}><rect x={x-23} y={y-13} width={46} height={26} rx={5} fill="var(--mf-bg,white)" stroke="currentColor"/><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={10} fill="currentColor">{pair(heap[i])}</text></g>)}
-    </svg>}
+    <HeapArray values={values} active={heap.length?[0]:[]}/>
+    <HeapTree values={values} active={heap.length?[0]:[]} label="Binary min-heap of distance proposals"/>
     <p>Removal preview: {[...heap].sort(compare).map(pair).join(" → ")||"Empty"}</p>
   </>;
 }
