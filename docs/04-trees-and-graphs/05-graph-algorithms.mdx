@@ -466,7 +466,7 @@ Start with a network in which every directed edge has a transmission delay. A si
 
 You will use Dijkstra’s algorithm to compare route costs, multi-source BFS to model simultaneous spread, and Union-Find to maintain connected groups. For each method, identify the required result and the input restrictions before choosing a data structure.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Store a weight with each neighbor
 
@@ -483,7 +483,7 @@ Keep the pair order explicit. Later, the priority queue will store `(distance, v
 | 3 | [(2, 2), (4, 5)] |
 | 4 | [] |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Fewest edges versus minimum total cost
 
@@ -513,7 +513,7 @@ For Dijkstra, use `(distance, vertex)`. The distance is the priority because the
 
 A **binary min-heap** is a common implementation. Its invariant is that every parent entry is no larger than either child entry. The minimum is therefore at the root. Siblings and separate branches need not be sorted. The stored array is a heap arrangement, not a list in removal order. Inserting or removing an entry takes `O(log h)` time for a heap of `h` entries.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="priority-queue" />
 
 ## Execute min-heap operations
 
@@ -521,9 +521,9 @@ Insert `(5, 2)`, `(1, 3)`, `(3, 1)`, and `(1, 0)` in that order. Then remove ent
 
 The heap repairs its parent-child ordering after each push or pop. The array and heap drawing show the stored arrangement. A sorted preview, when shown, describes the order of repeated removals; it is not the heap’s internal array.
 
-Watch the tie at priority 1. Under the comparator used here, `(1, 0)` is removed before `(1, 3)`. The complete removal order is `(1, 0), (1, 3), (3, 1), (5, 2)`. Use the language selector to inspect the same operations in Python, JavaScript, and Java.
+Watch the tie at priority 1. Under the comparator used here, `(1, 0)` is removed before `(1, 3)`. The complete removal order is `(1, 0), (1, 3), (3, 1), (5, 2)`. Inspect the heap array and removal preview after each operation.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="priority-queue" />
 
 ## Initialize shortest-distance records
 
@@ -539,7 +539,7 @@ Initialize the heap with `(0, source)`. A heap entry is a **proposal** to proces
 | dist[2], dist[3], dist[4] | ∞ | No route found yet |
 | heap | [(0, 1)] | Process source 1 at distance 0 |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Relax an edge to improve a distance
 
@@ -557,7 +557,7 @@ In the example, the direct edge first gives `dist[2] = 4`. After reaching vertex
 | Previous best for vertex 2 | 4 |
 | Update | dist[2] = 3; push (3, 2) |
 
-<TraversalSimulator mode="dijkstra" />
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## When a distance becomes final
 
@@ -572,7 +572,7 @@ This is why Dijkstra must select the minimum current distance, rather than use d
 | (3, 2) | dist[2] = 3 | Current: relax outgoing edges |
 | (4, 2) | dist[2] = 3 | Stale: skip this proposal |
 
-<TraversalSimulator mode="dijkstra" />
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Network Delay Time: the required result
 
@@ -582,7 +582,7 @@ Return the earliest time at which **every vertex** has received the signal. A si
 
 For this network with source 1, the arrival times for vertices 1, 2, 3, and 4 are `0, 3, 1, 4`. Every vertex has received the signal by time 4. Adding these times would answer a different question. Since labels start at 1, the code reserves array position 0 and excludes it from the result.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Execute Dijkstra for Network Delay Time
 
@@ -592,7 +592,7 @@ Processing vertex 2 then improves the distance to vertex 4 from 6 to 4. The old 
 
 Step through the final calculation as well as the traversal. Use the other examples to inspect an unreachable vertex, a single-vertex network, and zero-weight edges. The same algorithm handles each case under its input contract.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Decide which proposal to process
 
@@ -619,7 +619,7 @@ For a simple graph, the usual time bound is `O((V + E) log V)`. More generally, 
 | One vertex, source is that vertex | 0 | No travel required |
 | All reachable routes have zero cost | 0 | Zero-weight edges are permitted |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Multi-source BFS starts every source together
 

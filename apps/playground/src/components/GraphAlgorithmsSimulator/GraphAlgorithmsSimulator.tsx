@@ -3,7 +3,9 @@ import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { GraphDepthFirstSimulator, type DepthFirstMode } from "./GraphDepthFirstSimulator.js";
 
-type Mode = "spread" | "union-find" | DepthFirstMode;
+import { WeightedGraphSimulator } from "./WeightedGraphSimulator.js";
+
+type Mode = "spread" | "union-find" | "dijkstra" | "priority-queue" | DepthFirstMode;
 type SpreadFrame = { grid: number[][]; minute: number; fresh: number; note: string };
 const grids = [
   { label: "Two sources", grid: [[2,1,1,0],[1,1,0,1],[0,1,1,2]] },
@@ -107,6 +109,7 @@ function UnionFind() {
   </>;
 }
 export function GraphAlgorithmsSimulator({mode, initialExample = 0}: {mode: Mode; initialExample?: number}) {
+  if (mode === "dijkstra" || mode === "priority-queue") return <WeightedGraphSimulator key={mode} mode={mode}/>;
   if (mode === "spread") return <Spread/>;
   if (mode === "union-find") return <UnionFind/>;
   return <GraphDepthFirstSimulator key={mode+initialExample} mode={mode} initialExample={initialExample}/>;
