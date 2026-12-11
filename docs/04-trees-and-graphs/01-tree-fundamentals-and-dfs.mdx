@@ -166,8 +166,6 @@ The third column describes two recurring requirements: **apply an operation to a
 
 The examples in this lesson use small trees of integers because the algorithms depend on the shape of the tree, not on the data stored in it. In production the stored value may be a directory entry, a DOM element or a database page. The algorithms are the same.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## A tree is a linked list that branches
 
 Four things you already have are the whole toolkit for this lesson.
@@ -186,13 +184,13 @@ The structural change is small enough to write on one line: add a second referen
 
 That is the only difference in the data. The terminology, the traversal orders and the recursive algorithms all follow from one fact: a node now has **two** positions to move to instead of one, so there is no single next node.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="construct" />
 
 ## The formal definition
 
 A **tree** is a set of nodes connected by edges such that there is one root, no cycles, and exactly one path between any two nodes.
 
-These three conditions are not independent. Any one of them, combined with the requirement that the structure is connected, implies the other two. Each condition has a direct consequence for the code you write.
+For an undirected connected graph, acyclicity is equivalent to a unique simple path between every pair of nodes. Choosing a root orients the parent-child relationships. Each condition has a direct consequence for the code you write.
 
 1
 
@@ -304,7 +302,6 @@ The height tasks are the most frequently answered incorrectly. Compute height fr
 def is_leaf(node):
     return not node.left and not node.right
 
-
 # depth: edges from the ROOT down to a node
 # height: edges from a node down to its
 #         deepest leaf  (a leaf has height 0)
@@ -314,7 +311,6 @@ def height(node):
         return -1
     return 1 + max(height(node.left),
                    height(node.right))
-
 
 # ancestors of X: every node on the path
 #   from the root down to X, X excluded
@@ -332,12 +328,12 @@ The three diagrams below show structures that look like trees but are not trees.
     <tr><th>Structure</th><th>Effect on your code</th></tr>
     <tr><td><strong>A cycle</strong></td><td>The recursion does not terminate and raises RecursionError. Tree algorithms contain no guard against this case, which is why graph algorithms maintain a visited set</td></tr>
     <tr><td><strong>Disconnected</strong></td><td>A reference to one root reaches only one component. A set of disconnected trees is called a <strong>forest</strong>, and processing it requires a loop over the roots rather than a single call</td></tr>
-    <tr><td><strong>A node with two parents</strong></td><td>Traversal terminates, but the shared subtree is visited twice, so any count or sum is incorrect. This structure is a <strong>directed acyclic graph</strong>. The standard solution is memoization, which is the basis of dynamic programming</td></tr>
+    <tr><td><strong>A node with two parents</strong></td><td>Traversal terminates, but the shared subtree is visited twice, so any count or sum is incorrect. This structure is a <strong>directed acyclic graph</strong>. To count distinct reachable nodes, use a visited set. Memoization is useful for repeated subproblem computations</td></tr>
   </tbody></table>
 
-The invariant to remember is **n nodes, n − 1 edges, connected**. Any two of these three properties imply the third. If a structure violates any of them, the algorithms in this lesson do not apply to it.
+The invariant to remember is **n nodes, n − 1 edges, connected**. For an undirected graph, connectivity together with exactly n − 1 edges guarantees a tree. If a structure violates any of them, the algorithms in this lesson do not apply to it.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeStructureExamples mode="invalid" />
 
 ## Binary trees and their standard shapes
 
@@ -588,7 +584,7 @@ The two algorithms are the same loop with a different container. In both cases, 
 
 **The remainder of Trees I covers depth-first traversal only.** Breadth-first search, level-order traversal and the problems that require them are covered in Trees II, which applies the queue from the earlier module.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeStructureExamples mode="frontier" />
 
 ## Preorder, inorder and postorder
 
@@ -1064,7 +1060,7 @@ int solve(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="trees-template" />
 
 ## From traversal to computation
 
@@ -1100,7 +1096,7 @@ Each of the four problems that follow is the smallest complete example of its pa
 
 The next five slides cover the framework: identifying the subproblem, choosing a base case, and determining the direction in which information travels.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="trees-patterns" />
 
 ## Three questions for converting a problem into code
 
@@ -1135,13 +1131,13 @@ Its value, one level of depth, or one unit of a count. This becomes the combine 
 
 Note the phrase **"of this subtree"** in the first answer. Every recursive function in this lesson answers a question about the subtree it received, not about the original tree. Omitting that qualification produces a function that is correct only when called on the original root.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="trees-template" />
 
 ## Choosing the base case
 
 A tree recursion can stop at one of two places. Choosing the wrong one is the most common cause of tree code that is incorrect on specific inputs.
 
-**Use the null base case unless the problem statement refers to leaves.** The null base case handles the empty-tree input, terminates every path, and is reached exactly n + 1 times, once per None reference, so no branch of the recursion can bypass it.
+**Use the null base case unless the problem statement refers to leaves.** The null base case handles the empty-tree input, terminates every path, and is reached exactly n + 1 times in a full recursive traversal, once per None reference, so no branch of the recursion can bypass it.
 
 A **leaf** base case is required when the problem concerns complete root-to-leaf paths. In that case both base cases are normally required, because a leaf test cannot handle an empty tree: not root.left raises an error when root is itself None.
 
@@ -1185,7 +1181,7 @@ int minDepth(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeStructureExamples mode="minimum-depth" />
 
 ## Two directions in which information travels
 
@@ -1550,7 +1546,6 @@ def is_symmetric(root):
         return True
     return is_mirror(root.left, root.right)
 
-
 def is_mirror(a, b):
     if not a and not b:
         return True
@@ -1851,7 +1846,7 @@ Every problem is O(n) in time and O(h) in space, and every one uses the same thr
 
 Four questions determine four structures. Placing a problem on this chart determines the signature, the traversal order and the location of the answer, which is most of the solution.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="trees-patterns" />
 
 ## Eight common errors in tree code
 
@@ -1905,7 +1900,7 @@ The answers to diameter, maximum path sum and deepest imbalance can be located a
 
 Six of these eight errors involve either None or mutation. The two main sources of difficulty in tree code are the n + 1 empty references and state shared between frames.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="trees-errors" />
 
 ## Categories of tree problems
 
@@ -1961,8 +1956,6 @@ Write the base case as the first line. Then write the two recursive calls, then 
 
 State both: "O(n) time, O(h) space, where h is the height, which is log n for a balanced tree and n in the worst case." State this without being asked.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Practice set
 
 The problems are grouped into three tiers. For each problem, identify its pattern from slide ⟦r:recapTable⟧ before writing any code.
@@ -2009,11 +2002,9 @@ A company organization chart contains 50,000 people. The two most frequent queri
 
 If a problem takes more than ten minutes, write the three answers from slide ⟦r:subproblem⟧ on paper before continuing. Most difficulty at this stage comes from an unstated definition of what the function returns.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Trees II: what follows
 
-Every algorithm in Trees I used the same structure: depth-first, recursive, O(h) space. Trees II adds breadth-first traversal and the tree variant that provides fast search.
+The core recursive algorithms in Trees I use depth-first traversal and O(h+1) call-stack space, excluding output. Trees II adds breadth-first traversal and the tree variant that provides fast search.
 
 1
 
@@ -2053,4 +2044,3 @@ Every problem in Trees II is the template from slide ⟦r:template⟧ with a dif
 
 - State in one sentence each what postorder is used for, and what changes when a queue replaces the stack
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>

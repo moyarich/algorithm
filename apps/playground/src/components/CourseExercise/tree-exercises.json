@@ -1,0 +1,137 @@
+{
+  "trees-patterns": {
+    "type": "classify",
+    "prompt": "Choose the recursive pattern.",
+    "options": [
+      {
+        "id": "Bottom-up",
+        "label": "Bottom-up"
+      },
+      {
+        "id": "Top-down",
+        "label": "Top-down"
+      },
+      {
+        "id": "Compare two positions",
+        "label": "Compare two positions"
+      },
+      {
+        "id": "Return height and track maximum",
+        "label": "Return height and track maximum"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Maximum depth",
+        "answer": "Bottom-up"
+      },
+      {
+        "id": "1",
+        "label": "Path Sum",
+        "answer": "Top-down"
+      },
+      {
+        "id": "2",
+        "label": "Symmetric Tree",
+        "answer": "Compare two positions"
+      },
+      {
+        "id": "3",
+        "label": "Diameter",
+        "answer": "Return height and track maximum"
+      }
+    ],
+    "explanation": "Choose the return value and the information needed by children before writing the traversal."
+  },
+  "trees-template": {
+    "type": "classify",
+    "prompt": "Match each recursive task to its combine step.",
+    "options": [
+      {
+        "id": "1 + max(left,right)",
+        "label": "1 + max(left,right)"
+      },
+      {
+        "id": "1 + left + right",
+        "label": "1 + left + right"
+      },
+      {
+        "id": "value + left + right",
+        "label": "value + left + right"
+      },
+      {
+        "id": "Swap child references",
+        "label": "Swap child references"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Maximum depth",
+        "answer": "1 + max(left,right)"
+      },
+      {
+        "id": "1",
+        "label": "Node count",
+        "answer": "1 + left + right"
+      },
+      {
+        "id": "2",
+        "label": "Sum",
+        "answer": "value + left + right"
+      },
+      {
+        "id": "3",
+        "label": "Invert",
+        "answer": "Swap child references"
+      }
+    ],
+    "explanation": "The recursive structure remains the same; the combination changes."
+  },
+  "trees-errors": {
+    "type": "classify",
+    "prompt": "Identify the cause of each bug.",
+    "options": [
+      {
+        "id": "Missing null check",
+        "label": "Missing null check"
+      },
+      {
+        "id": "Missing undo",
+        "label": "Missing undo"
+      },
+      {
+        "id": "Shared mutable result",
+        "label": "Shared mutable result"
+      },
+      {
+        "id": "Root-only measurement",
+        "label": "Root-only measurement"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Crash on empty input",
+        "answer": "Missing null check"
+      },
+      {
+        "id": "1",
+        "label": "Paths contain unrelated branches",
+        "answer": "Missing undo"
+      },
+      {
+        "id": "2",
+        "label": "Saved paths become empty after traversal",
+        "answer": "Shared mutable result"
+      },
+      {
+        "id": "3",
+        "label": "Diameter is wrong when longest path bypasses root",
+        "answer": "Root-only measurement"
+      }
+    ],
+    "explanation": "Check empty inputs, mutation ownership and whether the optimum can occur below the root."
+  }
+}
