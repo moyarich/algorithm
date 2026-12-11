@@ -1844,7 +1844,7 @@ The connection to earlier lessons is the call stack and depth-first execution. R
 
 We will first separate repeated calls from distinct states, then decide which results can safely be reused. That distinction explains both why memoization is correct and when it improves running time.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator compare />
 
 ## What you will be able to do
 
@@ -1950,7 +1950,7 @@ At `fib(1)`, the base case returns one immediately. The waiting `fib(2)` frame r
 
 For `fib(6)`: **25 calls, 7 distinct arguments, result 8.** The Computes counter includes every uncached invocation, including base cases, so it also reaches 25.
 
-**Read the panels together.** The source highlight marks the current operation. The active stack shows callers that are still waiting. The state panel shows local values for the active frame. Returned values move back to a caller; they are not a new recursive descent. Step backward around an addition and check that both operands are already available.
+**Read the panels together.** The trace message identifies the current operation. The active stack shows callers that are still waiting. The state panel shows local values for the active frame. Returned values move back to a caller; they are not a new recursive descent. Step backward around an addition and check that both operands are already available.
 
 Before advancing past the first completed `fib(2)`, predict which waiting call resumes and what it still needs. Then locate the next request for the same argument. This is the work the next simulation will avoid. The `n = 5` preset follows the same rules and finishes with 15 calls and value five.
 
@@ -1992,7 +1992,7 @@ class Solution {
 
 O(φⁿ) time · O(n) stack
 
-<RecordedSimulator example="fibonacci-naive" />
+<MemoSimulator mode="fibonacci" initialMemo={false} />
 
 ## What overlapping subproblems means
 
@@ -2010,7 +2010,7 @@ This is a property of the problem states and the recurrence. A repeated numerica
 
 A useful check is to replace one occurrence with the result from another. Would the caller receive the correct answer without needing to know how the earlier branch arrived there? If a remaining budget, a restriction, or a previously used item changes the future, that information must be part of the state before the result can be shared.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator initialMemo={false} />
 
 ## When dynamic programming is useful
 
@@ -2028,7 +2028,7 @@ The recurrence must also cover every permitted first choice. Memoization can mak
 
 Overlap explains the opportunity to reuse work; the state count explains whether that reuse is enough. A state containing an arbitrary subset can have exponentially many possible values even if it is represented by one variable. Dynamic programming is practical when the reachable states and the work for each fit the input limits.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="robber" />
 
 ## Separate the goal from the technique
 
@@ -2046,7 +2046,7 @@ Consider a helper that appends full paths to a shared result list. A cache hit t
 
 The combination operation also follows the goal: add disjoint counts, choose the smaller cost, choose the larger value, or use a logical OR for existence. We will keep these meanings explicit so that changing a problem from counting to minimizing changes both the recurrence and its base values deliberately.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator compare />
 
 ## How a memo table is used
 
@@ -2159,7 +2159,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<RecordedSimulator example="fibonacci-memo" />
+<MemoSimulator mode="fibonacci" />
 
 ## Add the cache around a correct recurrence
 
@@ -2211,7 +2211,7 @@ Create the table once for an entire top-level problem. If every recursive call c
 
 The template assumes dependencies make progress toward a base case. A memo table of completed answers does not resolve a call that depends on itself before its result exists.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator />
 
 ## Analyze states and transitions
 
@@ -2232,7 +2232,7 @@ For example, a coin-change state with remainder six may try each of three denomi
 
 Do not multiply the total number of calls in the uncached recursion tree by the number of states. That counts work the cache prevents. Instead, charge full evaluation once per stored state and a lookup to each requested transition. Constant-time, uncached base cases are charged to the transitions that reach them.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator />
 
 ## Fibonacci: compare the actual costs
 
@@ -2250,7 +2250,7 @@ For the naive version, let `C(n)` count calls. Then `C(0) = C(1) = 1` and `C(n) 
 
 The table compares algorithmic operations, not wall-clock measurements. Language overhead and integer representation affect measured runtime, but the growth patterns explain the widening difference. More cache entries do not imply more stack frames: completed entries remain after the corresponding calls return.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator />
 
 ## A cache key must determine the answer
 
@@ -2298,7 +2298,7 @@ For a concrete knapsack collision, suppose only item zero has value ten and fits
 
 Likewise, a remaining coin amount is sufficient for the minimum-count problem only because every denomination remains available after every choice. If a later formulation restricts which denominations may still be used, it must also represent that restriction. Always connect the key to the exact set of future choices.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="cache-key" />
 
 ## Find a collision in an incomplete key
 
@@ -2408,7 +2408,7 @@ Correct key: O(n) states × O(1) work
 
 <CourseExercise exercise="dynamic-programming-i-59" />
 
-<RecordedSimulator example="cache-key" />
+<MemoSimulator mode="cache-key" />
 
 ## Choose a representation and a safe sentinel
 
@@ -2458,7 +2458,7 @@ The remaining distance is sufficient state because every future move is still ei
 
 A count of one at the top may seem unusual because no more moves are needed. It represents the one valid empty suffix: make no further moves and stop. A caller prefixes its own move to that suffix, completing one valid sequence. Returning zero at the top would make every successful branch contribute nothing.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="stairs" />
 
 ## Derive the staircase recurrence
 
@@ -2582,7 +2582,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<RecordedSimulator example="stairs" />
+<MemoSimulator mode="stairs" />
 
 ## Changing the staircase rules
 
@@ -2733,7 +2733,7 @@ Next, index 2 evaluates its skip branch at index 3. That call eventually request
 
 **Compare complete candidates.** Index 2 chooses between `9 + 1` and `3`, so it stores 10. The root eventually compares `2 + 10` with `10` and returns 12. Each comparison is valid because taking and skipping exhaust the legal first decisions, while both child answers already satisfy the remaining adjacency constraint.
 
-The street highlights a branch under consideration. It is not announcing the final optimal set each time a house lights up. Watch the active index, returned child value, and the separate `rob_it` and `skip_it` variables to distinguish exploration from the result. A completed memo row records a suffix value, not a running total.
+The active call frame identifies the branch under consideration. It is not announcing the final optimal set each time a house lights up. Watch the active index, returned child value, and the separate `rob_it` and `skip_it` variables to distinguish exploration from the result. A completed memo row records a suffix value, not a running total.
 
 This run makes 11 calls, including 3 cache hits, and stores five suffix results. Base cases return without storage, so repeated end-of-array calls are not hits. In general there are `O(n)` states and constant work per state, with `O(n)` auxiliary space including the stack.
 
@@ -2800,7 +2800,7 @@ class Solution {
 
 O(n) time · O(n) memo and stack
 
-<RecordedSimulator example="house-robber" />
+<MemoSimulator mode="robber" />
 
 ## Extend take-or-skip reasoning
 
@@ -2845,7 +2845,7 @@ The problem shares unlimited reuse with Combination Sum. The requested result ch
 
 A call will try each possible first coin and ask how cheaply the remaining amount can be completed. Different earlier choices can lead to the same remainder, making completed answers reusable. We will first check why a plausible shortcut can fail, then derive the recurrence and its failure representation before tracing the memoized implementation.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="coins" />
 
 ## Test a greedy choice with a counterexample
 
@@ -2897,7 +2897,7 @@ The cache key is just `r` because every call has the same fixed denominations an
 
 A **sentinel** is a special value representing a condition such as failure. Do not use `−1` directly inside this minimum: `1 + (−1) = 0` would make an impossible branch appear free. Use infinity, or explicitly guard a finite failure marker, and convert failure to `−1` only at the public return.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=72"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="coins" />
 
 ## The remainder identifies repeated subproblems
 
@@ -2939,7 +2939,7 @@ For denominations `[1, 3, 4]` and amount 6, `min_coins(rem)` returns the minimum
 
 **Read the loop in execution order.** Coins are tried in input order. The first descent uses coin 1 repeatedly until remainder zero returns 0. A parent cannot calculate its candidate until that child returns. At remainder 1, the other denominations overshoot and return infinity, so the completed answer stored at key 1 is 1.
 
-A cache hit returns a completed minimum immediately. When remainder 4 later tries coin 3, its child at remainder 1 is already known. The amount display shows the state being requested; the folded call shows that its children do not execute again. The helper still forms the candidate by adding one for the coin chosen by the current frame.
+A cache hit returns a completed minimum immediately. When remainder 4 later tries coin 3, its child at remainder 1 is already known. The call stack displays the state being requested, and a cache hit returns without adding child frames. The helper still forms the candidate by adding one for the coin chosen by the current frame.
 
 At the root: choosing 1 gives `1 + min_coins(5) = 3`; choosing 3 gives `1 + min_coins(3) = 2`; choosing 4 gives `1 + min_coins(2) = 3`. Store the minimum, `2`, after the loop.
 
@@ -3035,7 +3035,7 @@ class Solution {
 
 O(amount × coin types) time · O(amount) memo and stack
 
-<RecordedSimulator example="coin-change" />
+<MemoSimulator mode="coins" />
 
 ## Coin Change does work for each denomination
 
@@ -3150,7 +3150,7 @@ Caches also own references to their keys and results. A long-lived cache can ret
 
 Track calls, cache hits, stored states, and base returns separately. More calls than stored states is normal. To confirm reuse, check that the same completed key does not execute its full recurrence repeatedly.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="cache-key" />
 
 ## Limits of memoization
 
