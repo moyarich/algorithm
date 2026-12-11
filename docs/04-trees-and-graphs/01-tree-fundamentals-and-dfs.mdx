@@ -144,7 +144,7 @@ class TreeNode {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="inspect" />
 
 ## How trees are used in the real world
 
@@ -214,7 +214,7 @@ The path from the root to a given node is therefore unique, and a tree with n no
 
 Formally, a tree is a **connected acyclic graph**, so every algorithm in this lesson is a special case of a graph algorithm. The special case is treated separately because these three restrictions are what make recursion valid and O(h) space sufficient.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="inspect" />
 
 ## Terminology I: relationships between nodes
 
@@ -237,7 +237,7 @@ Two rules follow from the definitions above.
 
 - **A node is not its own ancestor.** Some problem statements define lowest common ancestor so that a node may be its own ancestor, which changes the expected answer. Confirm the definition before solving such a problem.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="inspect" />
 
 ## Terminology II: leaf, internal node, subtree
 
@@ -253,7 +253,7 @@ The third definition is the basis of every algorithm in this lesson.
 
 This is why a four-line function handles a tree of any shape. max_depth(root.left) is not a special case and not a partial computation. It is the same question applied to a smaller tree. Slide ⟦r:template⟧ examines this property in detail.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="inspect" />
 
 ## Terminology III: depth, height, level
 
@@ -280,13 +280,13 @@ Three conventions to pin down, because different sources disagree and the differ
 
 **This lesson counts edges** unless a slide states otherwise, which is the standard textbook convention. Two exceptions appear later. LeetCode's *Maximum Depth of Binary Tree* counts **nodes**, and the balanced-tree solution on slide ⟦r:balanced⟧ counts nodes so that −1 can be used as a sentinel value. Neither convention is incorrect. State which convention you are using before writing the code.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="inspect" />
 
 ## Exercise: identifying nodes by definition
 
 This exercise contains eight tasks across three trees. The tasks ask you to identify every leaf, every ancestor of a given node, every node in a given subtree, every node at a given depth, and every node of a given height.
 
-The tree in the diagram pane is clickable, and each selection is checked immediately. Selection order does not matter in this exercise; only the set of selected nodes matters.
+The inline tree diagram is clickable, and each selection is checked immediately. Selection order does not matter in this exercise; only the set of selected nodes matters.
 
 - A node that satisfies the task is highlighted and added to the answer.
 
@@ -322,7 +322,7 @@ def height(node):
 #   of X  (X included)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="terms" />
 
 ## Structures that are not trees
 
@@ -356,11 +356,11 @@ A **binary tree** is a tree in which every node has **at most two children**, an
 
 The **complete** shape is the one most used in practice. It is the shape maintained by a binary heap, and it is what allows a heap to be stored in a flat array with no references. The **perfect** shape is the best case used for comparison. The **skewed** shape is the worst case, and it is the shape to use when asked for the worst-case behavior of an algorithm.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="shape" />
 
 ## Shape determines performance
 
-Every algorithm in this lesson visits every node, so the time complexity is O(n) for any shape. Shape affects **space** complexity, because the recursion holds one stack frame per node on the current path from the root. The length of that path is the height of the tree.
+The full-tree traversals visit every node, so their time complexity is O(n) for any shape. Shape affects **space** complexity, because the recursion holds one stack frame per node on the current path from the root. The length of that path is the height of the tree.
 
 <table><tbody>
     <tr><th>n</th><th>Height if perfect</th><th>Height if skewed</th><th>What that means for the stack</th></tr>
@@ -376,7 +376,7 @@ The difference between the second and third columns is the reason balanced trees
 
 Slide ⟦r:stackDepthSim⟧ measures this directly. The same preorder function is run on Tree C and on Tree B, with a counter showing the maximum stack depth reached in each case.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="shape" />
 
 ## The TreeNode class
 
@@ -452,7 +452,7 @@ root.left.right = new TreeNode(5);
 root.right.right = new TreeNode(6);
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="construct" />
 
 ## Level-order input notation and reference chains
 
@@ -470,19 +470,19 @@ Every access is a chain of field reads. The chain of fields is the route through
 
 This leads to the rule that prevents most errors in tree code. The expression root.left.left reads the left field of the object returned by root.left. If root.left is None, the expression fails. **Do not dereference two levels down unless the intermediate node is known to exist.**
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="construct" />
 
 ## Simulator: constructing a tree and accessing its nodes
 
-The eleven statements in this code example demonstrate how Tree A is constructed and accessed. The first six statements build the tree by assigning references. The last four statements access values in the tree. Focus on the following three points.
+The trace demonstrates how Tree A is constructed and accessed. Six assignments build the tree; subsequent steps resolve reference chains and read values. Focus on the following three points.
 
 - **Nodes are added when references are assigned.** The tree is constructed incrementally. Each assignment adds a reference to the existing structure.
 
-- **Pane 3 does not represent a call stack in this example.** The code does not call any functions, so no stack frames are created. Instead the pane records each reference assignment, then resolves each expression one field at a time. Accessing a node at depth 2 requires following two references.
+- **The reference table does not represent a call stack in this example.** The code does not call any functions, so no stack frames are created. Instead the pane records each reference assignment, then resolves each expression one field at a time. Accessing a node at depth 2 requires following two references.
 
 - **The final statement causes an error.** root.left.left refers to a leaf node, so root.left.left.left evaluates to None. Accessing .val on None is invalid.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="construct" />
 
 ## Self-similarity: a tree is a root plus two trees
 
@@ -688,7 +688,7 @@ Select a traversal order, then click the nodes in the order that traversal visit
 
 - An incorrect selection is **rejected immediately**. The node is marked in red and the caption states why that node cannot be next, giving the rule rather than the answer. The sequence is unchanged, so it always contains a correct prefix. If the same position is attempted incorrectly twice, the caption states the correct node.
 
-- Selecting a node already in the sequence removes it and every node placed after it. **Undo one** removes the last selection. **Show the right order** displays the full traversal with the path of the recursion drawn over the tree.
+- Selecting a node already in the sequence removes it and every node placed after it. **Undo one** removes the last selection. **Show the right order** displays the full numbered traversal over the tree.
 
 - When all nodes are placed, the caption states the property of the order that the sequence demonstrates, and the number of rejected selections.
 
@@ -700,7 +700,7 @@ There are three orders and three trees. Two combinations are worth particular at
 
 - **Tree C in inorder.** The sequence for the perfect tree is 4 2 5 1 6 3 7. This is the case in which the output order least resembles the diagram.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeLearningSimulator mode="traversal" />
 
 ## The call stack during a traversal
 
