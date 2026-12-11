@@ -67,6 +67,8 @@ import { GridGraphSimulator } from "./components/GraphRepresentationSimulator/Gr
 
 import { GraphAssessment } from "./components/GraphRepresentationSimulator/GraphAssessment.js";
 
+import { GreedyDecisionSimulator } from "./components/DesignSimulator/GreedyDecisionSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -76,6 +78,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  GreedyDecisionSimulator,
   GraphAssessment,
   GridGraphSimulator,
   GraphWalkSimulator,

@@ -39,7 +39,7 @@ After trying it: compare your answer
 
 If you repeatedly chose the largest coin that fit, you used the decision rule we will study next. If you used another approach, compare its choices with this sequence. The purpose is to notice the rule, not to know algorithm terminology already.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" manual />
 
 ## The rule behind a natural choice
 
@@ -55,7 +55,7 @@ Your everyday reasoning can suggest a greedy rule. The algorithmic task is to es
 
 The largest-coin rule works for this example. We have not yet established that it works for every possible coin system.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" />
 
 ## What is a greedy algorithm?
 
@@ -69,7 +69,7 @@ Later, some greedy algorithms will track what is possible rather than build a li
 
 “Best for this step” depends on the rule we propose. It does not automatically mean “best for the whole problem.” Correctness requires a reason that the rule is safe.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" />
 
 ## Practical uses of greedy reasoning
 
@@ -115,7 +115,7 @@ With the largest-coin rule, take 25 immediately. Continue with 38 cents using th
 
 The next example changes the available coins. It shows why a rule that feels sensible can still give the wrong minimum count.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" />
 
 ## When the largest coin is not best
 
@@ -129,7 +129,7 @@ This input is a **counterexample**: an input where the proposed rule gives the w
 
 The loop follows its rule correctly. The rule itself is unsuitable for a general minimum-coin problem. A valid combination and an optimal combination are different things.
 
-<DesignSimulator mode="coins-greedy" />
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
 
 ## Why DP finds two coins and greedy takes three
 
@@ -159,7 +159,7 @@ The three rows calculate `1 + dp[5]`, `1 + dp[3]`, and `1 + dp[2]`. So `dp[6] = 
 
 To fill the table from scratch, start with `dp[0] = 0`: making zero cents takes zero coins. Work upward through amounts 1, 2, 3, and so on. At each amount, compare each coin that fits plus the saved answer for what remains. By the time we reach 6, all three smaller answers used above are available.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" initialExample={1} initialStrategy="dp" />
 
 ## What makes a choice safe?
 
@@ -183,7 +183,7 @@ You already used optimal substructure in DP. The coin-change DP has it even thou
 
 Examples suggest a rule and can expose failures. A correctness argument explains why the rule works for every input allowed by the problem.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
 
 ## A familiar greedy choice: Dijkstra
 
@@ -201,7 +201,7 @@ From A, B looks closest at distance 2. But the route through C has cost `5 − 4
 
 The nonnegative-edge assumption is part of the reasoning, not a minor implementation detail. When the allowed inputs change, a previously safe greedy choice may stop being safe.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## How the decisions become a loop
 
@@ -220,7 +220,7 @@ A condition such as `amount ≥ coin` checks whether a move is **allowed**. It d
 
 Other greedy algorithms use different orders and state. Some need no sorting at all. We will derive those details from each problem rather than treat one loop as a universal template.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
 
 ## Trace greedy coin change
 
@@ -238,7 +238,7 @@ In the visualization, the yellow outline marks the denomination being tested. Bl
 
 **Predict:** Why does reaching amount 0 establish exact change, but fail to establish that the coin count is minimal?
 
-<DesignSimulator mode="coins-greedy" />
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
 
 ## Assign Cookies: understand the goal
 
@@ -256,7 +256,7 @@ Explain the consequence
 
 Only size 1 remains, which cannot satisfy the child requiring 2. We satisfy one child instead of two. This suggests preserving larger cookies when a smaller cookie is sufficient.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="cookies" />
 
 ## Sorting makes the next comparison useful
 
@@ -272,7 +272,7 @@ Sorting makes that skip safe: every later requirement is at least as large as th
 
 When a cookie does fit, it is the smallest available cookie that can help this child. Why does assigning it now preserve an optimal final count?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="cookies" />
 
 ## Why the smaller sufficient cookie is safe
 
@@ -290,7 +290,7 @@ The same reasoning applies to other values: giving the smallest sufficient cooki
 
 We are not claiming that larger cookies are always wasted on smaller requirements. We are showing that an optimal assignment can be made to use our preferred pair without losing any satisfied children.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="cookies" initialExample={1} />
 
 ## Assign Cookies: execution
 
@@ -310,7 +310,7 @@ Yellow outlines mark the positions being compared. Green connections show assign
 
 **Predict:** What incorrect behavior would occur if `child` advanced when a cookie was too small?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="cookies" />
 
 ## Give the reasoning a name: an exchange argument
 
@@ -346,7 +346,7 @@ Otherwise, take an optimal assignment of the remaining children and cookies. If 
 
 Thus an optimal assignment using k with c exists. Remove that child and cookie. If our solution to the remainder were worse than another solution to the remainder, replacing it with the better one would improve the full assignment. Therefore it is enough to solve the remaining problem optimally and repeat the argument.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="cookies" initialExample={1} />
 
 ## Jump Game: what moves are allowed?
 
@@ -362,7 +362,7 @@ You do not have to use the full jump length. At index 1, jumps to indices 2 and 
 
 We will first use the recursive and DP methods you already know, then identify information we can safely keep in a single variable.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
 
 ## Recall the recursive question
 
@@ -379,7 +379,7 @@ On `[3, 2, 1, 0, 4]`, one route reaches index 2 through index 1; another reaches
 
 We can also fill these answers in a table without recursive calls. Since all jumps go forward, an earlier index depends only on indices to its right. That tells us which direction to fill the table.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
 
 ## Define the DP table before tracing it
 
@@ -395,7 +395,7 @@ Compute from right to left. For each i, examine the legal landing positions from
 
 The code initially fills the table with false. For an unprocessed entry, false means “not answered yet.” It becomes a final answer only after that index has been examined.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
 
 ## Jump Game: DP table
 
@@ -411,7 +411,7 @@ The yellow outline marks i; the lower pointer marks j. Green table cells are con
 
 **Think about the information:** Before solving index 0, which is the nearest good index to its right? Would reaching any farther good index require reaching at least that far?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
 
 ## Why one good index can replace the table
 
@@ -427,7 +427,7 @@ The table’s search therefore becomes one condition: `i + nums[i] ≥ goal`. Wh
 
 This is the precise information we removed from the DP: all the other good entries to the right. We kept enough information to answer the next index without scanning them.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialStrategy="backward" />
 
 ## Jump Game: moving goal
 
@@ -443,7 +443,7 @@ Moving the flag does not mean the player travels backward. We are reasoning back
 
 **Predict:** Why does a one-element input return true even though the loop performs no iterations?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialStrategy="backward" />
 
 ## From the start, reachable positions form a range
 
@@ -459,7 +459,7 @@ We can therefore describe the entire reachable range by one value: its farthest 
 
 Do not confuse the two views. The backward DP’s good indices may have gaps. The forward set of indices reachable from the start cannot have gaps under these jump rules.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
 
 ## The forward rule and why it is safe
 
@@ -475,7 +475,7 @@ The algorithm combines the possibilities from all reachable launch points. It do
 
 If the scan reaches the last index without failure, the answer is true.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
 
 ## Jump Game: forward scan
 
@@ -491,7 +491,7 @@ This version completes the scan. Returning true as soon as max_reach reaches the
 
 **Predict:** When i equals max_reach, should we reject the position or inspect its jump?
 
-<DesignSimulator mode="jump" />
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
 
 ## Jump Game: blocked reach
 
@@ -507,7 +507,7 @@ Every earlier launch position has already been checked, so retrying different ro
 
 **Compare:** On `[1, 0]`, index 1 is both the boundary and the destination. No further jump is needed. Why must the failure test use &gt;, rather than ≥?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" initialExample={2} />
 
 ## Compare the approaches and their assumptions
 
@@ -523,7 +523,7 @@ Related problem: Jump Game II
 
 Jump Game II asks for the fewest jumps, assuming the destination is reachable. On `[2, 3, 1, 1, 4]`, the first jump can reach indices 1 and 2; from those positions, a second jump can reach indices 3 and 4. Grouping positions by the number of jumps resembles the BFS levels you have studied. The answer is 2. This is a further problem, not something the current yes-or-no algorithm counts.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="jump" />
 
 ## Gas Station: choose where a circular trip begins
 
@@ -539,7 +539,7 @@ Call `gas[i] − cost[i]` the **net change** at station i: the amount by which t
 
 A computed negative balance means we could not afford that road. It represents a failed attempt, not permission to borrow fuel from a later station.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="trip" />
 
 ## Work through one starting choice
 
@@ -557,7 +557,7 @@ The tank never becomes negative, so station 4 is a valid start. Ending with exac
 
 The direct approach would perform this same check for every starting station. Next, inspect what work those repeated attempts share.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="trip" />
 
 ## Gas Station: try each start
 
@@ -573,7 +573,7 @@ The circle shows the current station and its net change. The tank shows the curr
 
 **Find reusable reasoning:** The trip from 0 reached station 1 with one unit and still failed. Could starting at station 1 with zero units possibly do better?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="brute" />
 
 ## First check the total fuel budget
 
@@ -589,7 +589,7 @@ A nonnegative total does **not** make every start valid. In our first example, t
 
 Under this problem’s rules, a nonnegative total does guarantee that some start works. The next steps will identify that start and explain why its wrap-around succeeds. For now, separate the two questions: is there enough fuel overall, and in what order can we afford to spend it?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={2} />
 
 ## Why a failed attempt rules out several starts
 
@@ -603,7 +603,7 @@ A fresh attempt from k starts with zero fuel, which is no more than the original
 
 Therefore every start from s through j is impossible. Continue with `j + 1` and an empty tank. We skip those stations because we have ruled them out, not because we assume they look unpromising.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={1} />
 
 ## Turn the reasoning into one scan
 
@@ -620,7 +620,7 @@ For `diff = [−2, −2, −2, +3, +3]`, stations 0, 1, and 2 each fail immediat
 
 The next visualization also plots the **running total** of net fuel from station 0. It starts at zero and adds each net change in order; it does not reset with tank. This running total is also called a prefix sum. The graph will help us explain the wrap-around afterward.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" />
 
 ## Gas Station: greedy scan
 
@@ -636,7 +636,7 @@ A zero balance passes: the test is strictly `tank &lt; 0`. The scan itself ends 
 
 **Predict:** What happens on `gas = [0]`, `cost = [0]`? Is any reset needed?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" />
 
 ## Gas Station: a later reset
 
@@ -652,7 +652,7 @@ The earlier direct trace made eleven station updates across five attempts. This 
 
 **Explain the update:** After failing at i = 3, why must the next candidate be 4 rather than 3?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialExample={1} />
 
 ## Complete the part that wraps around
 
@@ -668,7 +668,7 @@ We can make that explanation precise by drawing the running total of net fuel fr
 
 The next graph explains why the wrap-around works. We do not need to build that graph or repeat the trip in the algorithm.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialStrategy="trip" />
 
 ## Read the running fuel total
 
@@ -684,7 +684,7 @@ The balance between two boundaries is their difference. For example, from bounda
 
 Each time the candidate’s tank becomes negative, the running graph has fallen below its candidate’s starting level. Resetting chooses that new lower boundary. After the final reset, the candidate sits at a lowest boundary of the whole graph.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialStrategy="prefix" />
 
 ## Why the lowest boundary gives a complete circuit
 
@@ -704,7 +704,7 @@ Let s be the final starting index, `P[k]` the net fuel before station k, and `T 
 
 These two cases cover every road of the circle. The algorithm needs only start and tank; the prefix-sum array is a way to explain correctness, not a required data structure.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GreedyDecisionSimulator mode="gas" initialStrategy="prefix" />
 
 ## Recognize what can be safely left out
 
