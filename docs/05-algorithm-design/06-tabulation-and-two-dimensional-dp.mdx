@@ -35,7 +35,9 @@ For Climbing Stairs, both approaches use `ways(i) = ways(i − 1) + ways(i − 2
 
 Changing the evaluation strategy does not require changing the problem or its answer.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="stairs" />
+
+<TabulationSimulator mode="stairs" />
 
 ## What You Will Learn in Part 1
 
@@ -120,7 +122,7 @@ Arrows point from an available answer to an answer that uses it.
 
 “Bottom-up” means dependencies first. It does not always mean increasing indices. The state definition determines the direction.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Practical Uses of Dynamic Programming
 
@@ -168,7 +170,7 @@ Which entry answers the original question?
 
 A memoized solution already contains most of this information. Tabulation makes the evaluation order explicit. Later, we will add a sixth question: **which values must remain in memory?**
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator compare />
 
 ## Translate the Recurrence into Table Reads
 
@@ -180,7 +182,7 @@ The recursive calls formerly ensured that dependencies were computed. The loop m
 
 An individual state may consider several candidates before it is finished, as Coin Change will show.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Climbing Stairs: Count the Routes
 
@@ -192,7 +194,7 @@ Order matters: a one-step move followed by a two-step move is different from a t
 
 In the memoized solution, `ways(i)` requests the answers for `i − 1` and `i − 2`. We will represent these same answers in a table and compute them in an explicit order.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## State: Ways to Reach Step i
 
@@ -208,7 +210,7 @@ For example, `dp[3] = 3` would mean there are three ways to reach step three. It
 
 Keep the meaning of an index separate from the meaning of the value stored at that index.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Transition: Look at the Final Move
 
@@ -224,7 +226,7 @@ Each dependency contributes routes with a different final move.
 
 For `i = 3`, this gives `dp[3] = dp[2] + dp[1] = 2 + 1 = 3`.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Base Cases: The Empty Route Counts
 
@@ -240,7 +242,7 @@ Base cases come from the state definition and the valid range of the transition.
 
 For `n = 0`, return `1` directly or initialize only entries that exist. A table of length one has no `dp[1]`.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Order: Compute Dependencies First
 
@@ -276,7 +278,7 @@ For `n = 5`, four recurrence updates fill indices 2 through 5. Before running th
 
 The two reads are `dp[3]` and `dp[2]`. Their values must be complete before `dp[4]` is written.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Climbing Stairs: Execute the Table
 
@@ -288,7 +290,7 @@ Before the update at `i = 4`, predict the result: `dp[3] + dp[2] = 3 + 2 = 5`.
 
 The guard also matters. For `n = 0`, returning early avoids an invalid write to `dp[1]`. The expected result for this input is **8**.
 
-<DesignSimulator mode="stairs" />
+<TabulationSimulator mode="stairs" />
 
 ## Which Answers Finish First?
 
@@ -328,7 +330,7 @@ Both approaches store a linear number of answers. The iterative version avoids a
 
 Counts grow as n grows. The O(n) statement counts arithmetic operations; exact large integers require more bits and increasingly costly additions. Use numeric types appropriate to the input bounds.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" />
 
 ## Which Values Are Still Needed?
 
@@ -342,7 +344,7 @@ To compute dp[5], keep the highlighted counts 3 and 5. Earlier entries are no lo
 
 Compute the new answer before discarding either old answer. The number of stored values becomes constant, while the number of recurrence updates stays the same.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" initialStrategy="rolling" />
 
 ## Climbing Stairs: Execute Two Variables
 
@@ -368,7 +370,7 @@ Assign prev1 = curr. The next iteration now has the correct two inputs.
 
 Watch the meaning of each variable before and after the assignments. Time remains **O(n)**; auxiliary space becomes **O(1)**. For `n = 0` or `n = 1`, the loop is skipped and the result is 1.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="stairs" initialStrategy="rolling" />
 
 ## Check: Do Not Overwrite an Input Too Soon
 
@@ -407,7 +409,7 @@ This models a simple choice problem: each item has a value, and choosing one pre
 
 In Dynamic Programming I, the recursive state described the houses remaining from index `i` onward. We can tabulate that state directly, or choose a state describing the houses already considered. We will compare the two definitions before writing the transition.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" />
 
 ## The State Determines the Direction
 
@@ -419,7 +421,7 @@ The suffix version has an empty suffix worth zero. The prefix version has an emp
 
 Bottom-up does not mean “always loop left to right.” For the remaining House Robber slides, we use the prefix definition.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" initialStrategy="suffix" />
 
 ## State: Best Total from the First i Houses
 
@@ -431,7 +433,7 @@ The first `i` houses have indices `0` through `i − 1`. The state index counts 
 
 This definition gives a natural empty case, `dp[0] = 0`. It also explains why a five-house input uses a table with six entries.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" />
 
 ## Transition: Skip or Take the Newest House
 
@@ -457,7 +459,7 @@ Skip and take candidates feed the maximum
 
 Both options describe valid selections. Store the better total.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" />
 
 ## Base Cases, Order, and Answer
 
@@ -469,7 +471,7 @@ Handle the empty input before initializing `dp[1]`. For `nums = []`, return zero
 
 Before an update at i, the two prefix totals it reads are already complete. The transition then considers every valid choice for the newest house.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" />
 
 ## Fill the House Robber Table
 
@@ -505,7 +507,7 @@ At `i = 4`, `skip = 11` and `take = 10`. The best total stays 11 because includi
 
 A table value describes the best total for an entire prefix. It does not mean the newest house must be included. The final answer is **12**.
 
-<DesignSimulator mode="robber" />
+<TabulationSimulator mode="robber" />
 
 ## Reconstruct Which Houses Were Chosen
 
@@ -546,7 +548,7 @@ Follow the two alternatives at house 3: skip keeps 11; take gives 7 + 3 = 10. Th
 
 Time is **O(n)** and auxiliary space is **O(1)**. This version retains the optimal value. It discards the full table needed for the simple reconstruction method on the previous slide.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="robber" initialStrategy="rolling" />
 
 ## Check the Table-to-Input Index
 
@@ -580,7 +582,7 @@ Choosing the largest coin first is a **greedy** rule: make a locally preferred c
 
 The dynamic programming solution tries every possible final coin. It reuses the best answer for the remaining amount and chooses the smallest total number of coins. This is an optimization problem, not a count of possible combinations.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="coins" />
 
 ## State: Fewest Coins for an Exact Amount
 
@@ -596,7 +598,7 @@ Unlike Climbing Stairs, some states can be unreachable. With only denomination 2
 
 We use **infinity**, written `∞`, to represent “no finite solution.” It is larger than every valid coin count, so a valid candidate can replace it in a minimum.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="coins" />
 
 ## Transition: Try Each Possible Final Coin
 
@@ -641,7 +643,7 @@ Try a coin only when `coin ≤ a`, so `a − coin` is a valid nonnegative index.
 
 The simulations represent infinity with `limit = amount + 1` in all three languages. Positive integer coins need at most amount coins for a reachable target, so limit is larger than any valid count. Taking a minimum with limit + 1 leaves limit unchanged; the small lesson inputs safely fit the numeric types. Zero is not a valid “unknown” value for this minimum.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="coins" />
 
 ## Order: Smaller Amounts Before Larger Amounts
 
@@ -678,7 +680,7 @@ At amount 6, coin 1 first suggests three coins. Coin 3 then finds the better res
 
 The final table entry is **2**, corresponding to the combination `3 + 3`. The table stores minimum counts, so the answer does not count different orders of the same coins.
 
-<DesignSimulator mode="coins" />
+<TabulationSimulator mode="coins" />
 
 ## Coin Change: Trace an Impossible Target
 
@@ -706,7 +708,7 @@ After the loops, `dp[3]` still represents infinity. Convert that internal repres
 
 An impossible remainder must never become a valid candidate through an accidental arithmetic overflow or an incorrect initial value.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="coins" initialExample={1} />
 
 ## Why Two Variables Are Not Enough Here
 
@@ -720,7 +722,7 @@ A circular buffer can keep a window determined by the largest relevant denominat
 
 Discard a value only after its last future use. The immediate reads of the current update are not, by themselves, enough to prove a value can be removed.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator mode="coins" />
 
 ## Compare the Work in Each Table
 
@@ -732,7 +734,7 @@ These bounds use the usual constant-time arithmetic model. In Coin Change, the t
 
 A full bottom-up loop visits every table state it schedules. Memoization visits states reachable from the initial request, which can be fewer. For example, a top-down search using only even denominations need not visit every odd remainder.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TabulationSimulator compare />
 
 ## Choose an Evaluation Strategy
 
@@ -744,7 +746,9 @@ A useful development process is to define a recursive recurrence, add memoizatio
 
 Prefer the simplest version that meets the input limits and output requirements, including whether actual choices must be reconstructed.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator compare />
+
+<TabulationSimulator compare />
 
 ## Part 1 Recap: State, Dependencies, and Order
 
