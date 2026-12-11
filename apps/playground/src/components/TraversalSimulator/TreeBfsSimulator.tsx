@@ -66,7 +66,7 @@ export function TreeBfsSimulator({mode:initialMode="levels",initialExample=0,var
   const effective=mode==="compare"?"levels":mode;
   return <section aria-label="Tree level traversal simulation">
     <label>Tree <select value={example} onChange={e=>setExample(Number(e.target.value))}>{examples.map((item,i)=><option key={item.label} value={i}>{item.label}</option>)}</select></label>{" "}
-    {(variants||mode==="compare")&&<label>Operation <select value={effective} onChange={e=>setMode(e.target.value as Mode)}>{modes.map(item=><option key={item}>{item}</option>)}</select></label>}
+    {(variants||initialMode==="compare")&&<label>Operation <select value={effective} onChange={e=>setMode(e.target.value as Mode)}>{modes.map(item=><option key={item}>{item}</option>)}</select></label>}
     {effective==="levels"&&<label><input type="checkbox" checked={broken} onChange={e=>setBroken(e.target.checked)}/> Broken: reread queue length during level</label>}
     <TracePlayer key={effective+example+String(broken)} frames={treeBfsFrames(root,effective,effective==="levels"&&broken)} render={frame=><>
       <p role="status">{frame.note}</p>
