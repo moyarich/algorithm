@@ -1,91 +1,27 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
-import { GraphDepthFirstSimulator, type DepthFirstMode } from "./GraphDepthFirstSimulator.js";
+import { GraphDepthFirstSimulator } from "./GraphDepthFirstSimulator.js";
+import type { DepthFirstMode } from "./GraphDepthFirstFrames.js";
 
 import { WeightedGraphSimulator } from "./WeightedGraphSimulator.js";
 
 import { KahnSimulator } from "./KahnSimulator.js";
 
 type Mode = "kahn" | "spread" | "union-find" | "dijkstra" | "priority-queue" | DepthFirstMode;
-type SpreadFrame = { grid: number[][]; minute: number; fresh: number; note: string };
+import { spreadFrames } from "./SpreadFrames.js";
+import { unionFrames, type Edge } from "./UnionFindFrames.js";
+
 const grids = [
   { label: "Two sources", grid: [[2,1,1,0],[1,1,0,1],[0,1,1,2]] },
   { label: "Blocked", grid: [[2,0,1]] },
   { label: "No source", grid: [[1]] },
   { label: "No fresh oranges", grid: [[0,2]] },
 ];
-export function spreadFrames(input: number[][]): SpreadFrame[] {
-  const grid = input.map(row => [...row]);
-  let queue: [number, number][] = [];
-  let fresh = 0, minute = 0;
-  const frames: SpreadFrame[] = [];
-  const record = (note: string) => frames.push({ grid: grid.map(row => [...row]), minute, fresh, note });
-  grid.forEach((row,r) => row.forEach((value,c) => {
-    if (value === 2) queue.push([r,c]);
-    if (value === 1) fresh++;
-  }));
-  record("Initial scan: enqueue every source");
-  while (fresh > 0 && queue.length) {
-    const next: [number, number][] = [];
-    minute++;
-    for (const [r,c] of queue) {
-      for (const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-        const nr = r+dr, nc = c+dc;
-        if (grid[nr]?.[nc] !== 1) continue;
-        grid[nr][nc] = 2;
-        fresh--;
-        next.push([nr,nc]);
-        record("Discover (" + nr + ", " + nc + ")");
-      }
-    }
-    queue = next;
-  }
-  record("Result: " + (fresh ? -1 : minute));
-  return frames;
-}
-
-type Edge = readonly [number, number];
-type UnionFrame = { parent: number[]; rank: number[]; accepted: Edge[]; edge?: Edge; note: string };
 const networks: { label: string; edges: Edge[] }[] = [
   { label: "Triangle", edges: [[1,2],[1,3],[2,3]] },
   { label: "Path halving", edges: [[1,2],[3,4],[1,3],[2,4],[1,5]] },
 ];
-export function unionFrames(edges: Edge[]): UnionFrame[] {
-  const size = Math.max(0, ...edges.flat());
-  const parent = Array.from({length:size+1}, (_,i) => i);
-  const rank = parent.map(() => 0);
-  const accepted: Edge[] = [];
-  const frames: UnionFrame[] = [];
-  const record = (note: string, edge?: Edge) => frames.push({parent:[...parent],rank:[...rank],accepted:[...accepted],edge,note});
-  function find(v: number, edge: Edge): number {
-    while (parent[v] !== v) {
-      const previous = parent[v];
-      parent[v] = parent[previous];
-      if (previous !== parent[v]) record("Shorten parent of " + v + " to " + parent[v], edge);
-      v = parent[v];
-    }
-    return v;
-  }
-  record("Initialize singleton components");
-  for (const edge of edges) {
-    const [a,b] = edge;
-    record("Inspect edge " + edge.join("–"), edge);
-    let x = find(a,edge), y = find(b,edge);
-    if (x === y) {
-      record("Redundant edge: [" + edge.join(", ") + "] (shared root " + x + ")",edge);
-      return frames;
-    }
-    if (rank[x] < rank[y]) [x,y] = [y,x];
-    parent[y] = x;
-    if (rank[x] === rank[y]) rank[x]++;
-    accepted.push(edge);
-    record("Merge roots " + x + " and " + y,edge);
-  }
-  record("No redundant edge");
-  return frames;
-}
-
 function Spread() {
   const [index,setIndex] = useState(0);
   return <>

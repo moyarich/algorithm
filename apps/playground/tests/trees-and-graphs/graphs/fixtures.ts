@@ -20,3 +20,11 @@ export const topologicalCases = [
   { graph: { label: "Disconnected", size: 5, edges: [[0,1],[2,3]] as const }, order: [0,2,4,1,3] },
   { graph: { label: "Empty", size: 0, edges: [] }, order: [] },
 ];
+
+export const cycleCases = [
+  { label: "Triangle", size: 3, edges: [[0,1],[1,2],[2,0]] as const },
+  { label: "Later cycle", size: 5, edges: [[0,1],[2,3],[3,4],[4,2]] as const },
+  { label: "Self-loop", size: 1, edges: [[0,0]] as const },
+];
+export const unionTriangle = [[1,2],[1,3],[2,3]] as const;
+export const unionHalving = [[1,2],[3,4],[1,3],[2,4]] as const;

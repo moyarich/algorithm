@@ -15,3 +15,7 @@ export const traversalCases = [
   ["inorder", [4, 2, 5, 1, 3, 6]],
   ["postorder", [4, 5, 2, 6, 3, 1]],
 ] as const;
+
+export const bstSorted = [1,3,4,6,7,8,10,13,14];
+export const bstRanks = bstSorted.map((value,i) => ({ rank: i+1, value }));
+export const deletionCases = [1, 3, 10, 8, 99];
