@@ -1,10 +1,11 @@
 import { useState } from "react";
 import exercises from "./exercises.json";
 import graphExercises from "./graph-exercises.json";
+import linkedListExercises from "./linked-list-exercises.json";
 type Option = { id: string; label: string };
 type Field = { id: string; label: string; answer: string; aliases?: string[] };
 type Exercise = { type: "set" | "sequence" | "inputs" | "classify" | "topological"; prompt: string; options?: Option[]; fields?: Field[]; expected?: string[]; explanation: string; diagram?: string; precedence?: [string,string][]; grid?: number[][] };
-const registry = { ...exercises, ...graphExercises } as Record<string, Exercise>;
+const registry = { ...exercises, ...graphExercises, ...linkedListExercises } as Record<string, Exercise>;
 const normalize = (value: string) => value.trim().toLowerCase().replace(/−/g, "-").replace(/\s+/g, "");
 function Plain({ value }: { value: string }) {
   // Repository-authored exercise text uses a small set of inline HTML tags.

@@ -1,0 +1,166 @@
+{
+  "linked-lists-21": {
+    "type": "classify",
+    "prompt": "Choose the worst-case complexity of each singly linked list operation.",
+    "options": [
+      {
+        "id": "O(1)",
+        "label": "O(1)"
+      },
+      {
+        "id": "O(n)",
+        "label": "O(n)"
+      },
+      {
+        "id": "O(log n)",
+        "label": "O(log n)"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Jump to song k",
+        "answer": "O(n)"
+      },
+      {
+        "id": "1",
+        "label": "Find by title",
+        "answer": "O(n)"
+      },
+      {
+        "id": "2",
+        "label": "Insert at head",
+        "answer": "O(1)"
+      },
+      {
+        "id": "3",
+        "label": "Append without a tail reference",
+        "answer": "O(n)"
+      },
+      {
+        "id": "4",
+        "label": "Insert after a held node",
+        "answer": "O(1)"
+      },
+      {
+        "id": "5",
+        "label": "Remove first song",
+        "answer": "O(1)"
+      },
+      {
+        "id": "6",
+        "label": "Remove an arbitrary held node without its predecessor",
+        "answer": "O(n)"
+      }
+    ],
+    "explanation": "Reference writes are constant-time once the required predecessor is known. Finding it can require a linear traversal."
+  },
+  "linked-lists-25": {
+    "type": "classify",
+    "prompt": "Match each question with its explanation.",
+    "options": [
+      {
+        "id": "Reference versus object",
+        "label": "Reference versus object"
+      },
+      {
+        "id": "Loop tests cur.next instead of cur",
+        "label": "Loop tests cur.next instead of cur"
+      },
+      {
+        "id": "No last node exists",
+        "label": "No last node exists"
+      },
+      {
+        "id": "Predecessor must be located",
+        "label": "Predecessor must be located"
+      },
+      {
+        "id": "No constant-time midpoint access",
+        "label": "No constant-time midpoint access"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Difference between head and first node",
+        "answer": "Reference versus object"
+      },
+      {
+        "id": "1",
+        "label": "Why is the last song skipped?",
+        "answer": "Loop tests cur.next instead of cur"
+      },
+      {
+        "id": "2",
+        "label": "Why special-case empty append?",
+        "answer": "No last node exists"
+      },
+      {
+        "id": "3",
+        "label": "Why is removal of an arbitrary held node not always constant-time?",
+        "answer": "Predecessor must be located"
+      },
+      {
+        "id": "4",
+        "label": "Why is binary search not logarithmic on a singly linked list?",
+        "answer": "No constant-time midpoint access"
+      }
+    ],
+    "explanation": "Head holds a reference. Traversal must include the last node, and singly linked lists have neither backward links nor random access."
+  },
+  "linked-lists-35": {
+    "type": "classify",
+    "prompt": "Match each task to the relevant pointer pattern.",
+    "options": [
+      {
+        "id": "Dummy head",
+        "label": "Dummy head"
+      },
+      {
+        "id": "Fast/slow",
+        "label": "Fast/slow"
+      },
+      {
+        "id": "Offset pointers",
+        "label": "Offset pointers"
+      },
+      {
+        "id": "Save–flip–advance",
+        "label": "Save–flip–advance"
+      },
+      {
+        "id": "Trailing prev",
+        "label": "Trailing prev"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Head might change",
+        "answer": "Dummy head"
+      },
+      {
+        "id": "1",
+        "label": "Find a cycle",
+        "answer": "Fast/slow"
+      },
+      {
+        "id": "2",
+        "label": "Find kth from end",
+        "answer": "Offset pointers"
+      },
+      {
+        "id": "3",
+        "label": "Reverse references",
+        "answer": "Save–flip–advance"
+      },
+      {
+        "id": "4",
+        "label": "Unlink a matching node during traversal",
+        "answer": "Trailing prev"
+      }
+    ],
+    "explanation": "Choose the pattern according to the reference relationship the operation needs."
+  }
+}
