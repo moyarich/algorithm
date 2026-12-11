@@ -288,7 +288,7 @@ Before the update at `i = 4`, predict the result: `dp[3] + dp[2] = 3 + 2 = 5`.
 
 The guard also matters. For `n = 0`, returning early avoids an invalid write to `dp[1]`. The expected result for this input is **8**.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="stairs" />
 
 ## Which Answers Finish First?
 
@@ -505,7 +505,7 @@ At `i = 4`, `skip = 11` and `take = 10`. The best total stays 11 because includi
 
 A table value describes the best total for an entire prefix. It does not mean the newest house must be included. The final answer is **12**.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="robber" />
 
 ## Reconstruct Which Houses Were Chosen
 
@@ -678,7 +678,7 @@ At amount 6, coin 1 first suggests three coins. Coin 3 then finds the better res
 
 The final table entry is **2**, corresponding to the combination `3 + 3`. The table stores minimum counts, so the answer does not count different orders of the same coins.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="coins" />
 
 ## Coin Change: Trace an Impossible Target
 
@@ -997,7 +997,7 @@ Expected result: **10 paths**
 
 There are `m × n` states and constant work per cell, giving **O(mn) time** and **O(mn) table space**. A single-row or single-column grid has only boundary cells, so its answer remains one.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="paths" />
 
 ## Check which loop orders work
 
@@ -1118,7 +1118,7 @@ Expected minimum cost: **7**
 
 The algorithm performs constant work for each of `m × n` states: **O(mn) time** and **O(mn) extra space**. The completed table can also help recover the route.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="min-path" />
 
 ## Recover the actual path
 
@@ -1327,7 +1327,7 @@ Expected LCS length: **3**
 
 The table has `(m+1)(n+1)` entries. For nonempty inputs, this gives **O(mn) time** and **O(mn) space**. The answer is a length; the table does not directly store the characters of the subsequence.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="lcs" />
 
 ## Recover an actual common subsequence
 

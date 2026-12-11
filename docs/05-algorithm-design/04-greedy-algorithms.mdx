@@ -129,7 +129,7 @@ This input is a **counterexample**: an input where the proposed rule gives the w
 
 The loop follows its rule correctly. The rule itself is unsuitable for a general minimum-coin problem. A valid combination and an optimal combination are different things.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="coins-greedy" />
 
 ## Why DP finds two coins and greedy takes three
 
@@ -238,7 +238,7 @@ In the visualization, the yellow outline marks the denomination being tested. Bl
 
 **Predict:** Why does reaching amount 0 establish exact change, but fail to establish that the coin count is minimal?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="coins-greedy" />
 
 ## Assign Cookies: understand the goal
 
@@ -491,7 +491,7 @@ This version completes the scan. Returning true as soon as max_reach reaches the
 
 **Predict:** When i equals max_reach, should we reject the position or inspect its jump?
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="jump" />
 
 ## Jump Game: blocked reach
 
@@ -998,7 +998,7 @@ This suggests a rule: **choose the available request with the earliest end, then
 
 The claim is about the ending time, not the request’s duration. A long request ending early can be a better first choice than a short request ending late. We will now show why the rule cannot reduce the best possible number of requests.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="intervals" />
 
 ## Why the earlier finish cannot reduce the answer
 
@@ -1153,7 +1153,7 @@ Predict: can [3,5) now be kept?
 
 Yes. It starts exactly at the retained end, 3. Touching requests are compatible. The complete example keeps four intervals and removes two.
 
-<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<DesignSimulator mode="intervals" />
 
 ## Start order needs a replacement rule
 
