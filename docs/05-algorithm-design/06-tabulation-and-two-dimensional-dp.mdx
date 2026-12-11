@@ -3,9 +3,1646 @@ title: "Tabulation and Two-Dimensional DP"
 description: "Build tables in dependency order and reduce memory use."
 ---
 
-<iframe
-  className="course-lesson"
-  src={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html"}
-  title="Tabulation and Two-Dimensional DP"
-  allowFullScreen
-/>
+## Dynamic Programming II
+
+In Dynamic Programming I, you used recursion to describe choices and memoization to reuse answers to repeated subproblems. This lesson keeps those state definitions and recurrences, then changes **how the answers are computed**.
+
+**Tabulation**, also called bottom-up dynamic programming, starts with known answers and uses loops to fill a table in dependency order. A dependency is an earlier answer needed to compute another answer.
+
+1 
+
+#### Part 1 · One-dimensional tables
+
+Revisit Climbing Stairs, House Robber, and Coin Change. Define each table, choose a safe order, and reduce memory when possible.
+
+2 
+
+#### Part 2 · Two-dimensional tables
+
+Use pairs of indices for grid paths and sequence problems. Then replace whole tables with rolling rows when the dependencies allow it.
+
+The central question: before computing a state, which answers must already be available?
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## From Memoization to Tabulation
+
+A **state** identifies a subproblem. Its **recurrence** describes the answer using answers to other states. A **base case** gives a known answer without applying that recurrence.
+
+<table><thead><tr><th>Approach</th><th>How computation begins</th><th>How dependencies become available</th></tr></thead><tbody><tr><td>Top-down · memoization</td><td>Request the final state.</td><td>Recursive calls compute missing dependencies and cache their answers.</td></tr><tr><td>Bottom-up · tabulation</td><td>Initialize the base cases.</td><td>A chosen loop order computes dependencies before the states that use them.</td></tr></tbody></table>
+
+For Climbing Stairs, both approaches use `ways(i) = ways(i − 1) + ways(i − 2)`. The mathematical relationship does not change when function calls become table lookups.
+
+Changing the evaluation strategy does not require changing the problem or its answer.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What You Will Learn in Part 1
+
+We will reuse familiar problems so that you can focus on the table and its evaluation order. Each problem follows the same reasoning process before any simulation begins.
+
+1 
+
+#### Define the table precisely
+
+Explain what one entry means, including whether its index counts items or names an item.
+
+2 
+
+#### Translate and initialize
+
+Turn recursive calls into table reads. Choose base values and a representation for impossible states.
+
+3 
+
+#### Choose and justify an order
+
+Show that each dependency is available when a table entry is computed.
+
+4 
+
+#### Trace, analyze, and improve
+
+Follow code alongside its state, estimate time and memory, and keep only the values future updates need.
+
+Use the checks to predict results before running the code. A correct answer matters, but the reason an update is valid matters just as much.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why Use an Iterative Table?
+
+Memoization remains a useful technique. Tabulation provides another implementation choice, particularly when a recurrence creates a long chain of calls or when we want direct control over memory.
+
+<table><thead><tr><th>Consideration</th><th>Memoized recursion</th><th>Tabulation</th></tr></thead><tbody><tr><td>Call depth</td><td>A chain of n states may require O(n) stack frames.</td><td>Loops use no recursive call stack.</td></tr><tr><td>Overhead</td><td>Calls and cache checks add work. The cache can be a map or an array.</td><td>Array reads and loop updates often have smaller overhead.</td></tr><tr><td>Evaluation order</td><td>The traversal of recursive calls determines the order.</td><td>An explicit order makes it easier to see when old values can be discarded.</td></tr></tbody></table>
+
+For example, recursively requesting `ways(10000)` can exceed a language or runtime’s call-stack limit even with memoization. Caching avoids repeated work; it does not remove the depth of the first call chain.
+
+Choose the implementation from the state space and its dependencies. Neither approach is always faster.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## A Table of Answers
+
+A table entry stores the answer to one subproblem. For Climbing Stairs, `dp[i]` stores the number of ways to reach step `i` using moves of one or two steps.
+
+We already know `dp[0] = 1` and `dp[1] = 1`. Each later entry is the sum of the previous two. Compute an entry only after both values it reads are ready.
+
+The first two entries are known. Later entries are built from those values.
+
+The first two entries are known. Later entries are built from those values.
+
+### Practice
+
+Fill the next three entries using `dp[i] = dp[i − 1] + dp[i − 2]`.
+
+- dp[2]
+- dp[3]
+- dp[4]
+
+<details>
+<summary>Explanation</summary>
+
+The updates are `1 + 1 = 2`, `2 + 1 = 3`, then `3 + 2 = 5`. Each new answer becomes available for the next update.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Build After the Prerequisites Are Ready
+
+Imagine calculating daily totals in a spreadsheet. A running total for Friday needs the total through Thursday plus Friday’s new value. Computing Friday before Thursday would read an unfinished result.
+
+This is the same ordering requirement in tabulation. The known starting total is a base case. Each formula describes a transition. The order of evaluation must respect the formulas’ dependencies.
+
+Arrows point from an available answer to an answer that uses it.
+
+Arrows point from an available answer to an answer that uses it.   
+
+“Bottom-up” means dependencies first. It does not always mean increasing indices. The state definition determines the direction.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Practical Uses of Dynamic Programming
+
+Dynamic programming is useful when a large task can reuse solutions to overlapping smaller tasks. These examples use related state and transition ideas, although real systems may use additional algorithms and constraints.
+
+<table><thead><tr><th>Application</th><th>What a state can represent</th></tr></thead><tbody><tr><td>Text comparison</td><td>A comparison of two text prefixes. Longest common subsequence helps explain one way to align unchanged text.</td></tr><tr><td>Spelling suggestions</td><td>The edit cost between prefixes of the typed word and a candidate word.</td></tr><tr><td>Sequence alignment</td><td>The best alignment score for prefixes of two DNA or protein sequences.</td></tr><tr><td>Scheduling</td><td>The best value from a compatible group of jobs. House Robber is a restricted nonadjacent-choice model.</td></tr><tr><td>Grid movement</td><td>The number or cost of routes to a location under specified movement rules.</td></tr><tr><td>Paragraph layout</td><td>The best total line-break cost for a prefix of the text.</td></tr></tbody></table>
+
+In Part 2, grid paths and longest common subsequence make two of these state definitions concrete.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The Five Questions for Tabulation
+
+Before writing a loop, describe the table in words. A short, precise statement of each item is more useful than guessing an array shape and filling it.
+
+1 
+
+#### State
+
+What does dp[i] mean? Include exactly which part of the input it covers.
+
+2 
+
+#### Transition
+
+Which completed states determine this answer, and how are they combined?
+
+3 
+
+#### Base cases
+
+Which answers are known directly? How do we represent an impossible state?
+
+4 
+
+#### Order
+
+Which evaluation order guarantees that every required dependency is ready?
+
+5 
+
+#### Answer
+
+Which entry answers the original question?
+
+A memoized solution already contains most of this information. Tabulation makes the evaluation order explicit. Later, we will add a sixth question: **which values must remain in memory?**
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Translate the Recurrence into Table Reads
+
+Suppose the recursive function `ways(i)` means the number of ways to reach step `i`. Use the same meaning for `dp[i]`. Keeping the meaning fixed makes the translation easier to check.
+
+<table><thead><tr><th>Memoized solution</th><th>Tabulated solution</th></tr></thead><tbody><tr><td>Function argument i</td><td>Table index i</td></tr><tr><td>Return a base-case value</td><td>Initialize the corresponding entry</td></tr><tr><td>Call ways(i − 1)</td><td>Read dp[i − 1]</td></tr><tr><td>Call ways(i − 2)</td><td>Read dp[i − 2]</td></tr><tr><td>Cache the sum</td><td>Write dp[i] = dp[i − 1] + dp[i − 2]</td></tr><tr><td>Request ways(n)</td><td>Fill the required states, then read dp[n]</td></tr></tbody></table>
+
+The recursive calls formerly ensured that dependencies were computed. The loop must now provide that guarantee. There is no cache-hit test because the loop schedules each state deliberately.
+
+An individual state may consider several candidates before it is finished, as Coin Change will show.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Climbing Stairs: Count the Routes
+
+You start on the ground at step `0`. Each move climbs either **one** or **two** steps. Given a nonnegative number `n`, count the distinct move sequences that reach step `n`.
+
+Order matters: a one-step move followed by a two-step move is different from a two-step move followed by a one-step move. For `n = 3`, there are three valid sequences.
+
+<table><thead><tr><th>Move sequence</th><th>Total height</th></tr></thead><tbody><tr><td>1, 1, 1</td><td>3</td></tr><tr><td>1, 2</td><td>3</td></tr><tr><td>2, 1</td><td>3</td></tr></tbody></table>
+
+In the memoized solution, `ways(i)` requests the answers for `i − 1` and `i − 2`. We will represent these same answers in a table and compute them in an explicit order.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## State: Ways to Reach Step i
+
+**dp[i]** is the number of distinct ways to reach step **i** from the ground.
+
+The table includes step `0`, so an input of `n` requires `n + 1` entries. The index is a position on the staircase; the stored value is a count of routes to that position.
+
+For n = 5, indices 0 through 5 describe six different states.
+
+For n = 5, indices 0 through 5 describe six different states.  
+
+For example, `dp[3] = 3` would mean there are three ways to reach step three. It would not mean that a path has length three or that three moves are required.
+
+Keep the meaning of an index separate from the meaning of the value stored at that index.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Transition: Look at the Final Move
+
+Every route to step `i` ends in exactly one of two ways: a one-step move from `i − 1`, or a two-step move from `i − 2`.
+
+These groups do not overlap because their final moves differ. Appending the final move to each shorter route gives every route to `i`, so we add the two counts.
+
+`dp[i] = dp[i − 1] + dp[i − 2]`
+
+Each dependency contributes routes with a different final move.
+
+Each dependency contributes routes with a different final move.  
+
+For `i = 3`, this gives `dp[3] = dp[2] + dp[1] = 2 + 1 = 3`.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Base Cases: The Empty Route Counts
+
+**dp[0] = 1**: there is one way to reach the ground without climbing, namely the empty sequence of moves. **dp[1] = 1**: the only way to reach step one is a single one-step move.
+
+Initialize the known entries before starting the recurrence at i = 2.
+
+Initialize the known entries before starting the recurrence at i = 2.  
+
+The empty route is necessary for the recurrence. The route consisting of one two-step move is formed from the empty route at step zero. Thus `dp[2] = 1 + 1 = 2`.
+
+Base cases come from the state definition and the valid range of the transition. There is no universal rule that their number equals the largest index offset.
+
+For `n = 0`, return `1` directly or initialize only entries that exist. A table of length one has no `dp[1]`.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Order: Compute Dependencies First
+
+Each state uses the two smaller indices before it. Once the base cases are ready, compute `dp[2]`, then `dp[3]`, and continue toward `dp[n]`.
+
+A **dependency graph** has one node per state and an arrow from a prerequisite to a state that uses it. These arrows move toward larger indices, so they cannot form a cycle. A valid evaluation order is a topological order, as in Graphs II.
+
+### Practice
+
+The green base cases are already known. Click states 2 through 5 in a valid order. Each arrow points from a dependency to the state that reads it.
+
+- dp[2]
+- dp[3]
+- dp[4]
+- dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The order is `2, 3, 4, 5`. For example, state 4 must wait for states 2 and 3. Choosing a large state first would read an unfinished entry.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The Complete Climbing Stairs Plan
+
+The original question asks for the number of ways to reach step `n`. Our state definition therefore tells us to return `dp[n]` after all of its dependencies have been computed.
+
+<table><thead><tr><th>Question</th><th>Climbing Stairs</th></tr></thead><tbody><tr><td>State</td><td>dp[i] counts routes to step i.</td></tr><tr><td>Transition</td><td>dp[i] = dp[i − 1] + dp[i − 2]</td></tr><tr><td>Base cases</td><td>dp[0] = 1; dp[1] = 1 when that entry exists.</td></tr><tr><td>Order</td><td>Increasing i, from 2 through n.</td></tr><tr><td>Answer</td><td>dp[n]</td></tr></tbody></table>
+
+For `n = 5`, four recurrence updates fill indices 2 through 5. Before running the simulation, predict which two entries are read when the current index is 4.
+
+The two reads are `dp[3]` and `dp[2]`. Their values must be complete before `dp[4]` is written.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Climbing Stairs: Execute the Table
+
+Trace `n = 5`. Step through the guard, table allocation, base cases, and loop. The highlighted code line and displayed state belong to the same execution step.
+
+On each recurrence update, identify the two cells being read and the cell being written. The two inputs are already complete because the loop moves from smaller indices to larger ones.
+
+Before the update at `i = 4`, predict the result: `dp[3] + dp[2] = 3 + 2 = 5`.
+
+The guard also matters. For `n = 0`, returning early avoids an invalid write to `dp[1]`. The expected result for this input is **8**.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Which Answers Finish First?
+
+A top-down call for `ways(5)` first requests smaller states. If it evaluates `ways(i − 1)` before `ways(i − 2)`, it reaches a base case before finishing any non-base state.
+
+When calls return, the answers for states 2, 3, 4, and 5 finish in increasing order. Tabulation can use that same order directly, without first descending through the call chain.
+
+Request order and completion order are different. A large state can be requested first but must finish after its dependencies.
+
+### Practice
+
+Assume base cases 0 and 1 return immediately and the left recursive call is evaluated first. Choose the order in which these non-base states first finish.
+
+- ways(5)
+- ways(3)
+- ways(2)
+- ways(4)
+
+<details>
+<summary>Explanation</summary>
+
+`ways(2)` returns 2, then `ways(3)` returns 3, `ways(4)` returns 5, and `ways(5)` returns 8. Later requests for an already cached state reuse its answer. Other problems or call orders can have different valid completion orders.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Climbing Stairs: Time and Space
+
+**Time = number of states × work per state.**
+
+There are `n + 1` states. Each non-base state performs two table reads, one addition, and one write. Under the usual constant-time arithmetic model, the total time is **O(n)**.
+
+<table><thead><tr><th>Resource</th><th>Memoized recursion</th><th>Full table</th></tr></thead><tbody><tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Stored answers</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Recursive call stack</td><td>O(n)</td><td>No recursive stack; O(1) control space</td></tr></tbody></table>
+
+Both approaches store a linear number of answers. The iterative version avoids a deep call chain and may reduce constant overhead, but it does not improve the asymptotic running time.
+
+Counts grow as n grows. The O(n) statement counts arithmetic operations; exact large integers require more bits and increasingly costly additions. Use numeric types appropriate to the input bounds.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Which Values Are Still Needed?
+
+When computing `dp[5]`, only `dp[3]` and `dp[4]` are read. After that update, computing `dp[6]` needs only `dp[4]` and `dp[5]`. Earlier counts will not be used again.
+
+To compute dp[5], keep the highlighted counts 3 and 5. Earlier entries are no longer needed.
+
+To compute dp[5], keep the highlighted counts 3 and 5. Earlier entries are no longer needed.  
+
+**Space optimization** means retaining only the information needed by future computation. Replace the table with `prev2` and `prev1`. Before an update at index `i`, they represent `dp[i − 2]` and `dp[i − 1]`.
+
+Compute the new answer before discarding either old answer. The number of stored values becomes constant, while the number of recurrence updates stays the same.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Climbing Stairs: Execute Two Variables
+
+The recurrence is unchanged. The simulation now stores the previous two answers instead of the entire table. A temporary variable, `curr`, holds the new answer during the update.
+
+1 
+
+#### Read both old values
+
+Compute curr = prev1 + prev2.
+
+2 
+
+#### Move the older position forward
+
+Assign prev2 = prev1 while prev1 still holds its old value.
+
+3 
+
+#### Keep the new result
+
+Assign prev1 = curr. The next iteration now has the correct two inputs.
+
+Watch the meaning of each variable before and after the assignments. Time remains **O(n)**; auxiliary space becomes **O(1)**. For `n = 0` or `n = 1`, the loop is skipped and the result is 1.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check: Do Not Overwrite an Input Too Soon
+
+Consider an incorrect update order. Start with `prev2 = 1` and `prev1 = 1`. Compute the sum, but then assign the new value to `prev1` before copying it to `prev2`.
+
+<table><thead><tr><th>Step</th><th>Assignment</th></tr></thead><tbody><tr><td>1</td><td>curr = prev1 + prev2</td></tr><tr><td>2 · incorrect order</td><td>prev1 = curr</td></tr><tr><td>3</td><td>prev2 = prev1</td></tr></tbody></table>
+
+Trace the assignments as separate operations. A variable read uses its current value, not the value it held at the start of the iteration.
+
+### Practice
+
+After the first faulty iteration, fill the two variables. Then compute curr at the start of the next iteration.
+
+- prev1 after the first iteration
+- prev2 after the first iteration
+- curr on the next iteration
+
+<details>
+<summary>Explanation</summary>
+
+Both variables become `2`, so the next sum is `4` instead of `3`. Copy the old prev1 to prev2 before overwriting prev1, or explicitly save the old value.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## House Robber: Choose Nonadjacent Houses
+
+Each house contains a nonnegative amount `nums[i]`. Taking money from two adjacent houses is forbidden. Find the largest total obtainable while respecting that constraint.
+
+House values 2, 7, 9, 3, 1
+
+Houses 0, 2, and 4 give 2 + 9 + 1 = 12 without selecting adjacent houses.  
+
+This models a simple choice problem: each item has a value, and choosing one prevents choosing its immediate neighbor. Similar restrictions appear in simplified scheduling and allocation tasks.
+
+In Dynamic Programming I, the recursive state described the houses remaining from index `i` onward. We can tabulate that state directly, or choose a state describing the houses already considered. We will compare the two definitions before writing the transition.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The State Determines the Direction
+
+A **prefix** is an initial part of a sequence. A **suffix** is an ending part. Both can define a valid House Robber state, but they create different dependencies.
+
+<table><thead><tr><th>State definition</th><th>Transition dependencies</th><th>Evaluation order</th></tr></thead><tbody><tr><td>Suffix: best(i) is the best total from house i onward.</td><td>best(i + 1) and best(i + 2)</td><td>Larger indices first; work right to left.</td></tr><tr><td>Prefix: dp[i] is the best total from the first i houses.</td><td>dp[i − 1] and dp[i − 2]</td><td>Smaller indices first; work left to right.</td></tr></tbody></table>
+
+The suffix version has an empty suffix worth zero. The prefix version has an empty prefix worth zero. Each loop must begin near its own base cases and move toward its answer.
+
+Bottom-up does not mean “always loop left to right.” For the remaining House Robber slides, we use the prefix definition.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## State: Best Total from the First i Houses
+
+**dp[i]** is the maximum total from the first **i houses**, with no adjacent houses selected.
+
+The first `i` houses have indices `0` through `i − 1`. The state index counts houses; it does not name the most recent house. Therefore, the newest house considered by `dp[i]` is `nums[i − 1]`.
+
+<table><thead><tr><th>Table entry</th><th>Houses considered</th><th>Newest input index</th></tr></thead><tbody><tr><td>dp[0]</td><td>No houses</td><td>None</td></tr><tr><td>dp[1]</td><td>House 0</td><td>0</td></tr><tr><td>dp[3]</td><td>Houses 0, 1, 2</td><td>2</td></tr><tr><td>dp[5]</td><td>Houses 0, 1, 2, 3, 4</td><td>4</td></tr></tbody></table>
+
+This definition gives a natural empty case, `dp[0] = 0`. It also explains why a five-house input uses a table with six entries.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Transition: Skip or Take the Newest House
+
+For the first `i` houses, consider the newest one, `i − 1`. Every valid selection either skips this house or takes it.
+
+1 
+
+#### Skip it
+
+Keep the best total from the first i − 1 houses: dp[i − 1].
+
+2 
+
+#### Take it
+
+Exclude the adjacent house i − 2. Add nums[i − 1] to the best total from the first i − 2 houses: dp[i − 2] + nums[i − 1].
+
+`dp[i] = max(dp[i − 1], dp[i − 2] + nums[i − 1])`
+
+Taking a maximum chooses the better of the two valid possibilities. This differs from Climbing Stairs, where we added counts from disjoint groups of paths.
+
+Skip and take candidates feed the maximum
+
+Both options describe valid selections. Store the better total.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Base Cases, Order, and Answer
+
+No houses give a total of zero: `dp[0] = 0`. With one house and nonnegative values, taking that house is optimal: `dp[1] = nums[0]`.
+
+<table><thead><tr><th>Question</th><th>House Robber with a prefix state</th></tr></thead><tbody><tr><td>State</td><td>Best valid total from the first i houses.</td></tr><tr><td>Transition</td><td>max(dp[i − 1], dp[i − 2] + nums[i − 1])</td></tr><tr><td>Base cases</td><td>dp[0] = 0; dp[1] = nums[0] when n ≥ 1.</td></tr><tr><td>Order</td><td>i = 2, 3, …, n</td></tr><tr><td>Answer</td><td>dp[n]</td></tr></tbody></table>
+
+Handle the empty input before initializing `dp[1]`. For `nums = []`, return zero. For one house, the loop is skipped and the initialized value is the answer.
+
+Before an update at i, the two prefix totals it reads are already complete. The transition then considers every valid choice for the newest house.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Fill the House Robber Table
+
+Use `nums = [2, 7, 9, 3, 1]`. The base cases give `dp[0] = 0` and `dp[1] = 2`. Compute the remaining entries in increasing index order.
+
+<table><thead><tr><th>i</th><th>Newest house value</th><th>Compare</th></tr></thead><tbody><tr><td>2</td><td>7</td><td>max(dp[1], dp[0] + 7)</td></tr><tr><td>3</td><td>9</td><td>max(dp[2], dp[1] + 9)</td></tr><tr><td>4</td><td>3</td><td>max(dp[3], dp[2] + 3)</td></tr><tr><td>5</td><td>1</td><td>max(dp[4], dp[3] + 1)</td></tr></tbody></table>
+
+### Practice
+
+Enter the best total after each prefix. An entry may stay unchanged when skipping the newest house is better.
+
+- dp[2]
+- dp[3]
+- dp[4]
+- dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The table is `[0, 2, 7, 11, 11, 12]`. At i = 4, taking house 3 gives 7 + 3 = 10, so keep 11. At i = 5, taking house 4 gives 11 + 1 = 12.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## House Robber: Execute the Table
+
+Trace the five-house input. The table index counts houses, while the highlighted input index is `i − 1`. Check that offset as each loop iteration begins.
+
+The code computes `skip` and `take` separately before storing their maximum. These two intermediate values explain why a table entry increases or stays the same.
+
+At `i = 4`, `skip = 11` and `take = 10`. The best total stays 11 because including the newest house would make the result worse.
+
+A table value describes the best total for an entire prefix. It does not mean the newest house must be included. The final answer is **12**.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Reconstruct Which Houses Were Chosen
+
+**Reconstruction**, or traceback, recovers an actual solution from a completed table. Start with `i = n` and compare `dp[i]` with `dp[i − 1]`.
+
+If they are equal, skipping the newest house gives an optimal result; move to `i − 1`. Otherwise, take house `i − 1` and move to `i − 2`. This tie rule recovers one optimal selection, even if several exist.
+
+Trace backward through the completed prefix table.
+
+Trace backward through the completed prefix table.
+
+### Practice
+
+Click the houses in the order traceback selects them, starting from i = 5. This is reverse chronological order, before reversing the result for display.
+
+- House 0
+- House 1
+- House 2
+- House 3
+- House 4
+
+<details>
+<summary>Explanation</summary>
+
+Select house 4 because 12 differs from 11; jump to i = 3. Select house 2 because 11 differs from 7; jump to i = 1. Select house 0. Reversing the collected indices gives `[0, 2, 4]`, worth 12.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## House Robber: Keep Two Prefix Totals
+
+The transition reads only two prefix totals. Before processing a house, `prev1` holds the best total before that house, and `prev2` holds the best total excluding its immediate predecessor.
+
+Initialize both to zero. For each value `x`, compute `curr = max(prev1, prev2 + x)`, then shift the saved values forward. This also handles an empty input: no iterations occur and the result remains zero.
+
+Follow the two alternatives at house 3: skip keeps 11; take gives 7 + 3 = 10. The compressed state makes the same choice as the full table.
+
+Time is **O(n)** and auxiliary space is **O(1)**. This version retains the optimal value. It discards the full table needed for the simple reconstruction method on the previous slide.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check the Table-to-Input Index
+
+A student proposes `dp[i] = max(dp[i − 1], dp[i − 2] + nums[i])`. Compare that expression with the state definition: `dp[i]` covers the **first i houses**.
+
+For example, `dp[3]` covers houses 0, 1, and 2. Including `nums[3]` would use a house outside that prefix. At `i = n`, the same mistake would access an index past the end of the input.
+
+### Practice
+
+For a prefix of i = 3 houses, give the newest input index. Then give the newest input index for dp[5].
+
+- Newest index used by dp[3]
+- Newest index used by dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The newest input index is always `i − 1`. The corrected take candidate is `dp[i − 2] + nums[i − 1]`. Write the state sentence before translating it into indices.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Coin Change: Minimize the Number of Coins
+
+Given positive integer coin denominations and an unlimited supply of each, find the fewest coins that sum to a nonnegative target amount. If no combination reaches the target exactly, return `−1`.
+
+<table><thead><tr><th>coins = [1, 3, 4], amount = 6</th><th>Number of coins</th></tr></thead><tbody><tr><td>Take the largest first: 4 + 1 + 1</td><td>3</td></tr><tr><td>A better combination: 3 + 3</td><td>2</td></tr></tbody></table>
+
+Choosing the largest coin first is a **greedy** rule: make a locally preferred choice without comparing all later consequences. This example shows why that rule is not correct for arbitrary denominations.
+
+The dynamic programming solution tries every possible final coin. It reuses the best answer for the remaining amount and chooses the smallest total number of coins. This is an optimization problem, not a count of possible combinations.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## State: Fewest Coins for an Exact Amount
+
+**dp[a]** is the fewest coins needed to make exactly amount **a**, or **∞** if no combination can make it.
+
+The table includes amounts from zero through the target, so its length is `amount + 1`. An index is an amount; the stored value is a number of coins.
+
+For target 6, the answer will be stored at index 6.
+
+For target 6, the answer will be stored at index 6.  
+
+Unlike Climbing Stairs, some states can be unreachable. With only denomination 2, no combination makes amount 3. A value of zero would incorrectly mean that zero coins can make a positive amount.
+
+We use **infinity**, written `∞`, to represent “no finite solution.” It is larger than every valid coin count, so a valid candidate can replace it in a minimum.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Transition: Try Each Possible Final Coin
+
+If the final coin has value `c`, the other coins must make `a − c`. Their best count is `dp[a − c]`; including the final coin gives `dp[a − c] + 1`.
+
+`dp[a] = min(dp[a − c] + 1)` over denominations `c ≤ a`.
+
+For amount 6 and coins 1, 3, and 4, the dependencies need not be consecutive. Each coin points to a different remaining amount.
+
+### Practice
+
+Select every table entry read when computing dp[6] with coins [1, 3, 4]. Select dependencies only, not the destination.
+
+- dp[0]
+- dp[1]
+- dp[2]
+- dp[3]
+- dp[4]
+- dp[5]
+- dp[6]
+
+<details>
+<summary>Explanation</summary>
+
+Read `dp[5]` for coin 1, `dp[3]` for coin 3, and `dp[2]` for coin 4. Their candidates are 3, 2, and 3 coins, so the minimum is 2.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Initialize Unknown and Impossible Amounts
+
+`dp[0] = 0`: zero coins make amount zero. All positive amounts begin at `∞`, meaning that no finite solution has been found yet.
+
+The initial zero is a valid solution. Infinity is the initial best value for positive amounts.
+
+The initial zero is a valid solution. Infinity is the initial best value for positive amounts.  
+
+After every eligible coin has been tried for an amount, any remaining infinity means that amount is impossible. While the state is still being processed, it means no candidate has succeeded yet.
+
+Try a coin only when `coin ≤ a`, so `a − coin` is a valid nonnegative index. There is no need for negative table entries.
+
+The simulations represent infinity with `limit = amount + 1` in all three languages. Positive integer coins need at most amount coins for a reachable target, so limit is larger than any valid count. Taking a minimum with limit + 1 leaves limit unchanged; the small lesson inputs safely fit the numeric types. Zero is not a valid “unknown” value for this minimum.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Order: Smaller Amounts Before Larger Amounts
+
+Every denomination is positive, so `a − coin` is smaller than `a`. Compute amounts in increasing order. By the time an amount is processed, every eligible dependency is complete.
+
+Within one amount, the coins may be tried in any order. Each produces a candidate, and taking a minimum across all candidates gives the same result. The current entry can improve more than once before it is finished.
+
+For amount 6, the completed dependencies are `dp[5] = 2`, `dp[3] = 1`, and `dp[2] = 2`.
+
+### Practice
+
+Start dp[6] at ∞. Try coins in the order 1, 3, 4. Enter the stored value after each update, including updates that do not improve it.
+
+- dp[6] after coin 1
+- dp[6] after coin 3
+- dp[6] after coin 4
+
+<details>
+<summary>Explanation</summary>
+
+Coin 1 proposes 2 + 1 = 3. Coin 3 improves this to 1 + 1 = 2. Coin 4 proposes 2 + 1 = 3, so the stored minimum stays 2.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Coin Change: Execute the Table
+
+Trace `coins = [1, 3, 4]` and `amount = 6`. The outer loop selects an amount. The inner loop tries each possible final coin for that amount.
+
+Watch three distinct events: a coin is too large and is skipped; a valid candidate improves the entry; or a valid candidate leaves the current best unchanged. A cell is finished only after all coins have been considered.
+
+At amount 6, coin 1 first suggests three coins. Coin 3 then finds the better result, two coins. Trying all final coins is what makes the recurrence complete.
+
+The final table entry is **2**, corresponding to the combination `3 + 3`. The table stores minimum counts, so the answer does not count different orders of the same coins.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Coin Change: Trace an Impossible Target
+
+Now use `coins = [2]` and `amount = 3`. The algorithm is unchanged, but some states cannot receive a finite value.
+
+1 
+
+#### Amount 1
+
+The only coin is too large, so this state remains impossible.
+
+2 
+
+#### Amount 2
+
+Read dp[0] = 0, then add one coin. The answer is 1.
+
+3 
+
+#### Amount 3
+
+Read the impossible state dp[1]. Adding a coin cannot turn an impossible remainder into a valid combination.
+
+After the loops, `dp[3]` still represents infinity. Convert that internal representation into the required external result, `−1`.
+
+An impossible remainder must never become a valid candidate through an accidental arithmetic overflow or an incorrect initial value.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why Two Variables Are Not Enough Here
+
+Climbing Stairs and House Robber read only the previous two states. Coin Change may read farther back. With coins `[1, 3, 4]`, an update for amount `a` reads amounts `a − 1`, `a − 3`, and `a − 4`.
+
+The current update reads three earlier positions. Future updates also determine what must be retained.
+
+The current update reads three earlier positions. Future updates also determine what must be retained.  
+
+A circular buffer can keep a window determined by the largest relevant denomination, but that window is not a fixed constant across arbitrary inputs. Keeping the full **O(amount)** table is the simpler standard implementation.
+
+Discard a value only after its last future use. The immediate reads of the current update are not, by themselves, enough to prove a value can be removed.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Compare the Work in Each Table
+
+Count the states and the work performed for each one. Let `n` be the number of steps or houses, `A` the target amount, and `k` the number of denominations.
+
+<table><thead><tr><th>Problem</th><th>Work per state</th><th>Time</th><th>Full table</th><th>Value-only optimization</th></tr></thead><tbody><tr><td>Climbing Stairs</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>House Robber</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Coin Change</td><td>Try k coins</td><td>O(A · k)</td><td>O(A)</td><td>Keep O(A) in this lesson</td></tr></tbody></table>
+
+These bounds use the usual constant-time arithmetic model. In Coin Change, the target’s numeric value determines the table size. A larger amount increases work even when its written representation is short.
+
+A full bottom-up loop visits every table state it schedules. Memoization visits states reachable from the initial request, which can be fewer. For example, a top-down search using only even denominations need not visit every odd remainder.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Choose an Evaluation Strategy
+
+Both approaches use the same principle: solve a state once and reuse its answer. The more suitable implementation depends on how many states are relevant and how easily they can be ordered.
+
+<table><thead><tr><th>Consideration</th><th>Top-down memoization</th><th>Bottom-up tabulation</th></tr></thead><tbody><tr><td>State space</td><td>Useful when only a small portion is reachable.</td><td>Useful when most states are needed.</td></tr><tr><td>Storage</td><td>A map or array of visited states.</td><td>Usually an explicitly sized array or grid.</td></tr><tr><td>Ordering</td><td>Recursive calls request dependencies as needed.</td><td>The programmer chooses an order that respects dependencies.</td></tr><tr><td>Stack and memory</td><td>Call depth adds stack space.</td><td>No recursive stack; rolling storage may be straightforward.</td></tr></tbody></table>
+
+A useful development process is to define a recursive recurrence, add memoization, identify a valid table order, and then consider memory reduction. You do not need to implement all four versions every time.
+
+Prefer the simplest version that meets the input limits and output requirements, including whether actual choices must be reconstructed.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Part 1 Recap: State, Dependencies, and Order
+
+Tabulation computes answers in a planned order. Define the state, derive the transition, initialize the base cases, choose a dependency-respecting order, and identify the final answer.
+
+Counting, maximizing, and minimizing require different combining operations and initial values. Space optimization is justified by future dependencies, and assignments must preserve inputs until they have been read.
+
+Before moving to two-dimensional tables, verify that you can explain why the chosen loop direction is correct.
+
+### Practice
+
+Suppose Coin Change runs amounts from 6 down to 1 exactly once, using coins [1, 3, 4], starting with dp[0] = 0 and all other entries ∞. What does dp[6] become when it is first processed? What does the function eventually return? Use ∞ or inf for infinity.
+
+- dp[6] after processing amount 6
+- Returned result
+
+<details>
+<summary>Explanation</summary>
+
+All three dependencies of dp[6] are still ∞ when amount 6 is processed, so it stays ∞. Later updates fill smaller states, but the loop never returns to amount 6. The function returns −1 even though 3 + 3 works. Part 2 applies the same dependency reasoning to pairs of indices.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Two-dimensional DP and space optimization
+
+Part 1 replaced recursive calls with table reads. We defined what each entry meant, initialized the base cases, and chose an order that made every dependency available before it was read.
+
+We now apply the same method when a subproblem needs **two state variables**. A grid position needs a row and a column. A comparison between two strings needs our progress through each string.
+
+Each cell stores one subproblem’s answer. The last cell counts ten paths.
+
+Each cell stores one subproblem’s answer. The last cell counts ten paths.  
+
+We will count grid paths, minimize a path’s cost, and compare string subsequences. Then we will reduce memory by keeping only the values that later steps still need. The state definitions and recurrences will stay the same.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What you will learn
+
+The five questions from Part 1 still organize the solution: **state, transition, base cases, order, and answer**. A second table dimension changes the shape of the states, not the method.
+
+1 
+
+#### Define two-dimensional states
+
+Explain exactly what each pair of indices represents, including empty prefixes and boundary cells.
+
+2 
+
+#### Build and read a table
+
+Determine whether a cell depends on the cell above, the cell to its left, or the diagonal cell. Choose loops that compute those values first.
+
+3 
+
+#### Recover a solution
+
+Use a completed table to recover a minimum-cost path or an actual common subsequence.
+
+4 
+
+#### Reduce memory safely
+
+Replace a full table with rolling rows or one array. Identify which reads need the previous row and which need the current row.
+
+**Question 6: Space.** Which earlier answers will future states still read, and can any needed value be overwritten?
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## When one state variable is not enough
+
+A state must distinguish situations that can have different answers. If two situations share your proposed state but need different results, the state leaves out information.
+
+<table><thead><tr><th>Problem</th><th>Information that must be kept</th><th>State</th></tr></thead><tbody><tr><td>Grid paths</td><td>Both coordinates of a position</td><td><code>(r, c)</code></td></tr><tr><td>Compare two strings</td><td>How much of each string is included</td><td><code>(i, j)</code></td></tr><tr><td>Choose items within a capacity</td><td>Items considered and available capacity</td><td><code>(i, capacity)</code></td></tr></tbody></table>
+
+For example, “five moves from the start” does not identify a grid cell. The position could be `(0,5)`, `(5,0)`, or `(2,3)`. These positions can have different numbers of paths leading to them.
+
+Use the same test as for memoization: **does the state include everything needed to identify this subproblem?** A pair of variables can be a memo key or a pair of table indices.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Reading a two-dimensional table
+
+The first index selects a **row**; the second selects a **column**. We write `dp[r][c]` for the entry at row `r`, column `c`. A **boundary** is an edge of the table where some neighbors do not exist.
+
+Above, left and diagonal states feed the current state
+
+These are neighboring table states. A recurrence decides which neighbors are needed.  
+
+The cell above is `dp[r−1][c]`. The left cell is `dp[r][c−1]`. The **diagonal** is the cell one row up and one column left: `dp[r−1][c−1]`. Not every algorithm uses all three.
+
+Each row must have independent storage. In Python, repeating the same inner list creates shared rows; updating one can change all of them. Allocate a new row for each row of the table.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Where two-dimensional DP is useful
+
+Two-dimensional DP is useful when a decision depends on progress in two directions or two sequences. The examples below use related state definitions; their exact movement rules or scoring rules may differ from today’s exercises.
+
+<table><thead><tr><th>Application</th><th>Connection to the lesson</th></tr></thead><tbody><tr><td>Document and code comparison</td><td>Common subsequences model text retained in order between two versions.</td></tr><tr><td>Biological sequence comparison</td><td>Alignment tables compare progress through two sequences and assign scores to matches or changes.</td></tr><tr><td>Spelling correction and fuzzy matching</td><td>Edit-distance tables count the changes needed to turn one prefix into another.</td></tr><tr><td>Routing through a restricted cost map</td><td>Minimum-cost paths combine a cell’s cost with the best allowed predecessor.</td></tr><tr><td>Content-aware image resizing</td><td>Seam carving finds low-cost connected paths through pixel-energy values.</td></tr><tr><td>Capacity planning</td><td>Item and capacity states describe which choices are still possible.</td></tr></tbody></table>
+
+Our grid examples allow only right and down moves. A real routing problem with other moves needs a state model and algorithm suited to those rules.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Count paths across a grid
+
+A robot starts at the top-left cell of a grid with `m` rows and `n` columns. It may move only **right** or **down**. Count the distinct paths that reach the bottom-right cell. Assume both dimensions are positive and there are no obstacles.
+
+One route through a 3 × 4 grid. Other valid routes make their down moves earlier.
+
+One route through a 3 × 4 grid. Other valid routes make their down moves earlier.  
+
+A path is identified by its sequence of moves. In this grid every valid path uses three right moves and two down moves, but those moves can occur in different orders.
+
+We are **counting** valid paths. There are no costs to minimize, and different paths may share cells.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Start from the final move
+
+To reach an interior cell `(r,c)`, the last move came from `(r−1,c)` or from `(r,c−1)`. Count the ways to reach each predecessor, then add them.
+
+`paths(r,c) = paths(r−1,c) + paths(r,c−1)`
+
+A recursive solution asks those two smaller questions. Different call branches can ask for the same cell, so a memoized version stores the answer under the pair `(r,c)`. For example, both predecessors of `(2,2)` depend on `(1,1)`.
+
+Two parent subproblems reuse the answer for (1,1).
+
+Two parent subproblems reuse the answer for (1,1).  
+
+Tabulation computes each cell once in an appropriate order. We will keep the same subproblem meaning as the recursive version.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## State: paths that end at this cell
+
+`dp[r][c]` is the number of paths from `(0,0)` to `(r,c)`, using only right and down moves.
+
+There is one state per grid cell, so the table has `m × n` entries. The answer belongs at `dp[m−1][n−1]`, because that state describes paths ending at the destination.
+
+For three rows and four columns, the requested answer is dp[2][3].
+
+For three rows and four columns, the requested answer is dp[2][3].  
+
+Be precise about the direction in the definition. Our table counts ways **from the start to a cell**. A different valid definition could count ways from a cell to the destination, but its base case and dependency direction would change.
+
+Keep this state sentence visible as you derive the recurrence and boundary values. It prevents mixing two different meanings in one table.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Transition: add two disjoint groups
+
+Divide the paths that end at an interior cell into two groups: those whose last move was down, and those whose last move was right. A path belongs to exactly one group.
+
+`dp[r][c] = dp[r−1][c] + dp[r][c−1]`
+
+Four paths arrive from above; six arrive from the left. Together they give ten.
+
+Four paths arrive from above; six arrive from the left. Together they give ten.  
+
+The groups do not overlap because their final moves differ. Adding their sizes counts every valid path once. This is the same reasoning used for Climbing Stairs: add the ways to reach each position that could immediately precede the current one.
+
+The recurrence applies only when both neighbors exist. Row zero and column zero need separate base cases.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Boundaries: one route along each edge
+
+A cell in the top row can be reached only by moving right. A cell in the first column can be reached only by moving down. Each therefore has exactly **one** path from the start.
+
+Initialize row zero and column zero before filling the interior.
+
+Initialize row zero and column zero before filling the interior.  
+
+Set `dp[0][c] = 1` for every column and `dp[r][0] = 1` for every row. At the start itself, the count is one: the route that makes no moves.
+
+After initialization, the interior loops begin at row one and column one. Every read of an upper or left neighbor is then valid.
+
+Two useful boundary techniques are **explicit initialization** and an extra padding row or column. We will use padding for string prefixes later.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Choose an order that satisfies dependencies
+
+A cell can be computed after its upper and left neighbors are ready. **Row-major order** processes rows from top to bottom and columns from left to right within each row.
+
+The previous row is complete when the next begins. Within the current row, the left neighbor is complete before we move right. Starting after the initialized boundaries makes both reads safe.
+
+**Column-major order** can also work: process columns left to right and move top to bottom within each column. A valid order is determined by dependencies, not by one required loop layout.
+
+### Practice
+
+The edges are initialized. Select all six interior cells in **row-major order**, starting at (1,1).
+
+- (1, 1)
+- (1, 2)
+- (1, 3)
+- (2, 1)
+- (2, 2)
+- (2, 3)
+
+<details>
+<summary>Explanation</summary>
+
+Compute (1,1), (1,2), (1,3), then (2,1), (2,2), (2,3). Every cell reads an already computed upper and left neighbor.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Complete the path-count table
+
+Use the state definition and recurrence to fill the six interior cells. Work through the first interior row before starting the next one.
+
+For each entry, say which two answers you read. For example, the value at `(1,1)` combines the one path to `(0,1)` with the one path to `(1,0)`.
+
+The number in a cell is a **count of complete paths to that cell**, not the number of incoming arrows. There are at most two incoming directions, but each direction can represent many distinct paths.
+
+### Practice
+
+Enter each missing count. The boundary values are already one.
+
+- dp[1][1]
+- dp[1][2]
+- dp[1][3]
+- dp[2][1]
+- dp[2][2]
+- dp[2][3]
+
+<details>
+<summary>Explanation</summary>
+
+The completed rows are [1,2,3,4] and [1,3,6,10]. The final calculation is 4 + 6 = 10.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Execute the two-dimensional path table
+
+The code first allocates independent rows, then fills the top and left boundaries. The nested loops compute the remaining cells in row-major order.
+
+Use **Step** to follow each executed line. Watch the two predecessor cells when the current value is written. The variables identify the row and column being processed.
+
+Input: `m = 3`, `n = 4`
+Expected result: **10 paths**
+
+There are `m × n` states and constant work per cell, giving **O(mn) time** and **O(mn) table space**. A single-row or single-column grid has only boundary cells, so its answer remains one.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check which loop orders work
+
+Assume the top row and first column have already been initialized. Consider the order used to fill every interior cell of a general grid.
+
+For an order to be correct, both required predecessors must be ready when the recurrence reads them. A direction that happens to work on a small special case is not enough to establish correctness for all grid sizes.
+
+### Practice
+
+Select every order that correctly fills the general table.
+
+- Rows top to bottom; columns left to right
+- Columns left to right; rows top to bottom
+- Rows bottom to top; columns left to right
+- Rows top to bottom; columns right to left
+
+<details>
+<summary>Explanation</summary>
+
+Both increasing orders work. Bottom-to-top can read an unfinished upper row. Right-to-left can read an unfinished left neighbor. The initialization of the edges does not initialize the interior.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Find a path with the smallest total cost
+
+Now each cell has a non-negative cost. Find a path from the top-left cell to the bottom-right cell with the smallest sum, still moving only right or down. Include the costs of **both the start and the destination**.
+
+Input costs. The highlighted route costs 1 + 3 + 1 + 1 + 1 = 7.
+
+Input costs. The highlighted route costs 1 + 3 + 1 + 1 + 1 = 7.  
+
+The movement rules and set of possible routes are unchanged. The question has changed from counting all valid paths to **optimizing**, meaning choosing the best value among valid paths.
+
+Do not choose only the cheapest next cell. A locally cheaper move can lead to a more expensive complete route. DP compares the best full costs of the smaller subproblems.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Keep the state, change what it measures
+
+`dp[r][c]` is the minimum total cost of a path from `(0,0)` to `(r,c)`, including `grid[r][c]`.
+
+Every path into an interior cell arrives from above or from the left. Keep the cheaper of those two complete path costs, then add the current cell’s cost.
+
+`dp[r][c] = grid[r][c] + min(dp[r−1][c], dp[r][c−1])`
+
+<table><thead><tr><th>Question</th><th>Unique Paths</th><th>Minimum Path Sum</th></tr></thead><tbody><tr><td>What is stored?</td><td>Number of paths</td><td>Smallest total cost</td></tr><tr><td>How are predecessors combined?</td><td>Add both counts</td><td>Take the smaller cost</td></tr><tr><td>What is added for this cell?</td><td>Nothing</td><td>The input cell’s cost</td></tr><tr><td>Which neighbors are needed?</td><td>Above and left</td><td>Above and left</td></tr></tbody></table>
+
+The dependency shape is the same, so the same increasing row and column orders work. The boundary values must be derived again because the state now measures cost.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Boundary costs must accumulate
+
+There is one route to each cell on the top row and first column, but its cost includes every cell along that route. A boundary entry is a **running sum**, not just the current input value.
+
+1 
+
+#### Start
+
+Set `dp[0][0] = grid[0][0]`.
+
+2 
+
+#### Top row
+
+Add each cost to the already computed cell on its left.
+
+3 
+
+#### First column
+
+Add each cost to the already computed cell above it.
+
+Boundary costs for input [[1,3,1],[1,5,1],[4,2,1]].
+
+Boundary costs for input [[1,3,1],[1,5,1],[4,2,1]].  
+
+For example, reaching `(0,2)` costs `1 + 3 + 1 = 5`. Setting that entry to one would ignore the first two cells of the only route that reaches it.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Fill the minimum-cost interior
+
+The boundary costs are ready. At each interior cell, compare the accumulated cost from above with the accumulated cost from the left, keep the smaller one, and add the input cost at this cell.
+
+The input grid is `[[1,3,1],[1,5,1],[4,2,1]]`. The four interior input costs, in row-major order, are `5, 1, 2, 1`.
+
+Remember that the number stored in `dp` answers a path question. It will usually differ from the original number stored at the same coordinates in `grid`.
+
+### Practice
+
+Fill the missing accumulated costs.
+
+- dp[1][1]
+- dp[1][2]
+- dp[2][1]
+- dp[2][2]
+
+<details>
+<summary>Explanation</summary>
+
+The values are 5 + min(4,2) = 7; 1 + min(5,7) = 6; 2 + min(7,6) = 8; and 1 + min(6,8) = 7.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Execute minimum-cost tabulation
+
+The input grid remains unchanged. A separate DP table stores the minimum cost to reach each cell. Initialization handles the start, top row, and first column before the interior loops begin.
+
+As you step, compare the two candidate predecessor costs. The recurrence selects the smaller one and adds the current input cost. Selecting a predecessor records how an optimal route can reach the current cell.
+
+Input: `[[1,3,1],[1,5,1],[4,2,1]]`
+Expected minimum cost: **7**
+
+The algorithm performs constant work for each of `m × n` states: **O(mn) time** and **O(mn) extra space**. The completed table can also help recover the route.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Recover the actual path
+
+The table gives the minimum total, but sometimes we also need the route. **Traceback** means following the choices that produced an answer, starting at the destination and moving toward the start.
+
+For an interior cell, move to the smaller of the upper and left DP values. On the top row, move left. On the first column, move up. If the two predecessor values tie, either can lead to an optimal path.
+
+The collected coordinates are in reverse order. Reverse them to describe the route from start to destination.
+
+### Practice
+
+Click the destination first, then each traceback cell until you reach (0,0). Include both endpoints.
+
+- (0,0)
+- (0,1)
+- (0,2)
+- (1,0)
+- (1,1)
+- (1,2)
+- (2,0)
+- (2,1)
+- (2,2)
+
+<details>
+<summary>Explanation</summary>
+
+Trace (2,2) → (1,2) → (0,2) → (0,1) → (0,0). Reversed, the input costs are 1 + 3 + 1 + 1 + 1 = 7.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=62"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Diagnose incorrect boundary values
+
+A student copies the input costs directly into the top row and first column. Their top boundary becomes `[1,3,1]`, and their first column becomes `[1,1,4]`. They then use the correct interior recurrence.
+
+The interior formula cannot repair a boundary with the wrong meaning. Compute the results that this incorrect initialization produces, then compare them with the true minimum of seven.
+
+### Practice
+
+Use these incorrect boundaries to calculate the buggy result.
+
+- Incorrect dp[1][2]
+- Incorrect final dp[2][2]
+
+<details>
+<summary>Explanation</summary>
+
+The interior values become 6, 2, 6, and 3. A result of 3 is impossible here: every route visits five cells, each costing at least one. Boundaries must store accumulated costs.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=63"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Compare sequences while preserving order
+
+A **subsequence** is formed by keeping some characters in their original order and possibly skipping others. A **substring** must be contiguous; a subsequence does not need to be.
+
+The **longest common subsequence**, abbreviated **LCS**, is the longest sequence that is a subsequence of both inputs. For `abcde` and `ace`, it is `ace`, with length three.
+
+We will first compute the length. Later, we will use the completed table to recover an actual sequence. If several longest sequences exist, recovering any one is sufficient.
+
+### Practice
+
+Select characters from `abcde` to form `ace`, keeping their original order.
+
+- a · index 0
+- b · index 1
+- c · index 2
+- d · index 3
+- e · index 4
+
+<details>
+<summary>Explanation</summary>
+
+Keep a, c, and e; skip b and d. Reordering is not allowed, so ace is not a subsequence of aec.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=64"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Use pairs of prefixes as subproblems
+
+A string of length `m` has `2 m ` position-based choices of subsequence: keep or skip each character. Enumerating them all quickly becomes expensive.
+
+Instead, compare the final characters of two **prefixes**. A prefix is an initial portion of a sequence, such as `abc` within `abcde`.
+
+1 
+
+#### The final characters match
+
+There is an optimal subsequence that uses that match. Add one to the answer for both prefixes with their final character removed.
+
+2 
+
+#### The final characters differ
+
+They cannot both be paired as the final match. Try dropping the last character of the first prefix or the last character of the second, then keep the larger result.
+
+The same prefix pairs occur repeatedly across those recursive choices. A pair of prefix lengths identifies a reusable subproblem, giving a two-dimensional state.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=65"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## State: the LCS of two prefixes
+
+`dp[i][j]` is the LCS length of the first `i` characters of `text1` and the first `j` characters of `text2`.
+
+Lengths can be zero. Row zero and column zero represent an **empty prefix**. Their answers are zero because an empty string has no characters to contribute to a common subsequence.
+
+Row and column labels show complete prefixes, including the empty prefix ∅.
+
+Row and column labels show complete prefixes, including the empty prefix ∅.  
+
+For input lengths `m` and `n`, allocate `(m+1) × (n+1)` entries. The final characters of these prefixes are at indices `i−1` and `j−1`; table indices are lengths, not character indices.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=66"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Two cases determine the recurrence
+
+Compare `text1[i−1]` and `text2[j−1]`, the final characters of the current prefixes.
+
+1 
+
+#### Match
+
+Use `dp[i][j] = dp[i−1][j−1] + 1`. Moving diagonally removes the matched character from both prefixes, so neither occurrence is reused.
+
+2 
+
+#### Mismatch
+
+Use `dp[i][j] = max(dp[i−1][j], dp[i][j−1])`. Try removing a final character from either prefix and keep the better length.
+
+A mismatch does not require dropping both characters. One may still match an earlier character in the other string.
+
+### Practice
+
+For prefixes `abc` and `ac`, the final characters match and the diagonal value is 1. For prefixes `abcd` and `ac`, they differ; up is 2 and left is 1.
+
+- LCS length of abc and ac
+- LCS length of abcd and ac
+
+<details>
+<summary>Explanation</summary>
+
+The match uses diagonal + 1 = 2. The mismatch uses max(2,1) = 2, retaining the best existing subsequence.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=67"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Fill from shorter prefixes to longer ones
+
+The recurrence can read the upper, left, or diagonal entry. Each belongs to an earlier row or an earlier column of the current row. Increasing row-major order therefore makes every required value available.
+
+Above, left and diagonal states feed the current state
+
+These are neighboring table states. A recurrence decides which neighbors are needed.  
+
+Initialize the complete table to zero, then begin at `(1,1)`. The extra row and column handle empty prefixes without separate boundary branches inside the recurrence.
+
+Rows: `i = 1 … m`
+Columns: `j = 1 … n`
+Answer: `dp[m][n]`
+
+Column-major order also works for the full table when both indices increase. We will use row-major order consistently so that the later space-optimized versions can process one row at a time.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Build the LCS table by hand
+
+Use `text1 = abcde` and `text2 = ace`. A row label is the prefix length in the first string; a column label is the prefix length in the second.
+
+Before writing a value, compare the final characters of the two prefixes. Use the diagonal only for a match. Otherwise, keep the larger answer above or to the left.
+
+The table below includes most values. Complete the selected entries and state which recurrence applies to the two specified comparisons.
+
+### Practice
+
+Fill the missing values. For each comparison, enter `match` or `mismatch`.
+
+- dp[1][1]
+- dp[3][2]
+- dp[4][3]
+- dp[5][3]
+- Final characters of abc and ac
+- Final characters of abcd and ace
+
+<details>
+<summary>Explanation</summary>
+
+Matching a, c, and e gives 1, 2, and 3 on their diagonal extensions. The d versus e mismatch keeps max(up,left) = 2.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=69"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Execute the LCS table
+
+The code starts with zero-valued empty-prefix boundaries. For each pair of nonempty prefixes, it compares their final characters and follows the match or mismatch branch.
+
+Step through the code and check which neighbor is highlighted. A match reads the diagonal and adds one. A mismatch compares the upper and left values. Their meaning is unchanged across Python, JavaScript, and Java.
+
+Input: `abcde` and `ace`
+Expected LCS length: **3**
+
+The table has `(m+1)(n+1)` entries. For nonempty inputs, this gives **O(mn) time** and **O(mn) space**. The answer is a length; the table does not directly store the characters of the subsequence.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Recover an actual common subsequence
+
+Start at `(m,n)`. If the final characters match, collect that character and move diagonally. Otherwise, move toward the larger upper or left value. This implementation moves up when those values tie.
+
+Continue until either prefix is empty. The walk moves from the ends of the strings toward their beginnings, so the collected characters are backward. Reverse them before joining them into the result.
+
+For `abcde` and `ace`, collect `e, c, a`, then reverse to obtain **ace**.
+
+Traceback uses at most `m+n` movements because each movement decreases at least one index. It takes **O(m+n) time** in addition to building the table. Different tie choices can recover different equally long subsequences.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=71"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check the mismatch case
+
+A student keeps the correct match rule but copies only the diagonal value on every mismatch. Test that change using `text1 = ba` and `text2 = b`.
+
+The first row matches `b` with `b`, giving one. In the next row, `a` and `b` differ. Removing only the final `a` preserves the earlier match, while removing both final characters loses it.
+
+### Practice
+
+Calculate the two outcomes and one boundary case.
+
+- Correct LCS length of ba and b
+- Length returned by copying the diagonal on mismatch
+- LCS length of abc and def
+
+<details>
+<summary>Explanation</summary>
+
+For ba and b, max(up,left) = max(1,0) = 1; the diagonal alone is 0. For abc and def, no comparison matches, so the whole table remains zero.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=72"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Which rows will later states still need?
+
+While computing a row in Unique Paths, we read the previous row for the value above and the current row for the value to the left. No transition reads an older row.
+
+At (2,2), only the previous row and the current row are needed.
+
+At (2,2), only the previous row and the current row are needed.  
+
+Once a row is no longer needed by any future state, we can discard its storage. This is the same reasoning used to replace the Climbing Stairs array with a few variables.
+
+A 10,000 × 10,000 table has 100 million entries. Two rows have only 20,000 entries, a factor of 5,000 fewer. The number of state computations is unchanged.
+
+Space optimization removes stored history. It does **not** change the recurrence or reduce the number of cells whose answers must be computed.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=73"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Rolling rows keep the needed history
+
+**Rolling rows** means keeping arrays for the previous row and the row currently being computed. After completing the current row, use it as the previous row for the next iteration.
+
+<table><thead><tr><th>Full-table reference</th><th>Rolling-row reference</th></tr></thead><tbody><tr><td><code>dp[r−1][c]</code></td><td><code>prev[c]</code></td></tr><tr><td><code>dp[r][c−1]</code></td><td><code>curr[c−1]</code></td></tr><tr><td><code>dp[r][c]</code></td><td><code>curr[c]</code></td></tr></tbody></table>
+
+When row 2 is complete, curr can become the new prev.
+
+When row 2 is complete, curr can become the new prev.  
+
+For Unique Paths, initialize the first row to ones and set the first entry of each new row to one. Allocate a fresh current row before filling it; do not let current-row writes alter the previous row.
+
+Two arrays of length `n` use **O(n) space**. For this symmetric grid-count problem, choosing the shorter dimension as the array length reduces it to `O(min(m,n))`.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Execute Unique Paths with rolling rows
+
+The recurrence now reads `prev[c]` for above and `curr[c−1]` for left. These are the same values read by the full table.
+
+Follow the code through a complete row. Only after the row is finished does `prev` take the completed row. The next iteration creates a fresh `curr`.
+
+Expected completed rows:
+`[1,1,1,1]`
+`[1,2,3,4]`
+`[1,3,6,10]`
+
+The final result remains ten. At most two rows are live: **O(n) auxiliary space** instead of `O(mn)`. We still evaluate all interior cells, so time remains **O(mn)**. Assignment of the completed array does not require copying every entry.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=75"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## One array can represent parts of two rows
+
+Process one array from left to right. Entries already updated belong to the **current row**. Entries not yet updated still belong to the **previous row**.
+
+Before writing column `c`:
+`dp[c]` is the old upper value.
+`dp[c−1]` is the new left value.
+
+Therefore, Unique Paths can use `dp[c] = dp[c] + dp[c−1]`. Read both values first, then overwrite the current entry. The first column remains one for every row.
+
+### Practice
+
+While computing row 2 at column 2, the array is `[1,3,3,4]`. Select the two correct statements.
+
+- dp[2] = 3 is from previous row 1
+- dp[1] = 3 is from current row 2
+- dp[1] = 3 is still from previous row 1
+- dp[2] = 3 already stores the current result
+
+<details>
+<summary>Explanation</summary>
+
+The values happen to be equal, but their meanings differ. The update reads old up = 3 and new left = 3, then writes 6 at index 2.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=76"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Execute Unique Paths with one array
+
+The single array begins as the top row: all ones. Each later row updates columns from left to right. The first entry stays one because the left boundary never changes.
+
+Watch the row tags as a cell is overwritten. They identify whether a number comes from the current or previous row, even when the numerical values are equal.
+
+The array after row 1 is `[1,2,3,4]`.
+After row 2 it is `[1,3,6,10]`.
+
+At each update, the old value at the current index supplies the upper neighbor and the new value just to its left supplies the left neighbor. This gives **O(mn) time** and **O(n) extra space**, without allocating a second row.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=77"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Minimum Path Sum with one array
+
+The minimum-cost recurrence also needs the old upper value and the new left value, so one array works here too. The top row begins with cumulative input costs.
+
+There is one important boundary change: the first entry must be updated for each new row. It represents the total cost down the first column, not a constant count of one.
+
+Update the first entry: `dp[0] += grid[r][0]`
+Then each interior entry: `dp[c] = grid[r][c] + min(dp[c], dp[c−1])`
+
+The completed arrays are `[1,4,5]`, `[2,7,6]`, and `[6,8,7]`. Compare them with the full-table rows. Time is **O(mn)**; auxiliary space is **O(n)**, excluding the input grid.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## LCS also needs the old diagonal
+
+LCS reads three possible neighbors. In a left-to-right update, the old upper value is still at `dp[j]`, and the new left value is at `dp[j−1]`. Those two reads are safe.
+
+A match also needs the **old diagonal**: the previous row’s value at column `j−1`. That position has already been overwritten with the current row’s left value.
+
+Save the previous row’s value **before overwriting it**. At the next column, that saved value is the required diagonal.
+
+### Practice
+
+Select the neighbor whose value is missing from the single array at the moment a matching cell is updated.
+
+- Previous row, same column: up
+- Current row, previous column: left
+- Previous row, previous column: diagonal
+
+<details>
+<summary>Explanation</summary>
+
+The array still holds up and left, but it no longer holds the previous row’s previous-column value. Keep that diagonal in a separate variable, or use two rows.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=79"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Run a version that loses the diagonal
+
+This simulation intentionally contains a bug. On a match, it uses `dp[j−1] + 1` even though `dp[j−1]` now belongs to the current row.
+
+Input: `a` and `aa`
+Correct LCS length: **1**
+Buggy result: **2**
+
+The first match stores one. At the second column, the buggy code reads that new one and adds another match. It effectively uses the single character in the first string twice.
+
+Step through both updates and check the row of the value being read. An LCS length cannot exceed the shorter input’s length, so a result of two immediately shows that the state meaning has been broken. The next simulation preserves the missing value.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=80"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Preserve the diagonal before each update
+
+Use `prev_diag` for the previous row’s previous-column value. Reset it to zero at the start of each row because the empty-prefix column is always zero.
+
+1 
+
+#### Save the old upper value
+
+Before changing `dp[j]`, copy it into `saved`.
+
+2 
+
+#### Compute the new value
+
+On a match, use `prev_diag + 1`. On a mismatch, use the maximum of old up and new left.
+
+3 
+
+#### Prepare for the next column
+
+Assign `prev_diag = saved`. The old upper value becomes the next cell’s old diagonal.
+
+Time remains **O(mn)** and space becomes **O(n)**. To minimize array length, use the shorter string for columns. Rolling rows are another valid option; they keep the diagonal available in the previous-row array.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Audit every value before overwriting
+
+Space optimization is correct only if each recurrence reads the intended state. For every read, identify the original table cell, whether it belongs to the old or new row, and which version is currently stored.
+
+<table><thead><tr><th>Needed value</th><th>Stored location before update</th><th>Required version</th></tr></thead><tbody><tr><td>Upper neighbor</td><td><code>dp[j]</code></td><td>Previous row</td></tr><tr><td>Left neighbor</td><td><code>dp[j−1]</code></td><td>Current row</td></tr><tr><td>Diagonal neighbor</td><td><code>prev_diag</code></td><td>Previous row, previous column</td></tr></tbody></table>
+
+If a needed value will be lost, preserve it first or use rolling rows. Changing loop direction helps only when it satisfies *all* of the recurrence’s dependencies.
+
+### Practice
+
+Choose the correct order for one LCS array update.
+
+- Save old dp[j] into saved
+- Compute the new dp[j]
+- Set prev_diag to saved
+
+<details>
+<summary>Explanation</summary>
+
+Save the old value before overwriting. Use the old diagonal during computation. Then advance the diagonal for the next column.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=82"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check what reverse iteration reads
+
+Consider Unique Paths initialized with `[1,1,1,1]`. A student processes the first new row from right to left, updating columns three, two, then one.
+
+Each update still adds `dp[c] + dp[c−1]`. But now the left entry has not yet been updated for the current row. The formula reads two previous-row values instead of old up and new left.
+
+Reverse order is not always wrong. Some other recurrences need the old value to the left. The correct direction follows from the required versions of the state.
+
+### Practice
+
+Enter the array values after this one right-to-left pass.
+
+- dp[0]
+- dp[1]
+- dp[2]
+- dp[3]
+
+<details>
+<summary>Explanation</summary>
+
+The result is [1,2,2,2]. Each updated cell reads 1 + 1. The correct row is [1,2,3,4], obtained by reading the newly computed left value during a left-to-right pass.
+
+</details>
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=83"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Time, space, and reconstruction
+
+<table><thead><tr><th>Problem</th><th>Time</th><th>Full table</th><th>Value-only optimization</th></tr></thead><tbody><tr><td>Unique Paths</td><td>O(mn)</td><td>O(mn)</td><td>O(n): one array</td></tr><tr><td>Minimum Path Sum</td><td>O(mn)</td><td>O(mn)</td><td>O(n): one array</td></tr><tr><td>LCS length</td><td>O(mn)</td><td>O(mn)</td><td>O(min(m,n)): shorter string as columns</td></tr></tbody></table>
+
+All versions compute the same set of states. Space optimization reduces how many answers remain stored at once; it does not change the work needed to evaluate those states.
+
+Keeping the full table makes the traceback procedures from this lesson straightforward. Keeping only the last row loses the earlier choices those procedures need. More advanced reconstruction methods can use less memory, but they require additional work beyond these simple implementations.
+
+First verify the full-table solution. Then optimize when memory matters and the required output is only the final count, cost, or length. Keep enough history when the output also needs a path or sequence.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=84"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Common errors and how to locate them
+
+When an answer is wrong, inspect the meaning of the state before changing the recurrence. Many DP bugs come from initialization or reading a value from the wrong stage of the computation.
+
+<table><thead><tr><th>Symptom</th><th>What to check</th></tr></thead><tbody><tr><td>The final index is outside the table</td><td>Did you allocate a state for zero items or an empty prefix?</td></tr><tr><td>The wrong input character is compared</td><td>Does table index i mean i items, making the newest input index i−1?</td></tr><tr><td>An impossible state looks valid</td><td>For minimization, use a suitable infinity value; do not confuse zero with unreachable.</td></tr><tr><td>Results depend on unfinished entries</td><td>Verify every dependency is computed before the current state.</td></tr><tr><td>A grid path is too cheap</td><td>Check that edge costs accumulate from the start.</td></tr><tr><td>Changing one row changes another</td><td>Allocate independent row arrays.</td></tr><tr><td>Only the compressed version fails</td><td>Check old versus new values and preserve anything still needed.</td></tr></tbody></table>
+
+Use a small input whose complete table you can compute by hand. Find the first incorrect state; later errors may simply depend on it.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=85"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Connect the full DP method
+
+Dynamic Programming I introduced recursive choices and memoization. Dynamic Programming II made the dependency order explicit: compute base cases first, then build larger answers with table reads.
+
+1 
+
+#### Define
+
+Write one sentence stating what each state means. Use two indices when two independent quantities identify a subproblem.
+
+2 
+
+#### Derive
+
+Write the transition and base cases from that meaning. Counts add alternatives; optimization chooses the best alternative.
+
+3 
+
+#### Order
+
+Choose loops that make every dependency ready before it is read. Boundary initialization and empty-prefix padding supply the first answers.
+
+4 
+
+#### Verify and optimize
+
+Check the final answer location and compute complexity from states and work per state. Keep only the history that future states require.
+
+**State → Transition → Base cases → Order → Answer → Space**
+
+When compressing a table, identify which reads need old values and which need new values. Preserve any answer before its final use.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=86"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Practice the six questions
+
+For each problem, write the state, transition, base cases, iteration order, answer location, and space requirements before coding. Begin with a full table and a small worked example.
+
+<table><thead><tr><th>Practice</th><th>Focus</th></tr></thead><tbody><tr><td>Min Cost Climbing Stairs</td><td>Translate counting into minimizing cost.</td></tr><tr><td>House Robber, suffix state</td><td>Define the best answer from index i to the end; work right to left.</td></tr><tr><td>Coin Change II</td><td>Count combinations and explain why coin and amount loop order matters.</td></tr><tr><td>Unique Paths II</td><td>Set obstacle cells to zero and reconsider reachable boundaries.</td></tr><tr><td>Triangle</td><td>Compute minimum path sums upward from the last row.</td></tr><tr><td>Maximal Square</td><td>Use upper, left, and diagonal neighboring results.</td></tr><tr><td>Edit Distance</td><td>Define insertion, deletion, and replacement using two prefixes.</td></tr><tr><td>Longest Palindromic Subsequence</td><td>Compare with the reversed string for the length, or derive an interval state.</td></tr></tbody></table>
+
+For extra practice, compress Edit Distance to one row and identify the value that must be preserved. For Coin Change II, explain what information the usual `O(amount)` array retains.
+
+<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=87"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
