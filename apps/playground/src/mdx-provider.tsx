@@ -73,6 +73,8 @@ import { IntervalSimulator } from "./components/DesignSimulator/IntervalSimulato
 
 import { KnapsackSimulator } from "./components/DesignSimulator/KnapsackSimulator.js";
 
+import { BacktrackingSimulator } from "./components/DesignSimulator/BacktrackingSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -82,6 +84,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  BacktrackingSimulator,
   KnapsackSimulator,
   IntervalSimulator,
   GreedyDecisionSimulator,

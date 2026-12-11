@@ -45,7 +45,7 @@ What changes is how we find the children. When generating arrangements, for exam
 
 Later, we will distinguish the history that reached a call from the information needed to answer its remaining question. If different histories produce the same remaining question, its answer may be reusable. Lecture 2 develops that idea through memoized recursion. Dynamic Programming II will then compute these kinds of subproblem answers using loops and tables, after we have learned to define them precisely.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator compare />
 
 ## What you will learn
 
@@ -189,7 +189,7 @@ For each choice, ask two questions: what information changes, and what becomes s
 
 A precise call description has the form: “Given these previous choices and these remaining options, this call explores every allowed way to finish.” The following slides make each part of that sentence explicit.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator compare />
 
 ## A decision tree
 
@@ -242,7 +242,7 @@ A leaf is any call that makes no child calls. In this subset search, every leaf 
 
 The simulator retains completed calls to show the execution history. The running algorithm keeps only the active call stack, shared working state, and recorded results. The number of nodes drawn is not its auxiliary memory usage.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator />
 
 ## Apply the DFS pattern
 
@@ -260,7 +260,7 @@ Do not automatically add the global visited-set rule from graph traversal. Diffe
 
 If every child receives its own independent state, explicit undo may be unnecessary. Our examples share one mutable path so choosing and undoing a value stay inexpensive. That choice makes restoration a required part of the algorithm’s correctness.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator compare />
 
 ## Define the recursive state
 
@@ -280,7 +280,7 @@ The input and fixed constraints can be shared because they remain unchanged duri
 
 A variable remains part of the state when stored in a closure or object field. Write down what a call promises about shared data on entry and on return. This makes missing parameters and missing undo operations easier to detect.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Decide when a branch ends
 
@@ -352,7 +352,7 @@ An **invariant** is a property guaranteed at specified points in an algorithm. H
 
 Some choices change more than the path, such as marking an item used or occupying a board cell. Undo every such change. If a branch returns early after making a choice, check that the early return does not bypass its required restoration.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="subsets-loop" />
 
 ## Restore the path and copy answers
 
@@ -408,7 +408,7 @@ The next example starts with a simpler task: return every subset of a few distin
 
 Eight products have 2⁸ = 256 possible subsets before any price checks. Recursion describes all eight decisions with one repeated rule; it is not the only way to enumerate them. The important design question is whether the choices cover every bundle without using a product twice or producing the same bundle in different orders.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="bundle" />
 
 ## Subsets: include or exclude
 
@@ -504,7 +504,7 @@ class Solution {
 
 Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
 
-<RecordedSimulator example="subsets-binary" />
+<BacktrackingSimulator mode="subsets-binary" />
 
 ## Predict the order of recorded subsets
 
@@ -597,7 +597,7 @@ This is an ordering rule on **indices**, not on numeric values. The input need n
 
 When no index remains at or after `start`, the call has already recorded its subset and its loop executes zero times. It then returns naturally. The caller removes its last chosen element before trying the next candidate from its own allowed range.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="subsets-loop" />
 
 ## Subsets: the start-index formulation
 
@@ -687,7 +687,7 @@ class Solution {
 
 Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
 
-<RecordedSimulator example="subsets-loop" />
+<BacktrackingSimulator mode="subsets-loop" />
 
 ## Compare the subset formulations
 
@@ -873,7 +873,7 @@ class Solution {
 
 Time O(n · n!); auxiliary space O(n), excluding output.
 
-<RecordedSimulator example="permutations" />
+<BacktrackingSimulator mode="permutations" />
 
 ## An alternative: fix positions by swapping
 
@@ -930,7 +930,7 @@ The array’s fixed prefix replaces the separate path; its remaining suffix repl
 
 Removing the extra path and used array reduces some working storage, but recursion still needs O(n) stack space. Total auxiliary space remains O(n), and producing all copied arrangements takes Θ(n · n!) time. The used-array version remains our main implementation because it makes availability easier to inspect directly.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="swap" />
 
 ## Permutation complexity
 
@@ -992,7 +992,7 @@ Among the candidates shown, choose every valid size-2 combination from 1..4 writ
 
 </details>
 
-<DesignSimulator mode="combinations" />
+<BacktrackingSimulator mode="combinations" />
 
 ## Combinations: prune by remaining capacity
 
@@ -1087,7 +1087,7 @@ class Solution {
 
 Output costs Θ(k · C(n,k)); auxiliary space O(k), excluding output.
 
-<RecordedSimulator example="combinations" />
+<BacktrackingSimulator mode="combinations" />
 
 ## Choose the correct availability rule
 
@@ -1105,7 +1105,7 @@ For combinations with unlimited reuse, choosing the value 2 must allow another 2
 
 Start is a restriction on input indices, not necessarily on numeric values. Increasing indices produce increasing values only when the input itself is sorted.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator compare />
 
 ## Pruning requires a reason
 
@@ -1123,7 +1123,7 @@ A **sound** prune never removes an answer we are required to return. To justify 
 
 First understand the complete search, then compare it with the pruned search on a small input. Their answers must agree. Fewer calls provide evidence of saved work; matching outputs on examples support testing, while the argument about every continuation establishes why the prune is correct.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Common pruning arguments
 
@@ -1171,7 +1171,7 @@ A zero remainder means the selected values add to the target, so record a copy a
 
 Strict positivity also establishes termination. Every recursive choice reduces remaining by at least the smallest candidate. Allowing zero with unlimited reuse could repeat a call without progress; allowing negatives would invalidate both the depth bound and the oversized-value prune.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Follow a Combination Sum branch
 
@@ -1305,7 +1305,7 @@ class Solution {
 
 Depth d = ⌊target / min(candidates)⌋. A loose bound is O(d · n^(d+1)) time and O(d) auxiliary space, excluding output and sorting.
 
-<RecordedSimulator example="combination-sum" />
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Bound the Combination Sum search
 
@@ -1321,7 +1321,7 @@ At a call, candidate checks can cost up to `O(n)`, and recording an answer copie
 
 The path and active calls use O(D) working memory; returned combinations require additional output storage. Sorting and copying the input may also use O(n) storage, depending on the implementation and language.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Equal input values need a separate rule
 
@@ -1422,7 +1422,7 @@ Failures require different values: zero for a count, false for existence, and in
 
 A returned number may summarize many paths, so it can avoid storing them all. That alone does not eliminate repeated computation. Memoization becomes useful when calls ask the same remaining question and their answer can be reused.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Generate, count, or minimize
 
@@ -1474,7 +1474,7 @@ To minimize items, initialize a best result to infinity, use 0 at success, and c
 
 Removing path operations removes mutable output-building state. It does not remove the recursion or make it efficient by itself. Lecture 2 will reuse returned results when the full subproblem state repeats.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="combination-sum" />
 
 ## Analyze a backtracking algorithm
 
@@ -1609,7 +1609,7 @@ Check the quantity that should move toward a base case: index, remainder, or num
 
 Symptoms depend on the exact code. A missing undo does not always cause an exception or infinite recursion; trace where the intended state first stops matching the actual state.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<BacktrackingSimulator mode="permutations" initialBroken />
 
 ## Repair the permutation search
 
@@ -1719,7 +1719,7 @@ class Solution {
 
 Correct version: O(n · n!) time and O(n) auxiliary space.
 
-<RecordedSimulator example="permutations-bug" />
+<BacktrackingSimulator mode="permutations" initialBroken />
 
 ## Practice: write the state before the code
 
