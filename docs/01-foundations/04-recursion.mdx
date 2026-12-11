@@ -23,8 +23,6 @@ None of that changes if the function you're calling happens to be *yourself*. Yo
 
 The only thing that feels new is that there can be **several of "you" paused at once**, each waiting on the one below it. We'll make that fully concrete with a diagram in a few sections — for now, just hold onto this: nothing magical is happening. It's ordinary function-calling, layered on top of itself.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Base case and recursive case
 
 **Recursion is a function that solves a problem by calling itself on a smaller version of the same problem.**
@@ -95,7 +93,7 @@ You extend your own function the same trust you already extend to len() or sorte
 
 The leap of faith is for writing and reading code. For reasoning about *cost*, you need one more tool, which is the next two slides.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="people-line" />
 
 ## The execution tree
 
@@ -240,7 +238,7 @@ Nothing in these panels animates. Each step is a still image, and ← Back retur
 
 ## Three ways of seeing it
 
-Every simulator in this lesson steps through real code. What sits next to the code depends on what the code is doing:
+The simulators in this lesson illustrate execution step by step. What sits next to the code depends on what the code is doing:
 
 1
 
@@ -262,11 +260,9 @@ For anything defined mathematically, the clearest picture is **substitution**: o
 
 ### Time and space cost, throughout
 
-Every simulator carries a live readout of **calls made** (time) and **frames alive** (space), and ends with an explicit verdict in Big-O. By the end you'll be able to look at a recursive function and read both costs off its shape.
+The simulations show **calls made** and **live stack frames**; the surrounding explanations relate these measurements to Big-O. By the end you'll be able to look at a recursive function and read both costs off its shape.
 
-Nothing plays on its own: press **Step →**, one thing happens, and a sentence explains it. **← Back** replays the previous step exactly. Use Next → or your arrow keys to change slides. Next slide: an ordinary call, shown as a receipt with a blank line on it.
-
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+Press **Step** to advance, **Back** to review a previous state, or **Reset** to start again. Use **Play** for automatic playback. Next slide: an ordinary call, shown as a receipt with a blank line on it.
 
 ## An ordinary call, and the two frames it uses
 
@@ -292,7 +288,7 @@ This repeats down the line, each person asking and then pausing, until it reache
 
 This is the moment the waiting stops and the answering starts. From here the same rule holds at every link: **each person only ever talks to two people**, whoever asked *them* and whoever *they* asked. The answer travels back one link at a time, and at every link the same small step happens: *take the number you were told, add 1 for yourself, report it back.*
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="people-line" />
 
 ## Counting the line, one person per step
 
@@ -333,7 +329,7 @@ Alice:  [back on the phone] There are 3 people in line.
 
 **Bob asked Carol and then did nothing else** until she replied; the instant she did, his job shrank to one small step. **Alice did the same thing** one link up. Nobody had to think about the whole line at once. Alice never needed to know anything about Carol. She only knew about Bob, and trusted the number Bob gave her.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="people-line" />
 
 ## What a factorial is
 
@@ -543,8 +539,6 @@ Questions 1 and 2 are about *understanding the problem*, 3 is a safety check, an
 
 Now that you have the tree, add a fifth question: **what shape does the execution tree have?** One recursive call per invocation means a chain, with height n and about n nodes. Two means branching, with height n but up to 2ⁿ nodes. You can answer that before you run anything.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## The four questions, answered in words then translated
 
 The problem: total up a pile of expense receipts, so that [12, 7, 25, 9] gives 53.
@@ -644,8 +638,6 @@ Factorial, Fibonacci and Euclid's GCD. The definition hands you the structure.
 
 The next four slides cover the cases that come up most often in practice. Each shows the **real thing** being walked, in sync with the code, and for each the tree shape tells you the cost before you benchmark anything.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Every person in the company
 
 The org chart comes back as JSON: one person at the top, and each person may manage a team of more people, who may manage teams of their own, **to a depth nobody can tell you in advance**. You need a flat list of **everyone**.
@@ -684,7 +676,7 @@ Whenever **"I don't know how many levels deep this goes"** shows up, that is the
 
 **And the tree shape?** Here the execution tree is not something you derive; *it is the org chart*. One call per person record and one per team list, with every "name" key a leaf answered on the spot. So the costs are already visible: as many calls as there are people and teams, and a height equal to the longest reporting chain.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="organization" />
 
 ## Walking the org chart, step by step
 
@@ -694,11 +686,11 @@ Three details to note. First, the base case is **per key** rather than "the org 
 
 Third, watch the names variable in each frame. **Every person's call builds its own list.** Priya's frame holds [Priya Raman, Sam Okafor, Lena Fischer] while Dana's still holds only [Dana Whitfield], and extend stitches them together on the way back up. All five names exist together only in the outermost frame, at the very last step.
 
-**Cost.** Every person and every team is visited exactly once with O(1) work → O(n) time in the number of people. Space splits in two: the frames follow the *longest reporting chain* (5 frames here, since each level costs a frame for the person and one for their team list), plus the list of names being accumulated. That second term is the "anything you keep on the side" from slide 4.
+**Cost.** Every person and every team is visited once. However, extending lists at each return copies names again: the traversal takes O(n) visits, with up to O(n × depth) total work for the collected lists. A shared output accumulator avoids repeated copying. Space splits in two: the frames follow the *longest reporting chain* (5 frames here, since each level costs a frame for the person and one for their team list), plus the list of names being accumulated. That second term is the "anything you keep on the side" from slide 4.
 
 A flat company of 10,000 people all reporting to one CEO costs **3 frames**. A 40-layer hierarchy with 40 people costs **79**, because each level adds a frame for the person and one for their team list. Depth drives the space cost, not headcount.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="organization" />
 
 ## Walking folders that hold folders
 
@@ -714,7 +706,7 @@ Compare it line by line with all_people from the last slide; the shape is identi
 
 - **Very deep trees** can approach the stack limit, which is the O(depth) term becoming the binding constraint.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="folders" />
 
 ## The definition of a tree
 
@@ -749,7 +741,7 @@ class Comment {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="comments" />
 
 ## Printing a comment thread
 
@@ -757,7 +749,7 @@ The base case here has **no if statement at all**: a leaf's replies list is empt
 
 **Cost.** O(number of comments) time, one print each. O(thread depth) space: a thread with 10,000 top-level replies and no nesting costs *two* frames, while a 40-deep exchange between two people costs 40. Only nesting occupies the stack.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="comments" />
 
 ## The general recipe
 
@@ -819,7 +811,7 @@ for (Comment reply : comment.replies) {
 return total;
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursiveTreeSimulator mode="count-comments" />
 
 ## Binary search: discarding half the problem
 
@@ -975,8 +967,6 @@ Anything recursive can in principle be rewritten as a loop; the two are equally 
 
 **Rule of thumb:** if the data is flat and the accumulation fits in a line or two, use a loop; it is cheaper and no less clear. Use recursion when *the problem's own definition is recursive*, and when you do, ask what the tree's **height** could be on your worst realistic input. That number is your space budget.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Tail position: does anything happen after the call?
 
 A recursive call is in **tail position** when it is the very last action the function performs. Nothing happens after it returns except handing that same value straight up.
@@ -1045,7 +1035,7 @@ class Solution {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="tail" />
 
 ## Three runs, compared on peak frames
 
@@ -1088,8 +1078,6 @@ Scheme, Elixir, Erlang and a handful of other functional languages. Deep tail re
 
 Python, JavaScript on V8 and SpiderMonkey (Chrome, Node.js, Firefox), Java, Go, C# and Rust. "Make it tail recursive" is not a fix for depth.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## The two most common bugs
 
 #### 1 · Missing or unreachable base case
@@ -1104,7 +1092,7 @@ Bug #2 is easy to write because of the point from slide 16: the work after a rec
 
 There is a third bug to note: **an accidentally expensive node.** Slicing, string concatenation, or an in check on a list inside a recursive case does not change the tree's shape, so the function still *looks* linear while the work per node has become O(n). That was slide 22.
 
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<RecursionExamples mode="overflow" />
 
 ## Print every frame as it opens and closes
 
@@ -1154,8 +1142,6 @@ Read the middle two columns as slide 4's two formulas applied: **nodes × work-p
   </tbody></table>
 
 Three habits follow from this table: count the nodes, check the work *inside* one node, and ask how tall the tree can get on your worst realistic input.
-
-<a href={import.meta.env.BASE_URL + "lessons/recursion-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Three tree shapes, and the cost of each
 
