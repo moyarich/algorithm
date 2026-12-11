@@ -23,6 +23,8 @@ import { CourseExercise } from "./components/CourseExercise/CourseExercise.js";
 
 import { RecordedSimulator } from "./components/RecordedSimulator/RecordedSimulator.js";
 
+import { GraphAlgorithmsSimulator } from "./components/GraphAlgorithmsSimulator/GraphAlgorithmsSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -32,6 +34,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  GraphAlgorithmsSimulator,
   GrowthSimulator,
   RecordedSimulator,
   CourseExercise,
