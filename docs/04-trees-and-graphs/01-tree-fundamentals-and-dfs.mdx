@@ -621,7 +621,7 @@ In the simulator, compare the step at which a node is **reached** with the step 
 
 Run the simulator on Tree A, then select Tree B. On the skewed tree the output is 1 2 3 4, which is the same result as traversing a linked list, and the stack reaches a depth of four frames.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="preorder" tree />
 
 ## Inorder: left → node → right
 
@@ -633,7 +633,7 @@ The first observation to make in the simulator is that **no output is produced a
 
 The main application appears in Trees II. In a **binary search tree**, every left descendant is smaller than its node and every right descendant is larger. Inorder traversal of such a tree produces the values in **sorted order** in O(n) time and performs no comparisons. A large proportion of binary-search-tree problems follow from this single property.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="inorder" tree />
 
 ## Postorder: left → right → node
 
@@ -653,7 +653,7 @@ In the simulator, note the direction in which values move. Values are returned *
 
 **A problem stated as "for every node, use information from its subtrees" requires postorder, and the task is to determine the combine step.** Recognizing this form of statement is the main skill taught in Lecture 2.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="postorder" tree />
 
 ## The three orders compared on one tree
 
@@ -732,7 +732,7 @@ When pre(2) returns, pre(1) resumes at the next line, which is the call on the r
 
 Four of the seven calls receive None and return immediately. In every tree **most calls are base-case calls**: there are n + 1 of them, against n calls on real nodes.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="preorder" tree />
 
 ## Simulator: identical code on two tree shapes
 
@@ -779,7 +779,7 @@ This is the one line in the function that is not obvious. A stack is last in, fi
 
 Iterative inorder and postorder traversals are harder to write than preorder. They require either a flag recording whether a node's left subtree has been processed, or a two-stack construction. Preorder is the version to know from memory.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-i-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="dfs" tree />
 
 ## Maximum Depth of Binary Tree
 

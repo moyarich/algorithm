@@ -423,7 +423,7 @@ At the update from 2 to 1 for course 3, confirm that 3 stays out of the queue. A
 
 Try the cyclic example. An empty queue only means no more vertices are ready. It does not by itself mean that every course was processed. The final count distinguishes a completed order from a blocked graph.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="topological" />
 
 ## Why Kahn’s algorithm can stop early
 
@@ -557,7 +557,7 @@ In the example, the direct edge first gives `dist[2] = 4`. After reaching vertex
 | Previous best for vertex 2 | 4 |
 | Update | dist[2] = 3; push (3, 2) |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="dijkstra" />
 
 ## When a distance becomes final
 
@@ -572,7 +572,7 @@ This is why Dijkstra must select the minimum current distance, rather than use d
 | (3, 2) | dist[2] = 3 | Current: relax outgoing edges |
 | (4, 2) | dist[2] = 3 | Stale: skip this proposal |
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-ii-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="dijkstra" />
 
 ## Network Delay Time: the required result
 

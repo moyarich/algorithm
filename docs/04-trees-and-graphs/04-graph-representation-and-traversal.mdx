@@ -485,7 +485,7 @@ The visited set is created once and passed to every call, so all frames share it
 
 Note that C is printed from inside  dfs(D) , not from  dfs(A) . By the time the loop in  dfs(A)  reaches its second neighbour, C has already been visited through the longer route. Start from F in the toolbar to see the other component on its own.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="dfs" />
 
 ## Exercise: click the DFS order
 
@@ -514,7 +514,7 @@ Recursion uses the call stack. The same traversal can use a stack you manage you
 
 **B appears in the stack twice.** It was pushed by A and again by D, before either copy was popped. That is normal, and it is why the check  if node in visited: continue  after popping is required. The check before pushing is only an optimisation.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="dfs" />
 
 ## Recursive and iterative: same vertices, different order
 
@@ -636,7 +636,7 @@ This is exactly level-order traversal of a tree, with two changes: the graph is 
 
 The visited-set rule for BFS: **mark a vertex when you put it in the queue**, not when you take it out. Slide ⟦r:markOnEnqueue⟧ shows what goes wrong otherwise.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" />
 
 ## BFS on a graph
 
@@ -657,7 +657,7 @@ D is discovered by B and then rejected when C tries to add it. Because D was mar
 
 deque  is not optional in Python.  list.pop(0)  shifts every remaining element and is O(n); over a whole traversal that makes BFS O(V²). The JavaScript version uses a head index for the same reason.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" />
 
 ## Exercise: click the BFS order
 
@@ -683,7 +683,7 @@ Late marking allows every edge to push its far endpoint into the queue. The visi
 
 Rule: in BFS, the line  visited.add(nbr)  goes directly before  queue.append(nbr) . Always.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" />
 
 ## The infinite loop, on purpose
 

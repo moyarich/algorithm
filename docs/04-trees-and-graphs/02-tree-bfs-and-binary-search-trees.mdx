@@ -166,7 +166,7 @@ Take the same tree and stop each search after it has processed three nodes. The 
 
 Here h is the height of the tree and w is the maximum number of nodes on any one level. These two quantities move in opposite directions, which slide ⟦r:bfsCost⟧ makes precise.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" tree />
 
 ## Using a queue to traverse level by level
 
@@ -225,7 +225,7 @@ In Python use collections.deque and popleft(). Using a list and list.pop(0) shif
 4. repeat until the structure is empty
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" tree />
 
 ## Breadth-first traversal, one line at a time
 
@@ -237,7 +237,7 @@ Three counters run under the queue. The one that matters is **largest**: it reco
 
 Note what the guard if node.left: is doing. Without it, None enters the queue, and the next node.val raises an error. Either guard before appending, or check if node: immediately after the popleft. Pick one and stay consistent.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="bfs" tree />
 
 ## The time and space cost of BFS
 
@@ -1031,7 +1031,7 @@ TreeNode searchBST(TreeNode root, int target) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="search" tree />
 
 ## The cost of BST operations
 
@@ -1183,7 +1183,7 @@ At node 8:  [ everything in the left subtree ]  8  [ everything in the right sub
                      recurse                               recurse
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="inorder" tree />
 
 ## Inorder traversal, both versions
 
@@ -1205,7 +1205,7 @@ Switch the **version** selector to iter. The call stack is replaced by an explic
 
 The iterative version is required for the kth-smallest problem, because it is the only one that can stop cleanly part-way through. The recursive version needs a flag or an exception to do the same thing.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TraversalSimulator mode="inorder" tree />
 
 ## Exercise: ten questions about one tree
 
