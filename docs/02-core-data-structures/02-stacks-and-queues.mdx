@@ -1217,7 +1217,7 @@ Now dequeue runs in O(1) time. However, the abandoned slots at the front are nev
 
 JavaScript has the same problem with shift(), and Java with ArrayList.remove(0). The fix in all three languages is the same: **use a deque.**
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="array-queue" />
 
 ## The circular buffer
 
@@ -1266,7 +1266,7 @@ Fixed capacity looks like a limitation, but many real systems require it. **Ring
 
 One design question remains: **what should enqueue do when the buffer is full?** It can refuse the item and return false, overwrite the oldest item, or grow the array. Each of the three is correct for some systems, and the answer for an audio buffer is the opposite of the answer for a job queue.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="ring" />
 
 ## The circular array queue
 
@@ -1290,7 +1290,7 @@ The modulo readout below shows the arithmetic for the current operation with the
 
 - **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="ring" />
 
 ## The queue on a linked list
 
@@ -1298,7 +1298,7 @@ This structure is simulator 3 with **one extra pointer**, and that pointer adds 
 
 - **Enqueue onto an empty queue** must move both pointers, because with one item the front and the rear are the same node. If the code skips this branch, self.tail.next dereferences None.
 
-- **Dequeue of the last item** leaves tail pointing at a node that has been removed. The queue reports empty, is_empty() returns True, and nothing crashes. The next enqueue then links a new node to the removed node, where no other node can reach it. The simulator shows that frame in red before it applies the fix.
+- **Dequeue of the last item** leaves tail pointing at a node that has been removed. The queue reports empty, is_empty() returns True, and nothing crashes. The next enqueue then links a new node to the removed node, where no other node can reach it. Enable the broken variant to observe the dangling tail; disable it to compare the corrected trace.
 
 ### Why the tail pointer matters
 
@@ -1318,7 +1318,7 @@ Compare the two implementations:
 
 In a timed interview, use the deque from the standard library. Learn these two implementations so that you can describe what the deque does internally, which is the real question behind "implement a queue".
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="linked-queue" />
 
 ## The deque: operations at both ends
 
@@ -1373,7 +1373,7 @@ When every edge costs either 0 or 1, push zero-cost moves to the front and unit-
 
 The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="deque" />
 
 ## The queue you already have, and what a queue is not
 
@@ -1505,13 +1505,13 @@ pushed to **in** → popped from **in** → pushed to **out** → popped from **
 
 Each element takes part in four constant-time operations, and no more. So n pushes and n pops cost O(n) time together, and the average cost per operation is constant. This is the same argument used for the array resize and for the monotonic stack: count the total work across the whole run, not the worst case of one call.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="two-stacks" />
 
 ## Implement Queue Using Stacks
 
 The operation sequence reaches one specific state: both stacks hold data at the same time. In that state, an implementation that always pours returns the wrong element, and the guard prevents the error.
 
-The pour is split into three frames, so that you can see each element move. The move counter at the bottom ends at four moves per element, which matches the amortized analysis above.
+The pour is split into three frames, so that you can see each element move. The operation counter ends at four primitive stack operations per element in the correct trace, matching the amortized analysis above.
 
 ### Four bugs
 
@@ -1523,7 +1523,7 @@ The pour is split into three frames, so that you can see each element move. The 
 
 - **peek() does not call _transfer first.** It reads from an empty out_stack and crashes, although the queue still holds items.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="two-stacks" />
 
 ## Queues for streams and windows
 
@@ -1576,13 +1576,13 @@ total −= departing &nbsp; (in the same statement as the eviction)
 
 Real systems use this pattern: **API rate limiting**, rolling p99 latency in a monitoring dashboard, moving averages in trading systems, DDoS detection, and any "requests in the last minute" metric.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="recent" />
 
 ## Number of Recent Calls
 
 **The problem.** Implement ping(t), which records a call at time t and returns how many calls have happened in the inclusive range [t - 3000, t]. Calls arrive with strictly increasing timestamps.
 
-The timeline draws the window as a shaded band that slides right. An expired timestamp falls out of the band. Two frames to watch:
+The simulator displays the inclusive window bounds and removes expired timestamps from the queue. Two frames to watch:
 
 - **At ping(3001):** the front of the queue is 1 and the cutoff is exactly 1. 1 &lt; 1 is false, so nothing expires. **This is why the comparison is &lt; and not &lt;=:** the window includes the moment exactly 3000 ms ago.
 
@@ -1604,13 +1604,13 @@ The timeline draws the window as a shaded band that slides right. An expired tim
 
 - **Recomputing the count by scanning** instead of returning len(q). The length of the queue is the answer, because the queue holds exactly the live calls and nothing else.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="recent" />
 
 ## Moving Average from a Data Stream
 
 **The problem.** Given a window size k, implement next(val), which returns the average of the last k values. If fewer than k values have arrived, it returns the average of all of them.
 
-The simulator draws the window as a frame with room for exactly k items, so every eviction is visible. It also shows the running-sum arithmetic with the actual values at each step.
+The simulator displays the queue, its capacity and each eviction. It also shows the running-sum arithmetic with the actual values at each step.
 
 ### Two common mistakes
 
@@ -1628,7 +1628,7 @@ Re-summing returns the correct answer, but each call takes O(k) time. With the r
 
 Two more mistakes: **evicting before appending**, an off-by-one error that keeps k−1 items instead of k, and **integer division truncating the average**. In Java, total / q.size() with both values as int gives 4 where the answer is 4.667.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<QueuePatternSimulator mode="average" />
 
 ## Level-by-level processing
 
