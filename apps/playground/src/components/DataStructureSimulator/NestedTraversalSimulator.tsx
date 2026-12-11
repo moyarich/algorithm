@@ -1,81 +1,15 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
-type Nested = number | Nested[];
-type Walk = { note:string; pending:string[]; output:number[]; groups:number[][]; current:number[]; boundary?:number };
+import { nestedFrames, label, type Nested } from "./NestedTraversalFrames.js";
+import { gridBfsFrames, type Cell } from "./GridBfsFrames.js";
+
 const input: Nested[]=[1,[2,3],[4,[5]],6];
-const label=(item:Nested)=>JSON.stringify(item);
-
-export function nestedFrames(values:Nested[],mode:"recursive"|"stack"|"queue",broken=false):Walk[]{
-  const frames:Walk[]=[],pending:Nested[]=[],output:number[]=[],groups:number[][]=[];
-  let current:number[]=[],boundary:number|undefined;
-  const record=(note:string)=>frames.push({note,pending:pending.map(label),output:[...output],groups:groups.map(g=>[...g]),current:[...current],boundary});
-  if(mode==="recursive"){
-    function walk(item:Nested){
-      pending.push(item);record("Enter "+label(item));
-      if(Array.isArray(item))for(const child of item)walk(child);
-      else{output.push(item);record("Collect "+item);}
-      pending.pop();record("Return");
-    }
-    record("Ready");walk(values);
-  }else if(mode==="stack"){
-    pending.push(...[...values].reverse());record("Push outer items in reverse order");
-    while(pending.length){
-      const item=pending.pop()!;record("Pop "+label(item));
-      if(Array.isArray(item)){for(const child of [...item].reverse()){pending.push(child);record("Push "+label(child));}}
-      else{output.push(item);record("Collect "+item);}
-    }
-  }else{
-    pending.push(...values);record("Enqueue outer items");
-    while(pending.length){
-      const size=pending.length;boundary=size;current=[];record("Start level with "+size+" items");
-      for(let i=0;i<(broken?pending.length:size);i++){
-        const item=pending.shift()!;
-        boundary=Math.max(0,size-i-1);record("Dequeue "+label(item));
-        if(Array.isArray(item)){pending.push(...item);record("Enqueue children for the next level");}
-        else{current.push(item);output.push(item);record("Collect "+item);}
-      }
-      groups.push([...current]);current=[];boundary=undefined;record("Finish level");
-    }
-  }
-  record("Finished");return frames;
-}
-
-type Cell=readonly [number,number];
-type GridFrame={note:string;distances:number[][];queue:Cell[];active?:Cell;probe?:Cell;path:Cell[];result?:number};
 const boards=[
   {label:"Reachable",grid:[[0,0,0,1,0],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0]]},
   {label:"Walled",grid:[[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]]},
   {label:"Start is goal",grid:[[0]]},
 ];
-export function gridBfsFrames(grid:number[][]):GridFrame[]{
-  const rows=grid.length,cols=grid[0].length;
-  const distances=grid.map(row=>row.map(()=>-1));
-  const parents=new Map<string,Cell>();
-  const queue:Cell[]=[[0,0]],frames:GridFrame[]=[];
-  let active:Cell|undefined,probe:Cell|undefined,path:Cell[]=[],result:number|undefined;
-  const record=(note:string)=>frames.push({note,distances:distances.map(row=>[...row]),queue:[...queue],active,probe,path:[...path],result});
-  distances[0][0]=0;record("Mark start visited and enqueue it");
-  while(queue.length){
-    active=queue.shift()!;probe=undefined;
-    const [r,c]=active;record("Dequeue ("+r+", "+c+")");
-    if(r===rows-1&&c===cols-1){
-      result=distances[r][c];let cur:Cell|undefined=active;
-      while(cur){path.unshift(cur);cur=parents.get(cur.join(","));}
-      record("Goal reached at distance "+result);return frames;
-    }
-    for(const [dr,dc] of [[1,0],[0,1],[-1,0],[0,-1]]){
-      const nr=r+dr,nc=c+dc;probe=[nr,nc];
-      if(nr<0||nr>=rows||nc<0||nc>=cols){record("Reject: outside grid");continue;}
-      if(grid[nr][nc]===1){record("Reject: wall");continue;}
-      if(distances[nr][nc]!==-1){record("Reject: already discovered");continue;}
-      distances[nr][nc]=distances[r][c]+1;parents.set(probe.join(","),active);queue.push(probe);
-      record("Discover and enqueue ("+nr+", "+nc+")");
-    }
-  }
-  active=undefined;probe=undefined;result=-1;record("Queue exhausted: goal unreachable");return frames;
-}
-
 export function NestedTraversalSimulator({mode}:{mode:"flatten"|"levels"|"grid"}){
   const [broken,setBroken]=useState(false);
   const [index,setIndex]=useState(0);

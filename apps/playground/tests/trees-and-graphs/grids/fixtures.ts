@@ -12,3 +12,11 @@ export const spreadCases = [
   { grid: [[0,2]], result: 0 },
   { grid: [], result: 0 },
 ] as const;
+
+export const shortestGridCases = [
+  {grid:[[0,0],[1,0]],distance:2},
+  {grid:[[0,1],[1,0]],distance:-1},
+  {grid:[[0]],distance:0},
+  {grid:[[1]],distance:-1},
+  {grid:[],distance:-1},
+] as const;
