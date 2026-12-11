@@ -61,7 +61,7 @@ Ana arrives before Ben. If Ben has a higher assigned priority, Ben is selected f
 
 Try serving the waiting patients. Notice how the selection differs from a first-in, first-out queue.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="priority" />
 
 ## The priority queue interface
 
@@ -89,7 +89,7 @@ Remove the smallest or largest priority, according to the rule you choose.
 
 The interface does not promise a fully sorted collection or a specific tie order. A **binary heap** is one efficient implementation. Add an explicit tie-breaker when equal priorities must preserve arrival order.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="priority" />
 
 ## Practical uses of priority queues
 
@@ -576,7 +576,7 @@ removed = -heapq.heappop(heap)    # 5
 
 Python 3.14 also introduced public max-heap functions, including `heapify_max`, `heappush_max`, and `heappop_max`. This lesson uses negation for compatibility with earlier versions.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="negate" />
 
 ## Built-in Priority Queues: Java `PriorityQueue`
 
@@ -687,7 +687,7 @@ Real entries often contain both a priority and a payload, such as a task descrip
 
 Place the priority first. Use `(-score, name)` for highest score first, then alphabetical name. Java and JavaScript can express the same rules with an explicit comparator.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="records" />
 
 ## Custom Comparators in Each Language
 
@@ -712,7 +712,7 @@ PriorityQueue<Patient> pq = new PriorityQueue<>(
 
 In Java and JavaScript, return a negative value if a comes first, a positive value if b comes first, or zero for a tie. In Java, use comparison helpers such as `Integer.compare` to avoid overflow from subtraction.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="records" />
 
 ## Use an explicit tie-breaker
 
@@ -731,7 +731,7 @@ heapq.heappush(pq, (1, next(counter), {"name": "Ben"}))
 
 Increasing sequence numbers also give first-in, first-out behavior among equal priorities. A heap is not automatically stable: specify this rule when it matters.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="records" />
 
 ## Check: What Pops First?
 
@@ -782,7 +782,7 @@ Given positive stone weights, repeatedly remove the **two heaviest** stones. If 
 
 The initial input has 1–30 stones, each with weight 1–1000. Every round reduces the number of stones by at least one.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stones" />
 
 ## Last Stone Weight: Choosing the Approach
 
@@ -800,7 +800,7 @@ Each round is two pops and at most one push, each O(log n), so the total is **O(
 
 In Python, simulate the max-heap by negating weights.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stones" />
 
 ## Last Stone Weight
 
@@ -818,7 +818,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stones" />
 
 ## Kth Largest: the problem
 
@@ -862,7 +862,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="kth-max" />
 
 ## Kth Largest: a bounded min-heap
 
@@ -880,7 +880,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="kth-min" />
 
 ## K Closest Points: the problem
 
@@ -904,7 +904,7 @@ The square-root function preserves the ordering of nonnegative values, so comput
 
 Process each point once: O(n log(k+1)) time and O(k) heap space. The common shorthand is O(n log k); writing log(k+1) also handles k = 1.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="closest" />
 
 ## K Closest Points
 
@@ -922,7 +922,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="closest" />
 
 ## Lecture 1 recap
 
@@ -1066,7 +1066,7 @@ for (Entry entry : entries) {
 
 Define the ranking key, decide which retained item is worst, then choose the heap order. The root is a kth result only once k items have been retained. A problem may require a different policy for ties.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="scoreboard" />
 
 ## A three-place scoreboard
 
@@ -1076,7 +1076,7 @@ The smallest retained score is the one to replace when a larger score arrives. T
 
 After processing each input and removing any overflow, the retained set contains the three largest values seen so far. Until three values have arrived, there is no third-largest result.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="scoreboard" />
 
 ## Choosing Min-Heap vs Max-Heap
 
@@ -1136,7 +1136,7 @@ The map answers “what is this value’s count?” in expected O(1). The heap g
 
 Let m be the number of distinct values. Counting costs O(n); ranking costs O(m log(k+1)); storage is O(m+k).
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=65"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="frequent" />
 
 ## Top K Frequent: the problem
 
@@ -1160,7 +1160,7 @@ After processing each distinct value and removing any overflow, the heap contain
 
 <table><thead><tr><th>Phase</th><th>Cost</th></tr></thead><tbody><tr><td>Count n inputs</td><td>Expected O(n) with a hash map</td></tr><tr><td>Rank m distinct values</td><td>O(m log(k+1))</td></tr><tr><td>Storage</td><td>O(m+k), including counts</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=67"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="frequent" />
 
 ## Top K Frequent Elements
 
@@ -1178,7 +1178,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="frequent" />
 
 ## Compare frequency ranking methods
 
@@ -1206,7 +1206,7 @@ The stream above has top three values &#123;7, 9, 11&#125;. A min-heap exposes 7
 
 Each insertion costs O(log(k+1)); querying a valid kth result costs O(1); storage stays O(k). Until k values have arrived, the kth result is undefined.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stream" />
 
 ## Kth Largest in a Stream: the problem
 
@@ -1232,7 +1232,7 @@ After an add completes, the heap holds the largest min(k, values seen) values. O
 
 <table><thead><tr><th>Approach</th><th>Per add</th><th>Storage</th></tr></thead><tbody><tr><td>Keep all values sorted</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Sort all values after each add</td><td>O(n log n)</td><td>O(n)</td></tr><tr><td>Persistent size-k heap</td><td>O(log(k+1))</td><td>O(k)</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=72"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stream" />
 
 ## Kth Largest in a Stream
 
@@ -1250,7 +1250,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=73"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="stream" />
 
 ## Merge sorted sources through their frontiers
 
