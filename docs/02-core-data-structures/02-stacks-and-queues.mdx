@@ -190,7 +190,7 @@ No search, shift, comparison, or rebalance is needed, and there is no case analy
 
 The same pattern appears outside data structures. A const gives up reassignment and gains a value that cannot change. An append-only log gives up editing and gains a history that is safe to replicate. Each of these trades an operation for a guarantee.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="stack" />
 
 ## The stack ADT, and what a stack looks like
 
@@ -236,7 +236,7 @@ Two points from that diagram:
 
 pop and peek on an empty stack are the only two error cases. Every implementation must choose one behavior: **raise an exception, or return a sentinel value.** Neither choice is always correct, and the three languages in this lesson choose differently. The next simulator reaches this case.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="stack" />
 
 ## Push, pop, peek, and one pop too many
 
@@ -246,7 +246,7 @@ The program below uses every operation in the stack interface. Two details matte
 
 - At the final line, the stack is empty and the program pops anyway. Compare what the three languages do in this case.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="stack" />
 
 ## O(1) operations, and the three ways they fail
 
@@ -1167,7 +1167,7 @@ A queue tracks two pointers instead of one. That is the only structural differen
 
 - Processing data level by level, and writing BFS on a nested structure and on a grid
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="queue" />
 
 ## Enqueue, dequeue, and peek: the same driver as a stack
 
@@ -1179,7 +1179,7 @@ A stack returns the item that was added most recently. A queue returns the item 
 
 Note one detail in the code above: the Python source imports collections.deque instead of using a list, and the JavaScript panel uses shift() with a warning attached. **The obvious array-based queue is broken.** The next slide explains why.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="queue" />
 
 ## The obvious array queue is broken
 
@@ -1367,7 +1367,7 @@ In a work-stealing scheduler, the owning thread takes work from one end and othe
 
 When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. Plain BFS then handles a weighted graph.
 
-<a href={import.meta.env.BASE_URL + "lessons/stacks-queues-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<SequenceSimulator mode="deque" />
 
 ## One structure, three behaviors
 

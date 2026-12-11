@@ -132,7 +132,7 @@ The root is the minimum, although the rest of the values are not fully sorted.
 
 The heap data structure is unrelated to the region of memory also called the heap.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="build" />
 
 ## Min-Heap vs Max-Heap
 
@@ -228,7 +228,7 @@ Number positions in **level order**: the root first, then each level from left t
 
 This is the same visitation order as BFS on a tree. The tree and the array below are two views of one collection; neither is a separate copy to maintain.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="build" />
 
 ## The Index Formulas
 
@@ -283,7 +283,7 @@ min heap: [2, 4, 3, 9, 7, 8, 10, 1]
 
 Appending 1 preserves shape but violates 9 ≤ 1. Compare the new node with its parent.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="push" />
 
 ## Trace an insertion
 
@@ -291,7 +291,7 @@ Insert 1 into [2, 4, 3, 9, 7, 8, 10]. Advance the diagram to see each swap in th
 
 The path is 7 → 3 → 1 → 0. At each swap, the smaller value moves toward the root. No other branch needs to change.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="push" />
 
 ## Push and sift up
 
@@ -309,7 +309,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="push" />
 
 ## Pop: remove the root and repair downward
 
@@ -329,7 +329,7 @@ min heap: [2, 3, 9]
 
 A one-item heap needs no replacement or repair. An empty heap has no value to remove.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="pop" />
 
 ## Trace a removal
 
@@ -337,7 +337,7 @@ Start with [1, 2, 3, 4, 7, 8, 10, 9, 5]. Save 1, move 5 to the root, then compar
 
 After the swaps, 5 has only one child, 9. Because 5 ≤ 9, repair stops. The returned value is still the original root, 1.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="pop" />
 
 ## Pop and sift down
 
@@ -355,7 +355,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="pop" />
 
 ## A complete heap implementation
 
@@ -524,7 +524,7 @@ Each repair begins with child subtrees that are already heaps. This is the condi
 
 Building by n independent pushes takes O(n log n) in the worst case. Bottom-up heapify takes O(n).
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<HeapSimulator mode="build" />
 
 ## Check: Complexity Check
 

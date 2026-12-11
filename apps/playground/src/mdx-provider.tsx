@@ -13,6 +13,8 @@ import { GrowthSimulator } from "./components/GrowthSimulator/GrowthSimulator.js
 
 import { RecursionSimulator, LinkedListSimulator } from "./components/TracePlayer/TracePlayer.js";
 
+import { SequenceSimulator, HeapSimulator } from "./components/DataStructureSimulator/DataStructureSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -23,6 +25,8 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 
 const components = {
   GrowthSimulator,
+  SequenceSimulator,
+  HeapSimulator,
   RecursionSimulator,
   LinkedListSimulator,
   PythonTrace: CoursePythonTrace,
