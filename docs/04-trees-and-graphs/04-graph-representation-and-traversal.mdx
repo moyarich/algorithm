@@ -334,7 +334,7 @@ The comparison below makes the difference concrete. A 3 × 3 grid has 9 vertices
 
 Because the edges are implicit, the code for a grid never builds a dictionary or a matrix. It needs only a function that, given  (r, c) , returns the neighbouring cells that exist and are passable. The next slide writes that function; the slide after it uses it to recolour an image.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="compare" />
 
 ## Grid neighbours
 
@@ -346,7 +346,7 @@ Bounds before indexing
 
 The order of the two tests matters.  grid[nr][nc]  with  nr = 3  raises  IndexError . With  nr = -1  Python does not raise anything: it silently reads the *last* row, and the function returns a wrong answer. The bounds check must come first, and  and  guarantees the index is never evaluated when it fails.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="neighbors" />
 
 ## The implicit graph at work: the paint bucket
 
@@ -354,7 +354,7 @@ The paint bucket tool in Photoshop and every other image editor works on exactly
 
 The program is short. The inner function  dfs  paints one pixel and then calls itself on the four neighbours, using  get_neighbors ' two tests in the same order: bounds first, then the value. This recursive pattern, follow one neighbour as far as it goes before trying the next, is **depth-first search**; module 5 studies it in general. Here it is enough to see that the recursion visits every pixel of the region once, and that no adjacency list or matrix was ever built.
 
-The image on the right is 8 by 7 pixels. Choose a colour from the palette in the middle pane, then click a pixel in the image; the cursor becomes a bucket once a colour is selected. The simulator then runs  flood_fill  from that pixel one call at a time. Try the sky, then a wall pixel, then the door.
+The inline image is 8 by 7 pixels. Choose a paint colour, then click a pixel in the image. The simulator then runs  flood_fill  from that pixel one call at a time. Try the sky, then a wall pixel, then the door.
 
 Where is the visited set? 
 
@@ -362,7 +362,7 @@ There is none. Repainting the pixel *is* the visited mark: once a pixel holds  n
 
 The guard on line 4,  if old_color == new_color: return , is essential rather than cosmetic. Filling a region with the colour it already has would leave every pixel matching  old_color , so no call would ever be rejected and the recursion would not terminate. Select the sky colour and click the sky to see the guard take effect.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="fill" />
 
 ## Directed and undirected graphs
 
@@ -765,7 +765,7 @@ It is the outer loop from slide ⟦r:outerLoop⟧ with flood fill from slide ⟦
 
 - The scan visits all 20 cells and  sink  visits each land cell once. Total  O(R · C) .
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="islands" />
 
 ## BFS finds shortest paths
 
@@ -832,21 +832,21 @@ Watch the colours. Each layer of the wave is one distance value, and the wave re
 
 - Return as soon as E is **dequeued**. Its distance is then final. Returning when E is *enqueued* is also correct, and saves a few steps, because the enqueue is the moment of discovery.
 
-- Marking on enqueue matters more on a grid than anywhere else: most cells have four neighbours, so late marking would put most cells in the queue four times.
+- Marking on enqueue prevents duplicate queue entries when several already-discovered cells lead to the same neighbor.
 
 - If the queue empties without reaching E, there is no path; return −1.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="maze" />
 
 ## Predict the answer
 
-A fresh maze, same function. Work out the shortest number of moves from S to E before running anything. Choose your answer in the middle pane; the simulation unlocks once you have committed.
+A fresh maze, same function. Work out the shortest number of moves from S to E before running anything. Choose your answer in the prediction selector; the simulation unlocks once you have committed.
 
 Common wrong answers: 8, from counting cells instead of moves; and −1, from missing the single corridor at (1, 2).
 
-**Bonus.** After the run, press *Block the corridor* and click one open cell to turn it into a wall so that the answer becomes −1. Two different cells work. The search re-runs from the start each time you change the maze.
+**Bonus.** After the run, enable corridor-wall editing and click an open corridor cell to turn it into a wall so that the answer becomes −1. The search re-runs from the start each time you change the maze.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GridGraphSimulator mode="predict" />
 
 ## Why DFS does not give shortest paths
 
