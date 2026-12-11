@@ -7,7 +7,7 @@ description: "Represent graphs and trace DFS and BFS."
 
 A graph is a mathematical structure for describing relationships. It consists of a set of objects, called **vertices**, and a set of connections between pairs of those objects, called **edges**. A graph with vertex set V and edge set E is written G = (V, E).
 
-Nothing more is assumed. A vertex may be connected to any number of others, connections may form loops, and the structure may fall into several separate pieces. Because so little is assumed, an enormous range of situations can be described as graphs. Three are drawn below; the links between web pages, the dependencies between software packages, the legal moves in a board game and the pixels of an image are others.
+Nothing more is assumed. A vertex may be connected to any number of others, connections may form loops, and the structure may fall into several separate pieces. Because so little is assumed, an enormous range of situations can be described as graphs. The diagram below illustrates graph connectivity; the links between web pages, the dependencies between software packages, the legal moves in a board game and the pixels of an image are others.
 
 The structures studied earlier in this course are graphs with additional restrictions. A linked list is a graph in which every vertex connects to at most one successor. A tree is a graph that is connected and contains no cycles.
 
@@ -61,7 +61,7 @@ Recursion, linked lists, stacks and queues, trees (including depth-first and lev
 
 - Every program can be displayed in **Python, JavaScript or Java**; the choice applies to the whole lesson.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphRepresentationSimulator mode="inspect" />
 
 ## You already know most of this
 
@@ -82,8 +82,6 @@ The one idea that is new: **a graph can have cycles, so a traversal must remembe
 ### Plan
 
 **Lecture 1** covers vocabulary, the three representations, grids and DFS. **Lecture 2** covers BFS, disconnected graphs, connected components, shortest paths and the choice between DFS and BFS.
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Why graphs
 
@@ -107,8 +105,6 @@ Four questions come up again and again. This lesson answers three of them.
 **ordering** · can these be arranged so every arrow points forward? (Graphs II) 
 
 The algorithms do not depend on what the vertices are. A person, a page, a package and a grid cell are handled by the same code.
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## A tree is a graph with rules
 
@@ -184,11 +180,11 @@ Real examples: friend groups that never overlap, islands on a map, sub-networks 
 
 ## Knowledge check: terminology
 
-A new graph, eight vertices, in the pane on the right. Six questions, one at a time, with immediate feedback. Question 5 asks you to click vertices in the graph.
+Match six graph concepts to their definitions, then check your answers.
 
-The code panel shows the same graph as a dictionary. Every question here has a one-line answer in that representation; the next module shows why.
+The next section connects these definitions to the adjacency-list representation.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="representation-terms" />
 
 ## Representing a graph in code
 
@@ -252,13 +248,13 @@ A vertex with no edges never appears as a key, because nothing is ever appended 
 
 ## Exercise: build the adjacency list
 
-A five-vertex graph in the pane on the right and an adjacency list with empty slots in the middle pane. Select a row, then click the vertices that belong in it. Each click is checked: a vertex that is not a neighbour is rejected with the reason.
+An inline five-vertex graph and editable adjacency list are shown below. Select a row, then click the vertices that belong in it. Each click is checked: a vertex that is not a neighbour is rejected with the reason.
 
-When every row is complete, two follow-up questions appear. They are there to make the  2 × |E|  rule concrete: 5 edges, 10 entries.
+When every row is complete, the entry count is displayed. They are there to make the  2 × |E|  rule concrete: 5 edges, 10 entries.
 
-Then switch to the **directed** version. Same five edges as arrows:  1 → 2, 2 → 3, 3 → 1, 2 → 4, 4 → 5 . Vertex 5 has no outgoing edges, so its list is empty, and the entry count halves.
+Then switch to the **directed** version. Same five edges as arrows:  A → B, B → C, C → A, B → D, D → E . Vertex E has no outgoing edges, so its list is empty, and the entry count halves.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAssessment mode="adjacency" />
 
 ## The adjacency matrix
 
@@ -385,11 +381,13 @@ The traversal algorithms in this lesson are identical for directed and undirecte
 
 ## Exercise: a directed graph
 
-A six-vertex directed graph is shown on the right. Click any vertex to see the arrows that leave it and the arrows that enter it; the badge under the vertex gives its in-degree and out-degree. Six questions follow in the middle pane. The code panel shows the same graph as an adjacency list.
+An inline six-vertex directed graph is shown below. Click any vertex to see the arrows that leave it and the arrows that enter it; the inspection panel reports its in-degree and out-degree. Six questions follow.
 
 The last two questions make the essential point. In an undirected graph, if E can be reached from A then A can be reached from E. Here E is reachable from A but A is not reachable from E, and no traversal that starts anywhere other than A or F can ever visit them. This asymmetry is what makes directed graphs harder to reason about, and it is the subject of Graphs II.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAssessment mode="directed" />
+
+<CourseExercise exercise="representation-directed" />
 
 ## Weighted and unweighted graphs
 
@@ -447,8 +445,6 @@ The third form is the one to reach for whenever the problem says "n nodes labell
     <tr><td>Adjacency matrix</td><td>V × V table of 0/1 · O(V²)</td><td>matrix[0][1] = 1</td></tr>
   </table>
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Why tree DFS breaks on graphs
 
 Your tree DFS from an earlier lesson, adapted to a neighbour list:
@@ -489,11 +485,11 @@ Note that C is printed from inside  dfs(D) , not from  dfs(A) . By the time the 
 
 ## Exercise: click the DFS order
 
-A new graph in the pane on the right, with its adjacency list underneath showing neighbours in the order the loop reads them. Start at **1** and click the vertices in the order the recursive DFS from the previous slide visits them.
+An inline graph with its adjacency list shows neighbors in loop order. Start at **A** and click the vertices in the order the recursive DFS from the previous slide visits them.
 
 Each click is checked as you make it. A rejected click is explained in terms of the call stack: which frame is running and which neighbour its loop tries next. If you are stuck, **Show the call stack** draws the frames as they are at that moment.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAssessment mode="dfs" />
 
 ## Iterative DFS with a stack
 
@@ -577,8 +573,6 @@ Why not  O(V × E)  or  O(V²) ? Because the visited check stops any vertex from
 
 1. **DFS is O(V + E).**
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Lecture 1 practice
 
 In increasing order of difficulty. Each one is a short function.
@@ -596,8 +590,6 @@ In increasing order of difficulty. Each one is a short function.
 1. **Cycle detection warm-up** *(stretch)*. In an undirected graph, during DFS, if you see a visited neighbour that is not the vertex you came from, you have found a cycle. Return true or false.
 
 Problems 3, 5 and 6 are the same DFS with one line changed each. Write the traversal once and vary what it records.
-
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Before we start: four questions from lecture 1
 
@@ -618,7 +610,7 @@ In iterative DFS, why is the visited check after the pop required and not the on
 
 - **DFS or BFS**: how to choose.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="representation-recap" />
 
 ## Breadth-first search: layer by layer
 
@@ -661,11 +653,11 @@ deque  is not optional in Python.  list.pop(0)  shifts every remaining element a
 
 ## Exercise: click the BFS order
 
-The same six-vertex graph as the DFS exercise on slide ⟦r:dfsTrainer⟧, same adjacency list, same start vertex 1. This time click in BFS order.
+The same six-vertex graph as the DFS exercise on slide ⟦r:dfsTrainer⟧, same adjacency list, same initial start vertex A. This time click in BFS order.
 
-Rejections are explained in terms of the queue: what is at the front, and which vertices are waiting behind it. **Show the queue** draws it if you need it. Start vertex 4 and 6 are in the toolbar.
+Rejections are explained in terms of the queue: what is at the front, and which vertices are waiting behind it. **Show the queue** draws it if you need it. The start selector also offers the other vertices.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAssessment mode="bfs" />
 
 ## Mark on enqueue, not on dequeue
 
@@ -747,11 +739,11 @@ Watch the component label: a vertex receives it the moment it enters the queue. 
 
 ## Exercise: label the components
 
-A ten-vertex graph in the pane on the right. Pick a colour, click every vertex that belongs to the same component, then pick the next colour. Press **Check** when all ten are painted. The answer is checked as a partition: which vertices share a colour matters, which colour you gave each group does not.
+An inline ten-vertex graph is shown below. Pick a group number, click every vertex in that component, then select another group. Press **Check** when all ten are assigned. The answer is checked as a partition: which vertices share a colour matters, which group number you assigned does not.
 
-Two follow-up questions appear after a correct check: how many of the components contain a cycle, and the minimum number of edges needed to join everything into one component.
+The correct-check feedback reports how many of the components contain a cycle, and the minimum number of edges needed to join everything into one component.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAssessment mode="components" />
 
 ## Number of islands
 
@@ -907,13 +899,11 @@ Both visit every reachable vertex once in  O(V + E) . When the task only asks fo
 
 **The sparse case.** Most real graphs have  E  close to a small constant times  V , so  O(V + E)  is effectively linear in the number of vertices, while  O(V²)  is not.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Common mistakes
 
-Each one has appeared in a simulator in this lesson. Open one to see the fix.
+Match each symptom to its correction.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="representation-errors" />
 
 ## Lecture 2 recap
 
@@ -933,8 +923,6 @@ Each one has appeared in a simulator in this lesson. Open one to see the fix.
 
 1. **Everything here is O(V + E).**
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Lecture 2 practice
 
 1. **Count components** from  n  and an edge list. Isolated vertices count.
@@ -953,8 +941,6 @@ Each one has appeared in a simulator in this lesson. Open one to see the fix.
 
 Problems 3, 5 and 6 are the same BFS with a different  get_neighbors . Write the traversal so that the neighbour function is the only thing you change.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## What comes next
 
 Everything in Graphs II is DFS or BFS with more bookkeeping.
@@ -972,4 +958,3 @@ Before Graphs II, be able to write the following without looking anything up:  b
 
 The single most important habit from these two lectures: whenever you write a traversal, ask where the visited mark goes. For DFS, before you process. For BFS, before you enqueue.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>

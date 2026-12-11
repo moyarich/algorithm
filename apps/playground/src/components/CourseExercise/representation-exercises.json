@@ -1,0 +1,229 @@
+{
+  "representation-terms": {
+    "type": "classify",
+    "prompt": "Match each graph concept to its definition.",
+    "options": [
+      {
+        "id": "Vertex",
+        "label": "Vertex"
+      },
+      {
+        "id": "Edge",
+        "label": "Edge"
+      },
+      {
+        "id": "Degree",
+        "label": "Degree"
+      },
+      {
+        "id": "Path length",
+        "label": "Path length"
+      },
+      {
+        "id": "Component",
+        "label": "Component"
+      },
+      {
+        "id": "Cycle",
+        "label": "Cycle"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "An object",
+        "answer": "Vertex"
+      },
+      {
+        "id": "1",
+        "label": "Connection between objects",
+        "answer": "Edge"
+      },
+      {
+        "id": "2",
+        "label": "Number of incident edges",
+        "answer": "Degree"
+      },
+      {
+        "id": "3",
+        "label": "Number of edges along a path",
+        "answer": "Path length"
+      },
+      {
+        "id": "4",
+        "label": "Maximal connected group",
+        "answer": "Component"
+      },
+      {
+        "id": "5",
+        "label": "Closed simple route",
+        "answer": "Cycle"
+      }
+    ],
+    "explanation": "An undirected component is maximal under reachability."
+  },
+  "representation-directed": {
+    "type": "classify",
+    "prompt": "Reason about the directed example.",
+    "options": [
+      {
+        "id": "Yes",
+        "label": "Yes"
+      },
+      {
+        "id": "No",
+        "label": "No"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Can A reach E?",
+        "answer": "Yes"
+      },
+      {
+        "id": "1",
+        "label": "Can E reach A?",
+        "answer": "No"
+      },
+      {
+        "id": "2",
+        "label": "Can F reach E?",
+        "answer": "Yes"
+      },
+      {
+        "id": "3",
+        "label": "Can B reach F?",
+        "answer": "No"
+      },
+      {
+        "id": "4",
+        "label": "Does E have outgoing edges?",
+        "answer": "No"
+      },
+      {
+        "id": "5",
+        "label": "Does A have zero incoming edges?",
+        "answer": "Yes"
+      }
+    ],
+    "explanation": "Following an arrow in reverse is not allowed unless a reverse edge exists."
+  },
+  "representation-recap": {
+    "type": "classify",
+    "prompt": "Choose the correct graph technique.",
+    "options": [
+      {
+        "id": "Visited set",
+        "label": "Visited set"
+      },
+      {
+        "id": "Adjacency list",
+        "label": "Adjacency list"
+      },
+      {
+        "id": "BFS",
+        "label": "BFS"
+      },
+      {
+        "id": "Outer loop",
+        "label": "Outer loop"
+      },
+      {
+        "id": "Parent map",
+        "label": "Parent map"
+      },
+      {
+        "id": "Bounds check",
+        "label": "Bounds check"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Prevent repeat traversal",
+        "answer": "Visited set"
+      },
+      {
+        "id": "1",
+        "label": "Enumerate actual neighbors",
+        "answer": "Adjacency list"
+      },
+      {
+        "id": "2",
+        "label": "Shortest unweighted distance",
+        "answer": "BFS"
+      },
+      {
+        "id": "3",
+        "label": "Find every component",
+        "answer": "Outer loop"
+      },
+      {
+        "id": "4",
+        "label": "Reconstruct route",
+        "answer": "Parent map"
+      },
+      {
+        "id": "5",
+        "label": "Avoid invalid grid index",
+        "answer": "Bounds check"
+      }
+    ],
+    "explanation": "Traversal and representation choices solve different parts of the problem."
+  },
+  "representation-errors": {
+    "type": "classify",
+    "prompt": "Match each symptom to its correction.",
+    "options": [
+      {
+        "id": "Mark when enqueued",
+        "label": "Mark when enqueued"
+      },
+      {
+        "id": "Shared visited set",
+        "label": "Shared visited set"
+      },
+      {
+        "id": "Check bounds first",
+        "label": "Check bounds first"
+      },
+      {
+        "id": "Use BFS",
+        "label": "Use BFS"
+      },
+      {
+        "id": "Reverse parent chain",
+        "label": "Reverse parent chain"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Duplicate BFS queue entries",
+        "answer": "Mark when enqueued"
+      },
+      {
+        "id": "1",
+        "label": "Repeated exploration of components",
+        "answer": "Shared visited set"
+      },
+      {
+        "id": "2",
+        "label": "Invalid grid access",
+        "answer": "Check bounds first"
+      },
+      {
+        "id": "3",
+        "label": "DFS returns a longer route",
+        "answer": "Use BFS"
+      },
+      {
+        "id": "4",
+        "label": "Route returned target-to-source",
+        "answer": "Reverse parent chain"
+      }
+    ],
+    "explanation": "These invariants prevent common graph traversal defects."
+  }
+}

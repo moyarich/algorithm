@@ -1,4 +1,4 @@
-import { adjacencyList, vertexName, type Graph } from "./GraphModel.js";
+import { adjacencyList, vertexName, type Graph } from "./GraphModel.ts";
 
 export type WalkMode="recursive"|"iterative"|"bfs"|"components-dfs"|"components-bfs"|"distance"|"path";
 export type WalkFrame={note:string;active:number|null;frontier:number[];visited:number[];order:number[];distance:Record<number,number>;parent:Record<number,number|null>;labels:Record<number,number>;component:number;edgeChecks:number;path:number[];done:boolean;truncated:boolean};
