@@ -21,8 +21,6 @@ import { DesignSimulator } from "./components/DesignSimulator/DesignSimulator.js
 
 import { CourseExercise } from "./components/CourseExercise/CourseExercise.js";
 
-import { RecordedSimulator } from "./components/RecordedSimulator/RecordedSimulator.js";
-
 import { GraphAlgorithmsSimulator } from "./components/GraphAlgorithmsSimulator/GraphAlgorithmsSimulator.js";
 
 import { RecursionExamples } from "./components/RecursionExamples/RecursionExamples.js";
@@ -120,7 +118,6 @@ const components = {
   RecursionExamples,
   GraphAlgorithmsSimulator,
   GrowthSimulator,
-  RecordedSimulator,
   CourseExercise,
   DesignSimulator,
   TraversalSimulator,
