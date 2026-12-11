@@ -1,0 +1,245 @@
+{
+  "search-contract": {
+    "type": "classify",
+    "prompt": "Match the search problem to its availability rule.",
+    "options": [
+      {
+        "id": "Later indices only",
+        "label": "Later indices only"
+      },
+      {
+        "id": "Same or later index",
+        "label": "Same or later index"
+      },
+      {
+        "id": "Unused positions",
+        "label": "Unused positions"
+      },
+      {
+        "id": "Include or exclude current position",
+        "label": "Include or exclude current position"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Combinations without reuse",
+        "answer": "Later indices only"
+      },
+      {
+        "id": "1",
+        "label": "Combination Sum with unlimited reuse",
+        "answer": "Same or later index"
+      },
+      {
+        "id": "2",
+        "label": "Permutations",
+        "answer": "Unused positions"
+      },
+      {
+        "id": "3",
+        "label": "Binary subsets",
+        "answer": "Include or exclude current position"
+      }
+    ],
+    "explanation": "The availability rule prevents illegal reuse or duplicate orderings."
+  },
+  "search-invariants": {
+    "type": "classify",
+    "prompt": "Identify the appropriate state-management operation.",
+    "options": [
+      {
+        "id": "Copy path",
+        "label": "Copy path"
+      },
+      {
+        "id": "Restore used flag",
+        "label": "Restore used flag"
+      },
+      {
+        "id": "Prove impossibility",
+        "label": "Prove impossibility"
+      },
+      {
+        "id": "Record valid completion",
+        "label": "Record valid completion"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Saved answers change after undo",
+        "answer": "Copy path"
+      },
+      {
+        "id": "1",
+        "label": "Sibling permutation cannot access an available item",
+        "answer": "Restore used flag"
+      },
+      {
+        "id": "2",
+        "label": "Skip a branch safely",
+        "answer": "Prove impossibility"
+      },
+      {
+        "id": "3",
+        "label": "Reach exactly the required combination size",
+        "answer": "Record valid completion"
+      }
+    ],
+    "explanation": "Shared state must be restored between siblings; pruning must preserve all required answers."
+  },
+  "memo-contract": {
+    "type": "classify",
+    "prompt": "Choose a complete state for each recurrence.",
+    "options": [
+      {
+        "id": "Remaining distance",
+        "label": "Remaining distance"
+      },
+      {
+        "id": "Available suffix index",
+        "label": "Available suffix index"
+      },
+      {
+        "id": "Remaining amount",
+        "label": "Remaining amount"
+      },
+      {
+        "id": "Index and previous-taken flag",
+        "label": "Index and previous-taken flag"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Climbing Stairs",
+        "answer": "Remaining distance"
+      },
+      {
+        "id": "1",
+        "label": "House Robber with jump by two",
+        "answer": "Available suffix index"
+      },
+      {
+        "id": "2",
+        "label": "Minimum Coin Change",
+        "answer": "Remaining amount"
+      },
+      {
+        "id": "3",
+        "label": "House Robber with one-index transitions",
+        "answer": "Index and previous-taken flag"
+      }
+    ],
+    "explanation": "A complete key determines the future legal choices and returned value."
+  },
+  "memo-results": {
+    "type": "classify",
+    "prompt": "Match the recurrence goal to its combination or base value.",
+    "options": [
+      {
+        "id": "Sum",
+        "label": "Sum"
+      },
+      {
+        "id": "Minimum",
+        "label": "Minimum"
+      },
+      {
+        "id": "Maximum",
+        "label": "Maximum"
+      },
+      {
+        "id": "One",
+        "label": "One"
+      },
+      {
+        "id": "Infinity",
+        "label": "Infinity"
+      },
+      {
+        "id": "Zero",
+        "label": "Zero"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Count disjoint branches",
+        "answer": "Sum"
+      },
+      {
+        "id": "1",
+        "label": "Optimize minimum coin count",
+        "answer": "Minimum"
+      },
+      {
+        "id": "2",
+        "label": "Optimize house robbery value",
+        "answer": "Maximum"
+      },
+      {
+        "id": "3",
+        "label": "Exactly completed counting state",
+        "answer": "One"
+      },
+      {
+        "id": "4",
+        "label": "Impossible minimum-cost state",
+        "answer": "Infinity"
+      },
+      {
+        "id": "5",
+        "label": "No remaining value to collect",
+        "answer": "Zero"
+      }
+    ],
+    "explanation": "Choose a return value that represents the remaining problem, not the history."
+  },
+  "memo-limits": {
+    "type": "classify",
+    "prompt": "Decide why caching may not help.",
+    "options": [
+      {
+        "id": "Required output size",
+        "label": "Required output size"
+      },
+      {
+        "id": "Incomplete state key",
+        "label": "Incomplete state key"
+      },
+      {
+        "id": "Few repeated states",
+        "label": "Few repeated states"
+      },
+      {
+        "id": "Too many distinct states",
+        "label": "Too many distinct states"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "List all subsets explicitly",
+        "answer": "Required output size"
+      },
+      {
+        "id": "1",
+        "label": "Word Search key omits used cells",
+        "answer": "Incomplete state key"
+      },
+      {
+        "id": "2",
+        "label": "Every recursive request is different",
+        "answer": "Few repeated states"
+      },
+      {
+        "id": "3",
+        "label": "State includes an arbitrary n-bit set",
+        "answer": "Too many distinct states"
+      }
+    ],
+    "explanation": "Correct caching does not imply polynomial time or small output."
+  }
+}

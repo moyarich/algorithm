@@ -25,8 +25,6 @@ The progression matters: first make the recursive solution correct, then identif
 
 Backtracking by itself is not dynamic programming. Memoization helps when repeated calls ask the same well-defined subproblem; it does not remove the cost of writing every answer a problem requires.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## From traversal to recursive search
 
 In tree DFS, a node stores links to its children. In a recursive search, the algorithm generates the next states from the choices currently allowed. We call this an **implicit** structure: the whole structure is not stored in advance. A state is the information describing the current partial solution and the work still to do.
@@ -77,17 +75,15 @@ Count the work done by calls, candidate checks, and answer copies. Separate work
 
 ### How to study the simulations
 
-Before stepping, predict the next change to the path or active call. After stepping, compare that prediction with the highlighted line and state. If they differ, move back and identify the exact choice, return, or undo you missed. Being able to explain that transition is more useful than memorizing the final output order.
+Before stepping, predict the next change to the path or active call. After stepping, compare that prediction with the trace message and state. If they differ, move back and identify the exact choice, return, or undo you missed. Being able to explain that transition is more useful than memorizing the final output order.
 
-Use **Back**, **Step**, **Play**, and **Restart** to inspect execution. Python, JavaScript, and Java express the same algorithm; the language selector changes the code while preserving the example and its behavior.
-
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+Use **Back**, **Step**, **Play**, and **Reset** to inspect execution. The Python, JavaScript, and Java examples express the same algorithms as the inline traces.
 
 ## Practical uses of backtracking
 
 Backtracking applies when a solution is built from choices that must satisfy constraints. A **constraint** is a rule that every valid answer must obey, such as a room being used by only one class at a time. A partial answer may satisfy the rules so far and still fail after further choices.
 
-The examples below use the same structure: describe the current state, choose one option, explore its consequences, and restore the state before trying another. Expand each application to see what the choices and stopping conditions represent.
+The examples below use the same structure: describe the current state, choose one option, explore its consequences, and restore the state before trying another. Read each application to see what the choices and stopping conditions represent.
 
 Sudoku and crossword solvers  
 
@@ -170,8 +166,6 @@ The state records the workloads already placed and the resources remaining on ea
 A completed placement answers whether the workloads fit under the stated rules. An optimization version might minimize the number of machines used. This constrained-placement model helps explain one part of cloud resource planning; a full autoscaling system must also account for demand and operating policies.
 
 **What to identify.** Ask what one recursive call needs to know, which choices are still allowed, and when a branch is complete or cannot succeed. Production systems may use specialized algorithms or heuristics alongside search. The purpose here is to recognize the underlying decision problem.
-
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Describe the next choice
 
@@ -1522,7 +1516,7 @@ Small input limits are a clue, not a rule that a particular complexity will run 
 
 Compare the estimated calls and output size with the constraints before coding. A minimum or count does not by itself imply DP, and a large input does not justify memoization until the state and recurrence are defined.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="search-contract" />
 
 ## Build the solution in five steps
 
@@ -1759,8 +1753,6 @@ Is shared state unchanged after each explored branch?
 
 Have you included candidate scans, copies, and output storage?
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## Backtracking recap
 
 Backtracking explores choices depth first while maintaining a partial solution. The decision tree describes the search; the algorithm usually creates calls as needed instead of storing that tree explicitly. Each call must say what remains possible from its current state.
@@ -1775,7 +1767,7 @@ Pruning requires a reason that applies to every removed continuation. An incompl
 
 When the task asks for a count or best value, define what a subproblem returns instead of collecting its paths. Next, ask whether another call needs that same result. Lecture 2 uses this distinction to reduce repeated computation without changing the recurrence's answer.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="search-invariants" />
 
 ## Repeated calls can ask the same question
 
@@ -1880,7 +1872,7 @@ You will also practice recognizing when caching provides little benefit. A small
 
 For each application, you should be able to justify one base case, explain why all legal choices are covered, and show how a caller uses a returned result. You should also be able to identify which values belong in a stack frame and which completed result belongs in the cache. These explanations make it possible to derive and debug an implementation instead of memorizing a template.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-contract" />
 
 ## Locate the repeated work
 
@@ -3168,7 +3160,7 @@ Finally, measure whether useful states repeat at all. If nearly every call solve
 
 Assess reachable state count, repeated work per state, cache-entry size, stack depth, and output requirements together. Neither “recursive” nor “returns a number” is sufficient evidence that adding a cache will provide a practical algorithm.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=79"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-limits" />
 
 ## Compare the patterns accurately
 
@@ -3186,7 +3178,7 @@ Compare algorithms by their actual cost. A pruned search can be small for constr
 
 To recover an optimal selection as well as its value, a DP can retain a winning decision or later compare computed candidates. The current lesson focuses on counts and values; reconstruction will be developed later. The central question now is whether each completed result depends only on its stated key.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=80"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-results" />
 
 ## Recognize candidates, then verify them
 
@@ -3202,11 +3194,11 @@ Use input limits after deriving the bound. An `O(n²)` method considers roughly 
 
 A requirement to return a count modulo some number only describes how to represent the result; it does not establish a DP recurrence. Sequential input and words such as “subsequence” are also clues rather than rules. Derive the transitions, show they reach base cases, identify repeated states, and estimate their total cost. Then compare with any simpler valid approach.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-contract" />
 
 ## Practical uses of dynamic programming
 
-The same state-and-recurrence reasoning appears in software beyond interview exercises. Each row identifies a practical problem, the information one state must summarize, and the result obtained by comparing or combining smaller states. Expand an application below the table to examine a concrete formulation.
+The same state-and-recurrence reasoning appears in software beyond interview exercises. Each row identifies a practical problem, the information one state must summarize, and the result obtained by comparing or combining smaller states. The examples illustrate concrete state formulations.
 
 <table><thead><tr><th>Application</th><th>What a state summarizes</th><th>Choice and result</th></tr></thead><tbody><tr><td>git diff and code review diffs</td><td>Two positions in the old and new sequences.</td><td>Find a shared subsequence or a low-cost edit script.</td></tr><tr><td>Spell check and autocorrect</td><td>Two positions in a typed word and a candidate word.</td><td>Compare insert, delete, and substitute costs.</td></tr><tr><td>Diff-based merge conflict resolution</td><td>Positions in each pairwise base/version comparison.</td><td>Align unchanged text and locate overlapping edits.</td></tr><tr><td>DNA and protein sequence alignment</td><td>Positions in two biological sequences; possibly a gap mode.</td><td>Choose the best match, mismatch, or gap alignment.</td></tr><tr><td>Speech recognition and older OCR</td><td>An observation position and a possible hidden state.</td><td>Choose the most likely state sequence explaining observations.</td></tr><tr><td>TeX / LaTeX paragraph justification</td><td>A possible line start and any required layout context.</td><td>Choose line endings that minimize total layout penalty.</td></tr><tr><td>Seam carving: content-aware image resizing</td><td>A pixel position in a path across the image.</td><td>Minimize the energy of a removable connected seam.</td></tr><tr><td>Video compression, including H.264 / H.265 encoders</td><td>A coding position or region plus the constraints in a particular encoder model.</td><td>Compare compression choices by distortion and bit cost.</td></tr><tr><td>Query optimizers, including database join ordering</td><td>A subset of relations and any required plan properties.</td><td>Choose a lower estimated-cost way to join the relations.</td></tr><tr><td>Cloud cost and resource allocation</td><td>A request or job index and a remaining discrete budget.</td><td>Choose feasible allocations with the best total value.</td></tr><tr><td>Reinforcement learning</td><td>An environment state and, for a finite horizon, remaining time.</td><td>Compare actions using reward plus expected future value.</td></tr><tr><td>Typing autocomplete and word segmentation</td><td>A position in the unprocessed text, plus context if the model needs it.</td><td>Choose valid word boundaries or score candidate segmentations.</td></tr><tr><td>Financial option pricing</td><td>A time step and a price node in a binomial model.</td><td>Combine possible future payoffs under the model.</td></tr></tbody></table>
 
@@ -3312,8 +3304,6 @@ A binomial lattice models a price moving up or down at each time step. Let `V(t,
 `V(t, k) = discount × (p · V(t + 1, k + 1) + (1 − p) · V(t + 1, k))`.
 
 Here `p` is the model’s risk-neutral probability. For an American-style exercise rule, also compare immediate exercise value. Different price paths can reach the same node, so its continuation value is reusable. The result is the option value under the specified model.
-
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=82"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
 
 ## Practice defining state keys
 
@@ -3431,8 +3421,6 @@ Use a small verification set: the smallest allowed input, one ordinary case, a r
 
 Record time as reachable states multiplied by the relevant work per state, and record cache space separately from maximum call depth. Finish the core and reinforcement set before attempting space reductions. Translating these recurrences into loops is next week’s task; keep this practice focused on correct top-down definitions.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=85"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
-
 ## What the two parts established
 
 **Lecture 1** developed recursive search from legal choices. A state records what changes between calls, and base cases describe success, failure, or exhausted choices. When a branch changes a shared working path, choose, explore, and restore it before trying the next sibling. Store an independent snapshot when later mutations must not change an answer.
@@ -3451,7 +3439,7 @@ Before accepting a solution, explain why the branches cover the legal possibilit
 
 You should now be able to derive a correct recursive formulation, demonstrate where work repeats, and justify the cache that removes that repetition. If an unfamiliar problem remains difficult, start by writing the state sentence and tracing a small input; those steps expose the decisions that code must represent.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=86"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-results" />
 
 ## Next: bottom-up dynamic programming
 
@@ -3469,7 +3457,7 @@ The useful connection to Graphs II is dependency order: a state must receive the
 
 Prepare by implementing the core and reinforcement problems from this lecture and explaining their keys, base cases, and state counts. Bottom-up scheduling is easier to understand once each table entry can inherit a precise meaning from a recursive function you already understand.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=87"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MemoSimulator mode="stairs" />
 
 ## Reference: state, recurrence, cache, cost
 
@@ -3491,4 +3479,4 @@ Minimum coins: `cost(r) = min(1 + cost(r − c))` over denominations.
 
 **Debugging checks.** Trace a small case with the cache disabled and enabled. Inspect missing key fields, stale input, presence tests, failure arithmetic, premature storage, and cached mutable objects. A cache hit should reuse a result without skipping any required output effect. Fix the state definition before trying to repair symptoms with extra cache conditions.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-i-lesson.html?slide=88"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<CourseExercise exercise="memo-results" />
