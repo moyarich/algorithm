@@ -45,7 +45,7 @@ def get_first(my_list):
     return my_list[0]
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="constant" />
 
 ## Fixed constants are still O(1)
 Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered **O(1) constant time**.
@@ -62,7 +62,7 @@ def count_vowels_in_alphabet():
     return count
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="alphabet" />
 
 ## Touching a fixed number of elements
 The same holds even when a function *does* take input — as long as it only ever touches a **fixed number of elements**.
@@ -75,7 +75,7 @@ def sum_first_three(numbers):
     return numbers[0] + numbers[1] + numbers[2]
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="first-three" />
 
 ## Iterating through an array
 Linear time is achieved when the running time of an algorithm **increases linearly with the length of the input**. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).
@@ -87,7 +87,7 @@ def print_all_elements(my_list):
         print(element)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="linear" />
 
 ## What if you only loop through half the list?
 Even if you loop through just part of the input — say, the first n/2 elements — it's **still considered O(n)**.
@@ -101,7 +101,7 @@ def print_first_half(my_list):
         print(my_list[i])
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="half" />
 
 ## Halve the problem every step
 When the size of the input data **decreases in each step by a certain factor**, an algorithm has logarithmic time complexity: as input grows, the number of operations grows comparatively much slower.
@@ -124,7 +124,7 @@ def binarySearch(lst, x):
     return -1
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="binary" />
 
 ## Why is searching a balanced BST O(log n)?
 In a binary search tree, every node's left subtree holds smaller values and its right subtree holds larger values. That ordering means every comparison lets you **discard an entire subtree**: if x is smaller than the current node, nothing in the right subtree can possibly contain it — so you never look there. It's binary search in tree form. Each comparison moves you down exactly one level, so the total comparisons can never exceed the tree's **height**.
@@ -149,7 +149,7 @@ def search(node, x):
     return None                # not in the tree
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="tree" />
 
 ## Two nested for loops
 The performance of a quadratic algorithm is directly related to the **squared size** of the input data collection.
@@ -163,7 +163,7 @@ def print_all_possible_ordered_pairs(my_list):
             print(first_item, second_item)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="square" />
 
 ## Is it possible for a nested loop to NOT be O(n²)? Yes, absolutely.
 Two nested loops do **not** automatically mean O(n²). What matters is **how many times the innermost line runs in total**, not the nesting depth. Case one: the inner loop runs a **constant** number of times.
@@ -176,7 +176,7 @@ for item in my_list:        # n times
         print(item, i)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="five" />
 
 ## Inner loop iterates over a different input
 Case two: the two loops walk **two different inputs**. If the lists are different sizes, the total work is n × m — this is **O(n × m)**, not O(n²).
@@ -188,7 +188,7 @@ for a in list_a:            # n times
         print(a, b)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="product" />
 
 ## The inner pointer never resets
 Case three: the classic **two-pointer** pattern. The inner while loop *looks* like it adds a factor of n — but across the **entire run**, left only ever moves forward, at most n times **total**. It never resets back to 0 for each right.
@@ -202,7 +202,7 @@ for right in range(n):          # looks nested...
     window = my_list[left:right+1]
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="two-pointers" />
 
 ## Iterating through all subsets of a set
 With each addition to the input (n), **the growth rate doubles**, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.
@@ -217,7 +217,7 @@ def generate_all_subsets(my_set):
     return all_subsets
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="subsets" />
 
 ## Trying every possible ordering
 O(n!) describes algorithms whose running time grows **factorially** with the input size n. Factorial growth is extremely steep, making these algorithms infeasible for large inputs — even for relatively small n (e.g., n = 10), the number of operations becomes overwhelming (10! = 3,628,800).
@@ -237,7 +237,7 @@ def generate_permutations(arr, start=0):
         arr[start], arr[i] = arr[i], arr[start]  # swap back
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="permutations" />
 
 ## Space complexity
 Space complexity is how much **memory** your algorithm needs to run — not just for the input, but for any extra variables, data structures, or recursive calls:
@@ -259,7 +259,7 @@ def print_all_elements(my_list):
         print(element)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="constant-space" />
 
 ## Memory grows in lockstep with input — via allocation
 The algorithm uses a **linear amount of memory, proportional to the input size**. If the input doubles, the space used also doubles. But watch *when* that memory is actually taken.
@@ -274,7 +274,7 @@ def reverse_list(arr):
     return reversed_arr
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="linear-space" />
 
 ## Memory grows with the square of input
 The memory used grows proportionally to the **square of the input size**. If the input doubles, space may quadruple.
@@ -290,7 +290,7 @@ def create_identity_matrix(n):
     return identity
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="square-space" />
 
 ## Memory doubles with each input element — a branching tree
 The memory used **doubles with each additional input element**. For n items there are 2ⁿ possible subsets, so space grows very fast. The clearest way to see *why* is a tree.
@@ -305,7 +305,7 @@ def power_set(arr):
     return result
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="branching" />
 
 ## Breadth-first search stores nodes level by level
 In Breadth-First Search (BFS), we use a **queue** to store nodes level by level. The space complexity is O(n) because the bottom level of a balanced tree contains roughly **half of all nodes (n/2)**, which simplifies to O(n).
@@ -326,7 +326,7 @@ def bfs(root):  # deque imported from collections
         if node.right: queue.append(node.right)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="breadth" />
 
 ## Common data structures
 
@@ -353,4 +353,4 @@ Every class from this lesson (plus O(n log n), the home of good sorting algorith
 - Count **how many times the innermost line runs in total** — not how deeply the loops are nested.
 - Space complexity = input space + **extra (auxiliary) space** — and time can often be traded for space, or vice versa.
 
-<a href={import.meta.env.BASE_URL + "lessons/big-o-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GrowthSimulator kind="chart" />

@@ -9,6 +9,8 @@ import { Card } from "@/ui/Card/index.js";
 import { CustomBlock } from "@/ui/CustomBlock/index.js";
 import { CoursePythonTrace } from "./course-examples/CoursePythonTrace.js";
 
+import { GrowthSimulator } from "./components/GrowthSimulator/GrowthSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -18,6 +20,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  GrowthSimulator,
   PythonTrace: CoursePythonTrace,
   PreviewCode,
   a: DocumentationLink,
