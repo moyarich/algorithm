@@ -1262,7 +1262,7 @@ After removing one frontier item, add the next item from that same list, if it e
 
 This also models merging time-sorted server logs or sorted file chunks. Only the current front of each source needs to be available.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="merge" />
 
 ## K-way merge: one front per source
 
@@ -1270,7 +1270,7 @@ Treat each row as a sorted server log. A number is a timestamp. The heap holds t
 
 Advance the merge to see the selected source and the growing output.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=75"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="merge" />
 
 ## Merge K Sorted Lists: the problem
 
@@ -1284,7 +1284,7 @@ This is Merge k Sorted Lists (LeetCode 23). Let N be the total node count and k 
 
 A ListNode has a value and a next pointer. We can relink existing nodes rather than allocate copies of all N values. A dummy head simplifies attaching the first node.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=76"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="merge" />
 
 ## Merge K Sorted Lists: Approaches
 
@@ -1312,7 +1312,7 @@ For example, (1, 0, a1) precedes (1, 1, b1). Python never needs to compare a1 an
 
 In Java and JavaScript, comparators inspect only the fields you specify. These simulations include the same list-index tie rule so that equal values have a predictable visual order.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="merge" />
 
 ## Merge K Sorted Lists
 
@@ -1324,13 +1324,13 @@ The next output node must be among the frontiers. No later node in a sorted inpu
 
 ### What to watch
 
-List indices break value ties. The output view shows the committed prefix through tail; tail.next can still reference a future node until the next link is assigned.
+List indices break value ties. The output view shows the committed prefix and the source-node identities. The simulation models the frontier and committed sequence, rather than displaying individual next-pointer writes.
 
 Code dependencies 
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=79"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="merge" />
 
 ## Scheduling and candidate selection
 
@@ -1340,7 +1340,7 @@ The priority queue makes selection efficient. It does not establish that a greed
 
 <table><thead><tr><th>Use</th><th>Heap contents</th><th>Priority</th></tr></thead><tbody><tr><td>Meeting rooms</td><td>One availability time per allocated room</td><td>Earliest available</td></tr><tr><td>Ready-task scheduling</td><td>Tasks available to run</td><td>Duration or assigned priority</td></tr><tr><td>Event simulation</td><td>Pending events</td><td>Earliest timestamp</td></tr><tr><td>Dijkstra</td><td>Discovered distance candidates</td><td>Smallest tentative distance</td></tr><tr><td>Prim</td><td>Candidate edges</td><td>Lowest edge weight</td></tr><tr><td>Huffman coding</td><td>Partial code trees</td><td>Lowest frequency</td></tr><tr><td>IPO</td><td>Affordable projects</td><td>Highest profit</td></tr></tbody></table>
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=80"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="rooms" />
 
 ## Meeting Rooms II: availability times
 
@@ -1352,7 +1352,7 @@ Sort meetings by start time. Maintain a min-heap of the **latest end time for ea
 
 This version removes at most one entry per meeting. The heap records allocated rooms, including ones already free; it is **not a count of currently occupied rooms**. Its final size is the total number allocated.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="rooms" />
 
 ## Meeting Rooms II
 
@@ -1370,7 +1370,7 @@ Code dependencies
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=82"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="rooms" />
 
 ## Sort or count first, then manage candidates
 
@@ -1390,7 +1390,7 @@ When a valid smallest-distance entry is removed, its distance is final: a later 
 
 If a shorter distance is found after an older entry was inserted, push a new entry. The old one remains in the heap until it is recognized as **stale**, meaning its recorded distance is no longer current.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=84"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Dijkstra: the heap in detail
 
@@ -1402,13 +1402,13 @@ The distance map records the best known values. A candidate with a larger distan
 
 ### What to watch
 
-Watch B change from 4 to 3 and D from 6 to 4. The old entries remain visible until they are popped and skipped.
+In the shared graph example, watch vertex 2 change from 4 to 3 and vertex 4 from 6 to 4. The old entries remain visible until they are popped and skipped.
 
 Code dependencies 
 
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=85"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphAlgorithmsSimulator mode="dijkstra" />
 
 ## Lazy deletion: skip outdated entries
 
@@ -1422,7 +1422,7 @@ The heap may contain more than one entry per graph node. Dijkstra with this tech
 
 Other applications may need version numbers or active flags to identify obsolete entries.
 
-<a href={import.meta.env.BASE_URL + "lessons/heaps-priority-queues-lesson.html?slide=86"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<PriorityQueueSimulator mode="lazy" />
 
 ## When Sorting Is Simpler and Good Enough
 

@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
+import { BinaryHeap } from "../DataStructureSimulator/BinaryHeap.js";
+
 type Proposal = readonly [distance: number, vertex: number];
 type Edge = readonly [from: number, to: number, weight: number];
 type Network = { label: string; size: number; edges: Edge[] };
@@ -12,45 +14,10 @@ const networks: Network[] = [
 ];
 const compare = (a:Proposal,b:Proposal) => a[0]-b[0] || a[1]-b[1];
 
-export class ProposalHeap {
-  private items: Proposal[] = [];
-  get size() { return this.items.length; }
-  snapshot() { return [...this.items]; }
-  push(value: Proposal) {
-    const a=this.items;
-    a.push(value);
-    let i=a.length-1;
-    while(i>0) {
-      const p=Math.floor((i-1)/2);
-      if(compare(a[p],a[i])<=0) break;
-      [a[p],a[i]]=[a[i],a[p]];
-      i=p;
-    }
-  }
-  pop(): Proposal | undefined {
-    const a=this.items;
-    if(!a.length) return undefined;
-    const first=a[0], last=a.pop()!;
-    if(a.length) {
-      a[0]=last;
-      let i=0;
-      while(true) {
-        const left=2*i+1,right=left+1;
-        let smallest=i;
-        if(left<a.length && compare(a[left],a[smallest])<0) smallest=left;
-        if(right<a.length && compare(a[right],a[smallest])<0) smallest=right;
-        if(smallest===i) break;
-        [a[i],a[smallest]]=[a[smallest],a[i]];
-        i=smallest;
-      }
-    }
-    return first;
-  }
-}
 const pair=(p:Proposal)=>"("+p.join(", ")+")";
 type HeapFrame = { heap: Proposal[]; removed: Proposal[]; note: string };
 export function heapFrames(): HeapFrame[] {
-  const heap=new ProposalHeap(), removed:Proposal[]=[];
+  const heap=new BinaryHeap<Proposal>(compare), removed:Proposal[]=[];
   const frames:HeapFrame[]=[];
   const record=(note:string)=>frames.push({heap:heap.snapshot(),removed:[...removed],note});
   record("Empty min-heap");
@@ -70,7 +37,7 @@ export function dijkstraFrames(network:Network): DistanceFrame[] {
   for(const edge of edges) adjacency[edge[0]].push(edge);
   const distances=Array<number>(size+1).fill(Infinity);
   const settled:number[]=[];
-  const heap=new ProposalHeap();
+  const heap=new BinaryHeap<Proposal>(compare);
   const frames:DistanceFrame[]=[];
   const record=(note:string,extra:Partial<Pick<DistanceFrame,"current"|"edge"|"result">>={})=>frames.push({heap:heap.snapshot(),distances:[...distances],settled:[...settled],note,...extra});
   distances[1]=0;heap.push([0,1]);
