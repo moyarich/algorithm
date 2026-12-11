@@ -3,9 +3,1670 @@ title: "Greedy Algorithms"
 description: "Justify local choices and recognize when they fail."
 ---
 
-<iframe
-  className="course-lesson"
-  src={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html"}
-  title="Greedy Algorithms"
-  allowFullScreen
-/>
+## Greedy Algorithms
+
+In recursion and backtracking, you explored the results of different choices. In dynamic programming, you reused answers to repeated subproblems. This lesson asks a new question: **when can we make a decision without comparing all of its alternatives?**
+
+A **greedy algorithm** uses a rule to make progress from the current situation. To trust that rule, we must explain why it cannot prevent us from reaching the best answer. We will learn the idea through familiar examples before tracing the code.
+
+1 
+
+#### Lecture 1 · Understand greedy decisions
+
+Begin with making change. Learn what makes a choice safe through Assign Cookies, then use earlier recursion and DP ideas to derive solutions for Jump Game and Gas Station.
+
+2 
+
+#### Lecture 2 · Apply the reasoning to intervals
+
+Use timelines to understand scheduling, meeting rooms, and balloon intervals. Learn how the goal of the problem changes the sorting rule and the decisions we make.
+
+For each problem, first understand the goal, work a small example, explain the decision rule, and then connect that reasoning to code and changing state.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=1"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Warm-up: making change
+
+You need to give **63 cents** in change using as few coins as possible. You may use any number of **25-, 10-, 5-, and 1-cent coins**.
+
+**You do not need to know anything about greedy algorithms to solve this.** Use whatever approach feels natural. As you choose each coin, notice what makes that coin seem useful.
+
+Choose coins below. Each choice reduces the amount still owed; a coin cannot exceed that amount.
+
+After trying it: compare your answer  
+
+`25 + 25 + 10 + 1 + 1 + 1 = 63`, using six coins. Six is the minimum for this amount with these denominations.
+
+If you repeatedly chose the largest coin that fit, you used the decision rule we will study next. If you used another approach, compare its choices with this sequence. The purpose is to notice the rule, not to know algorithm terminology already.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=2"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The rule behind a natural choice
+
+If you chose the largest coin that fit, your reasoning was probably: a larger coin pays more of the remaining amount using just one coin. You then applied the same rule to the smaller amount still owed.
+
+Take 25, 25, 10, 1, 1, and 1 cents; the remaining amounts are 38, 13, 3, 2, 1, and 0.
+
+At 63 cents, choose 25. At 38 cents, choose 25 again. At 13 cents, 25 no longer fits, so choose 10. At 3 cents, only the 1-cent coin fits.
+
+This is the **greedy mindset**: choose what appears most useful for the current step, update the situation, and repeat. You do not first list every combination of coins or return to an earlier choice to try a different combination.
+
+Your everyday reasoning can suggest a greedy rule. The algorithmic task is to establish **when we can trust that rule** to give the best final answer.
+
+The largest-coin rule works for this example. We have not yet established that it works for every possible coin system.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What is a greedy algorithm?
+
+A **greedy algorithm** makes decisions according to a rule based on the current state, instead of exploring the complete result of every possible choice.
+
+<table><thead><tr><th>Term</th><th>Meaning</th><th>In the change example</th></tr></thead><tbody><tr><td><strong>State</strong></td><td>The information describing the current situation.</td><td>The amount still owed and the coins already used.</td></tr><tr><td><strong>Local choice</strong></td><td>The decision made at the current step.</td><td>Choose the largest denomination that fits.</td></tr><tr><td><strong>Global objective</strong></td><td>What the entire solution must accomplish.</td><td>Pay the exact amount using the fewest coins.</td></tr><tr><td><strong>Optimal solution</strong></td><td>A valid solution with the best possible result.</td><td>A combination with the minimum coin count.</td></tr></tbody></table>
+
+A greedy selection rule usually commits to a choice and continues with the remaining problem. It does not undo that choice to explore other branches, as backtracking would.
+
+Later, some greedy algorithms will track what is possible rather than build a literal sequence of selected items. In Jump Game, for example, we will track how far we can reach.
+
+“Best for this step” depends on the rule we propose. It does not automatically mean “best for the whole problem.” Correctness requires a reason that the rule is safe.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Practical uses of greedy reasoning
+
+Greedy reasoning is useful when a decision has a clear priority and we can show that following it preserves the objective. The exact rules of the problem matter.
+
+<table><thead><tr><th>Use case</th><th>Objective and assumptions</th><th>Decision to investigate</th></tr></thead><tbody><tr><td><strong>Select appointments</strong> for one person or machine</td><td>Accept as many requests as possible. Each has a fixed start and end, and every accepted request counts equally.</td><td>Prefer a compatible request that finishes earliest.</td></tr><tr><td><strong>Match resources to requests</strong></td><td>Satisfy as many requests as possible. Each needs a minimum capacity; each resource serves at most one request.</td><td>Use the smallest sufficient resource for the smallest unmet requirement.</td></tr><tr><td><strong>Allocate meeting rooms</strong></td><td>Accommodate every fixed meeting using the fewest rooms. A room is reusable once its meeting ends.</td><td>Process starts in time order and reuse a free room.</td></tr><tr><td><strong>Find shortest routes</strong></td><td>Minimize total path cost in a graph whose edge weights are nonnegative.</td><td>Finalize the smallest tentative distance, as in Dijkstra.</td></tr></tbody></table>
+
+These models appear in booking systems, job assignment, and resource scheduling. A real system may add priorities, setup times, or other constraints that require different reasoning.
+
+For example, maximizing the *number* of accepted appointments differs from maximizing their *revenue*. An earliest-finish rule can be correct for the first objective and fail for the second.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=5"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## From backtracking and DP to greedy
+
+In the warm-up, the goal was to make **63 cents using as few coins as possible**, with coins worth 25, 10, 5, and 1 cent. More than one first coin is allowed. How should a program decide which one to use?
+
+Backtracking, dynamic programming (DP), and greedy algorithms handle that decision differently. Start with the choices themselves:
+
+<table><thead><tr><th>If the first coin is…</th><th>The problem left to solve is…</th></tr></thead><tbody><tr><td>25 cents</td><td>Make the remaining 38 cents with as few coins as possible.</td></tr><tr><td>10 cents</td><td>Make the remaining 53 cents with as few coins as possible.</td></tr><tr><td>5 cents or 1 cent</td><td>Make the remaining 58 cents or 62 cents.</td></tr></tbody></table>
+
+### Three ways to handle those choices
+
+1 
+
+#### Backtracking: try different choices
+
+Choose a coin and keep choosing until you make exact change. Record the coin count, then undo choices to try other combinations. Keep the smallest count found.
+
+2 
+
+#### DP: compare choices and remember smaller answers
+
+Taking 25 then 10 leaves 28 cents. Taking 10 then 25 also leaves 28 cents. Either way, the remaining task is identical. DP finds the fewest coins needed for 28 cents once and saves that answer for reuse. It still compares the totals produced by different choices.
+
+3 
+
+#### Greedy: commit to the choice selected by a rule
+
+With the largest-coin rule, take 25 immediately. Continue with 38 cents using the same rule. The algorithm does not also solve the alternatives that start with 10, 5, or 1 to see which is better.
+
+**The key difference:** DP saves work by reusing answers. Greedy saves work by skipping alternatives. Before trusting a greedy rule, we must explain why the skipped alternatives cannot produce a better result.
+
+The next example changes the available coins. It shows why a rule that feels sensible can still give the wrong minimum count.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=6"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## When the largest coin is not best
+
+Keep the same objective, but change the denominations to **4, 3, and 1 cents**. Make exactly **6 cents** using as few coins as possible.
+
+<table><thead><tr><th>Approach</th><th>First choice and remainder</th><th>Completed answer</th></tr></thead><tbody><tr><td>Largest coin first</td><td>Choose 4; 2 remains.</td><td>4 + 1 + 1: <strong>3 coins</strong></td></tr><tr><td>Best combination</td><td>Choose 3; 3 remains.</td><td>3 + 3: <strong>2 coins</strong></td></tr></tbody></table>
+
+The 4-cent coin makes the largest immediate reduction, but the remaining 2 cents require two more coins. Choosing 3 first leaves a remainder that one coin can pay.
+
+This input is a **counterexample**: an input where the proposed rule gives the wrong result. One counterexample is enough to disprove the claim that largest-coin-first always minimizes the coin count.
+
+The loop follows its rule correctly. The rule itself is unsuitable for a general minimum-coin problem. A valid combination and an optimal combination are different things.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why DP finds two coins and greedy takes three
+
+Keep the example from the previous slide: make **6 cents** using coins worth **1, 3, and 4 cents**. We can use each denomination more than once. Our goal is the **fewest coins**, not the largest total value—we must make exactly 6 cents.
+
+### DP compares the total cost of each first choice
+
+Imagine we have already worked out the fewest coins needed for every smaller amount. Now we can look up those answers. For each possible first coin, count **that one coin plus the coins needed for the amount left over**.
+
+<table><thead><tr><th>First coin</th><th>Amount left</th><th>Fewest coins for that amount</th><th>Total coin count</th></tr></thead><tbody><tr><td>1 cent</td><td>5 cents</td><td>2 coins: 4 + 1</td><td>1 + 2 = <strong>3 coins</strong></td></tr><tr><td>3 cents</td><td>3 cents</td><td>1 coin: 3</td><td>1 + 1 = <strong>2 coins</strong></td></tr><tr><td>4 cents</td><td>2 cents</td><td>2 coins: 1 + 1</td><td>1 + 2 = <strong>3 coins</strong></td></tr></tbody></table>
+
+DP compares the last column: **3, 2, and 3**. The smallest count is 2, from choosing a 3-cent coin and then another 3-cent coin. The “1” added in every row means *one coin taken now*; it is not the value of that coin.
+
+### The greedy rule skips that comparison
+
+Largest-coin-first selects the 4-cent coin because it removes the most money from the amount owed immediately. It then makes the remaining 2 cents with two 1-cent coins. The result is **4 + 1 + 1: three coins**.
+
+It never compares that result with the option starting with 3. The problem is that **leaving less money to pay does not always mean needing fewer coins to pay it**.
+
+A correct greedy rule needs a reason we can skip the other choices without missing a better answer. This example shows that “take the largest coin” does not have that guarantee for arbitrary coin denominations.
+
+Connect this explanation to DP notation  
+
+`dp[x]` stores the fewest coins needed to make `x` cents. For example, `dp[3] = 1` because one 3-cent coin is enough, while `dp[2] = 2` because we need two 1-cent coins.
+
+The three rows calculate `1 + dp[5]`, `1 + dp[3]`, and `1 + dp[2]`. So `dp[6] = min(3, 2, 3) = 2`. Here, `min` means “choose the smallest number.”
+
+To fill the table from scratch, start with `dp[0] = 0`: making zero cents takes zero coins. Work upward through amounts 1, 2, 3, and so on. At each amount, compare each coin that fits plus the saved answer for what remains. By the time we reach 6, all three smaller answers used above are available.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What makes a choice safe?
+
+For a minimization or maximization problem, a **safe choice** is one that can be part of an optimal solution. After making it, at least one best possible answer must still be achievable.
+
+For amount 6 with coins `[1, 3, 4]`, choosing 3 is safe: it appears in the optimal answer `3 + 3`. Choosing 4 is unsafe: every completion containing that 4 needs at least three coins.
+
+1 
+
+#### Does some optimal answer include this choice?
+
+This is called the **greedy-choice property**. A general decision rule needs this guarantee at every remaining problem where it is applied.
+
+2 
+
+#### Can we solve what remains in the same way?
+
+After choosing 3, the remaining problem is making 3 with the fewest coins. Combining the chosen coin with a best answer for the remainder gives a best answer overall. This structure is called **optimal substructure**.
+
+You already used optimal substructure in DP. The coin-change DP has it even though the largest-coin rule fails. It does not tell us which first choice is safe.
+
+Examples suggest a rule and can expose failures. A correctness argument explains why the rule works for every input allowed by the problem.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## A familiar greedy choice: Dijkstra
+
+In your graph lessons, Dijkstra’s algorithm repeatedly chose the unvisited vertex with the smallest known distance from the source. That was a greedy decision.
+
+A **tentative distance** is the best distance discovered so far. To **finalize** a vertex means to establish that its tentative distance is its true shortest distance.
+
+Suppose B has tentative distance 2 and every other unvisited vertex has distance at least 5. With **nonnegative edge weights**, a route that reaches one of those vertices and then continues cannot produce a distance below 2. Extra edges can add cost or leave it unchanged; they cannot subtract cost.
+
+Now allow a negative edge:
+
+Directed edges A to B weight 2, A to C weight 5, and C to B weight minus 4
+
+From A, B looks closest at distance 2. But the route through C has cost `5 − 4 = 1`. Finalizing B before considering C is no longer safe.
+
+The nonnegative-edge assumption is part of the reasoning, not a minor implementation detail. When the allowed inputs change, a previously safe greedy choice may stop being safe.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## How the decisions become a loop
+
+Return to the largest-coin rule. We already understand both what it does and why it is not a general solution. Its implementation separates four tasks:
+
+<table><thead><tr><th>Task</th><th>Concrete action</th><th>Example</th></tr></thead><tbody><tr><td>Choose an order</td><td>Inspect denominations from largest to smallest.</td><td>4, then 3, then 1.</td></tr><tr><td>Track the current state</td><td>Keep the amount still owed and the selected coins.</td><td>Start at amount 6 with an empty list.</td></tr><tr><td>Check and update</td><td>If a coin fits, subtract its value and record it.</td><td>Take 4: amount becomes 2; selected coins become [4].</td></tr><tr><td>Continue</td><td>Try that denomination again; move on when it no longer fits.</td><td>4 and 3 do not fit in 2, so use 1 twice.</td></tr></tbody></table>
+
+Written as steps, the procedure is:
+
+1. Sort the denominations from largest to smallest.
+1. For each denomination, repeatedly take it while it is no larger than the remaining amount.
+1. After each choice, subtract its value and increase the coin count.
+1. Return the count if no amount remains; otherwise report that this procedure did not form exact change.
+
+A condition such as `amount ≥ coin` checks whether a move is **allowed**. It does not prove that the move is **optimal**.
+
+Other greedy algorithms use different orders and state. Some need no sorting at all. We will derive those details from each problem rather than treat one loop as a universal template.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Trace greedy coin change
+
+The simulation implements the rule we have examined: take the largest denomination that fits, then continue with the amount still owed. For the default input `[1, 3, 4]` and amount `6`, this produces valid change but not the fewest coins.
+
+### Connect the state to the decisions
+
+`amount` is the amount *remaining*, not the original target. `coin` is the denomination being tested. `count` records how many coins were taken, while `used` records which ones.
+
+After sorting, `6 ≥ 4` is true. Taking 4 changes `amount` to 2, `count` to 1, and `used` to `[4]`. The next test for denomination 3 is `2 ≥ 3`, which is false. The earlier 4 remains selected.
+
+The outer loop visits denominations; the inner loop allows repeated use of the same denomination. No line removes a selected coin to try another combination. That explains both the simple execution and the incorrect minimum count for this input.
+
+In the visualization, the yellow outline marks the denomination being tested. Blue blocks show the unpaid amount, and the tray shows selected coins. The final comparison shows the optimal answer separately; the greedy code does not calculate it.
+
+**Predict:** Why does reaching amount 0 establish exact change, but fail to establish that the coin count is minimal?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Assign Cookies: understand the goal
+
+Each child has a **requirement**: the minimum cookie size that satisfies that child. A cookie of that size or larger works. You may give each child at most one cookie, and each cookie may be used at most once.
+
+The goal is to **maximize the number of satisfied children**. We do not try to give everyone the largest possible cookie, and we cannot split or combine cookies.
+
+<table><thead><tr><th>Children’s requirements</th><th>Available cookie sizes</th><th>One assignment</th></tr></thead><tbody><tr><td>1, 2, 3</td><td>1, 2</td><td>Give size 1 to requirement 1 and size 2 to requirement 2. Two children are satisfied.</td></tr><tr><td>1, 2, 3</td><td>1, 3</td><td>Give size 1 to requirement 1 and size 3 to requirement 3. Again, two children are satisfied.</td></tr></tbody></table>
+
+These examples also show that an optimal assignment need not be unique. With sizes 1 and 3, the size-3 cookie could instead satisfy the child requiring 2. The number satisfied would still be two.
+
+**Before considering code:** With requirements `[1, 2]` and cookies `[1, 2]`, what goes wrong if we give the size-2 cookie to the child requiring 1 first?
+
+Explain the consequence  
+
+Only size 1 remains, which cannot satisfy the child requiring 2. We satisfy one child instead of two. This suggests preserving larger cookies when a smaller cookie is sufficient.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Sorting makes the next comparison useful
+
+Sort children by requirement and cookies by size, both from smallest to largest. Then compare the **smallest unmet requirement** with the **smallest unused cookie**.
+
+Use the example that the simulation will trace: requirements `[3, 1, 2, 2]` and cookies `[1, 3, 2, 1]`. Sorting gives `[1, 2, 2, 3]` and `[1, 1, 2, 3]`.
+
+<table><thead><tr><th>Current requirement</th><th>Current cookie</th><th>Decision and reason</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>Assign it. Equality is sufficient, so advance to the next child and cookie.</td></tr><tr><td>2</td><td>1</td><td>Discard this cookie. If it cannot satisfy requirement 2, it cannot satisfy any later requirement either.</td></tr><tr><td>2</td><td>2</td><td>Assign it. Continue to the next child and cookie.</td></tr><tr><td>2</td><td>3</td><td>Assign it. No cookies remain, so the last child is unmatched.</td></tr></tbody></table>
+
+The result is three satisfied children. “Discard” means skip a cookie that cannot contribute to any remaining assignment; it does not mean skip a child who is still waiting.
+
+Sorting makes that skip safe: every later requirement is at least as large as the current one. Without that order, a smaller requirement might still appear later.
+
+When a cookie does fit, it is the smallest available cookie that can help this child. Why does assigning it now preserve an optimal final count?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why the smaller sufficient cookie is safe
+
+Consider requirements `[1, 2]` and cookie sizes `[2, 3]`. Both cookies satisfy the smallest requirement. Our rule gives size 2 to the child requiring 1 and saves size 3.
+
+Suppose another best possible assignment does the opposite: it gives size 3 to requirement 1 and size 2 to requirement 2. We can swap those cookies:
+
+Exchange cookies: before, requirement 1 gets size 3 and requirement 2 gets size 2. After, requirement 1 gets size 2 and requirement 2 gets size 3. Both remain satisfied.
+
+The smaller cookie still satisfies the first child. The other child receives a *larger* cookie than before, so that child also remains satisfied. We have made the assignment follow our rule without reducing its count.
+
+If the smaller cookie was unused, give it to the first child and leave the larger cookie available. Again, the count does not decrease.
+
+The same reasoning applies to other values: giving the smallest sufficient cookie to the smallest unmet requirement leaves an assignment that is at least as good as before. Once that pair is fixed, solve the remaining children and cookies in the same way.
+
+We are not claiming that larger cookies are always wasted on smaller requirements. We are showing that an optimal assignment can be made to use our preferred pair without losing any satisfied children.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Assign Cookies: execution
+
+The rule assigns the smallest sufficient cookie to the smallest unmet requirement. Sorting lets us implement that rule with two positions rather than searching every possible child-cookie pairing.
+
+### What each position means
+
+`g` holds requirements and `s` holds cookie sizes. `child` points to the next unsatisfied child in sorted order. `cookie` points to the next unused cookie. Since children are satisfied in order, `child` also equals the number satisfied so far.
+
+For the default input, sorting gives `g = [1, 2, 2, 3]` and `s = [1, 1, 2, 3]`. The first size-1 cookie satisfies requirement 1, so both positions advance.
+
+Now `child = 1` and `cookie = 1`. The test is `1 ≥ 2`, which is false. Advance only `cookie`: this cookie is too small for every remaining child, but the current child may still receive a later, larger cookie.
+
+When a cookie fits, the exchange reasoning from the previous slide explains why the assignment is safe. Equality counts as a fit because a requirement is a minimum, not a strict lower bound.
+
+Yellow outlines mark the positions being compared. Green connections show assignments; red marks show discarded cookies. A child stays unmatched until a sufficient cookie arrives or the cookies run out.
+
+**Predict:** What incorrect behavior would occur if `child` advanced when a cookie was too small?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Give the reasoning a name: an exchange argument
+
+The cookie swap is an example of an **exchange argument**. We take an optimal solution that might choose differently, change it to include the greedy choice, and show that it stays valid and just as good.
+
+1 
+
+#### Start with a best possible solution
+
+We do not need to find this solution in code. We reason about what must be possible if such a solution exists.
+
+2 
+
+#### Make it use our choice
+
+For cookies, assign the smallest sufficient cookie to the child with the smallest remaining requirement. Adjust another assignment if necessary.
+
+3 
+
+#### Check what changed
+
+No cookie is reused, every child still counted is satisfied, and the number satisfied does not decrease. The remaining problem has the same form.
+
+The conclusion is that **at least one optimal solution includes the greedy pair**. Other optimal assignments may exist.
+
+Complete cookie proof: account for every assignment  
+
+Let `k` be a child with the smallest remaining requirement, and let `c` be the smallest remaining cookie large enough for k. Smaller cookies can be skipped: they cannot satisfy k or any remaining child. If no cookie is large enough for k, none of the remaining children can be satisfied.
+
+Otherwise, take an optimal assignment of the remaining children and cookies. If it already pairs k with c, no change is needed. If not, there are four cases:
+
+<table><thead><tr><th>In that optimal assignment</th><th>Change it to include k with c</th></tr></thead><tbody><tr><td>k receives another cookie d; c is unused.</td><td>Give c to k and leave d unused. The count stays the same. Since c is the smallest sufficient cookie, d ≥ c.</td></tr><tr><td>k receives d; another child x receives c.</td><td>Give c to k and d to x. The fact that d ≥ c means x remains satisfied. The count stays the same.</td></tr><tr><td>k is unmatched; another child x receives c.</td><td>Give c to k and leave x unmatched. One child replaces another, so the count stays the same.</td></tr><tr><td>Both k and c are unused.</td><td>Pairing them would increase the count. That contradicts the assumption that the assignment was optimal, so this case cannot occur.</td></tr></tbody></table>
+
+Thus an optimal assignment using k with c exists. Remove that child and cookie. If our solution to the remainder were worse than another solution to the remainder, replacing it with the better one would improve the full assignment. Therefore it is enough to solve the remaining problem optimally and repeat the argument.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=17"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Jump Game: what moves are allowed?
+
+Start at index 0 of a nonempty array `nums`. Each value gives the **maximum number of positions you may move forward** from that index. Decide whether you can reach the last index. We only need a yes-or-no answer, not the shortest route.
+
+For `[2, 3, 1, 1, 4]`, the 2 at index 0 allows a jump of either 1 or 2 positions. Choosing a jump of 1 reaches index 1. Its value 3 then allows a jump to index 4, the destination.
+
+One valid route: index 0 → index 1 → index 4.
+
+You do not have to use the full jump length. At index 1, jumps to indices 2 and 3 would also be legal. A value of zero permits no forward move, but you may jump over a zero.
+
+**Check the model:** In `[2, 0, 0]`, can you finish? Yes: jump directly from index 0 to index 2. The destination does not need to provide another jump.
+
+We will first use the recursive and DP methods you already know, then identify information we can safely keep in a single variable.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Recall the recursive question
+
+Define `canReach(i)` as: *Starting at index i, is there any route to the last index?* This makes the current index the state of the subproblem. How we arrived there does not change the available forward jumps.
+
+1. If i is the last index, return true: the destination has already been reached.
+1. Otherwise, try each legal landing position after i. Stop at the array boundary.
+1. If any of those positions can reach the end, i can reach the end too.
+1. If none can, return false.
+
+On `[3, 2, 1, 0, 4]`, one route reaches index 2 through index 1; another reaches index 2 directly. Both ask the same remaining question. If every attempt fails, a plain recursive search may repeat many such questions.
+
+**Recall memoization:** Save the answer for each index after computing it. Later calls reuse that answer rather than exploring its jumps again.
+
+We can also fill these answers in a table without recursive calls. Since all jumps go forward, an earlier index depends only on indices to its right. That tells us which direction to fill the table.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Define the DP table before tracing it
+
+Call an index **good** if you can reach the destination when starting there. The Boolean entry `good[i]` stores that answer. It does not mean that i is reachable from index 0.
+
+Use `[2, 0, 2, 0, 1]`. Index 4 is already the destination, so `good[4] = true`. Index 3 cannot move, so its answer is false. Index 2 can jump to index 4, so its answer is true.
+
+<table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>nums[i]</td><td>2</td><td>0</td><td>2</td><td>0</td><td>1</td></tr><tr><td>Final good[i]</td><td>true</td><td>false</td><td>true</td><td>false</td><td>true</td></tr></tbody></table>
+
+Compute from right to left. For each i, examine the legal landing positions from `i + 1` through `min(i + nums[i], n − 1)`. Those entries are already finished. If any one is true, mark i true; otherwise leave it false.
+
+**The base case** is the answer that needs no smaller subproblem: the last index is good. If `nums[i] = 0`, the landing range is empty, so an earlier index with zero is not good.
+
+The code initially fills the table with false. For an unprocessed entry, false means “not answered yet.” It becomes a final answer only after that index has been examined.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Jump Game: DP table
+
+The DP answers one question per index: can a route from here finish? A successful jump to any already-good index is enough, because that position already has a route to the end.
+
+`good` holds these answers. `i` is the index being solved, `j` is a possible landing position, and `furthest` caps the landing range at the last array index. Processing i from right to left ensures every tested `good[j]` is final.
+
+For the default input `[2, 0, 2, 0, 1]`, the destination is index 4. At i = 2, the legal landings are 3 and 4. The test of `good[3]` fails, but `good[4]` succeeds. Set `good[2] = true` and stop the inner loop: the problem asks whether a route exists, so finding another successful landing cannot change the answer.
+
+At i = 1, the value is zero. There are no legal forward landings, so its entry stays false. At i = 0, a jump to good index 2 proves success.
+
+The yellow outline marks i; the lower pointer marks j. Green table cells are confirmed successes, red cells are confirmed failures, and gray `F · ?` cells are not resolved yet.
+
+**Think about the information:** Before solving index 0, which is the nearest good index to its right? Would reaching any farther good index require reaching at least that far?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why one good index can replace the table
+
+The DP scans several landing positions to find any good one. But among the already-processed positions to the right, the **leftmost good index is the easiest good index to reach**. Call it `goal`.
+
+In `[2, 0, 2, 0, 1]`, start with goal = 4. Index 3 cannot reach it. Index 2 can, so index 2 is now good and becomes the new goal. We can forget index 4 for the purpose of checking earlier positions.
+
+The goal moves 4 → 2 → 0. Good indices need not be adjacent.
+
+Why is that safe? If i can reach any good index farther right, it can also choose the shorter jump to goal. If i cannot reach goal, it cannot reach any of the more distant good indices either. The jump lengths include every shorter positive length, so there is no missing landing position between i and goal.
+
+The table’s search therefore becomes one condition: `i + nums[i] ≥ goal`. When it is true, set `goal = i`; otherwise keep the old goal.
+
+This is the precise information we removed from the DP: all the other good entries to the right. We kept enough information to answer the next index without scanning them.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Jump Game: moving goal
+
+The backward algorithm keeps the leftmost processed position that can reach the destination. Earlier positions only need to reach this goal; they can then use the route that is already known to work.
+
+`goal` initially names the last index. `i` moves from the next-to-last index toward zero. The expression `i + nums[i]` is the farthest position a jump from i could reach. If that value is at least goal, a jump landing exactly on goal is allowed, and i becomes the new goal.
+
+In the default input `[2, 0, 2, 0, 1]`, goal begins at 4. At i = 3, `3 + 0 &lt; 4`, so nothing changes. At i = 2, `2 + 2 ≥ 4`, so set goal to 2. Index 1 cannot reach 2, but index 0 can: `0 + 2 ≥ 2`. The final goal is 0, which answers true.
+
+The flag shows the current goal. The yellow outline marks i. Green positions have been proved good; red positions could not reach the goal when examined. Compare these colors with the completed DP table.
+
+Moving the flag does not mean the player travels backward. We are reasoning backward about a route that will travel forward. Keeping an older, farther goal would miss opportunities to use an intermediate landing.
+
+**Predict:** Why does a one-element input return true even though the loop performs no iterations?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## From the start, reachable positions form a range
+
+Now change the question. Instead of asking which positions can reach the end, ask which positions we can reach **from index 0**.
+
+In `[2, 3, 1, 1, 4]`, index 0 is reachable immediately. Its value 2 makes both indices 1 and 2 reachable. Since index 1 is reachable, we can use its value 3 to reach indices 2, 3, and 4. Together, the known reachable positions are now 0 through 4.
+
+<table><thead><tr><th>Information used</th><th>Positions known reachable</th><th>Farthest index</th></tr></thead><tbody><tr><td>Starting position only</td><td>0</td><td>0</td></tr><tr><td>Jump options at index 0</td><td>0, 1, 2</td><td>2</td></tr><tr><td>Jump options at indices 0 and 1</td><td>0, 1, 2, 3, 4</td><td>4</td></tr></tbody></table>
+
+A **prefix** is a range that starts at the beginning of the array. Here the reachable positions form a prefix with no gaps. A legal jump to a farther position also permits landing on every position between the launch point and that destination.
+
+We can therefore describe the entire reachable range by one value: its farthest index, `max_reach`. As we inspect reachable launch positions, this boundary can expand.
+
+Do not confuse the two views. The backward DP’s good indices may have gaps. The forward set of indices reachable from the start cannot have gaps under these jump rules.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=24"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The forward rule and why it is safe
+
+Before inspecting position i, first ask whether a route can reach it. If `i &gt; max_reach`, no launch position examined so far can reach i. Every earlier position has already been examined, so there is no unexamined reachable position that could get us past this gap. Return false.
+
+Otherwise i is a valid launch position. Its jumps can reach as far as `i + nums[i]`. Update with `max_reach = max(max_reach, i + nums[i])`.
+
+The maximum matters: a weak jump at the current position must not erase a longer jump available from an earlier position. In `[2, 3, 1, 1, 4]`, examining index 2 offers a landing at index 3, but index 1 already made index 4 reachable. The boundary stays at 4.
+
+After each successful iteration, every in-bounds index from 0 through max_reach is reachable. This statement remains true after every update; such a statement is called a **loop invariant**.
+
+The algorithm combines the possibilities from all reachable launch points. It does not select the longest available jump as the player’s next move. That distinction is why it can find a route even when taking one long jump immediately would lead to a dead end.
+
+If the scan reaches the last index without failure, the answer is true.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=25"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Jump Game: forward scan
+
+`max_reach` summarizes every route supported by the launch positions examined so far. It records a boundary, not the player’s current position. Initially it is zero because we start at index 0.
+
+The loop variable `i` selects the next launch position to examine. Check `i &gt; max_reach` before using its value: an unreachable position cannot contribute a jump. If i is reachable, compare the existing boundary with `i + nums[i]` and retain the larger value.
+
+In the default input `[2, 3, 1, 1, 4]`, examining index 0 changes the boundary to 2. That makes index 1 a valid launch point. At i = 1, the update is `max(2, 1 + 3) = 4`, so the destination is reachable. At i = 2, `max(4, 2 + 1) = 4`: its shorter option does not reduce existing reach.
+
+The blue region and line show the known reachable prefix. The yellow outline marks the position being examined; the curved line shows how far its jump could extend. The scan examines positions in order without claiming the player must visit them in that order.
+
+This version completes the scan. Returning true as soon as max_reach reaches the last index would also be correct. A boundary beyond the array end means a shorter jump can land exactly on the destination.
+
+**Predict:** When i equals max_reach, should we reject the position or inspect its jump?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=26"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Jump Game: blocked reach
+
+A zero does not automatically make an input impossible: another position might jump over it. Failure occurs when all reachable launch positions together cannot reach the next index. The boundary test detects that situation.
+
+Use the default input `[3, 2, 1, 0, 4]`. `i` marks the next position to examine, and `max_reach` records the farthest index supported by earlier reachable positions. Index 0 sets max_reach to 3. Index 1 offers `1 + 2 = 3`; index 2 offers `2 + 1 = 3`. Neither extends it.
+
+At i = 3, equality is allowed: the position is reachable. Its zero gives `max(3, 3 + 0) = 3`. The next iteration tests `4 &gt; 3` and returns false before reading the final position’s jump as an option.
+
+The blue boundary stops at index 3. The red line marks the first unreachable index. The value 4 beyond that line cannot help: there is no route that lets the player stand there and use it. Updating first would incorrectly let an unreachable position extend the boundary.
+
+Every earlier launch position has already been checked, so retrying different routes cannot uncover a jump across the gap. This is the reason the algorithm can stop immediately.
+
+**Compare:** On `[1, 0]`, index 1 is both the boundary and the destination. No further jump is needed. Why must the failure test use &gt;, rather than ≥?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=27"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Compare the approaches and their assumptions
+
+<table><thead><tr><th>Approach</th><th>What it remembers</th><th>Worst-case time</th><th>Extra space</th></tr></thead><tbody><tr><td>Recursive search</td><td>Current route in the call stack</td><td>O(2ⁿ)</td><td>O(n)</td></tr><tr><td>Memoized or bottom-up DP</td><td>Can each index reach the end?</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Backward greedy</td><td>Leftmost known good index</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Forward greedy</td><td>Farthest reachable boundary</td><td>O(n)</td><td>O(1)</td></tr></tbody></table>
+
+The improvement comes from proving what information is enough for the next decision. Both greedy scans process each position once. Their displayed traces use extra memory for teaching; that is separate from the algorithm’s working memory.
+
+**Boundary cases:** `[0]` is true because we start at the destination. `[0, 1]` is false because we cannot leave index 0. Equality in `i ≤ max_reach` is reachable.
+
+**If jumps had to be exact:** With `[2, 0, 0]`, index 2 would be reachable but index 1 would not. The prefix reasoning would fail. With one exact forward jump per position, we could simply follow that single path; this rule change does not by itself require BFS or DP.
+
+Related problem: Jump Game II  
+
+Jump Game II asks for the fewest jumps, assuming the destination is reachable. On `[2, 3, 1, 1, 4]`, the first jump can reach indices 1 and 2; from those positions, a second jump can reach indices 3 and 4. Grouping positions by the number of jumps resembles the BFS levels you have studied. The answer is 2. This is a further problem, not something the current yes-or-no algorithm counts.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=28"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Gas Station: choose where a circular trip begins
+
+There are n stations on a circular road. At station i, collect `gas[i]` units of fuel, then spend `cost[i]` units to drive to the next station. After the last station, the road returns to station 0.
+
+You choose one starting station and begin with an empty tank. The tank has no capacity limit. Return a starting index that lets you complete one full circuit, or `−1` if none works. You must have enough fuel for each road, not just enough fuel on average.
+
+Five stations on a clockwise circular route
+
+We will first use `gas = [5, 1, 2, 3, 4]` and `cost = [4, 4, 1, 5, 1]`. At station 0, collecting 5 and spending 4 increases the tank balance by 1.
+
+Call `gas[i] − cost[i]` the **net change** at station i: the amount by which the balance changes after collecting fuel and taking the outgoing road. For this example, the net changes are `[1, −3, 1, −2, 3]`.
+
+A computed negative balance means we could not afford that road. It represents a failed attempt, not permission to borrow fuel from a later station.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Work through one starting choice
+
+Try starting at station 0 with an empty tank. At each row, collect the station’s fuel before paying for the road to the next station.
+
+<table><thead><tr><th>Station</th><th>On arrival</th><th>After collecting</th><th>Road cost</th><th>After paying</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0 + 5 = 5</td><td>4</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1 + 1 = 2</td><td>4</td><td>−2: cannot leave</td></tr></tbody></table>
+
+This start fails at station 1. The two units available there cannot pay for a road costing four. Fuel at station 2 does not help because we cannot reach it.
+
+Now consider starting at station 4. It supplies enough fuel to carry into the earlier stations after the route wraps around.
+
+<table><thead><tr><th>Station visited</th><th>Net change</th><th>Tank after its road</th></tr></thead><tbody><tr><td>4</td><td>+3</td><td>3</td></tr><tr><td>0</td><td>+1</td><td>4</td></tr><tr><td>1</td><td>−3</td><td>1</td></tr><tr><td>2</td><td>+1</td><td>2</td></tr><tr><td>3</td><td>−2</td><td>0</td></tr></tbody></table>
+
+The tank never becomes negative, so station 4 is a valid start. Ending with exactly zero is allowed. The route order was `4 → 0 → 1 → 2 → 3 → 4`.
+
+The direct approach would perform this same check for every starting station. Next, inspect what work those repeated attempts share.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=30"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Gas Station: try each start
+
+The direct algorithm makes a fresh trip attempt from each station. It follows the problem statement exactly: begin with zero fuel, collect and spend at each station, and stop an attempt at the first road that cannot be paid for.
+
+`start` identifies the attempt, `tank` records its fuel balance, and `k` counts how many roads have been examined. The expression `(start + k) % n` selects the station index i. The remainder operator wraps an index back to zero after reaching n.
+
+With the default input, starting at 0 first gives `0 + 5 − 4 = 1`. At station 1, the update gives `1 + 1 − 4 = −2`. Set `ok = false` and stop this attempt. The next outer-loop iteration tries station 1 with a new empty tank; it fails immediately.
+
+`ok` remains true only when all n roads have been affordable. Starting at 4 visits `4, 0, 1, 2, 3`, leaves balances `3, 4, 1, 2, 0`, and returns 4.
+
+The circle shows the current station and its net change. The tank shows the current attempt’s balance. The attempt rows and visit badges reveal repeated station updates; they are teaching aids, not storage required by the algorithm.
+
+**Find reusable reasoning:** The trip from 0 reached station 1 with one unit and still failed. Could starting at station 1 with zero units possibly do better?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=31"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## First check the total fuel budget
+
+A full trip collects every station’s fuel once and pays for every road once. Changing where we begin changes the order of those transactions, but it does not change their total.
+
+`total net fuel = sum(gas) − sum(cost)`
+
+<table><thead><tr><th>Example</th><th>Fuel collected</th><th>Fuel required</th><th>Conclusion</th></tr></thead><tbody><tr><td>gas [5,1,2,3,4], cost [4,4,1,5,1]</td><td>15</td><td>15</td><td>Enough overall; choose the right start.</td></tr><tr><td>gas [2,3,4], cost [3,4,3]</td><td>9</td><td>10</td><td>Impossible from every start.</td></tr></tbody></table>
+
+If total fuel is smaller than total cost, return −1 immediately. Even a perfectly chosen starting station cannot create the missing fuel.
+
+A nonnegative total does **not** make every start valid. In our first example, the totals are equal but starting at 0 fails. We need a starting point that collects enough fuel before each expense.
+
+Under this problem’s rules, a nonnegative total does guarantee that some start works. The next steps will identify that start and explain why its wrap-around succeeds. For now, separate the two questions: is there enough fuel overall, and in what order can we afford to spend it?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=32"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why a failed attempt rules out several starts
+
+In our example, the first two net changes are `[+1, −3]`. Starting at station 0 leaves one unit upon arrival at station 1, then fails there. Starting fresh at station 1 would provide zero units on arrival. It faces the same fuel collection and road cost, with less fuel available, so it must fail too.
+
+<table><thead><tr><th>Starting point</th><th>Fuel arriving at station 1</th><th>Net change at station 1</th><th>Result</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>−3</td><td>−2: fails</td></tr><tr><td>1</td><td>0</td><td>−3</td><td>−3: also fails</td></tr></tbody></table>
+
+The same argument applies to a longer attempted segment. Suppose a trip starts at s and first fails leaving station j. Consider any station k between s and j. The original trip reached k with a nonnegative balance; otherwise it would have failed earlier.
+
+A fresh attempt from k starts with zero fuel, which is no more than the original trip had there. From k onward, both attempts collect and spend exactly the same amounts. The fresh attempt must fail at or before the original failure.
+
+Therefore every start from s through j is impossible. Continue with `j + 1` and an empty tank. We skip those stations because we have ruled them out, not because we assume they look unpromising.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Turn the reasoning into one scan
+
+The total check rejects impossible inputs. The failed-segment reasoning tells us how to select a starting station without retrying each one.
+
+1. Initialize `start = 0` and `tank = 0`. Start is the current candidate.
+1. At each station i, add `gas[i] − cost[i]` to tank.
+1. If tank is negative, every start from the current start through i has failed. Set `start = i + 1` and `tank = 0`.
+1. Otherwise keep this candidate and continue. At the end, return start.
+
+Tank tracks only the trip segment from the current candidate. Resetting it does not add fuel to a real trip. It ends a failed hypothetical attempt and begins evaluating a different starting point with an empty tank.
+
+For `diff = [−2, −2, −2, +3, +3]`, stations 0, 1, and 2 each fail immediately as a fresh start. Station 3 survives the rest of the scan. We will explain its trip through stations 0–2 after the simulations.
+
+The next visualization also plots the **running total** of net fuel from station 0. It starts at zero and adds each net change in order; it does not reset with tank. This running total is also called a prefix sum. The graph will help us explain the wrap-around afterward.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Gas Station: greedy scan
+
+The greedy scan keeps one possible start and discards starts only when a failure proves them impossible. The budget check first compares all available fuel with all road costs. A total deficit returns −1 before choosing a candidate.
+
+For the default input, `gas = [1, 2, 3, 4, 5]` and `cost = [3, 4, 5, 1, 2]`. Both totals are 15. `start` is the current candidate, `tank` is its balance since that candidate, and `i` is the station being processed.
+
+At i = 0, update tank to `0 + 1 − 3 = −2`. This attempt cannot leave station 0, so set start to 1 and reset tank to zero. Stations 1 and 2 also fail as fresh starts. At i = 3, `0 + 4 − 1 = 3`; at i = 4, `3 + 5 − 2 = 6`. The surviving candidate is station 3.
+
+The flag marks start, red station cells mark rejected starts, and the gauge shows tank. The lower graph adds net changes from station 0 without resetting; its green ring marks the boundary before the current start.
+
+A zero balance passes: the test is strictly `tank &lt; 0`. The scan itself ends at station 4. The total-budget reasoning also matters because the returned start must complete the wrap-around.
+
+**Predict:** What happens on `gas = [0]`, `cost = [0]`? Is any reset needed?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=35"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Gas Station: a later reset
+
+Failure can occur after a candidate has made progress. The reset must then reject the entire attempted segment, rather than just its first station or its final station. This is where the scan avoids repeated trips.
+
+The default input returns to `gas = [5, 1, 2, 3, 4]` and `cost = [4, 4, 1, 5, 1]`. Their net changes are `[1, −3, 1, −2, 3]`. `start` marks the candidate; `tank` records its accumulated balance; `i` advances once per station.
+
+Beginning at 0, tank becomes 1 and then −2. Both starts 0 and 1 are impossible, so set `start = 2`, then reset tank to zero. Beginning at 2, tank becomes 1 and then −1. Both starts 2 and 3 are impossible, so the next candidate is 4. Its net change leaves tank 3.
+
+The red bracket marks the whole segment rejected by a reset. Notice that the start update and tank reset are separate code lines; a transient display between them is not a completed new attempt. The graph’s running total continues across resets because it summarizes a different quantity.
+
+The earlier direct trace made eleven station updates across five attempts. This scan makes five. No discarded start needs a separate attempt, because it would begin with no more fuel than the failed trip had at that station.
+
+**Explain the update:** After failing at i = 3, why must the next candidate be 4 rather than 3?
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=36"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Complete the part that wraps around
+
+The scan does not physically simulate a full trip from its returned start. In the first greedy example, it reaches the array end with candidate 3 and tank 6. The actual route still has stations 0, 1, and 2 to visit.
+
+<table><thead><tr><th>Road from station</th><th>Net change</th><th>Tank after road</th></tr></thead><tbody><tr><td>3</td><td>+3</td><td>3</td></tr><tr><td>4</td><td>+3</td><td>6</td></tr><tr><td>0, after wrapping</td><td>−2</td><td>4</td></tr><tr><td>1</td><td>−2</td><td>2</td></tr><tr><td>2, returning to 3</td><td>−2</td><td>0</td></tr></tbody></table>
+
+The six units accumulated at stations 3 and 4 pay for the earlier deficits. This explains the example, but we need a reason the same result holds for every valid input.
+
+Two facts work together. First, each reset moves past a segment that cannot support its own trip; the final candidate begins after the lowest running fuel balance encountered. Second, the overall fuel total is nonnegative, so completing the full circle does not introduce an unavoidable final deficit.
+
+We can make that explanation precise by drawing the running total of net fuel from station 0. Changing the starting station means measuring rises and falls relative to a different point on that graph.
+
+The next graph explains why the wrap-around works. We do not need to build that graph or repeat the trip in the algorithm.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=37"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Read the running fuel total
+
+A **prefix sum** is a running total over the first part of an array. Let `P[k]` be the sum of the net changes at the first k stations. Thus `P[0] = 0`: before any station, nothing has been added.
+
+For `diff = [−2, −2, −2, 3, 3]`, the values of P are `[0, −2, −4, −6, −3, 0]`. Graph positions refer to boundaries between stations, not tank readings for a valid trip starting at 0.
+
+Cumulative net fuel reaches its minimum after station 2
+
+The lowest value is −6, at boundary 3: after station 2 and before station 3. Starting at station 3 makes this boundary our new zero. From there to the end of the array, the graph never falls below that starting level.
+
+The balance between two boundaries is their difference. For example, from boundary 3 to boundary 5, the net fuel is `P[5] − P[3] = 0 − (−6) = 6`. That is exactly the tank balance after visiting stations 3 and 4.
+
+Each time the candidate’s tank becomes negative, the running graph has fallen below its candidate’s starting level. Resetting chooses that new lower boundary. After the final reset, the candidate sits at a lowest boundary of the whole graph.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=38"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why the lowest boundary gives a complete circuit
+
+Start immediately after a boundary where the running total is smallest. Before wrapping, later graph points are all at least that high. Their differences from the starting level are therefore nonnegative, so each road is affordable.
+
+After wrapping, we carry the fuel collected between that lowest boundary and the array end. Relative to the lowest level, every earlier boundary is also at least as high. The complete route’s total adds a nonnegative amount to those differences. Consequently, the wrapped part cannot make the tank negative either.
+
+For our example, the lowest level is −6 and the full total is 0. At the wrapped boundary after station 0, the level is −2. The actual balance is `0 + (−2) − (−6) = 4`, matching the manual route.
+
+The reset rule finds the right boundary; the total-budget check guarantees the wrap-around. Together, they prove that a nonnegative total has a valid start under these fuel rules.
+
+Optional: express both parts with prefix sums  
+
+Let s be the final starting index, `P[k]` the net fuel before station k, and `T = P[n] ≥ 0` the full total. The reset rule selects s with minimum P[s].
+
+<table><thead><tr><th>Route segment</th><th>Tank at its end</th><th>Reason it is nonnegative</th></tr></thead><tbody><tr><td>From s to a later boundary k</td><td>P[k] − P[s]</td><td>P[k] ≥ P[s]</td></tr><tr><td>From s to the end, then 0 to an earlier boundary k</td><td>T + P[k] − P[s]</td><td>T ≥ 0 and P[k] ≥ P[s]</td></tr></tbody></table>
+
+These two cases cover every road of the circle. The algorithm needs only start and tank; the prefix-sum array is a way to explain correctness, not a required data structure.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=39"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Recognize what can be safely left out
+
+The examples so far used different greedy rules. Their common feature was a reason we could avoid some work without losing the answer. Begin with that reason when you investigate a new problem.
+
+<table><thead><tr><th>Example</th><th>Work we avoided</th><th>Reason</th></tr></thead><tbody><tr><td>Assign Cookies</td><td>Trying every child–cookie assignment.</td><td>Matching the smallest unmet requirement with the smallest sufficient cookie leaves larger cookies available for larger requirements.</td></tr><tr><td>Jump Game</td><td>Trying every route to the final index.</td><td>With jumps of any length up to the limit, the reachable positions from the start have no gaps. A boundary can summarize them.</td></tr><tr><td>Gas Station</td><td>Retrying every station in a failed attempt.</td><td>A start inside the failed segment begins with no more fuel than the original attempt had at that position. It cannot pass the point where that attempt failed.</td></tr></tbody></table>
+
+A minimum or maximum objective, a useful sort order, or a small amount of needed state can suggest a greedy approach. These are clues, not guarantees. Large input limits may rule out a slow solution, but they do not prove that a proposed greedy rule is correct.
+
+Ask: **What information or alternatives am I leaving out, and why can none of them change the answer?**
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=40"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Try to break a proposed rule
+
+A **counterexample** is one valid input on which a rule produces the wrong answer. It disproves that rule; another greedy rule may still work for the problem.
+
+Consider this rule for Assign Cookies: **give each child the largest remaining cookie that fits**. Process requirements from smallest to largest.
+
+<table><thead><tr><th>Step</th><th>Requirements [1, 3]</th><th>Cookies [1, 3]</th></tr></thead><tbody><tr><td>First child</td><td>Needs size 1.</td><td>The rule gives this child size 3.</td></tr><tr><td>Second child</td><td>Needs size 3.</td><td>Only size 1 remains, so the child is unsatisfied.</td></tr></tbody></table>
+
+Compare this with giving cookie 1 to the first child and cookie 3 to the second. We need only two children to expose the problem with the largest-cookie rule.
+
+How to search for small counterexamples 
+
+Try one attractive choice that blocks two useful choices, equal priorities, zero values where allowed, and boundary values. Compare your rule with a brute-force solution on small generated inputs. Give each implementation its own copy if it sorts the input.
+
+Tests can disprove a rule. Passing many tests does not replace an explanation that covers every valid input.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=41"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Changing a constraint can change the correct approach
+
+A **knapsack** problem asks which items to put in a bag with limited capacity. The goal is the greatest total value without exceeding the weight limit. Here the limit is 50. We will change one rule: whether an item can be divided.
+
+<table><thead><tr><th>Item</th><th>Value</th><th>Weight</th><th>Value per unit weight</th></tr></thead><tbody><tr><td>A</td><td>60</td><td>10</td><td>6</td></tr><tr><td>B</td><td>100</td><td>20</td><td>5</td></tr><tr><td>C</td><td>120</td><td>30</td><td>4</td></tr></tbody></table>
+
+**Fractional knapsack:** you may take any fraction of an item. In decreasing value-per-weight order, take A, B, and 20/30 of C. Weight is 50 and value is **240**. Exchanging a lower-value unit for an available higher-value unit cannot make the answer worse.
+
+**0/1 knapsack:** take either zero or one whole copy of each item. A fraction is not allowed. The same rule takes A and B for value 160, then cannot fit C. Taking B and C gives **220**.
+
+Capacity allocation in fractional and indivisible knapsack
+
+A proof for divisible quantities does not automatically apply to indivisible items. Read the constraints as carefully as the objective.
+
+For the whole-item version, comparing combinations matters: taking the best value per unit of weight can leave space that the remaining items cannot use. This is why a familiar DP approach is useful here. Greedy and DP are ways to reason about choices; the problem constraints determine which simplifications are valid.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Choose an approach from the required answer
+
+First state what the function must return. A single valid route, the best value, the number of possible routes, and every route are different tasks. A rule that keeps only one possibility cannot automatically answer all four.
+
+<table><thead><tr><th>Question</th><th>What to consider</th></tr></thead><tbody><tr><td>What is the direct solution?</td><td>Describe the choices you would explore and the information needed to continue.</td></tr><tr><td>Do subproblems repeat?</td><td>A memoized or tabulated DP may reuse their answers.</td></tr><tr><td>Can a choice or summary safely replace alternatives?</td><td>Propose a specific greedy rule and explain why those alternatives are unnecessary.</td></tr><tr><td>Does the rule survive small counterexamples?</td><td>If not, revise that rule or use an approach that preserves the necessary alternatives.</td></tr></tbody></table>
+
+When a choice changes what remains possible, its immediate benefit may be misleading. Counting or listing solutions often requires keeping alternatives that a selection rule would discard. Neither observation alone proves greedy impossible.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Lecture 1 recap: explain the decision before coding
+
+A greedy algorithm uses a local rule instead of exploring every continuation. Sometimes it selects an item; sometimes it keeps a summary that makes other information unnecessary. The rule needs a correctness argument tied to the problem.
+
+<table><thead><tr><th>Problem</th><th>What to remember</th><th>Explain this in your own words</th></tr></thead><tbody><tr><td>Assign Cookies</td><td>Next unmet requirement and next unused cookie.</td><td>Why is a cookie that is too small for this child too small for all later children?</td></tr><tr><td>Jump Game</td><td>Farthest reachable index, or leftmost index known to reach the end.</td><td>Why does this summary contain enough information for the next decision?</td></tr><tr><td>Gas Station</td><td>Candidate start and its current fuel balance, after checking the total budget.</td><td>Why can a failure skip every start in the failed segment?</td></tr></tbody></table>
+
+Use the same sequence when you solve a new problem: explain a direct solution, identify repeated or unnecessary work, propose a rule, try to break it, then justify it. Code is the implementation of that reasoning.
+
+**Next: intervals.** The input will often look similar, but the objective will change. Selecting some meetings, accommodating all meetings, and covering every interval with a point require different decisions.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Intervals: put the decisions in order
+
+Lecture 1 showed how a greedy algorithm can avoid exploring every possible choice when we can explain why a particular decision is safe. We kept information such as the farthest reachable index or the fuel left after a section of a route.
+
+In this lecture, the inputs are **intervals**: ranges described by a start and an end. Meetings are one example. Two requests may overlap, so accepting one can affect what we can do with another.
+
+Intervals describe ranges on a shared line. Here, the line represents time.
+
+Intervals describe ranges on a shared line. Here, the line represents time.  
+
+We will first define what the ranges mean and what the problem asks us to minimize or maximize. Then we will use sorting to put related decisions next to one another.
+
+- Select the largest compatible group, or remove the fewest requests.
+- Provide enough rooms for every meeting.
+- Choose the fewest points that hit every interval. 
+
+These problems share an input format. They need different decisions because their goals differ.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Practical uses of intervals
+
+An interval can represent time, distance, or another ordered quantity. The important step is to identify the question being asked about those ranges.
+
+<table><thead><tr><th>Situation</th><th>Interval</th><th>Question and matching pattern</th></tr></thead><tbody><tr><td>Booking requests for one rental</td><td>[check-in, check-out)</td><td>Accept the most compatible stays: interval scheduling.</td></tr><tr><td>Talks assigned to one room</td><td>[start, end)</td><td>Cancel the fewest talks: Non-overlapping Intervals.</td></tr><tr><td>Office meetings or jobs on identical servers</td><td>[start, finish)</td><td>Allocate enough resources for peak demand: Meeting Rooms II.</td></tr><tr><td>Sensor inspection windows</td><td>[first valid time, last valid time]</td><td>Choose the fewest inspection instants that hit every window: point cover / Minimum Arrows.</td></tr><tr><td>Calendar busy blocks</td><td>[start, end)</td><td>Combine overlapping blocks, then find the gaps: merging.</td></tr></tbody></table>
+
+A single sensor check may satisfy every window containing that instant. A job needs a resource for its whole duration. These are different models even when the inputs look similar.
+
+Words such as *booking*, *range*, *window*, or *time slot* suggest drawing intervals on a line. They do not, by themselves, identify the right algorithm.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The goal determines what choices are allowed
+
+Before choosing a sorting rule, ask what the answer is supposed to represent. The phrase “these intervals overlap” does not tell us what to do about the overlap.
+
+<table><thead><tr><th>Goal</th><th>Allowed action</th><th>What the answer counts</th></tr></thead><tbody><tr><td>Select compatible requests</td><td>Accept or reject each request for one resource.</td><td>Requests accepted, or requests removed.</td></tr><tr><td>Accommodate every request</td><td>Assign every meeting to a room; add rooms when needed.</td><td>Rooms required at the busiest time.</td></tr><tr><td>Hit every interval with points</td><td>Choose positions; one position may belong to several intervals.</td><td>Positions chosen, such as arrow coordinates.</td></tr></tbody></table>
+
+For example, two simultaneous meetings can lead to three different tasks. We might cancel one, provide a second room, or choose a single instant that falls during both. The data is similar, but these actions solve different problems.
+
+State the objective in one sentence before proposing the greedy choice. A choice that is valid for one objective may be disallowed for another.
+
+The next question is whether a start or end belongs to the interval. That determines what happens when two ranges just touch.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=47"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Define the endpoints first
+
+Store an interval as a pair `[start, end]`. The pair does not tell us whether the ending point is included; the problem statement does.
+
+These intervals touch at 3. Whether they overlap depends on the endpoint convention.
+
+These intervals touch at 3. Whether they overlap depends on the endpoint convention.   
+
+<table><thead><tr><th>Model</th><th>Meaning</th><th>Do these intervals overlap?</th></tr></thead><tbody><tr><td>Half-open: [start, end)</td><td>Includes the start, excludes the end.</td><td>No. A meeting ending at 3 frees its room for a meeting starting at 3.</td></tr><tr><td>Closed: [start, end]</td><td>Includes both endpoints.</td><td>Yes. The point 3 belongs to both balloons, so one arrow can hit both.</td></tr></tbody></table>
+
+Non-overlapping Intervals and Meeting Rooms II allow touching intervals. Minimum Arrows uses closed intervals. The examples in this lecture have `start &lt; end`, so half-open intervals are not empty.
+
+Write the endpoint convention before writing the overlap comparison. This determines whether equality belongs in the test.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## How two intervals can relate
+
+Assume `a.start ≤ b.start`. Intervals can be separated, touching, partially overlapping, contained, or identical. Equal starts are another common boundary case.
+
+Common interval relationships. Identical intervals have equal starts and equal ends.
+
+Common interval relationships. Identical intervals have equal starts and equal ends.  
+
+The general overlap tests work without sorting:
+
+<table><thead><tr><th>Model</th><th>Overlap condition</th></tr></thead><tbody><tr><td>Half-open</td><td><code>a.start &lt; b.end and b.start &lt; a.end</code></td></tr><tr><td>Closed</td><td><code>a.start ≤ b.end and b.start ≤ a.end</code></td></tr></tbody></table>
+
+Containment is overlap. For example, `[1, 10)` contains `[3, 4)`, and both overlap inequalities are true.
+
+Why are there two comparisons?  
+
+Without an ordering assumption, either interval might be entirely before the other. Two half-open intervals are disjoint when `a.end ≤ b.start` or `b.end ≤ a.start`. Negating that condition gives the overlap test above.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Sorting lets us process related ranges together
+
+Comparing every pair takes **O(n²)** time. Sorting by start lets us sweep from left to right. For **merging**—combining overlapping ranges—keep `group_end`, the largest end in the group being built.
+
+The first two intervals overlap. The remaining intervals start new groups.
+
+The first two intervals overlap. The remaining intervals start new groups.   
+
+<table><thead><tr><th>Current interval</th><th>Comparison</th><th>Action</th></tr></thead><tbody><tr><td>[1, 3)</td><td>First interval</td><td>Start a group; group_end = 3.</td></tr><tr><td>[2, 6)</td><td>2 &lt; 3</td><td>Extend the group; group_end = max(3, 6) = 6.</td></tr><tr><td>[8, 10)</td><td>8 ≥ 6</td><td>Finish the previous group; begin [8, 10).</td></tr><tr><td>[15, 18)</td><td>15 ≥ 10</td><td>Begin the final group.</td></tr></tbody></table>
+
+The combined ranges are `[[1, 6], [8, 10], [15, 18]]`. Once starts are sorted, the largest end tells us whether the current interval overlaps the group.
+
+The summary depends on the task. A maximum end is enough for merging a group. Counting how many meetings are active needs more information.
+
+We will next change the goal to keeping separate requests. The sorting order and the update rule must serve that new objective.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Select the most compatible requests
+
+**Interval scheduling** asks for the largest group of requests that can share one resource without overlapping. “Compatible” means they can both be accepted. Touching endpoints are allowed.
+
+Each accepted request counts as one. We are maximizing the number of requests, not their total duration or payment.
+
+Accept [1, 3), [4, 7), and [8, 10): three compatible requests.
+
+Accept [1, 3), [4, 7), and [8, 10): three compatible requests.  
+
+One possible answer above is `[1,3)`, `[4,7)`, and `[8,10)`: three requests. Work through the picture before thinking about code. After accepting a request, which later starts can still fit?
+
+We need a rule that finds a largest compatible group on every valid input. We will first recall the direct approach, test a few plausible rules, and then explain the rule that works.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Recall the direct approach: take or skip
+
+Sort by start and let `best(i, prev_end)` be the largest number we can still accept from position `i`, given that the previous accepted interval ends at `prev_end`. This is the include/exclude structure used in backtracking.
+
+1 
+
+#### Skip
+
+Evaluate `best(i + 1, prev_end)`.
+
+2 
+
+#### Take if compatible
+
+If `start[i] ≥ prev_end`, evaluate `1 + best(i + 1, end[i])`.
+
+3 
+
+#### Return the better result
+
+Take the maximum of the valid choices. At `i == n`, return 0.
+
+<table><thead><tr><th>For [1, 3), [2, 5), [4, 7)</th><th>Compatible result</th><th>Count</th></tr></thead><tbody><tr><td>Take the first interval</td><td>[1, 3), [4, 7)</td><td>2</td></tr><tr><td>Skip the first; take the second</td><td>[2, 5)</td><td>1</td></tr><tr><td>Skip the first two</td><td>[4, 7)</td><td>1</td></tr></tbody></table>
+
+Backtracking uses **O(2ⁿ)** time in the worst case and **O(n)** stack space. Memoizing `(i, prev_end)` yields at most O(n²) states because `prev_end` is an input endpoint or the initial sentinel.
+
+Greedy needs a stronger claim: one choice can replace every competing first choice without reducing the best possible answer.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Starting first does not mean finishing first
+
+Accepting the first request to start is another possible rule. It also fails: an early start can have a late finish.
+
+A starts first, but accepting it excludes both B and C.
+
+A starts first, but accepting it excludes both B and C.  
+
+Earliest-start first accepts A and returns **1**. Accepting B and C returns **2**. The rule does not account for when the resource becomes available again.
+
+This does not mean start order is useless. It means that sorting by start and accepting every compatible request is the wrong selection rule.
+
+Later we will sort by start while replacing a previously chosen interval when a conflict has an earlier end. That replacement is essential.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=53"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## The shortest request can block two others
+
+A short interval occupies little time. That does not mean accepting it leaves the largest number of other requests available.
+
+B has duration 3. A and C each have duration 4.
+
+B has duration 3. A and C each have duration 4.  
+
+The shortest-first rule accepts B. B overlaps both A and C, so it can accept only **1** interval. A and C are compatible with each other, so the optimum is **2**.
+
+Compare both choices   
+
+<table><thead><tr><th>Choice</th><th>Remaining compatible intervals</th><th>Total</th></tr></thead><tbody><tr><td>Accept B first</td><td>None</td><td>1</td></tr><tr><td>Accept A, then C</td><td>A ends at 5; C starts at 6</td><td>2</td></tr></tbody></table>
+
+Duration measures how long a request lasts. It does not describe which other requests it prevents us from accepting.
+
+One valid counterexample is enough to disprove a proposed greedy rule.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=54"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Counting conflicts is not enough
+
+Another proposed rule is to accept the request that overlaps the fewest others. A **conflict** here means that two requests cannot both use the resource.
+
+The count tells us how many individual requests a choice blocks. It does not tell us how many of those requests could have been accepted together. Blocking two compatible requests can be worse than blocking several requests that all overlap one another.
+
+The counterexample below has a uniquely lowest conflict count, so the failure cannot be fixed by choosing a different request when counts tie.
+
+Optional worked counterexample: all 11 intervals  
+
+Count how many other intervals each request overlaps, then select the one with the fewest conflicts. The following **11-interval counterexample** shows why this local count is insufficient. Identical intervals represent distinct requests.
+
+M has the fewest conflicts, but choosing it prevents a four-request schedule.
+
+M has the fewest conflicts, but choosing it prevents a four-request schedule.   
+
+<table><thead><tr><th>Interval or group</th><th>Conflicting requests</th><th>Count</th></tr></thead><tbody><tr><td>M</td><td>T2, T3</td><td>2</td></tr><tr><td>T1 / T4</td><td>L1–L3 / R1–R3</td><td>3</td></tr><tr><td>T2 / T3</td><td>M plus L1–L3 / M plus R1–R3</td><td>4</td></tr><tr><td>Each L / each R</td><td>Two T requests and the other two L / R requests</td><td>4</td></tr></tbody></table>
+
+The rule selects M first, removing T2 and T3. At most one request from the left group and one from the right group can now join M, giving **3**. But T1, T2, T3, and T4 are mutually compatible, giving **4**.
+
+M has a uniquely smallest conflict count. No tie-breaking rule can repair this first decision.
+
+We have rejected three plausible rules. Next, consider when the resource becomes available again after the choice.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Finish earlier to leave room for later requests
+
+Suppose we could begin with request A, ending at 3, or request B, ending at 5. Finishing at 3 leaves the resource available for every request that could follow a finish at 5. It may allow additional requests as well.
+
+A can be followed by C and D. B can be followed by D, but it blocks C.
+
+A can be followed by C and D. B can be followed by D, but it blocks C.   
+
+<table><thead><tr><th>First choice</th><th>Later compatible requests shown</th><th>Total</th></tr></thead><tbody><tr><td>A ends at 3</td><td>C starts at 3; D starts at 5.</td><td>3</td></tr><tr><td>B ends at 5</td><td>Only D remains compatible.</td><td>2</td></tr></tbody></table>
+
+This suggests a rule: **choose the available request with the earliest end, then repeat among requests that start at or after that end.** Sorting by end lets us examine candidates in exactly that order.
+
+The claim is about the ending time, not the request’s duration. A long request ending early can be a better first choice than a short request ending late. We will now show why the rule cannot reduce the best possible number of requests.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why the earlier finish cannot reduce the answer
+
+Imagine someone gives us a schedule that accepts as many requests as possible. We do not need to know how they found it. Ask whether we can change its first request to our earliest-ending request without losing any accepted requests.
+
+1 
+
+#### Start with a best possible schedule
+
+Let `o` be its first interval. Let `g` be an interval with the smallest end among all available requests.
+
+2 
+
+#### Replace its first choice
+
+Because `end(g) ≤ end(o)`, replace `o` with `g`. Every later interval starts at or after `end(o)`, so it still fits after `g`.
+
+3 
+
+#### Keep the same number of requests
+
+The replacement keeps the same number of intervals. Therefore, some optimal schedule begins with the greedy choice.
+
+4 
+
+#### Repeat on the remaining problem
+
+Discard intervals incompatible with `g`. Apply the same argument to intervals starting at or after `end(g)`.
+
+Replacing the first interval with an earlier-ending one preserves every later request.
+
+Replacing the first interval with an earlier-ending one preserves every later request.  
+
+This reasoning is an **exchange argument**: replace a different choice in a best possible solution with our choice, and show that the result is still just as good. Applying the same replacement to each remaining decision justifies the whole algorithm.
+
+Optional: compare the schedules after every accepted request  
+
+This alternative is called a **stays-ahead argument**. Compare greedy’s k-th accepted interval with the k-th interval of any valid schedule. The first greedy end is smallest. Inductively, the competing k-th interval is available after greedy’s previous interval, so greedy’s k-th end is no larger. If another schedule accepted more intervals, its next interval would also be available to greedy, a contradiction.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Removing the fewest means keeping the most
+
+Given a list of intervals, remove the **fewest** so that the remaining intervals do not overlap. Touching endpoints are allowed.
+
+Remove [1, 3). The other three intervals can all remain.
+
+Remove [1, 3). The other three intervals can all remain.   
+
+**Minimum removed = n − maximum kept.** Every removed interval is one not kept, so minimizing one count maximizes the other.
+
+This converts the problem into interval scheduling. Sort by end, accept the earliest-ending compatible intervals, and count the intervals rejected.
+
+If the input has 4 intervals and the largest compatible group has 3, exactly `4 − 3 = 1` interval must be removed. We can either count the accepted intervals and subtract, or count each rejection directly.
+
+This reframing lets us use the selection rule we just justified. We do not need a new greedy proof for the removal count.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## What the DP baseline would compare
+
+Recall how DP kept answers for different ways of reaching a partial result. Here, let `dp[i]` mean the largest number of compatible intervals in a sequence whose *last* interval is `i`.
+
+After sorting by start, try each earlier interval `j` as the previous one. If it ends at or before interval `i` begins, extend its sequence with `dp[j] + 1`. Otherwise those two intervals cannot be consecutive.
+
+<table><thead><tr><th>Intervals in start order</th><th>Possible predecessor</th><th>Best count ending here</th></tr></thead><tbody><tr><td>[1,3)</td><td>None</td><td>1</td></tr><tr><td>[2,5)</td><td>[1,3) overlaps it</td><td>1</td></tr><tr><td>[4,7)</td><td>[1,3) fits; [2,5) does not</td><td>2</td></tr></tbody></table>
+
+The best sequence has 2 requests, so this input requires `3 − 2 = 1` removal. Trying every pair takes **O(n²)** time, and the table takes **O(n)** space.
+
+Greedy can avoid those comparisons because we have justified choosing the earlier finish. The greedy scan needs the end of its last accepted interval, rather than a table of competing sequences.
+
+Inspect the DP implementation in the selected language  
+
+```text
+def erase_overlap_dp(intervals):
+    intervals.sort(key=lambda x: x[0])
+    n = len(intervals)
+    if n == 0:
+        return 0
+    dp = [1] * n
+    for i in range(n):
+        for j in range(i):
+            if intervals[j][1] <= intervals[i][0]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return n - max(dp)
+```
+
+```text
+function eraseOverlapDP(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const n = intervals.length;
+  if (n === 0) return 0;
+  const dp = Array(n).fill(1);
+  let best = 1;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+      if (intervals[j][1] <= intervals[i][0]) {
+        dp[i] = Math.max(dp[i], dp[j] + 1);
+      }
+    }
+    best = Math.max(best, dp[i]);
+  }
+  return n - best;
+}
+```
+
+```text
+import java.util.Arrays;
+
+class Solution {
+  public int eraseOverlapDP(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+    int n = intervals.length;
+    if (n == 0) return 0;
+    int[] dp = new int[n];
+    Arrays.fill(dp, 1);
+    int best = 1;
+    for (int i = 0; i < n; i++) {
+      for (int j = 0; j < i; j++) {
+        if (intervals[j][1] <= intervals[i][0]) {
+          dp[i] = Math.max(dp[i], dp[j] + 1);
+        }
+      }
+      best = Math.max(best, dp[i]);
+    }
+    return n - best;
+  }
+}
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Remove intervals: end order
+
+### What the scan remembers
+
+Our goal is to remove as few intervals as possible. After sorting by end, `prev_end` is the ending time of the last interval we kept. `removed` counts rejected intervals. The initial end is below every valid coordinate so the first request can be accepted.
+
+### Why the decision is safe
+
+Keep a request when `start ≥ prev_end`. Otherwise it overlaps the last accepted request. Because we sorted by end, the new request cannot finish earlier than that accepted one. Rejecting the new request preserves at least as much space for later requests.
+
+### Work one decision
+
+In the lesson example, `[1,2)` is kept first. Next, `[2,3)` passes `2 ≥ 2`, so update `prev_end` to 3. When `[1,4)` is examined, `1 ≥ 3` is false. Increment `removed`, and leave `prev_end` at 3.
+
+The blue marker shows that retained end. Green intervals are kept; red intervals are removed. The interval being examined is highlighted beside the executing code.
+
+**Check your understanding:** rejecting an interval does not move the blue marker. That marker summarizes the retained schedule, not the last input processed.
+
+Predict: can [3,5) now be kept?  
+
+Yes. It starts exactly at the retained end, 3. Touching requests are compatible. The complete example keeps four intervals and removes two.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=60"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Start order needs a replacement rule
+
+We can also scan intervals by start time. The important difference is that a later input may finish earlier than the interval we most recently kept. On an overlap, we must consider replacing that last interval.
+
+For [1,10), [2,3), [4,5), retaining end 3 allows the final request.
+
+For [1,10), [2,3), [4,5), retaining end 3 allows the final request.  
+
+Start by keeping `[1,10)`. When `[2,3)` arrives, the two requests overlap. Remove one of them, and retain `[2,3)` because it ends earlier. Now `[4,5)` also fits, giving one removal instead of two.
+
+<table><thead><tr><th>Condition</th><th>Decision</th><th>Retained end</th></tr></thead><tbody><tr><td>start ≥ prev_end</td><td>Keep the new interval.</td><td>end</td></tr><tr><td>start &lt; prev_end</td><td>Remove whichever of the two ends later.</td><td>min(prev_end, end)</td></tr></tbody></table>
+
+Why is replacement safe for earlier accepted requests? The new interval starts no earlier than the interval it replaces, because the inputs are start-sorted. It therefore cannot create a new overlap with a request before that one. Its earlier end also leaves at least as much room afterward.
+
+Sorting by start alone was the failed rule. Sorting by start *and keeping the earlier end on every conflict* is the correct variant.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=61"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Remove intervals: start order
+
+### What can change
+
+This version still tracks `prev_end` and `removed`, but sorts by start. The first interval is tentatively kept. Later, a conflicting interval may replace the last kept one. We are choosing a compatible group, not committing to a real booking as requests arrive.
+
+### Why keep the smaller end?
+
+When `start &lt; prev_end`, the two candidates cannot both remain. Increment `removed` once, then set `prev_end = min(prev_end, end)`. The earlier finish leaves at least as many later requests available. Start order ensures a replacement does not conflict with the earlier retained requests.
+
+### Work one decision
+
+In the lesson input, the stable start sort puts `[1,4)` before `[1,2)`. The second interval overlaps: `1 &lt; 4`. Count one removal and retain end `min(4,2) = 2`. Now `[2,3)` can follow. Keeping end 4 instead would unnecessarily reject it.
+
+The blue marker follows the retained end. A green interval can turn red when replaced, while its replacement turns green. That color change shows an update to the chosen group.
+
+**Check your understanding:** counting a conflict does not mean “remove the current interval.” Either of the two conflicting candidates may be the one removed.
+
+Predict: what if the current interval finishes later?  
+
+Keep the existing end and remove the current interval. Equal ends are interchangeable for future compatibility. Both sorting variants return two removals on the lesson input.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=62"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Interval removal: cost and boundary checks
+
+<table><thead><tr><th>Approach</th><th>Time</th><th>Auxiliary memory</th></tr></thead><tbody><tr><td>Backtracking</td><td>O(2ⁿ)</td><td>O(n) recursion stack.</td></tr><tr><td>DP</td><td>O(n²)</td><td>O(n) table, plus sorting workspace.</td></tr><tr><td>Greedy scan after sorting</td><td>O(n)</td><td>O(1) scan state.</td></tr><tr><td>Greedy including sorting</td><td>O(n log n)</td><td>Sorting-dependent; often O(n), even with an in-place sort API.</td></tr></tbody></table>
+
+An in-place API mutates the input; it does not guarantee constant auxiliary memory. Python’s list sort and Java’s object-array sort can use O(n) workspace. JavaScript sort memory depends on the implementation. Copying the input adds O(n) storage.
+
+- Use `start ≥ prev_end`. A strict `&gt;` would reject touching intervals.
+- For start order, keep the smaller end on a conflict. Without that update, `[[1,10],[2,3],[4,5]]` incorrectly removes two intervals instead of one.
+- Do not initialize the frontier to zero when endpoints may be negative. Use negative infinity, a suitable wider sentinel, or the first interval.
+- Return the number *removed* when that is what the problem requests.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=63"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Meeting Rooms II: every request must fit
+
+Now **every meeting must take place**. Given half-open meeting intervals, find the minimum number of rooms needed. A room is available immediately when its meeting ends.
+
+[0, 30) needs one room. [5, 10) and [15, 20) can reuse a second room.
+
+[0, 30) needs one room. [5, 10) and [15, 20) can reuse a second room.   
+
+**Minimum rooms = maximum simultaneous meetings.** If k meetings are active at an instant, at least k rooms are necessary. We will show an assignment that reaches this lower bound.
+
+<table><thead><tr><th>Interval selection</th><th>Room allocation</th></tr></thead><tbody><tr><td>May discard requests</td><td>Must schedule every request</td></tr><tr><td>Usually sort by end</td><td>Process meetings by start</td></tr><tr><td>One end summarizes the retained schedule</td><td>Track the availability of all allocated rooms</td></tr></tbody></table>
+
+This is a resource-allocation problem, not a selection problem. Rejecting an overlapping meeting is not an allowed action.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=64"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Count simultaneous meetings before allocating rooms
+
+Start with the six meetings we will use in both simulations: `[[1,5], [8,10], [2,6], [5,9], [3,4], [9,12]]`. Draw them against the same time axis.
+
+At time 3.5, A, B, and C are all in progress. Any valid assignment needs at least three rooms.
+
+At time 3.5, A, B, and C are all in progress. Any valid assignment needs at least three rooms.   
+
+<table><thead><tr><th>Time</th><th>Meetings active just after this time</th><th>Count</th></tr></thead><tbody><tr><td>1</td><td>A</td><td>1</td></tr><tr><td>2</td><td>A, B</td><td>2</td></tr><tr><td>3</td><td>A, B, C</td><td>3</td></tr><tr><td>4</td><td>A, B</td><td>2</td></tr><tr><td>5</td><td>B, D; A has ended</td><td>2</td></tr><tr><td>8</td><td>D, E</td><td>2</td></tr><tr><td>9</td><td>E, F; D has ended</td><td>2</td></tr></tbody></table>
+
+Three overlapping meetings cannot share fewer than three rooms. We can also achieve three: put A then D in one room, B then E in a second, and C then F in a third. This proves that three is the answer for this example.
+
+The **peak** is the largest active count observed at any time. We will now find this answer efficiently, first by assigning rooms and then by counting starts and ends.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=65"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## A direct method: count at each meeting start
+
+The number of active meetings can increase only when a meeting starts. A direct algorithm checks each start time, counts all meetings active then, and keeps the largest count.
+
+For a meeting `[a,b)` to be active at time `t`, we need `a ≤ t &lt; b`. The strict comparison at the end excludes a meeting that has just finished.
+
+<table><thead><tr><th>At t = 5</th><th>Check</th><th>Active?</th></tr></thead><tbody><tr><td>A: [1,5)</td><td>1 ≤ 5, but 5 &lt; 5 is false</td><td>No</td></tr><tr><td>B: [2,6)</td><td>2 ≤ 5 &lt; 6</td><td>Yes</td></tr><tr><td>D: [5,9)</td><td>5 ≤ 5 &lt; 9</td><td>Yes</td></tr></tbody></table>
+
+With `n` start times and `n` intervals to check for each, this method takes **O(n²)** time and **O(1)** extra space. It repeatedly recounts many of the same meetings.
+
+We can reduce that repeated work by sorting. The next solution tracks when rooms become available, rather than recounting every meeting at every arrival.
+
+Inspect the direct implementation in the selected language  
+
+```text
+def min_meeting_rooms_brute(intervals):
+    best = 0
+    for start, _ in intervals:
+        active = 0
+        for a, b in intervals:
+            if a <= start < b:
+                active += 1
+        best = max(best, active)
+    return best
+```
+
+```text
+function minMeetingRoomsBrute(intervals) {
+  let best = 0;
+  for (const [start] of intervals) {
+    let active = 0;
+    for (const [a, b] of intervals) {
+      if (a <= start && start < b) active++;
+    }
+    best = Math.max(best, active);
+  }
+  return best;
+}
+```
+
+```text
+class Solution {
+  public int minMeetingRoomsBrute(int[][] intervals) {
+    int best = 0;
+    for (int[] meeting : intervals) {
+      int start = meeting[0];
+      int active = 0;
+      for (int[] other : intervals) {
+        if (other[0] <= start && start < other[1]) active++;
+      }
+      best = Math.max(best, active);
+    }
+    return best;
+  }
+}
+```
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=66"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Track when each allocated room is available
+
+Process meetings in start order. At each arrival, ask whether any allocated room is free. We only need to check the room whose latest meeting ends earliest: if even that room is busy, all allocated rooms are busy.
+
+A **min-heap** is a priority queue that makes its smallest value available at the root. It lets us read the earliest end in O(1) time and insert or remove an end in O(log n) time. The rest of the heap is not a fully sorted list.
+
+Store **one end time per allocated room**: the end of that room’s most recently assigned meeting. Entries remain in the heap even when their rooms are idle.
+
+1 
+
+#### Check the minimum end
+
+If the heap is nonempty and its minimum is ≤ the current start, at least one room is free.
+
+2 
+
+#### Reuse or allocate
+
+For reuse, remove one minimum entry and insert the new meeting’s end. If no room is free, insert the end without removing an entry.
+
+3 
+
+#### Justify each new room
+
+If the minimum end is greater than the start, every allocated room is busy. With the arriving meeting, this many rooms are required by simultaneous demand.
+
+A valid assignment uses three rooms. Idle time does not remove an allocated room from the heap.
+
+A valid assignment uses three rooms. Idle time does not remove an allocated room from the heap.  
+
+Every increase in allocated rooms is forced by a number of rooms that simultaneous meetings require. The algorithm therefore reaches the minimum possible count.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=67"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Meeting rooms: min-heap
+
+### What one heap entry means
+
+`rooms` stores one end time per allocated room: when that room’s most recently assigned meeting ends. An entry stays in the heap after its room becomes idle. The heap size therefore counts allocated rooms, not meetings currently in progress.
+
+### Why inspect the smallest end?
+
+If the smallest end is at or before the next start, that room can be reused. Pop its old end and push the new meeting’s end. Otherwise every allocated room is busy, so another room is necessary. No meeting can be rejected.
+
+### Work one arrival
+
+After the first three meetings, the heap contains ends 4, 5, and 6. For `[5,9)`, the minimum is 4, and `4 ≤ 5`. Reuse that room by replacing 4 with 9. Three rooms remain allocated; we do not need a fourth.
+
+The room lanes show which meetings share a room. The heap shows availability entries, with the minimum at its root. An idle room can still appear there. The highlighted meeting is the one currently being assigned.
+
+**Check your understanding:** pop only one entry when reusing a room. After each complete iteration, the heap has one entry for each allocated room. Between the separate pop and push lines, the reused room’s entry is temporarily absent.
+
+Predict: why can ends 5 and 6 remain at start 8?  
+
+They represent rooms that are already free. Reuse the room with end 5 for [8,10); the room with end 6 remains available. A different algorithm that removes all ended meetings must separately record its maximum heap size.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## For a count, separate starts from ends
+
+Suppose the output only needs the number of rooms, not an assignment of meetings to room names. Then we can count changes in demand without preserving the pairing between each start and end.
+
+At any time, **active meetings = starts so far − ends so far**. Each meeting contributes +1 when it starts and −1 when it ends. For this count, knowing which meeting ended is unnecessary.
+
+<table><thead><tr><th>Event time</th><th>Change</th><th>Active afterward</th></tr></thead><tbody><tr><td>1</td><td>A starts: +1</td><td>1</td></tr><tr><td>2</td><td>B starts: +1</td><td>2</td></tr><tr><td>3</td><td>C starts: +1</td><td>3</td></tr><tr><td>4</td><td>C ends: −1</td><td>2</td></tr><tr><td>5</td><td>A ends: −1; D starts: +1</td><td>2</td></tr></tbody></table>
+
+Sort all starts into one array and all ends into another. Compare the next unprocessed value in each array to find the next event. Processing events in time order is called a **sweep**.
+
+If the times are equal, process the end first. A room becomes available at that exact time, so processing a tied start first would briefly count too many simultaneous meetings.
+
+Keep both `active`, the current count, and `peak`, the largest count seen. The answer is `peak`.
+
+Stop after processing the final start. Every remaining event is an end, so none can increase the peak. Sorting costs O(n log n), and the two arrays use O(n) space.
+
+When do we still need the original pairs?  
+
+The separate arrays answer how many rooms are needed. To output each meeting’s room assignment, preserve the meeting records and use room identifiers with the availability heap.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=69"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Meeting rooms: event sweep
+
+### What the pointers count
+
+`i` points to the next start in `starts`; `e` points to the next end in `ends`. The arrays are sorted independently. `active` counts meetings started but not yet ended, and `peak` remembers the largest active count observed.
+
+### Why compare the next events?
+
+The earlier event determines the next change in demand. A start increases `active`; an end decreases it. After each start, update `peak`. At equal times, choose the end first because a meeting ending now frees its room immediately.
+
+### Work the tie at time 5
+
+Just before time 5, two meetings are active. The next start and end both equal 5, so `5 &lt; 5` is false: process the end and reduce `active` to 1. Next process the start, restoring it to 2. The earlier peak of 3 stays unchanged.
+
+The two arrays show unprocessed events and their pointers. The count graph and event times show how demand changes as those events are processed. Advance only the pointer for the event just processed.
+
+**Check your understanding:** `active` need not be zero when the loop finishes. It stops after the last start because later ends cannot increase `peak`.
+
+Predict: what would processing the start first do?  
+
+It would temporarily increase demand before freeing the room. For touching meetings such as [1,2) and [2,3), that would incorrectly report two rooms instead of one.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=70"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Minimum Arrows: cover every closed interval
+
+Each balloon spans a closed interval `[start, end]`. An arrow at coordinate `x` bursts every balloon with `start ≤ x ≤ end`. Find the fewest arrows that burst all balloons.
+
+Arrows at 6 and 12 hit all four balloons.
+
+Arrows at 6 and 12 hit all four balloons.  
+
+This is **point cover**: choose positions on a line so that every interval contains at least one chosen position. One arrow can cover a group only if the entire group has a common point.
+
+Closed intervals `[1,2]` and `[2,3]` share the point 2. They need one arrow, even though the corresponding half-open meetings can use the same room sequentially.
+
+First reason through the example manually: 6 lies inside both [1,6] and [2,8]. The point 12 lies inside both [7,12] and [10,16]. Two arrows suffice. One cannot suffice because [1,6] and [10,16] share no point.
+
+Notice the change from meetings: a balloon needs one point anywhere in its closed range, not a resource for its entire duration.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=71"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Why place the arrow at the earliest end?
+
+Sort the balloons by end. In the running example, `[1,6]` ends first. We must place an arrow somewhere inside it. Choosing 6 goes as far right as possible while still bursting that balloon.
+
+Why can this choice be trusted? Every remaining balloon ends at 6 or later. If an arrow at a smaller coordinate hits one of them, moving it to 6 cannot move past that balloon’s end. Its start was already at or to the left of the old arrow, so 6 is still inside it.
+
+An arrow at 6 hits the first two balloons. The third starts after 6 and will need a later arrow.
+
+An arrow at 6 hits the first two balloons. The third starts after 6 and will need a later arrow.  
+
+Thus we can take a best possible solution and move an arrow that hits the first balloon to its end without losing coverage. This is the same exchange reasoning we used for interval selection.
+
+Keep the coordinate of the latest arrow as `arrow_x`. A later balloon with `start ≤ arrow_x` is already hit: end order guarantees its end is at least that coordinate. If `start &gt; arrow_x`, place a new arrow at this balloon’s end.
+
+Equality means the existing arrow hits the balloon. Closed intervals include their endpoints.
+
+Another way to justify the minimum count  
+
+Each balloon that forces a new arrow starts strictly after the previous such balloon ends. These particular balloons have no common points with one another, so every solution needs a separate arrow for each. The greedy algorithm uses exactly that many.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=72"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Minimum arrows: execution
+
+### What the scan remembers
+
+`arrow_x` is the coordinate of the most recently placed arrow, and `arrows` counts all arrows placed. We sort balloons by end so that placing an arrow at the first uncovered balloon’s end is a safe choice.
+
+### Why one comparison is enough
+
+A balloon is already hit when `start ≤ arrow_x`. Its end cannot be smaller than the latest arrow coordinate because of the sorting order. Only `start &gt; arrow_x` means we must place another arrow. The new coordinate becomes the current balloon’s end.
+
+### Work one decision
+
+The first balloon is `[1,6]`, so place an arrow at 6. Next comes `[2,8]`. Since `2 ≤ 6 ≤ 8`, the existing arrow hits it and the count stays 1. For `[7,12]`, `7 &gt; 6`, so add an arrow at 12. That arrow also covers `[10,16]`.
+
+Vertical arrow lines mark chosen coordinates. Green balloons contain an arrow that has already been placed, even if the loop has not examined them yet. The highlighted row shows the current input.
+
+**Check your understanding:** overlapping balloons do not always all share one point. Coverage depends on containing the actual arrow coordinate.
+
+Predict: does [6,9] need another arrow after x = 6?  
+
+No. Its left endpoint belongs to the closed interval, so 6 hits it. Using ≥ instead of &gt; for the new-arrow test would be wrong.
+
+Initialization and numeric boundaries  
+
+Initialize the coordinate below every possible input, or handle the first balloon separately. Java uses a long sentinel below every int coordinate. Use Integer.compare for sorting endpoints; subtraction can overflow. The scan takes O(n) time and O(1) state; sorting makes total time O(n log n), with sorting-dependent memory.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=73"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Touching boundaries: compare the two models
+
+Use the same endpoint pairs in two different models: `[[1,2], [2,3], [3,4], [4,5]]`. Change the comparison and follow the consequences.
+
+For balloons, equality means the existing arrow hits the next interval: use `start &gt; arrow_x` to create a new arrow. For compatible meetings, equality means the resource is free: use `start ≥ prev_end` to keep the interval.
+
+Expected results   
+
+<table><thead><tr><th>Problem</th><th>Correct comparison</th><th>Correct result</th><th>With the other comparison</th></tr></thead><tbody><tr><td>Minimum Arrows</td><td><code>start &gt; arrow_x</code></td><td>2 arrows, at 2 and 4</td><td>4 arrows</td></tr><tr><td>Interval removal</td><td><code>start ≥ prev_end</code></td><td>0 removed</td><td>2 removed</td></tr></tbody></table>
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Compare the three interval problems
+
+All three use sorted intervals and a summary of previous decisions. Their objectives determine what the summary means and what action is safe.
+
+<table><thead><tr><th></th><th>Non-overlapping Intervals</th><th>Meeting Rooms II</th><th>Minimum Arrows</th></tr></thead><tbody><tr><td>Goal</td><td>Remove as few as possible</td><td>Schedule all, minimize rooms</td><td>Cover all, minimize points</td></tr><tr><td>Reframe</td><td>n − maximum compatible count</td><td>Maximum simultaneous demand</td><td>Minimum point cover</td></tr><tr><td>Order</td><td>End</td><td>Start</td><td>End</td></tr><tr><td>State</td><td>Last kept end</td><td>Room availability heap, or active/peak event counts</td><td>Latest arrow coordinate</td></tr><tr><td>Local action</td><td>Keep earliest finish</td><td>Reuse a free room if possible</td><td>Place point at earliest end</td></tr><tr><td>Equality</td><td>Touching can be kept</td><td>Touching can reuse a room</td><td>Touching shares an arrow</td></tr><tr><td>Proof</td><td>Exchange first selected interval</td><td>Every allocation meets a lower bound</td><td>Move an optimal arrow to earliest end</td></tr><tr><td>Total time</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td></tr></tbody></table>
+
+State the meaning of the frontier in a sentence. A variable named `end` is not enough to tell whether it represents a chosen interval, a room’s availability, or an arrow position.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=75"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Now connect each sorting order to its purpose
+
+The sort key should support the decision we need to make. A correct sort key still needs a correct rule inside the loop.
+
+<table><thead><tr><th>Question</th><th>Useful order</th><th>Information to retain</th></tr></thead><tbody><tr><td>Combine overlapping ranges</td><td>Increasing start</td><td>Largest end in the current group.</td></tr><tr><td>Schedule every meeting using few rooms</td><td>Increasing start</td><td>One availability time per allocated room, or sorted end events.</td></tr><tr><td>Select the most compatible intervals</td><td>Increasing end</td><td>End of the last selected interval.</td></tr><tr><td>Hit all closed intervals with few points</td><td>Increasing end</td><td>Position of the most recent point.</td></tr></tbody></table>
+
+For selection, an earlier finish leaves at least as much space for future intervals. For scheduling every meeting, increasing start lets us assign resources as meetings arrive.
+
+A future request may fit after A but not after B. Every request that starts after B also starts after A.
+
+A future request may fit after A but not after B. Every request that starts after B also starts after A.  
+
+Sorting by start can also solve selection if each conflict keeps the smaller end. Both variants use the same earlier-finish reasoning, but only the start-sorted version needs to consider replacing the previous candidate.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=76"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Check: endpoint rules and sorting order
+
+Answer using the interval model and the purpose of the algorithm. Use `yes` or `no` for overlap, and `start` or `end` for the sort key.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=77"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Choose a method from the objective
+
+1 
+
+#### Keep the most, or remove the fewest
+
+Try increasing end order with an earliest-finish selection rule. For half-open intervals, accept when `start ≥ prev_end`.
+
+2 
+
+#### Hit every closed interval with few points
+
+Try increasing end order. Place a new point at the current end when `start &gt; point`.
+
+3 
+
+#### Schedule everything or count simultaneous use
+
+Try start order with room availability times, or a sweep of start and end events.
+
+4 
+
+#### Merge or take the union of ranges
+
+Try start order. When a range joins the current group, extend the group end with `max(frontier, end)`.
+
+Before coding, answer three questions:
+
+- **Endpoint model:** Is the end included? What should happen at a tie?
+- **Objective:** Are we selecting requests, scheduling all of them, covering them with points, or combining their ranges?
+- **State:** Is one value enough, or do we need a heap, pointers, or event counts? 
+
+This guide proposes a starting point. A modified objective, such as maximizing total payment, can invalidate the earliest-finish selection rule.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Common mistakes to check before submitting
+
+1 
+
+#### A plausible rule is not a proof
+
+Try tiny counterexamples, ties, nested intervals, extreme endpoints, and cases where a locally attractive choice blocks several later choices.
+
+2 
+
+#### Do not change the Jump Game model
+
+The standard problem permits jumps up to the given length. Failure is `i &gt; max_reach`; equality is reachable.
+
+3 
+
+#### Keep the Gas Station checks together
+
+Verify total gas is sufficient. On a negative running tank at station `i`, reset the candidate to `i + 1`, not `i`.
+
+4 
+
+#### Use the right conflict update
+
+Start-sorted interval removal needs `prev_end = min(prev_end, end)`. Room allocation must retain room information, not discard meetings.
+
+5 
+
+#### Test endpoint and numeric behavior
+
+Handle equality according to the model. Allow negative coordinates. In Java, use safe comparisons rather than subtracting endpoints.
+
+6 
+
+#### Check input mutation
+
+Sorting may reorder the caller’s array. Copy it first if the caller needs the original order, and include that memory in your analysis.
+
+Passing examples checks the implementation on those inputs. To justify the algorithm, explain why its choices preserve a best possible result, or why the number of resources it uses is unavoidable.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=79"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Final check: results and reasoning
+
+Predict the outputs without running code. Then explain what information the algorithm keeps and why its decision follows.
+
+Reasoning check: what if each jump must have exactly its given length?  
+
+The reachable indices need not form a prefix. In `[2,0,0]`, index 2 is reachable but index 1 is not. Therefore, the usual `max_reach` invariant is invalid. With one fixed forward jump at each index, follow that path until it reaches the target, gets stuck at a zero, or leaves the array. Branching movement rules may instead call for graph search or DP.
+
+Proof check: complete the exchange argument  
+
+Replace the first interval in an optimal schedule with an interval that **ends earliest**. Every later interval still fits because the replacement ends **no later than the original first interval**. The schedule keeps the same number of intervals.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=80"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Develop a greedy solution step by step
+
+1 
+
+#### Write a baseline
+
+Describe the choices explored by backtracking or the subproblem answers stored by DP.
+
+2 
+
+#### Find the information that matters
+
+Look for the farthest reachable index, a fuel balance, an earliest end, or another value whose meaning you can explain.
+
+3 
+
+#### State the greedy choice
+
+Name the sort key, the local decision, and the state update.
+
+4 
+
+#### Try to disprove it
+
+Test small inputs, ties, negative values, containment, and alternative endpoint rules.
+
+5 
+
+#### Prove the choice is safe
+
+Explain why replacing another choice with yours keeps the result just as good, or why using fewer resources is impossible.
+
+6 
+
+#### Implement and analyze
+
+Translate the rule directly. Include sorting and data-structure costs in the complexity.
+
+<table><thead><tr><th>Problem</th><th>Important observation</th><th>Time</th></tr></thead><tbody><tr><td>Jump Game</td><td>Reachable indices form a prefix.</td><td>O(n)</td></tr><tr><td>Gas Station</td><td>A failed segment rules out all starts within it.</td><td>O(n)</td></tr><tr><td>Interval removal</td><td>Earlier ends preserve future choices.</td><td>O(n log n)</td></tr><tr><td>Meeting rooms</td><td>Each extra room is forced by simultaneous demand.</td><td>O(n log n)</td></tr><tr><td>Minimum Arrows</td><td>An optimal arrow can move to the earliest end.</td><td>O(n log n)</td></tr></tbody></table>
+
+Greedy is useful when we can justify committing to one local choice. Some DP problems can be simplified this way; many cannot. The proof determines which case we have.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+
+## Practice: apply and justify the rule
+
+Start with the problems traced in this lesson: [55. Jump Game](https://leetcode.com/problems/jump-game/), [134. Gas Station](https://leetcode.com/problems/gas-station/), [435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/), [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/), and [452. Minimum Arrows](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/).
+
+Rebuild each solution from the problem statement. Write a sentence explaining what each state variable means and why the next decision is safe before coding. Some linked problems require a LeetCode subscription.
+
+### Greedy thinking
+
+<table><thead><tr><th>Problem</th><th>Difficulty</th><th>Starting point</th></tr></thead><tbody><tr><td><a href="https://leetcode.com/problems/assign-cookies/" target="_blank" rel="noopener noreferrer">455. Assign Cookies</a></td><td>Easy</td><td>Sort both arrays; match the smallest feasible pair.</td></tr><tr><td><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank" rel="noopener noreferrer">122. Best Time to Buy and Sell Stock II</a></td><td>Medium</td><td>Accumulate positive day-to-day gains.</td></tr><tr><td><a href="https://leetcode.com/problems/maximum-subarray/" target="_blank" rel="noopener noreferrer">53. Maximum Subarray</a></td><td>Medium</td><td>Compare extending the current segment with starting a new one.</td></tr><tr><td><a href="https://leetcode.com/problems/jump-game-ii/" target="_blank" rel="noopener noreferrer">45. Jump Game II</a></td><td>Medium</td><td>Track the boundaries of successive reachable layers.</td></tr><tr><td><a href="https://leetcode.com/problems/boats-to-save-people/" target="_blank" rel="noopener noreferrer">881. Boats to Save People</a></td><td>Medium</td><td>Sort, then consider the heaviest and lightest remaining people.</td></tr><tr><td><a href="https://leetcode.com/problems/two-city-scheduling/" target="_blank" rel="noopener noreferrer">1029. Two City Scheduling</a></td><td>Medium</td><td>Compare the difference between each person’s two costs.</td></tr><tr><td><a href="https://leetcode.com/problems/partition-labels/" target="_blank" rel="noopener noreferrer">763. Partition Labels</a></td><td>Medium</td><td>Track the farthest last occurrence in the current part.</td></tr><tr><td><a href="https://leetcode.com/problems/hand-of-straights/" target="_blank" rel="noopener noreferrer">846. Hand of Straights</a></td><td>Medium</td><td>Begin with the smallest remaining card.</td></tr><tr><td><a href="https://leetcode.com/problems/candy/" target="_blank" rel="noopener noreferrer">135. Candy</a></td><td>Hard</td><td>Combine constraints from left-to-right and right-to-left passes.</td></tr></tbody></table>
+
+### Intervals
+
+<table><thead><tr><th>Problem</th><th>Difficulty</th><th>Starting point</th></tr></thead><tbody><tr><td><a href="https://leetcode.com/problems/meeting-rooms/" target="_blank" rel="noopener noreferrer">252. Meeting Rooms</a></td><td>Easy</td><td>Sort by start and check adjacent intervals.</td></tr><tr><td><a href="https://leetcode.com/problems/merge-intervals/" target="_blank" rel="noopener noreferrer">56. Merge Intervals</a></td><td>Medium</td><td>Extend the current group’s largest end.</td></tr><tr><td><a href="https://leetcode.com/problems/insert-interval/" target="_blank" rel="noopener noreferrer">57. Insert Interval</a></td><td>Medium</td><td>Separate intervals before, within, and after the insertion.</td></tr><tr><td><a href="https://leetcode.com/problems/maximum-length-of-pair-chain/" target="_blank" rel="noopener noreferrer">646. Maximum Length of Pair Chain</a></td><td>Medium</td><td>Use earliest end; check the problem’s strict inequality.</td></tr><tr><td><a href="https://leetcode.com/problems/remove-covered-intervals/" target="_blank" rel="noopener noreferrer">1288. Remove Covered Intervals</a></td><td>Medium</td><td>Sort start ascending and end descending.</td></tr><tr><td><a href="https://leetcode.com/problems/interval-list-intersections/" target="_blank" rel="noopener noreferrer">986. Interval List Intersections</a></td><td>Medium</td><td>Advance the interval that ends first.</td></tr><tr><td><a href="https://leetcode.com/problems/car-pooling/" target="_blank" rel="noopener noreferrer">1094. Car Pooling</a></td><td>Medium</td><td>Sweep passenger pickup and drop-off events.</td></tr><tr><td><a href="https://leetcode.com/problems/video-stitching/" target="_blank" rel="noopener noreferrer">1024. Video Stitching</a></td><td>Medium</td><td>Use a coverage frontier related to Jump Game II.</td></tr><tr><td><a href="https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/" target="_blank" rel="noopener noreferrer">1326. Minimum Number of Taps to Open to Water a Garden</a></td><td>Hard</td><td>Convert taps to intervals, then extend coverage.</td></tr><tr><td><a href="https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/" target="_blank" rel="noopener noreferrer">1353. Maximum Number of Events That Can Be Attended</a></td><td>Medium</td><td>Among available events, attend the one ending earliest.</td></tr><tr><td><a href="https://leetcode.com/problems/employee-free-time/" target="_blank" rel="noopener noreferrer">759. Employee Free Time</a></td><td>Hard</td><td>Merge busy ranges, then inspect the gaps.</td></tr><tr><td><a href="https://leetcode.com/problems/meeting-rooms-iii/" target="_blank" rel="noopener noreferrer">2402. Meeting Rooms III</a></td><td>Hard</td><td>Track available rooms and busy rooms with heaps.</td></tr></tbody></table>
+
+**Practice task:** Choose three problems. Implement a small brute-force reference, propose a greedy rule, and compare them on many small generated inputs. Investigate any mismatch, then write a proof for the corrected rule.
+
+<a href={import.meta.env.BASE_URL + "lessons/greedy-algorithms-lesson.html?slide=82"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
