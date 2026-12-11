@@ -53,6 +53,8 @@ import { TreeLearningSimulator } from "./components/TraversalSimulator/TreeLearn
 
 import { TreeStructureExamples } from "./components/TraversalSimulator/TreeStructureExamples.js";
 
+import { TreeBfsSimulator } from "./components/TraversalSimulator/TreeBfsSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -62,6 +64,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  TreeBfsSimulator,
   TreeStructureExamples,
   TreeLearningSimulator,
   TreePathSimulator,

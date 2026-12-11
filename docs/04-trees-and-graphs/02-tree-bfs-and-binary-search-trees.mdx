@@ -139,7 +139,7 @@ inorder   = left, node, right
 postorder = left, right, node
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=3"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="dfs-levels" initialExample={1} />
 
 ## Breadth-first search visits by distance
 
@@ -166,7 +166,7 @@ Take the same tree and stop each search after it has processed three nodes. The 
 
 Here h is the height of the tree and w is the maximum number of nodes on any one level. These two quantities move in opposite directions, which slide ⟦r:bfsCost⟧ makes precise.
 
-<TraversalSimulator mode="bfs" tree />
+<TreeBfsSimulator initialExample={3} />
 
 ## Using a queue to traverse level by level
 
@@ -225,7 +225,7 @@ In Python use collections.deque and popleft(). Using a list and list.pop(0) shif
 4. repeat until the structure is empty
 ```
 
-<TraversalSimulator mode="bfs" tree />
+<TreeBfsSimulator initialExample={3} />
 
 ## Breadth-first traversal, one line at a time
 
@@ -237,7 +237,7 @@ Three counters run under the queue. The one that matters is **largest**: it reco
 
 Note what the guard if node.left: is doing. Without it, None enters the queue, and the next node.val raises an error. Either guard before appending, or check if node: immediately after the popleft. Pick one and stay consistent.
 
-<TraversalSimulator mode="bfs" tree />
+<TreeBfsSimulator initialExample={3} />
 
 ## The time and space cost of BFS
 
@@ -263,7 +263,7 @@ Rule of thumb
 
 Choose the traversal that matches the **question**, not the shape. Then mention the space trade-off. The exception is when you know the input shape is extreme: a very deep tree is a reason to prefer BFS purely to avoid stack overflow, and a very wide tree is a reason to prefer DFS.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator initialExample={3} />
 
 ## Grouping the traversal into levels
 
@@ -319,7 +319,7 @@ while (!queue.isEmpty()) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator />
 
 ## Binary Tree Level Order Traversal
 
@@ -337,7 +337,7 @@ This is the anchor simulator of the lecture. Everything after it is a small edit
 
 - The tree pane draws a faint band behind each level and lights the band being processed, so you can match the queue contents against a row of the tree.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator />
 
 ## Four bugs that break level order
 
@@ -367,7 +367,7 @@ queue.append(node.left) with no guard puts None in the queue, and the next node.
 
 deque([None]) is a queue with one item in it, so while queue: is true and the loop runs. The first popleft returns None and the code crashes. The if not root: return [] at the top is not decoration.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=10"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator />
 
 ## Level order using DFS instead of a queue
 
@@ -417,17 +417,17 @@ void dfs(TreeNode node, int depth) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=11"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="dfs-levels" />
 
 ## Level order with DFS and a depth parameter
 
 The same problem and the same expected output, [[3], [9, 20], [15, 7]], with the queue replaced by the call stack.
 
-The call-stack pane is deliberately the same widget you used throughout Trees I. Each frame shows the depth it was called with, which is the only extra state this solution carries.
+The inline call-stack display uses the same tree model as Trees I. Each frame shows the depth it was called with, which is the only extra state this solution carries.
 
-The step to watch is the one where **node 20 is visited**. It is the fourth node visited, not the third, because the traversal went into 9 first. The badge on each node is its visit order, and by the end the badges are plainly not in level order — yet every bucket is correct.
+The step to watch is the one where **node 20 is visited**. It is the third node visited in this example; its children are added to the depth-2 bucket. The badge on each node is its visit order, and by the end the badges are plainly not in level order — yet every bucket is correct.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=12"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="dfs-levels" />
 
 ## Adapting the template to other problems
 
@@ -490,7 +490,7 @@ while (!queue.isEmpty()) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=13"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator variants />
 
 ## Right side view
 
@@ -502,13 +502,13 @@ Following node.right from the root gives [1, 3, 6], which is wrong. Taking the l
 
 With the level template this is one condition inside the inner loop: keep the node where i == level_size - 1.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=14"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="right" initialExample={1} />
 
 ## Right side view, one line at a time
 
 Expected output on the seven-node tree: [1, 3, 6, 7].
 
-The index badge above the current node shows i, and the test on line 15 is displayed with real numbers so there is no ambiguity about which node passes. A node that passes keeps a ring for the rest of the run, so at the end the answer chain is visible at a glance.
+The trace records each level and highlights the selected side-view nodes. A node that passes keeps a ring for the rest of the run, so at the end the answer chain is visible at a glance.
 
 The step worth pausing on is **level 3**, which contains only node 7. There i = 0 and level_size - 1 = 0, so the test passes even though 7 is a left child.
 
@@ -516,7 +516,7 @@ The step worth pausing on is **level 3**, which contains only node 7. There i = 
 
 Switch the **view** selector in the toolbar to left. The only change is i == level_size - 1 becoming i == 0, and the answer becomes [1, 2, 4, 7]. Run both. One line of code, a different problem.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=15"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="right" initialExample={1} variants />
 
 ## Four more variants of the template
 
@@ -605,7 +605,7 @@ Collections.reverse(result);
 return result;           // one reversal: O(n)
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=16"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="largest" variants />
 
 ## Exercise: produce the traversal order
 
@@ -645,13 +645,13 @@ The worst case for BFS is still O(n). On a perfect tree every leaf sits on the b
 
 Use BFS, and be able to say why: it has the same worst case as DFS and a better average case, because the first leaf it reaches is guaranteed to be the shallowest.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=18"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="minimum" initialExample={2} />
 
 ## Minimum depth, step by step
 
 Expected output on the five-node tree: 2, by the path 1 → 3.
 
-Every node starts faded, and a node stops being faded the moment BFS **discovers** it. That is deliberately not the same as processing it, and the difference is worth being precise about.
+The trace separately counts discovered and processed nodes. That is deliberately not the same as processing it, and the difference is worth being precise about.
 
 On the default tree, BFS dequeues three nodes and returns. Node 4 was **enqueued** by node 2 and then abandoned — it was discovered but never dequeued, so its children were never examined. Node 5 was never reached at all. Both are inside the box at the moment of return, because neither was ever processed, but only one of them was ever looked at.
 
@@ -663,7 +663,7 @@ The leaf test on line 15 is shown with both child slots written out, because the
 
 Switch the **method** selector to dfs and step through the recursive version on the same tree. The answer is identical — 2 — and the node count is not: DFS visits all five. Then switch the **tree** selector to the perfect tree and run BFS again. There the early exit saves almost nothing, because every leaf sits on the bottom level, so BFS has to dequeue everything above them first.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=19"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="minimum" initialExample={2} />
 
 ## A common bug in the DFS solution
 
@@ -745,7 +745,7 @@ int minDepth(TreeNode root) {
 }
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=20"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeStructureExamples mode="minimum-depth" />
 
 ## Zigzag level order
 
@@ -787,15 +787,15 @@ if (!leftToRight) Collections.reverse(level);
 leftToRight = !leftToRight;
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=21"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="zigzag" />
 
 ## Zigzag level order, one line at a time
 
-The level list is shown twice. **Collected** is the raw left-to-right order the traversal produced; **committed** is what goes into the result after the possible reverse. On even levels the two rows are identical. On odd levels they differ, and the arrow above them shows the direction the level is being committed in.
+The **Collected** row is the raw left-to-right traversal order; the committed levels show the result after any reversal. On even levels the two rows are identical. On odd levels they differ, and the arrow above them shows the direction the level is being committed in.
 
 The thing to take away is that the **collected** row is always in plain left-to-right order, on every level, without exception. The traversal never changes direction.
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=22"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="zigzag" />
 
 ## Zigzag without reversing
 
@@ -844,7 +844,7 @@ else             level.addFirst(node.val);  // add to the front
 result.add(new ArrayList<>(level));
 ```
 
-<a href={import.meta.env.BASE_URL + "lessons/trees-ii-lesson.html?slide=23"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<TreeBfsSimulator mode="zigzag" />
 
 ## Choosing a traversal
 
