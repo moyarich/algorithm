@@ -1,5 +1,4 @@
-import { createElement, useEffect, useId, useRef, useState } from "react";
-import "../lessonSimulator/lesson-simulator.js";
+import { useEffect, useId, useRef, useState } from "react";
 import "./python-trace.css";
 
 export type TraceCase = {
@@ -13,25 +12,13 @@ type PythonTraceProps = {
   cases: readonly [TraceCase, ...TraceCase[]];
 };
 
-type SimulatorElement = HTMLElement & {
-  configurePlayback(driver: {
-    advance: () => void;
-    back: () => void;
-    reset: () => void;
-    isFinished: () => boolean;
-    speed: number;
-    playLabel: string;
-  }): void;
-  pause(): void;
-};
 
 export function PythonTrace({ source, cases }: PythonTraceProps) {
   const inputId = useId();
   const code = useRef<HTMLPreElement>(null);
   const [caseIndex, setCaseIndex] = useState(0);
   const [step, setStep] = useState(-1);
-  const position = useRef(-1);
-  const simulator = useRef<SimulatorElement>(null);
+  const [playing, setPlaying] = useState(false);
   const current = cases[caseIndex];
   const last = current.steps.length - 1;
   const snapshot = current.steps[step];
@@ -39,19 +26,13 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
   const line = snapshot?.line;
 
   useEffect(() => {
-    const controls = simulator.current;
-    if (!controls) return;
-
-    controls.configurePlayback({
-      advance: () => moveTo(Math.min(position.current + 1, last)),
-      back: () => moveTo(Math.max(position.current - 1, -1)),
-      reset,
-      isFinished: () => position.current === last,
-      speed: 480,
-      playLabel: "Run",
-    });
-    return () => controls.pause();
-  }, [last]);
+    if (!playing || finished) return;
+    const timer = window.setTimeout(() => {
+      setStep(step + 1);
+      if (step + 1 >= last) setPlaying(false);
+    }, 480);
+    return () => window.clearTimeout(timer);
+  }, [playing, finished, step, last]);
 
   useEffect(() => {
     const panel = code.current;
@@ -70,31 +51,23 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
   }, [line]);
 
   function moveTo(index: number) {
-    position.current = index;
     setStep(index);
   }
 
   function reset() {
+    setPlaying(false);
     moveTo(-1);
     if (code.current) code.current.scrollTop = 0;
   }
 
-  return createElement(
-    "lesson-simulator",
-    {
-      ref: simulator,
-      className: "python-trace",
-      role: "region",
-      "aria-label": "Interactive Python example",
-    },
-    <>
+  return (
+    <section className="python-trace" role="region" aria-label="Interactive Python example">
       <div className="python-trace-controls">
         <label htmlFor={inputId}>Example input</label>
         <select
           id={inputId}
           value={caseIndex}
           onChange={(event) => {
-            simulator.current?.pause();
             setCaseIndex(Number(event.target.value));
             reset();
           }}
@@ -106,16 +79,19 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
           ))}
         </select>
         <div className="python-trace-actions">
-          <button type="button" data-sim-part="play" aria-pressed="false">
-            Run
+          <button type="button" aria-pressed={playing} onClick={() => {
+            if (finished) moveTo(-1);
+            setPlaying(!playing);
+          }}>
+            {playing ? "Pause" : "Run"}
           </button>
-          <button type="button" data-sim-part="step" disabled={finished}>
+          <button type="button" disabled={finished} onClick={() => { setPlaying(false); moveTo(Math.min(step + 1, last)); }}>
             Step
           </button>
-          <button type="button" data-sim-part="back" disabled={step < 0}>
+          <button type="button" disabled={step < 0} onClick={() => { setPlaying(false); moveTo(Math.max(step - 1, -1)); }}>
             Back
           </button>
-          <button type="button" data-sim-part="reset" disabled={step < 0}>
+          <button type="button" disabled={step < 0 && !playing} onClick={reset}>
             Reset
           </button>
         </div>
@@ -158,6 +134,6 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
           )}
         </div>
       </div>
-    </>,
+    </section>
   );
 }

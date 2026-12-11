@@ -11,8 +11,14 @@ import memoExercises from "./memo-exercises.json";
 import dpExercises from "./dp-exercises.json";
 type Option = { id: string; label: string };
 type Field = { id: string; label: string; answer: string; aliases?: string[] };
-type Exercise = { type: "set" | "sequence" | "inputs" | "classify" | "topological"; prompt: string; options?: Option[]; fields?: Field[]; expected?: string[]; explanation: string; diagram?: string; precedence?: [string,string][]; grid?: number[][] };
-const registry = { ...exercises, ...graphExercises, ...linkedListExercises, ...heapExercises, ...treeExercises, ...bstExercises, ...representationExercises, ...greedyExercises, ...memoExercises, ...dpExercises } as Record<string, Exercise>;
+type Exercise = { type: "set" | "sequence" | "inputs" | "classify" | "topological"; prompt: string; options?: Option[]; fields?: Field[]; expected?: string[]; explanation: string; diagram?: string; precedence?: string[][]; grid?: number[][] };
+const rawRegistry = { ...exercises, ...graphExercises, ...linkedListExercises, ...heapExercises, ...treeExercises, ...bstExercises, ...representationExercises, ...greedyExercises, ...memoExercises, ...dpExercises };
+const exerciseTypes: readonly string[] = ["set", "sequence", "inputs", "classify", "topological"];
+const registry: Record<string, Exercise> = Object.fromEntries(Object.entries(rawRegistry).map(([id, activity]) => {
+  if (!exerciseTypes.includes(activity.type)) throw new Error("Invalid exercise type: " + id);
+  const type = activity.type as Exercise["type"];
+  return [id, { ...activity, type }];
+}));
 const normalize = (value: string) => value.trim().toLowerCase().replace(/−/g, "-").replace(/\s+/g, "");
 function Plain({ value }: { value: string }) {
   // Repository-authored exercise text uses a small set of inline HTML tags.
