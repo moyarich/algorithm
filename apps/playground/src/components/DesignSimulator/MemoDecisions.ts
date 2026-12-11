@@ -3,7 +3,8 @@ export type MemoOptions={mode:MemoMode;n:number;values:readonly number[];memo:bo
 type Call={state:string;key:string;locals:string[]};
 export type MemoFrame={note:string;stack:Call[];cache:{key:string;value:number;state:string}[];calls:number;computes:number;hits:number;distinct:number;transitions:number;peak:number;returned?:number;result?:number};
 const fmt=(v:number)=>Number.isFinite(v)?String(v):"∞";
-export function memoFrames({mode,n,values,memo,incompleteKey=false}:MemoOptions):MemoFrame[]{
+export type MemoCallEvent = { kind: "enter" | "return"; state: string; stack: readonly string[]; calls: number; value?: number };
+export function memoFrames({mode,n,values,memo,incompleteKey=false}:MemoOptions, onCall?: (event: MemoCallEvent) => void):MemoFrame[]{
  if(!Number.isInteger(n)||n<0||n>12||values.length>8)throw new Error("Expected a bounded teaching example");
  if(mode==="coins"&&values.some(v=>!Number.isInteger(v)||v<=0))throw new Error("Positive integer denominations required");
  const frames:MemoFrame[]=[],stack:Call[]=[],cache=new Map<string,{value:number;state:string}>(),states=new Set<string>();
@@ -14,6 +15,7 @@ export function memoFrames({mode,n,values,memo,incompleteKey=false}:MemoOptions)
   if(stack.length)transitions++;
   const state=mode==="cache-key"?i+","+blocked:String(i),key=mode==="cache-key"&&!incompleteKey?state:String(i);
   stack.push({state,key,locals:[]});calls++;states.add(state);peak=Math.max(peak,stack.length);returned=undefined;record("Enter "+state);
+  onCall?.({kind:"enter",state,stack:stack.map(call=>call.state),calls});
   const existing=memo?cache.get(key):undefined;
   let value:number;
   if(existing!==undefined){
@@ -50,7 +52,8 @@ export function memoFrames({mode,n,values,memo,incompleteKey=false}:MemoOptions)
    if(base)record("Base case: "+fmt(value));
    else if(memo){cache.set(key,{value,state});record("Store "+key+" = "+fmt(value));}
   }
-  returned=value;record("Return "+fmt(value));stack.pop();return value;
+  returned=value;record("Return "+fmt(value));stack.pop();
+  onCall?.({kind:"return",state,stack:stack.map(call=>call.state),calls,value});return value;
  }
  record("Fresh cache and stack");
  const raw=visit(mode==="robber"||mode==="cache-key"?0:n);

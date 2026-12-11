@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { memoFrames } from "../../../src/components/DesignSimulator/MemoDecisions.js";
 import { recursionFrames } from "../../../src/components/RecursionSimulator/RecursionFrames.js";
 import { factorialCases, fibonacciCases, invalidInputs } from "./fixtures.js";
 
@@ -28,4 +29,16 @@ test("snapshots preserve historical call stacks", () => {
 
 test.each(invalidInputs)("rejects invalid input %s", n => {
   expect(() => recursionFrames(n, "factorial")).toThrow(RangeError);
+});
+
+test.each(fibonacciCases)("introductory and detailed traces agree for Fibonacci %i", (n, result) => {
+  for (const memo of [false,true]) {
+    const mode=memo?"memo":"fibonacci";
+    const intro=recursionFrames(n,mode);
+    const detailed=memoFrames({mode:"fibonacci",n,values:[],memo}).at(-1)!;
+    expect(intro.at(-1)?.note).toBe(mode+"("+n+") returns "+result);
+    expect(intro.at(-1)?.calls).toBe(detailed.calls);
+    expect(intro.at(-1)?.stack).toEqual([]);
+    expect(intro.filter(frame=>frame.note.startsWith("Enter "))).toHaveLength(detailed.calls);
+  }
 });
