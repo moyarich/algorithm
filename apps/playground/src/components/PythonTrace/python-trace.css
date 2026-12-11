@@ -6,8 +6,7 @@
   overflow: hidden;
 }
 
-.python-trace-controls,
-.python-trace-actions {
+.python-trace-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -25,7 +24,7 @@
   font-weight: 650;
 }
 
-.python-trace-controls :is(select, button) {
+.python-trace-controls select {
   max-inline-size: 100%;
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--_mf-line);
@@ -33,18 +32,6 @@
   background: var(--_mf-bg);
   color: var(--_mf-text);
   font: inherit;
-}
-
-.python-trace-controls button:not(:disabled) {
-  cursor: pointer;
-}
-
-.python-trace-controls button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--_mf-accent) 12%, var(--_mf-bg));
-}
-
-.python-trace-controls button:disabled {
-  color: var(--_mf-muted);
 }
 
 .python-trace-grid {

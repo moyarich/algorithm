@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./python-trace.css";
+import { PlaybackControls } from "../TracePlayer/PlaybackControls.js";
 import { useTracePlayback } from "../TracePlayer/useTracePlayback.js";
 
 export type TraceCase = {
@@ -21,7 +22,7 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
   const current = cases[caseIndex];
   const last = current.steps.length - 1;
   const playback = useTracePlayback(last, -1, 480);
-  const { index: step, playing, finished } = playback;
+  const { index: step, finished } = playback;
   const snapshot = current.steps[step];
   const line = snapshot?.line;
 
@@ -65,20 +66,7 @@ export function PythonTrace({ source, cases }: PythonTraceProps) {
             </option>
           ))}
         </select>
-        <div className="python-trace-actions">
-          <button type="button" aria-pressed={playing} disabled={last < 0} onClick={playback.toggle}>
-            {playing ? "Pause" : "Run"}
-          </button>
-          <button type="button" disabled={finished} onClick={playback.step}>
-            Step
-          </button>
-          <button type="button" disabled={step < 0} onClick={playback.back}>
-            Back
-          </button>
-          <button type="button" disabled={step < 0 && !playing} onClick={reset}>
-            Reset
-          </button>
-        </div>
+        <PlaybackControls playback={playback} first={-1} playable={last >= 0} playLabel="Run" onReset={reset}/>
       </div>
       <div className="python-trace-grid">
         <pre ref={code} aria-label="Python source">
