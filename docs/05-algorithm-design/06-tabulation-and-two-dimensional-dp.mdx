@@ -830,7 +830,7 @@ For example, “five moves from the start” does not identify a grid cell. The 
 
 Use the same test as for memoization: **does the state include everything needed to identify this subproblem?** A pair of variables can be a memo key or a pair of table indices.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator compare />
 
 ## Reading a two-dimensional table
 
@@ -844,7 +844,7 @@ The cell above is `dp[r−1][c]`. The left cell is `dp[r][c−1]`. The **diagona
 
 Each row must have independent storage. In Python, repeating the same inner list creates shared rows; updating one can change all of them. Allocate a new row for each row of the table.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" />
 
 ## Where two-dimensional DP is useful
 
@@ -868,7 +868,7 @@ A path is identified by its sequence of moves. In this grid every valid path use
 
 We are **counting** valid paths. There are no costs to minimize, and different paths may share cells.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=48"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## Start from the final move
 
@@ -884,7 +884,7 @@ Two parent subproblems reuse the answer for (1,1).
 
 Tabulation computes each cell once in an appropriate order. We will keep the same subproblem meaning as the recursive version.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## State: paths that end at this cell
 
@@ -900,7 +900,7 @@ Be precise about the direction in the definition. Our table counts ways **from t
 
 Keep this state sentence visible as you derive the recurrence and boundary values. It prevents mixing two different meanings in one table.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## Transition: add two disjoint groups
 
@@ -916,7 +916,7 @@ The groups do not overlap because their final moves differ. Adding their sizes c
 
 The recurrence applies only when both neighbors exist. Row zero and column zero need separate base cases.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## Boundaries: one route along each edge
 
@@ -932,7 +932,7 @@ After initialization, the interior loops begin at row one and column one. Every 
 
 Two useful boundary techniques are **explicit initialization** and an extra padding row or column. We will use padding for string prefixes later.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" />
 
 ## Choose an order that satisfies dependencies
 
@@ -994,14 +994,14 @@ The completed rows are [1,2,3,4] and [1,3,6,10]. The final calculation is 4 + 6 
 
 The code first allocates independent rows, then fills the top and left boundaries. The nested loops compute the remaining cells in row-major order.
 
-Use **Step** to follow each executed line. Watch the two predecessor cells when the current value is written. The variables identify the row and column being processed.
+Use **Step** to follow each recorded state update. Watch the two predecessor cells when the current value is written. The variables identify the row and column being processed.
 
 Input: `m = 3`, `n = 4`
 Expected result: **10 paths**
 
 There are `m × n` states and constant work per cell, giving **O(mn) time** and **O(mn) table space**. A single-row or single-column grid has only boundary cells, so its answer remains one.
 
-<DesignSimulator mode="paths" />
+<MatrixSimulator mode="paths" />
 
 ## Check which loop orders work
 
@@ -1039,7 +1039,7 @@ The movement rules and set of possible routes are unchanged. The question has ch
 
 Do not choose only the cheapest next cell. A locally cheaper move can lead to a more expensive complete route. DP compares the best full costs of the smaller subproblems.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=57"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="min-path" />
 
 ## Keep the state, change what it measures
 
@@ -1053,7 +1053,7 @@ Every path into an interior cell arrives from above or from the left. Keep the c
 
 The dependency shape is the same, so the same increasing row and column orders work. The boundary values must be derived again because the state now measures cost.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=58"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="min-path" />
 
 ## Boundary costs must accumulate
 
@@ -1083,7 +1083,7 @@ Boundary costs for input [[1,3,1],[1,5,1],[4,2,1]].
 
 For example, reaching `(0,2)` costs `1 + 3 + 1 = 5`. Setting that entry to one would ignore the first two cells of the only route that reaches it.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=59"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="min-path" />
 
 ## Fill the minimum-cost interior
 
@@ -1115,14 +1115,14 @@ The values are 5 + min(4,2) = 7; 1 + min(5,7) = 6; 2 + min(7,6) = 8; and 1 + min
 
 The input grid remains unchanged. A separate DP table stores the minimum cost to reach each cell. Initialization handles the start, top row, and first column before the interior loops begin.
 
-As you step, compare the two candidate predecessor costs. The recurrence selects the smaller one and adds the current input cost. Selecting a predecessor records how an optimal route can reach the current cell.
+As you step, compare the two candidate predecessor costs. The recurrence selects the smaller one and adds the current input cost. The completed table is used to reconstruct an optimal route.
 
 Input: `[[1,3,1],[1,5,1],[4,2,1]]`
 Expected minimum cost: **7**
 
 The algorithm performs constant work for each of `m × n` states: **O(mn) time** and **O(mn) extra space**. The completed table can also help recover the route.
 
-<DesignSimulator mode="min-path" />
+<MatrixSimulator mode="min-path" />
 
 ## Recover the actual path
 
@@ -1224,7 +1224,7 @@ They cannot both be paired as the final match. Try dropping the last character o
 
 The same prefix pairs occur repeatedly across those recursive choices. A pair of prefix lengths identifies a reusable subproblem, giving a two-dimensional state.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=65"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" />
 
 ## State: the LCS of two prefixes
 
@@ -1238,7 +1238,7 @@ Row and column labels show complete prefixes, including the empty prefix ∅.
 
 For input lengths `m` and `n`, allocate `(m+1) × (n+1)` entries. The final characters of these prefixes are at indices `i−1` and `j−1`; table indices are lengths, not character indices.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=66"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" />
 
 ## Two cases determine the recurrence
 
@@ -1290,7 +1290,7 @@ Answer: `dp[m][n]`
 
 Column-major order also works for the full table when both indices increase. We will use row-major order consistently so that the later space-optimized versions can process one row at a time.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=68"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" />
 
 ## Build the LCS table by hand
 
@@ -1324,14 +1324,14 @@ Matching a, c, and e gives 1, 2, and 3 on their diagonal extensions. The d versu
 
 The code starts with zero-valued empty-prefix boundaries. For each pair of nonempty prefixes, it compares their final characters and follows the match or mismatch branch.
 
-Step through the code and check which neighbor is highlighted. A match reads the diagonal and adds one. A mismatch compares the upper and left values. Their meaning is unchanged across Python, JavaScript, and Java.
+Step through the trace and check which neighbor is highlighted. A match reads the diagonal and adds one. A mismatch compares the upper and left values. The accompanying code examples use the same recurrence.
 
 Input: `abcde` and `ace`
 Expected LCS length: **3**
 
 The table has `(m+1)(n+1)` entries. For nonempty inputs, this gives **O(mn) time** and **O(mn) space**. The answer is a length; the table does not directly store the characters of the subsequence.
 
-<DesignSimulator mode="lcs" />
+<MatrixSimulator mode="lcs" />
 
 ## Recover an actual common subsequence
 
@@ -1343,7 +1343,7 @@ For `abcde` and `ace`, collect `e, c, a`, then reverse to obtain **ace**.
 
 Traceback uses at most `m+n` movements because each movement decreases at least one index. It takes **O(m+n) time** in addition to building the table. Different tie choices can recover different equally long subsequences.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=71"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" />
 
 ## Check the mismatch case
 
@@ -1382,7 +1382,7 @@ A 10,000 × 10,000 table has 100 million entries. Two rows have only 20,000 entr
 
 Space optimization removes stored history. It does **not** change the recurrence or reduce the number of cells whose answers must be computed.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=73"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" initialStrategy="rows" />
 
 ## Rolling rows keep the needed history
 
@@ -1398,7 +1398,7 @@ For Unique Paths, initialize the first row to ones and set the first entry of ea
 
 Two arrays of length `n` use **O(n) space**. For this symmetric grid-count problem, choosing the shorter dimension as the array length reduces it to `O(min(m,n))`.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=74"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" initialStrategy="rows" />
 
 ## Execute Unique Paths with rolling rows
 
@@ -1413,7 +1413,7 @@ Expected completed rows:
 
 The final result remains ten. At most two rows are live: **O(n) auxiliary space** instead of `O(mn)`. We still evaluate all interior cells, so time remains **O(mn)**. Assignment of the completed array does not require copying every entry.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=75"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" initialStrategy="rows" />
 
 ## One array can represent parts of two rows
 
@@ -1454,7 +1454,7 @@ After row 2 it is `[1,3,6,10]`.
 
 At each update, the old value at the current index supplies the upper neighbor and the new value just to its left supplies the left neighbor. This gives **O(mn) time** and **O(n) extra space**, without allocating a second row.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=77"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="paths" initialStrategy="array" />
 
 ## Minimum Path Sum with one array
 
@@ -1467,7 +1467,7 @@ Then each interior entry: `dp[c] = grid[r][c] + min(dp[c], dp[c−1])`
 
 The completed arrays are `[1,4,5]`, `[2,7,6]`, and `[6,8,7]`. Compare them with the full-table rows. Time is **O(mn)**; auxiliary space is **O(n)**, excluding the input grid.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=78"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="min-path" initialStrategy="array" />
 
 ## LCS also needs the old diagonal
 
@@ -1506,7 +1506,7 @@ The first match stores one. At the second column, the buggy code reads that new 
 
 Step through both updates and check the row of the value being read. An LCS length cannot exceed the shorter input’s length, so a result of two immediately shows that the state meaning has been broken. The next simulation preserves the missing value.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=80"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" initialStrategy="array" initialExample={1} initialBroken />
 
 ## Preserve the diagonal before each update
 
@@ -1532,7 +1532,7 @@ Assign `prev_diag = saved`. The old upper value becomes the next cell’s old di
 
 Time remains **O(mn)** and space becomes **O(n)**. To minimize array length, use the shorter string for columns. Rolling rows are another valid option; they keep the diagonal available in the previous-row array.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=81"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" initialStrategy="array" initialExample={1} />
 
 ## Audit every value before overwriting
 
@@ -1595,7 +1595,7 @@ Keeping the full table makes the traceback procedures from this lesson straightf
 
 First verify the full-table solution. Then optimize when memory matters and the required output is only the final count, cost, or length. Keep enough history when the output also needs a path or sequence.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=84"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator compare />
 
 ## Common errors and how to locate them
 
@@ -1605,7 +1605,7 @@ When an answer is wrong, inspect the meaning of the state before changing the re
 
 Use a small input whose complete table you can compute by hand. Find the first incorrect state; later errors may simply depend on it.
 
-<a href={import.meta.env.BASE_URL + "lessons/dynamic-programming-ii-lesson.html?slide=85"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<MatrixSimulator mode="lcs" initialStrategy="array" initialExample={1} initialBroken />
 
 ## Connect the full DP method
 

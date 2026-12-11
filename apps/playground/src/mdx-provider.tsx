@@ -79,6 +79,8 @@ import { MemoSimulator } from "./components/DesignSimulator/MemoSimulator.js";
 
 import { TabulationSimulator } from "./components/DesignSimulator/TabulationSimulator.js";
 
+import { MatrixSimulator } from "./components/DesignSimulator/MatrixSimulator.js";
+
 function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
   return (
     <div className="course-table-scroll" tabIndex={0} role="region" aria-label="Scrollable table">
@@ -88,6 +90,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  MatrixSimulator,
   TabulationSimulator,
   MemoSimulator,
   BacktrackingSimulator,
