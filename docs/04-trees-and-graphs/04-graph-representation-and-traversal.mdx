@@ -118,7 +118,7 @@ Two consequences matter for code. First, there is no root, so a traversal has to
 
 A connected, undirected graph with no cycles is a tree. That is the definition, and it is the reason tree code works without a visited set: with no cycles there is nothing to revisit.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=4"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="recursive" compare />
 
 ## Vertex, edge, neighbour
 
@@ -156,7 +156,7 @@ A **path** is a sequence of vertices in which each consecutive pair is joined by
 
 There can be many paths between two vertices. A to E has A–B–D–E and A–C–D–E, both of length 3, and A–B–D–C is another path of length 3 that goes somewhere else. Lecture 2 shows how BFS finds the shortest one without listing them all.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=7"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="path" />
 
 ## Cycle
 
@@ -166,7 +166,7 @@ Cycles are why graph traversal needs memory. A traversal that follows edges with
 
 A graph with no cycles is **acyclic**. A connected undirected acyclic graph is a tree, which closes the loop with slide ⟦r:treeIsGraph⟧: trees do not need a visited set because they have no cycles to protect against.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=8"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="recursive" initialBroken />
 
 ## Connected component
 
@@ -180,7 +180,7 @@ A **connected component** is a group of vertices in which every vertex can reach
 
 Real examples: friend groups that never overlap, islands on a map, sub-networks that cannot talk to each other.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=9"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="components-bfs" />
 
 ## Knowledge check: terminology
 
@@ -453,7 +453,7 @@ The third form is the one to reach for whenever the problem says "n nodes labell
 
 Your tree DFS from an earlier lesson, adapted to a neighbour list:
 
-Trees never revisit a node because every edge points down, away from the root. A graph has no "down". B's neighbour list contains A, the vertex we just came from, and the code follows it straight back. The simulator runs this on the four-vertex cycle and shows the call stack grow until the interpreter gives up.
+Trees never revisit a node because every edge points down, away from the root. A graph has no "down". B's neighbour list contains A, the vertex we just came from, and the code follows it straight back. The simulator runs this with the visited check disabled and stops after 12 visits, so the repeated calls can be examined safely.
 
 There are two problems with one cause. **Cycles** cause infinite loops. **Multiple paths** to the same vertex cause duplicate work: in Graph G, D can be reached through B and through C.
 
@@ -461,7 +461,7 @@ There are two problems with one cause. **Cycles** cause infinite loops. **Multip
 
 This single check is the difference between tree traversal and graph traversal. Everything else in DFS and BFS is code you have already written.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=29"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="recursive" initialBroken />
 
 ## Recursive DFS on a graph
 
@@ -485,7 +485,7 @@ The visited set is created once and passed to every call, so all frames share it
 
 Note that C is printed from inside  dfs(D) , not from  dfs(A) . By the time the loop in  dfs(A)  reaches its second neighbour, C has already been visited through the longer route. Start from F in the toolbar to see the other component on its own.
 
-<TraversalSimulator mode="dfs" />
+<GraphWalkSimulator mode="recursive" />
 
 ## Exercise: click the DFS order
 
@@ -514,7 +514,7 @@ Recursion uses the call stack. The same traversal can use a stack you manage you
 
 **B appears in the stack twice.** It was pushed by A and again by D, before either copy was popped. That is normal, and it is why the check  if node in visited: continue  after popping is required. The check before pushing is only an optimisation.
 
-<TraversalSimulator mode="dfs" />
+<GraphWalkSimulator mode="iterative" />
 
 ## Recursive and iterative: same vertices, different order
 
@@ -538,7 +538,7 @@ Recursion dives into the **first** neighbour immediately. The stack pushes all n
     <tr><td>Order</td><td>First neighbour first</td><td>Last pushed first, unless reversed</td></tr>
   </table>
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=33"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="iterative" compare />
 
 ## DFS time and space
 
@@ -557,7 +557,7 @@ Why not  O(V × E)  or  O(V²) ? Because the visited check stops any vertex from
 
 **Space** is  O(V)  for the visited set, plus  O(V)  for the stack or recursion depth in the worst case, which is a long chain where every vertex is on the stack at once.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=34"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="recursive" compare />
 
 ## Lecture 1 recap
 
@@ -636,7 +636,7 @@ This is exactly level-order traversal of a tree, with two changes: the graph is 
 
 The visited-set rule for BFS: **mark a vertex when you put it in the queue**, not when you take it out. Slide ⟦r:markOnEnqueue⟧ shows what goes wrong otherwise.
 
-<TraversalSimulator mode="bfs" />
+<GraphWalkSimulator mode="bfs" />
 
 ## BFS on a graph
 
@@ -657,7 +657,7 @@ D is discovered by B and then rejected when C tries to add it. Because D was mar
 
 deque  is not optional in Python.  list.pop(0)  shifts every remaining element and is O(n); over a whole traversal that makes BFS O(V²). The JavaScript version uses a head index for the same reason.
 
-<TraversalSimulator mode="bfs" />
+<GraphWalkSimulator mode="bfs" />
 
 ## Exercise: click the BFS order
 
@@ -683,17 +683,17 @@ Late marking allows every edge to push its far endpoint into the queue. The visi
 
 Rule: in BFS, the line  visited.add(nbr)  goes directly before  queue.append(nbr) . Always.
 
-<TraversalSimulator mode="bfs" />
+<GraphWalkSimulator mode="bfs" />
 
 ## The infinite loop, on purpose
 
 Here is BFS with the visited set removed entirely, and a step counter so the page survives. This is the most common graph bug; watching it once is enough to recognise it later.
 
-A is printed at step 1, step 4 and step 6. Each pass around the cycle A–B–D–C enqueues more copies than it dequeues, so the queue grows. In 12 steps it holds 14 entries. Without the cap the process runs until memory is exhausted.
+Repeated vertices enter the queue when the visited check is disabled. The trace stops after 12 processed entries, before the queue grows without bound. Without the cap the process runs until memory is exhausted.
 
-Choose **fix it** in the toolbar. Two lines are added:  visited = &#123;start&#125;  and the check before the append. Five steps, queue empty, done.
+Uncheck **Omit visited check**. Two lines are added:  visited = &#123;start&#125;  and the check before the append. Five steps, queue empty, done.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=42"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="bfs" initialBroken />
 
 ## One start vertex is not enough
 
@@ -709,15 +709,15 @@ The fix is a loop over every vertex. If a vertex has not been visited by any tra
 
 The next slide steps through this. The slide after that turns the count into a labelling.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=43"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="components-dfs" />
 
 ## The outer loop in action
 
 **Goal.** Visit all seven vertices of Graph G. A  "|"  marker is written each time a new traversal starts, so the output shows where the components begin:  [|, A, B, D, C, E, |, F, G] .
 
-The middle pane shows both loops. The chips on top are the outer loop over  A, B, …, G ; the frames below are the recursion inside one traversal. Only A and F launch. B, C, D, E and G are already in the shared set when the outer loop reaches them.
+The trace records the outer-loop decisions and displays the recursive stack inside each traversal. Only A and F launch. B, C, D, E and G are already in the shared set when the outer loop reaches them.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=44"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="components-dfs" />
 
 ## Counting connected components
 
@@ -735,15 +735,15 @@ The label map **replaces** the visited set. A vertex is visited if and only if i
 
 Applications: friend groups, the islands problem on slide ⟦r:simIslands⟧, checking whether a network is fully connected, detecting a partition after a failure.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=45"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="components-bfs" />
 
 ## Label every vertex with its component
 
 **Goal.** Return  count = 2  and  label = &#123;A:1, B:1, C:1, D:1, E:1, F:2, G:2&#125;  for Graph G. The inner traversal is BFS this time, to show that either traversal works here.
 
-Watch the colour: a vertex is painted the moment it receives a label, which is the moment it enters the queue. When the outer loop reaches an already-coloured vertex, it moves on at once.
+Watch the component label: a vertex receives it the moment it enters the queue. When the outer loop reaches an already-coloured vertex, it moves on at once.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=46"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="components-bfs" />
 
 ## Exercise: label the components
 
@@ -777,7 +777,7 @@ DFS has no such property. It reaches D from A via B in two steps, but with a dif
 
 This works because every edge has the same cost. With weights, a path with more edges can be cheaper, and BFS is wrong. That case is Dijkstra's algorithm, in Graphs II.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=49"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="distance" />
 
 ## Tracking distance
 
@@ -792,17 +792,17 @@ BFS knows the layers implicitly. To return distances, record them. There are thr
 
 The first method depends on marking at enqueue time. A vertex's distance is written by the vertex that discovers it, and the discoverer is at the smallest possible distance precisely because it was dequeued first. Mark on dequeue instead, and a vertex could be enqueued twice with two different distances, with the larger one written first.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=50"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="distance" />
 
 ## BFS distances
 
 **Goal.** From A:  &#123;A: 0, B: 1, C: 1, D: 2, E: 3&#125; . F and G do not appear, which means they are unreachable.
 
-This is the BFS from slide ⟦r:simBfs⟧ with  visited  replaced by  dist  and one extra assignment. A distance badge appears on each vertex at the moment it is written, and the edge it was discovered through becomes bold.
+This is the BFS from slide ⟦r:simBfs⟧ with  visited  replaced by  dist  and one extra assignment. A distance label appears on each vertex when it is discovered, and the parent table records the discovery edge.
 
 Switch the start to E in the toolbar. The expected result is  &#123;E: 0, D: 1, B: 2, C: 2, A: 3&#125; . Distance is symmetric in an undirected graph:  dist(A, E) = dist(E, A) = 3 .
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=51"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="distance" />
 
 ## Reconstructing the path
 
@@ -820,7 +820,7 @@ Knowing that E is 3 edges from A is often not enough; the problem wants the rout
 
 A–C–D–E is also a shortest path. BFS returned A–B–D–E because B comes before C in A's list, so B discovered D first. Either is correct unless the problem specifies a tie-break.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=52"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="path" />
 
 ## Shortest path in a maze
 
@@ -858,7 +858,7 @@ DFS can be fixed by trying every path and keeping the shortest, but that is expo
 
 Any time the words "shortest", "fewest" or "minimum number of steps" appear in an unweighted graph problem, the answer is BFS.
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=55"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator mode="recursive" initialExample={1} compare />
 
 ## Choosing between DFS and BFS
 
@@ -886,7 +886,7 @@ Both visit every reachable vertex once in  O(V + E) . When the task only asks fo
     <tr><td>Shortest paths</td><td>No</td><td>Yes, unweighted</td></tr>
   </table>
 
-<a href={import.meta.env.BASE_URL + "lessons/graphs-i-lesson.html?slide=56"} target="_blank" rel="noreferrer">Open interactive demonstration</a>
+<GraphWalkSimulator compare />
 
 ## Complexity summary
 
