@@ -2,6 +2,18 @@
 title: "Execute the two-dimensional path table"
 ---
 
+## Fill the floor one tile at a time
+
+Draw a floor with three rows and three columns. Write the number of routes to each tile, starting at the upper-left corner.
+
+| Row | Column 0 | Column 1 | Column 2 |
+| --- | ---: | ---: | ---: |
+| 0 | 1 | 1 | 1 |
+| 1 | 1 | 2 | 3 |
+| 2 | 1 | 3 | 6 |
+
+Each interior entry adds its upper and left neighbors. The bottom-right answer is six.
+
 ## Execute the two-dimensional path table
 
 The code first allocates independent rows, then fills the top and left boundaries. The nested loops compute the remaining cells in row-major order.
@@ -52,6 +64,16 @@ The movement rules and set of possible routes are unchanged. The question has ch
 Do not choose only the cheapest next cell. A locally cheaper move can lead to a more expensive complete route. DP compares the best full costs of the smaller subproblems.
 
 <MatrixSimulator mode="min-path" />
+
+
+## Check your understanding
+
+How many routes reach row 2, column 1?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Three: one from above contributes two routes, and one from the left contributes one route.</p>
+</details>
 
 ---
 

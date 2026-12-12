@@ -2,6 +2,18 @@
 title: "Execute the LCS table"
 ---
 
+## Fill the shared-letter worksheet
+
+Compare AB with BA. Give the empty prefix its own row and column.
+
+| Prefix | Empty | B | BA |
+| --- | ---: | ---: | ---: |
+| Empty | 0 | 0 | 0 |
+| A | 0 | 0 | 1 |
+| AB | 0 | 1 | 1 |
+
+The final cell is one. Both A and B are valid longest common subsequences, but no shared subsequence has length two.
+
 ## Execute the LCS table
 
 The code starts with zero-valued empty-prefix boundaries. For each pair of nonempty prefixes, it compares their final characters and follows the match or mismatch branch.
@@ -49,6 +61,16 @@ For ba and b, max(up,left) = max(1,0) = 1; the diagonal alone is 0. For abc and 
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-72" />
+
+
+## Check your understanding
+
+Why is the empty-prefix row filled with zeros?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An empty sequence has no letters in common with any other sequence.</p>
+</details>
 
 ---
 

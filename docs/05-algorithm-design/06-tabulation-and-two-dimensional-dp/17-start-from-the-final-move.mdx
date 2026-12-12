@@ -2,6 +2,12 @@
 title: "Start from the final move"
 ---
 
+## Look at the last move
+
+Imagine walking across a tiled floor, moving only right or down. Every route into an interior tile must arrive from above or from the left.
+
+For a tile with two routes reaching its upper neighbor and three reaching its left neighbor, there are five routes into that tile. The two groups cannot overlap because their final moves differ.
+
 ## Start from the final move
 
 To reach an interior cell `(r,c)`, the last move came from `(r−1,c)` or from `(r,c−1)`. Count the ways to reach each predecessor, then add them.
@@ -49,6 +55,16 @@ The groups do not overlap because their final moves differ. Adding their sizes c
 The recurrence applies only when both neighbors exist. Row zero and column zero need separate base cases.
 
 <MatrixSimulator mode="paths" />
+
+
+## Check your understanding
+
+Why not include the diagonal neighbor?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A diagonal move is not permitted by the problem.</p>
+</details>
 
 ---
 

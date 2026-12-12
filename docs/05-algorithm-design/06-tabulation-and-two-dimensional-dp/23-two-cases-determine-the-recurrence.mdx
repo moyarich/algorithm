@@ -2,6 +2,12 @@
 title: "Two cases determine the recurrence"
 ---
 
+## Compare the last two letters
+
+Imagine comparing the prefixes AB and AC. Their final letters differ, so they cannot extend one common subsequence together.
+
+If the last letters match, extend the best answer for both shorter prefixes by one. If they differ, compare the answers obtained by dropping the last letter from either prefix. For AB and AC the longest common subsequence has length one.
+
 ## Two cases determine the recurrence
 
 Compare `text1[i−1]` and `text2[j−1]`, the final characters of the current prefixes.
@@ -81,6 +87,16 @@ Matching a, c, and e gives 1, 2, and 3 on their diagonal extensions. The d versu
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-69" />
+
+
+## Check your understanding
+
+Why consider both shorter prefixes when the letters differ?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Either final letter might be the one excluded by an optimal common subsequence.</p>
+</details>
 
 ---
 

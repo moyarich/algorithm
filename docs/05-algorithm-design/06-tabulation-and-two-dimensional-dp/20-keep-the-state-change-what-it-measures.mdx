@@ -2,6 +2,12 @@
 title: "Keep the state, change what it measures"
 ---
 
+## Change the question, not the coordinates
+
+Imagine every floor tile charges a fee when you enter it. Instead of counting routes, you now want to spend the least money reaching the destination.
+
+For costs [[1,4],[2,1]], the route right then down costs 6, while down then right costs 4, including the starting tile. The same two-dimensional state now stores a minimum cost, not a count.
+
 ## Keep the state, change what it measures
 
 `dp[r][c]` is the minimum total cost of a path from `(0,0)` to `(r,c)`, including `grid[r][c]`.
@@ -71,6 +77,16 @@ The values are 5 + min(4,2) = 7; 1 + min(5,7) = 6; 2 + min(7,6) = 8; and 1 + min
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-60" />
+
+
+## Check your understanding
+
+Why replace addition of route counts with a minimum of predecessor costs?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The objective is to choose the cheapest route rather than count all routes.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Compare sequences while preserving order"
 ---
 
+## Find shared letters without rearranging them
+
+Imagine two strings of beads labeled ABCD and ACBD. You may remove beads but cannot rearrange the remaining beads.
+
+ABD and ACD are both common subsequences of length three. ABCD is not a subsequence of ACBD because B and C appear in a different order. A subsequence need not be contiguous.
+
 ## Compare sequences while preserving order
 
 A **subsequence** is formed by keeping some characters in their original order and possibly skipping others. A **substring** must be contiguous; a subsequence does not need to be.
@@ -64,6 +70,16 @@ Row and column labels show complete prefixes, including the empty prefix ∅.
 For input lengths `m` and `n`, allocate `(m+1) × (n+1)` entries. The final characters of these prefixes are at indices `i−1` and `j−1`; table indices are lengths, not character indices.
 
 <MatrixSimulator mode="lcs" />
+
+
+## Check your understanding
+
+How is a subsequence different from a substring?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A subsequence may skip positions; a substring must be contiguous.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Execute minimum-cost tabulation"
 ---
 
+## Build a table of cheapest arrivals
+
+Imagine a floor with tile fees [[1,3,1],[1,5,1],[4,2,1]]. Each move is right or down.
+
+The cumulative cost table is [[1,4,5],[2,7,6],[6,8,7]]. For an interior tile, add its fee to the smaller of the costs above and left. The answer is 7.
+
 ## Execute minimum-cost tabulation
 
 The input grid remains unchanged. A separate DP table stores the minimum cost to reach each cell. Initialization handles the start, top row, and first column before the interior loops begin.
@@ -67,6 +73,16 @@ The interior values become 6, 2, 6, and 3. A result of 3 is impossible here: eve
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-63" />
+
+
+## Check your understanding
+
+Why cannot the cheapest tile fee alone determine the best route?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The total includes every tile on the route, and reaching a cheap tile may already be expensive.</p>
+</details>
 
 ---
 
