@@ -2,6 +2,12 @@
 title: "Initialize shortest-distance records"
 ---
 
+## Keep a price tag for the best route found
+
+Imagine writing a travel time beside every town. Initially A is 0 minutes away and all other towns are unknown. Discovering a cheaper route replaces an older price tag.
+
+For A → B costing 7, A → C costing 2, C → B costing 1, initialize distances [0, ∞, ∞]. Expand A to obtain [0, 7, 2]; expand C next and improve B to 3. The heap can still contain the outdated entry for B at 7.
+
 ## Initialize shortest-distance records
 
 Let `dist[v]` store the cheapest cost found so far from the source to vertex `v`. This is a **tentative distance**: a valid route cost that may improve as the algorithm discovers other routes. It becomes final only when the algorithm safely processes that vertex.
@@ -50,6 +56,16 @@ This is why Dijkstra must select the minimum current distance, rather than use d
 | (4, 2) | dist[2] = 3 | Stale: skip this proposal |
 
 <GraphAlgorithmsSimulator mode="dijkstra" />
+
+
+## Check your understanding
+
+What should happen to the outdated entry for B?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Skip it when popped, because it no longer equals the recorded best distance.</p>
+</details>
 
 ---
 

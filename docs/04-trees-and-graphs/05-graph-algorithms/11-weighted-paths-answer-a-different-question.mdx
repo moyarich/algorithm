@@ -2,6 +2,12 @@
 title: "Weighted paths answer a different question"
 ---
 
+## A shorter-looking road may cost more
+
+Imagine delivering a parcel from A to B. The direct road takes 9 minutes. A road from A to C takes 2 minutes, and C to B takes 3 minutes.
+
+BFS prefers the direct road because it is one edge. The fastest journey is A → C → B, which takes 5 minutes. A weighted algorithm compares total costs, not the number of roads.
+
 ## Weighted paths answer a different question
 
 The first half used graph structure to detect cycles and arrange dependent tasks. This half asks three other questions: **What is the cheapest route? How long does spread take from several starting points? Which vertices are connected as new edges arrive?** Each question requires different information from the graph.
@@ -38,6 +44,16 @@ The ordinary BFS from Graphs I finds a path with the fewest edges. That also min
 Select the vertices of the minimum-cost route, starting at 1 and ending at 4. Follow the arrows and include every intermediate vertex. After checking your answer, compare both the edge count and the total cost. These are different measurements of the same route.
 
 <CourseExercise exercise="graphs-ii-33" />
+
+
+## Check your understanding
+
+When is ordinary BFS sufficient for shortest paths?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When every edge has the same positive cost, or when the objective is simply the fewest edges.</p>
+</details>
 
 ---
 

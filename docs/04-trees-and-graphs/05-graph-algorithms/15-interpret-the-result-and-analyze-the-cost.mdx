@@ -2,6 +2,12 @@
 title: "Interpret the result and analyze the cost"
 ---
 
+## Count the work and interpret missing routes
+
+Imagine a dispatcher reviewing a completed distance table. A finite value gives the cheapest known route; an infinite value means no route was found.
+
+With distances A: 0, B: 2, C: 3, D: ∞, a network-delay task that requires every vertex to be reached must report failure. A shortest-path task to C can still return 3. A heap-based implementation can create multiple candidate entries as distances improve.
+
 ## Interpret the result and analyze the cost
 
 After the heap is empty, `dist[1:]` contains the shortest arrival times for the real vertices. If its maximum is infinity, at least one vertex is unreachable and the answer is `−1`. Otherwise, that maximum is the time needed to reach all vertices. For one vertex and no edges, the answer is 0.
@@ -44,6 +50,16 @@ Mark a cell as discovered when it is enqueued. If two sources are adjacent to th
 | End of the layer | Increase elapsed time by one |
 
 <GraphAlgorithmsSimulator mode="spread" />
+
+
+## Check your understanding
+
+Does one unreachable vertex invalidate every finite distance?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It only invalidates a result that requires all vertices to be reachable.</p>
+</details>
 
 ---
 

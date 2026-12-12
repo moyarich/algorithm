@@ -2,6 +2,12 @@
 title: "Course Schedule II: execute Kahn’s algorithm"
 ---
 
+## Make a waiting list of ready tasks
+
+Imagine assembling a desk. Prepare the legs (A) and tabletop (B) before attaching them (C), then inspect the desk (D).
+
+With A → C, B → C, C → D, the incoming counts are 0, 0, 2, 1. Start with A and B in the queue. Processing A reduces C to 1; processing B reduces C to 0 and makes it ready. Process C, then D.
+
 ## Course Schedule II: execute Kahn’s algorithm
 
 **Course Schedule II** uses the same course labels and `[course, prerequisite]` pairs as Course Schedule. It asks for one valid order of all courses. Return an empty list if no such order exists.
@@ -44,6 +50,16 @@ Before moving to weighted paths, explain the four rules below in your own words.
 **Kahn’s algorithm:** what does remaining indegree count, and why does processing fewer than V vertices prove that a complete order is impossible?
 
 We have used the graph’s structure to detect cycles and satisfy prerequisites. In the second half, the requested result changes. We will compare path costs, start searches from several sources, and maintain connected groups as edges arrive. The state and processing order will change to match each question.
+
+
+## Check your understanding
+
+What if the ready queue becomes empty before every task is processed?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The remaining directed graph contains a cycle.</p>
+</details>
 
 ---
 

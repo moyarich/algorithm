@@ -2,6 +2,12 @@
 title: "Predict the DFS finish order"
 ---
 
+## Finish the dependent work before recording the prerequisite
+
+Imagine packing a bag: the bag must be prepared before packing books, and books must be packed before closing it. Follow the arrows from prerequisite to dependent until you cannot go farther.
+
+For Prepare → Pack → Close, DFS finishes Close first, then Pack, then Prepare. Reverse that finish order to obtain Prepare, Pack, Close. A directed cycle must be detected before accepting this result.
+
 ## Predict the DFS finish order
 
 The graph below uses a fixed DFS order: the outer loop considers vertices `0,1,2,3`, and each adjacency list is read in increasing order. Starting from 0, select vertices in the order their DFS calls finish.
@@ -52,6 +58,16 @@ If several vertices are ready, selecting any of them preserves correctness. A no
 | 3 | [] | 0 | [0,1,2,3] |
 
 <GraphAlgorithmsSimulator mode="kahn" />
+
+
+## Check your understanding
+
+Why reverse the finish order?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A prerequisite finishes after its reachable dependents in DFS, so reversing puts it before them.</p>
+</details>
 
 ---
 

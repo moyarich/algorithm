@@ -2,6 +2,12 @@
 title: "Dijkstra requires nonnegative weights"
 ---
 
+## Why a finalized distance needs a guarantee
+
+Imagine a route planner that always expands the cheapest known journey first. If every extra road costs zero or more, extending a journey cannot reduce its accumulated cost.
+
+For A → B costing 2, A → C costing 5, and C → B costing −4, B looks finished at distance 2 before C is processed, but the route through C costs 1. This violates Dijkstra's finalization guarantee.
+
 ## Dijkstra requires nonnegative weights
 
 **Dijkstra’s algorithm** finds the minimum cost from one source to every reachable vertex when all edge weights are nonnegative. Nonnegative means greater than or equal to zero. The graph can be directed or undirected, and it can contain cycles. It does not have to be a DAG.
@@ -35,6 +41,16 @@ The heap repairs its parent-child ordering after each push or pop. The array and
 Watch the tie at priority 1. Under the comparator used here, `(1, 0)` is removed before `(1, 3)`. The complete removal order is `(1, 0), (1, 3), (3, 1), (5, 2)`. Inspect the heap array and removal preview after each operation.
 
 <GraphAlgorithmsSimulator mode="priority-queue" />
+
+
+## Check your understanding
+
+Can Dijkstra safely finalize vertices with negative edge weights?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Use an algorithm designed for negative weights, such as Bellman–Ford, when appropriate.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Network Delay Time: the required result"
 ---
 
+## Wait until the last reachable receiver hears the message
+
+Imagine a school announcement traveling through a network of speakers. A signal starts at A; each directed connection has a transmission delay.
+
+A reaches B in 2 units and C in 5 units directly; B reaches C in 1 more unit. Earliest arrivals are A: 0, B: 2, C: 3. Everyone hears the message by time 3.
+
 ## Network Delay Time: the required result
 
 You are given `n` network vertices labeled `1` through `n`, a starting vertex `k`, and directed edges `[u, v, time]`. Sending a signal along that edge takes `time` units. All times are nonnegative.
@@ -31,6 +37,16 @@ Choose the entries in the order they will be popped. Compare distance first and 
 The important distinction is between **removing an entry** and **processing a vertex’s outgoing edges**. Only a current entry triggers those edge checks. After this exercise, explain why keeping stale entries is safe even though it uses extra heap space.
 
 <CourseExercise exercise="graphs-ii-42" />
+
+
+## Check your understanding
+
+Why take the maximum of the shortest arrival times?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>All receivers must have received the signal, so the last earliest arrival determines the total delay.</p>
+</details>
 
 ---
 
