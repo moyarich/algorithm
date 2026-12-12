@@ -2,6 +2,12 @@
 title: "Lowest common ancestor"
 ---
 
+## Find where two search paths split
+
+Imagine two destinations on a branching trail. Their lowest common ancestor is the last shared junction along their paths from the root.
+
+For root 8 with left child 4 and grandchildren 2 and 6, the lowest common ancestor of 2 and 6 is 4. For 2 and 12, it is 8.
+
 ## Lowest common ancestor
 
 **Definition.** The lowest common ancestor of nodes p and q is the deepest node that has both p and q as descendants. **A node counts as a descendant of itself**, which matters more than it sounds like it should.
@@ -71,6 +77,16 @@ Random insertion order gives expected logarithmic height, but does not guarantee
 Read the degenerate column against the linked-list column. It is worse or equal on every row, and it uses more memory per element. **A BST with no balance guarantee can be worse than the simple structure it was meant to beat.**
 
 <BstSimulator mode="insert" initialExample={1} />
+
+
+## Check your understanding
+
+What if one target is itself an ancestor of the other?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>That target is the lowest common ancestor, assuming both targets exist.</p>
+</details>
 
 ---
 

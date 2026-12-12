@@ -2,6 +2,12 @@
 title: "Self-balancing trees, and where BSTs are used"
 ---
 
+## Keep the search paths short
+
+Imagine organizing numbered cards so that finding any card takes only a few branch decisions. Adding cards in sorted order to an ordinary BST can create a long chain; balancing operations prevent that shape.
+
+Inserting 1, 2, 3 creates a chain. A left rotation around 1 makes 2 the root, with 1 and 3 as children, preserving inorder order.
+
 ## Self-balancing trees, and where BSTs are used
 
 The fix is to rebalance during insert and delete. You do not implement these here, but you should know the names and what each guarantees.
@@ -165,6 +171,16 @@ while (node != null) {
 ## Checkpoint: binary search trees
 
 <CourseExercise exercise="bst-checkpoint" />
+
+
+## Check your understanding
+
+Why do rotations matter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>They can reduce tree height while preserving the search ordering rule.</p>
+</details>
 
 ---
 

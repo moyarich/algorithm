@@ -2,6 +2,12 @@
 title: "Validate by bounds, one call at a time"
 ---
 
+## Carry the limits down the tree
+
+Imagine a sorting game where every card must fit between two limits inherited from earlier decisions. A card can satisfy its immediate parent but still break an older rule.
+
+With root 8, left child 4, and right child of 4 equal to 10, the node 10 must be between 4 and 8. It fails even though it is larger than its parent.
+
 ## Validate by bounds, one call at a time
 
 Each node's permitted range appears in the range table at the moment its call is made, so you watch the constraints propagate downward rather than seeing them all at once. The current range check is shown with actual values.
@@ -40,12 +46,18 @@ Note the order: **5 comes before 4** in the sequence, even though 4 sits two lev
 
 Know both. Bounds is the more common interview answer and generalises further; inorder is shorter and leads directly into the kth-smallest problem two slides from now.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 inorder of the invalid tree:   3   5   4   7   8
                                    <   >=
                                        ^
                               5 then 4 DECREASES  ->  return False
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 inorder of the invalid tree:   3   5   4   7   8
@@ -54,12 +66,18 @@ inorder of the invalid tree:   3   5   4   7   8
                               5 then 4 DECREASES  ->  return false
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 inorder of the invalid tree:   3   5   4   7   8
                                    <   >=
                                        ^
                               5 then 4 DECREASES  ->  return false
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <BstSimulator mode="validate-inorder" />
 
@@ -72,6 +90,16 @@ On run B the strip shows 3, then 5, then 4 arrives, and the badge between 5 and 
 The stack pane is the same explicit stack as the inorder simulator. The only new code is the four lines between the pop and the descent to the right child.
 
 <BstSimulator mode="validate-inorder" />
+
+
+## Check your understanding
+
+Why pass both lower and upper bounds?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Each ancestor can restrict the values permitted in a descendant's subtree.</p>
+</details>
 
 ---
 
