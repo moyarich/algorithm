@@ -1,0 +1,241 @@
+---
+title: "The five edge cases: empty, single, first, last, absent"
+---
+
+## Start with the idea
+
+Imagine testing a treasure hunt with no cards, one card, or many cards. The ordinary rules need to handle the beginning and end as well as the middle.
+
+Removing the only card should leave the head empty. Inserting into an empty list should make the new card the head.
+
+## The five edge cases: empty, single, first, last, absent
+
+Any linked list function has the same five ways to go wrong. Here is how delete behaves on each — plus the ordinary middle-of-playlist case as a baseline — and *which line* handles it:
+
+<table><tbody>
+    <tr><th>Case</th><th>Playlist</th><th>Result</th><th>What handles it</th></tr>
+    <tr><td><em>(baseline)</em> <strong>Middle song</strong></td><td>Sunrise → Neon → Drift, remove Neon</td><td>Sunrise → Drift</td><td>prev.next = cur.next</td></tr>
+    <tr><td><strong>Empty playlist</strong></td><td>empty, remove anything</td><td>returns False, no crash</td><td>cur is not None in the head check</td></tr>
+    <tr><td><strong>Single (only song)</strong></td><td>Sunrise, remove Sunrise</td><td>empty playlist</td><td>The head branch — self.head becomes None</td></tr>
+    <tr><td><strong>First song</strong></td><td>remove Sunrise</td><td>Neon → Drift</td><td>The if at the top</td></tr>
+    <tr><td><strong>Last song</strong></td><td>remove Drift</td><td>Sunrise → Neon</td><td>Same line as the baseline — cur.next is None, so prev.next becomes None</td></tr>
+    <tr><td><strong>Absent</strong></td><td>remove Not Like Us</td><td>unchanged, False</td><td>The if cur is None after the loop</td></tr>
+  </tbody></table>
+
+Two things worth noticing. **The "last song" case needs no special handling** — cur.next is already None, so the assignment gives the playlist a new end. Code that works by accident still works, but knowing *why* stops you adding a defensive branch that does nothing.
+
+**And the empty playlist is protected by an ordering choice, not a separate branch:**
+
+**Remember this checklist:**
+
+**empty****single****first****last****absent**
+
+Every function in the rest of this lesson gets held up against it, and so should every linked list function you ever write. Most linked list bugs that reach production are one of these five, not a flaw in the main logic.
+
+<LinkedListOperations mode="delete" />
+
+## Defect analysis: assignment to a loop variable
+
+A real one. QA swipes a song out of the middle of the playlist: nothing happens, and there is no error in the log. QA swipes out the *last* song: crash.
+
+Run both cases and keep an eye on the write log in the pointer pane — it stays empty:
+
+**You modify a linked list by writing to a .next field. Never by reassigning your loop variable.**
+
+Recognise it? It is Module 2's y.data = "Neon" versus y = Node("Drift"). This is the single most common source of "my code runs but nothing happens," and when you see that symptom your first question is always: **which node's field did I actually write to?**
+
+```python
+def delete_broken(self, data):
+    cur = self.head
+    while cur is not None:
+        if cur.data == data:
+            cur = cur.next        # "skip past it"
+        cur = cur.next
+```
+
+```javascript
+deleteBroken(data) {
+  let cur = this.head;
+  while (cur !== null) {
+    if (cur.data === data) {
+      cur = cur.next;         // "skip past it"
+    }
+    cur = cur.next;
+  }
+}
+```
+
+```java
+void deleteBroken(String data) {
+  Node cur = head;
+  while (cur != null) {
+    if (cur.data.equals(data)) {
+      cur = cur.next;         // "skip past it"
+    }
+    cur = cur.next;
+  }
+}
+```
+
+```python
+def delete_broken(self, data):
+    cur = self.head
+    while cur is not None:
+        if cur.data == data:
+            cur = cur.next        # "skip past it"
+        cur = cur.next
+```
+
+<LinkedListOperations mode="delete" />
+
+## The sentinel, or dummy head, node
+
+You have now hit the same annoyance three times: *the first node always needs its own if-statement.* Here is the fix, immediately.
+
+Think about a train. The passenger cars are your data. The **locomotive** is not a passenger car — nobody rides in it, it carries no cargo — but because it is there, **every passenger car has something in front of it.**
+
+```text
+[Loco] ──▶ [Car 1] ──▶ [Car 2] ──▶ [Car 3] ──▶ None
+   ▲
+   holds nothing you care about, and that's the point
+```
+
+Uncoupling car 1 is now the same operation as uncoupling car 2: reach for the thing in front of it and relink. There is no "but what if it is the first car" case, because the first car is not first any more — the locomotive is. That fake front node is called a **sentinel** or **dummy head**.
+
+### Effect on the code
+
+**Before** — a special case for the head:
+
+**After** — one code path:
+
+Shorter, no branch on the head, and it correctly handles removing the first song, the only song, or nothing at all — without any of those being written as separate cases.
+
+**The habit to build.** When a linked list problem might modify the head, start by writing dummy = Node(0) then dummy.next = head, and **return dummy.next at the end.** This one reflex eliminates most edge-case bugs in linked list problems. Do it *before* you think about the algorithm.
+
+The trade: one node of memory, and you must remember to return dummy.next rather than dummy. (Returning dummy by mistake is a rite of passage — your output arrives with a mysterious empty item at the front.)
+
+```python
+def delete(self, data):
+    if self.head and self.head.data == data:      # ← head special case
+        self.head = self.head.next
+        return
+    prev, cur = None, self.head
+    while cur and cur.data != data:
+        prev, cur = cur, cur.next
+    if cur:
+        prev.next = cur.next
+```
+
+```javascript
+delete(data) {
+  if (this.head && this.head.data === data) {   // ← head special case
+    this.head = this.head.next;
+    return;
+  }
+  let prev = null, cur = this.head;
+  while (cur && cur.data !== data) { prev = cur; cur = cur.next; }
+  if (cur) prev.next = cur.next;
+}
+```
+
+```java
+void delete(String data) {
+  if (head != null && head.data.equals(data)) {  // ← head special case
+    head = head.next;
+    return;
+  }
+  Node prev = null, cur = head;
+  while (cur != null && !cur.data.equals(data)) { prev = cur; cur = cur.next; }
+  if (cur != null) prev.next = cur.next;
+}
+```
+
+```python
+def delete(self, data):
+    dummy = Node(0)
+    dummy.next = self.head
+
+    prev = dummy
+    while prev.next and prev.next.data != data:
+        prev = prev.next
+
+    if prev.next:
+        prev.next = prev.next.next
+
+    self.head = dummy.next        # handles head-was-removed automatically
+```
+
+```javascript
+delete(data) {
+  const dummy = new Node(0);
+  dummy.next = this.head;
+
+  let prev = dummy;
+  while (prev.next && prev.next.data !== data) prev = prev.next;
+
+  if (prev.next) prev.next = prev.next.next;
+
+  this.head = dummy.next;       // handles head-was-removed automatically
+}
+```
+
+```java
+void delete(String data) {
+  Node dummy = new Node(null);
+  dummy.next = head;
+
+  Node prev = dummy;
+  while (prev.next != null && !prev.next.data.equals(data)) prev = prev.next;
+
+  if (prev.next != null) prev.next = prev.next.next;
+
+  head = dummy.next;            // handles head-was-removed automatically
+}
+```
+
+<LinkedListOperations mode="remove-all" />
+
+## Removing all matching nodes, with and without a sentinel
+
+**The feature:** the user unfollows an artist, and every song by that artist should disappear from the playlist.
+
+```text
+BEFORE:   head ──▶ [Neon] ──▶ [Drift] ──▶ [Neon] ──▶ [Ember] ──▶ [Neon] ──▶ None
+                      ✗                      ✗                      ✗
+                    (all three are by the unfollowed artist)
+
+AFTER:    head ──────────────▶ [Drift] ─────────────▶ [Ember] ─────────────▶ None
+```
+
+Both selectors matter here. Set the playlist to **Neon · Neon · Neon** and switch between the two versions — **only one of them changes behaviour**:
+
+```python
+def remove_all(head, val):
+    dummy = Node(0)
+    dummy.next = head
+    prev = dummy
+
+    while prev.next is not None:
+        if prev.next.data == val:
+            prev.next = prev.next.next    # unlink; do NOT advance prev
+        else:
+            prev = prev.next
+
+    return dummy.next
+```
+
+<LinkedListOperations mode="remove-all" />
+
+
+## Check your understanding
+
+What should deleting a missing value do?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It should leave the list unchanged, following the operation's documented return convention.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/the-five-core-operations-and-the-significance-of-ordering) · [Next page](/docs/core-data-structures/linked-lists/complexity-of-each-operation)

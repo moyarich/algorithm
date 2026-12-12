@@ -1,0 +1,77 @@
+---
+title: "How two intervals can relate"
+---
+
+## Compare two time ranges
+
+Imagine two people booking a bicycle. Their bookings can be separate, touch, overlap partly, or one can contain the other.
+
+For half-open intervals [1,3) and [3,5), the bookings touch but do not overlap. [1,4) and [2,3) overlap because the second lies inside the first. The overlap rule for nonempty half-open intervals is that each start is earlier than the other end.
+
+## How two intervals can relate
+
+Assume `a.start ≤ b.start`. Intervals can be separated, touching, partially overlapping, contained, or identical. Equal starts are another common boundary case.
+
+Common interval relationships. Identical intervals have equal starts and equal ends.
+
+Common interval relationships. Identical intervals have equal starts and equal ends.  
+
+The general overlap tests work without sorting:
+
+<table><thead><tr><th>Model</th><th>Overlap condition</th></tr></thead><tbody><tr><td>Half-open</td><td><code>a.start &lt; b.end and b.start &lt; a.end</code></td></tr><tr><td>Closed</td><td><code>a.start ≤ b.end and b.start ≤ a.end</code></td></tr></tbody></table>
+
+Containment is overlap. For example, `[1, 10)` contains `[3, 4)`, and both overlap inequalities are true.
+
+Why are there two comparisons?  
+
+Without an ordering assumption, either interval might be entirely before the other. Two half-open intervals are disjoint when `a.end ≤ b.start` or `b.end ≤ a.start`. Negating that condition gives the overlap test above.
+
+<IntervalSimulator mode="overlap" initialExample={9} />
+
+## Sorting lets us process related ranges together
+
+Comparing every pair takes **O(n²)** time. Sorting by start lets us sweep from left to right. For **merging**—combining overlapping ranges—keep `group_end`, the largest end in the group being built.
+
+The first two intervals overlap. The remaining intervals start new groups.
+
+The first two intervals overlap. The remaining intervals start new groups.   
+
+<table><thead><tr><th>Current interval</th><th>Comparison</th><th>Action</th></tr></thead><tbody><tr><td>[1, 3)</td><td>First interval</td><td>Start a group; group_end = 3.</td></tr><tr><td>[2, 6)</td><td>2 &lt; 3</td><td>Extend the group; group_end = max(3, 6) = 6.</td></tr><tr><td>[8, 10)</td><td>8 ≥ 6</td><td>Finish the previous group; begin [8, 10).</td></tr><tr><td>[15, 18)</td><td>15 ≥ 10</td><td>Begin the final group.</td></tr></tbody></table>
+
+The combined ranges are `[[1, 6], [8, 10], [15, 18]]`. Once starts are sorted, the largest end tells us whether the current interval overlaps the group.
+
+The summary depends on the task. A maximum end is enough for merging a group. Counting how many meetings are active needs more information.
+
+We will next change the goal to keeping separate requests. The sorting order and the update rule must serve that new objective.
+
+<IntervalSimulator mode="merge" initialExample={4} />
+
+## Select the most compatible requests
+
+**Interval scheduling** asks for the largest group of requests that can share one resource without overlapping. “Compatible” means they can both be accepted. Touching endpoints are allowed.
+
+Each accepted request counts as one. We are maximizing the number of requests, not their total duration or payment.
+
+Accept [1, 3), [4, 7), and [8, 10): three compatible requests.
+
+Accept [1, 3), [4, 7), and [8, 10): three compatible requests.  
+
+One possible answer above is `[1,3)`, `[4,7)`, and `[8,10)`: three requests. Work through the picture before thinking about code. After accepting a request, which later starts can still fit?
+
+We need a rule that finds a largest compatible group on every valid input. We will first recall the direct approach, test a few plausible rules, and then explain the rule that works.
+
+<IntervalSimulator compare />
+
+
+## Check your understanding
+
+Would the touching intervals overlap if both endpoints were included?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. They would share the point 3.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/practical-uses-of-intervals) · [Next page](/docs/algorithm-design/greedy-algorithms/recall-the-direct-approach-take-or-skip)

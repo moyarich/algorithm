@@ -1,0 +1,171 @@
+---
+title: "Stacks & Queues"
+---
+
+## Two rules for choosing the next item
+
+Three print jobs arrive: Alice, Ben, Cara. A printer should serve Alice first. Now imagine drawing three strokes in a painting app: undo should remove Cara's (the latest) stroke first. Both tasks store a sequence, but they disagree about what comes out next.
+
+| Action | Undo history (stack) | Printer jobs (queue) |
+| --- | --- | --- |
+| Add A, B, C | A, B, C | A, B, C |
+| Remove once | C | A |
+| Remove again | B | B |
+
+A stack uses last-in, first-out (LIFO); a queue uses first-in, first-out (FIFO).
+
+## Stacks &amp; Queues
+
+A **stack** and a **queue** are both linear collections. In both, you add and remove items only at the ends. A stack removes the item that was added most recently. This order is called last-in, first-out (LIFO). A queue removes the item that was added first. This order is called first-in, first-out (FIFO). The defining difference is which item is removed next.
+
+```text
+   STACK · last in, first out            QUEUE · first in, first out
+
+        push ↓   ↑ pop
+       ┌─────────────┐                dequeue ←  ┌───┬───┬───┬───┐  ← enqueue
+       │      c      │ ← top          (oldest)   │ A │ B │ C │ D │   (newest)
+       ├─────────────┤                           └───┴───┴───┴───┘
+       │      b      │                             ▲           ▲
+       ├─────────────┤                           front        rear
+       │      a      │ ← bottom, unreachable
+       └─────────────┘                 one live end each way
+
+   same input a b c d  →  stack gives back  d c b a      (reversed)
+                          queue gives back  a b c d      (preserved)
+```
+
+Both structures have a small interface of about five operations. The important part is the cost trade-off. A linked list lets you insert or delete at any position, but a lookup by index takes O(n) time. A stack and a queue do not give access to the middle of the sequence. In return, every operation they support runs in O(1) time. One qualification applies: for an array-backed stack, push is O(1) amortized, because the array must be resized occasionally.
+
+Constrain the interface, and the performance guarantee follows. The same reasoning applies to an immutable value, a write-once log, and an append-only file. Each one gives up an operation and gains a guarantee in return.
+
+These two structures also connect three earlier topics. Recursion runs on a stack. Breadth-first search runs on a queue. Amortized analysis appears here four times, in four different forms.
+
+### How to use this lesson
+
+- Click the dashed simulator slot. The code, the live variables, and the diagram load into the panes on the right. The **Next** button beneath the diagram runs the code one line at a time, and you can also step backward to repeat a line.
+
+- Several simulators have a selector that runs a broken variant of the code: &lt; instead of &lt;=, or a re-read length instead of a snapshot. Run the broken variant and compare its output with the correct one.
+
+- Questions marked **** and **** hide their answers. Answer the question before you open the explanation.
+
+- The panes are draggable and collapsible. Every code panel can be shown in **Python, JavaScript or Java**. The structures are the same in all three languages, and only the method names change.
+
+### Learning objectives
+
+- Explain LIFO and FIFO, and name the five operations each structure supports and the operations it does not support
+
+- Implement a stack and a queue on both an array and a linked list, and justify the choice
+
+- Recognize from a problem statement alone whether it needs a stack, a queue, or neither, in under thirty seconds
+
+- Replace a recursive algorithm with an application stack, and explain why
+
+- Apply a monotonic stack, and explain why its nested loop is still O(n)
+
+- Write breadth-first search on a nested structure and on a grid, say what changes for a graph, and explain why it finds shortest paths
+
+## Where stacks and queues actually run
+
+Stacks and queues are not only interview topics. The table below lists places where production software depends on them.
+
+<table><tbody>
+    <tr><th>Where</th><th>What forms the structure</th><th>Which one, and why</th></tr>
+    <tr><td><strong>Every function call your program makes</strong></td>
+        <td>A frame holding arguments, locals, and the address to resume at</td>
+        <td>Stack: the most recent call must finish before the call that made it</td></tr>
+    <tr><td><strong>Ctrl+Z, and the browser back button</strong></td>
+        <td>An undo stack and a redo stack working against each other</td>
+        <td>Stack: you undo the <em>last</em> action, never the first</td></tr>
+    <tr><td><strong>Your IDE highlighting an unclosed brace</strong></td>
+        <td>Openers pushed as the file is parsed, popped when matched</td>
+        <td>Stack: nesting is last-in, first-out by definition</td></tr>
+    <tr><td><strong>A printer spool, or a support ticket queue</strong></td>
+        <td>Jobs in arrival order</td>
+        <td>Queue: fairness, so that no job is starved</td></tr>
+    <tr><td><strong>A web server under load</strong></td>
+        <td>Incoming requests waiting for a worker</td>
+        <td>Queue: a bounded one, so that overload sheds requests instead of exhausting memory</td></tr>
+    <tr><td><strong>Audio playback and network packets</strong></td>
+        <td>A fixed-size ring buffer of samples or frames</td>
+        <td>Queue: a circular one, because the memory budget must be known in advance</td></tr>
+    <tr><td><strong>Google Maps finding the fewest transfers</strong></td>
+        <td>The expanding frontier of a breadth-first search</td>
+        <td>Queue: BFS is built on a queue, and that is why the route is shortest</td></tr>
+    <tr><td><strong>An API rate limiter</strong></td>
+        <td>Timestamps of recent calls, with old ones expiring off the front</td>
+        <td>Queue: requests expire in the order they arrived</td></tr>
+  </tbody></table>
+
+The right-hand column shows a clear rule. **Work that must be undone, matched, or unwound needs a stack. Work that must be served fairly or explored outward needs a queue.**
+
+### The two questions this lesson keeps returning to
+
+Every problem in this lesson reduces to these two questions:
+
+1 · Does the problem care about the **most recent** thing, or the **earliest** thing?
+2 · What should **one entry** hold? A character? An index? A tuple? A whole partial result?
+
+The first question chooses the structure. The second question is the harder one, and it is where most of the design work happens.
+
+## Building on what you already know
+
+This lesson uses three earlier topics directly. Linked lists give you one of the two implementations. Recursion explains the call stack, which is itself a stack. Big-O analysis is the tool you use to compare the two implementations.
+
+1
+
+#### Linked lists are what these structures are built out of
+
+A stack is a linked list where you only touch the head. A queue is a linked list with a head pointer and a tail pointer. The two simulators that build them reuse the diagrams from the previous lesson with new names on the pointers, because only the names change. An array is the other implementation, and this lesson compares both.
+
+2
+
+#### Recursion runs on a stack
+
+The call stack that runs your recursive functions is the same structure Lecture 1 builds. This is why a recursive function uses O(depth) memory. It is also why you can rewrite any recursive algorithm with a stack that you allocate yourself. One simulator runs both versions side by side.
+
+3
+
+#### Big-O is how every design decision here gets justified
+
+This includes **amortized** analysis, which averages the cost of an operation over a long sequence of operations. It appears four times in this lesson: array resizing, monotonic-stack pops, two-stack queue transfers, and window expiry.
+
+### The through-line
+
+```text
+   LINKED LIST                 insert/delete anywhere       flexible, but you
+   ┌───┐→┌───┐→┌───┐→┌───┐     reach position k in O(n)     pay for generality
+   │ a │ │ b │ │ c │ │ d │     search O(n)                  on every lookup
+   └───┘ └───┘ └───┘ └───┘
+
+   STACK  = only ever touch one end            push / pop    O(1) always
+   QUEUE  = one end each way                   enq / deq     O(1) always
+                                               ↑ this is the trade-off
+```
+
+A general-purpose structure must support any request, and that support costs time on every operation. A stack does not support stack[47], so it does not pay that cost. The restricted interface is what makes the O(1) guarantee possible.
+
+### What Lecture 1 will cover
+
+- LIFO, the five operations, and the two error cases every implementation must decide on
+
+- A stack on a dynamic array and on a linked list, and when each one is the right choice
+
+- The four signals that a problem wants a stack
+
+- Using a stack to replace recursion, and the four-step recipe for doing it
+
+- The monotonic stack, and why its nested loop is not O(n²)
+
+
+## Check your understanding
+
+Which rule should a customer service waiting line use?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>FIFO, if customers are served in arrival order.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Next page](/docs/core-data-structures/stacks-and-queues/lifo-last-in-first-out)

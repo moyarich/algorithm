@@ -32,7 +32,7 @@ The production site is generated in `apps/playground/dist`. GitHub Pages uses th
 
 ## Adding a lesson or simulator
 
-Write lessons as `page.mdx` inside numbered directories under the appropriate course category (for example, `docs/01-foundations/04-recursion/page.mdx`). Numeric directory prefixes determine navigation order; frontmatter titles determine route segments. Register reusable lesson components in `apps/playground/src/mdx-provider.tsx`. Keep algorithm evaluation and trace generation separate from React presentation; use the shared playback controller and diagram primitives where applicable. Add regression tests beside the relevant category fixtures.
+Write chapter overviews as `page.mdx` and individual lessons as numbered MDX files in the chapter directory under `docs/`. Numeric prefixes determine navigation order. Register reusable lesson components in `apps/playground/src/mdx-provider.tsx`. Keep algorithm evaluation and trace generation separate from React presentation; use the shared playback controller and diagram primitives where applicable. Add regression tests beside the relevant category fixtures.
 
 To regenerate Python execution traces after changing the source examples, run:
 
@@ -48,11 +48,4 @@ See [LICENSE](LICENSE).
 
 ## Diagrams
 
-Use fenced `mermaid` blocks in MDX to render diagrams. The renderer is loaded only when a diagram is present. Ordinary code fences retain syntax highlighting.
-
-````mdx
-```mermaid
-flowchart LR
-    A --> B
-```
-````
+Use fenced `mermaid` blocks in MDX for diagrams. Ordinary code fences retain syntax highlighting.

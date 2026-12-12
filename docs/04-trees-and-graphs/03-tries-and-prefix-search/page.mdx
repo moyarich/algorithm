@@ -5,26 +5,10 @@ description: "Share prefixes and distinguish complete words from partial matches
 
 # Tries and Prefix Search
 
-A **trie** stores strings by sharing their prefixes. Each edge represents a character. A terminal marker tells you when a path also represents an entire inserted word.
+Imagine a word game where paths of letters are shared. The words car and cat both begin with c and a, so you can follow the same path before choosing r or t. A trie stores shared beginnings once.
 
-Insert `car`, `card`, and `cat`. Their paths share `c → a`. The nodes reached by `car`, `card`, and `cat` are terminal. The node for `ca` exists but is not terminal.
+## Learn step by step
 
-## Worked example
-
-Use a dictionary of children at each node. Walking an existing path answers a prefix query. An exact search additionally checks the terminal marker.
-
-<PythonTrace example="tries-and-prefix-search" />
-
-Insert and lookup take expected O(k) time for a word or prefix of length k. Space grows with the number of distinct prefixes stored.
-
-## Practice
-
-What happens to the answers for `ca` after adding it as a word?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    The existing node becomes terminal. No new edges are needed. Both the prefix
-    lookup and the exact search then succeed.
-  </p>
-</details>
+- [Understand the idea](/docs/trees-and-graphs/tries-and-prefix-search/understand-the-idea)
+- [Worked example](/docs/trees-and-graphs/tries-and-prefix-search/worked-example)
+- [Practice](/docs/trees-and-graphs/tries-and-prefix-search/practice)

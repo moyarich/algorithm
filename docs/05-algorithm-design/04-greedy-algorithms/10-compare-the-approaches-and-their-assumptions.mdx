@@ -1,0 +1,73 @@
+---
+title: "Compare the approaches and their assumptions"
+---
+
+## Compare remembering paths with remembering a boundary
+
+Imagine checking whether a stepping-stone course can be completed. Trying every sequence of jumps may revisit the same stone; a table remembers those answers; a frontier tracks only the information necessary for this particular yes-or-no question.
+
+For `[2, 1, 1, 0]`, index 0 reaches 2 and index 2 reaches 3. The last stone is reachable even though it has zero jump length.
+
+## Compare the approaches and their assumptions
+
+<table><thead><tr><th>Approach</th><th>What it remembers</th><th>Worst-case time</th><th>Extra space</th></tr></thead><tbody><tr><td>Recursive search</td><td>Current route in the call stack</td><td>O(2ⁿ)</td><td>O(n)</td></tr><tr><td>Memoized or bottom-up DP</td><td>Can each index reach the end?</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Backward greedy</td><td>Leftmost known good index</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Forward greedy</td><td>Farthest reachable boundary</td><td>O(n)</td><td>O(1)</td></tr></tbody></table>
+
+The improvement comes from proving what information is enough for the next decision. Both greedy scans process each position once. Their displayed traces use extra memory for teaching; that is separate from the algorithm’s working memory.
+
+**Boundary cases:** `[0]` is true because we start at the destination. `[0, 1]` is false because we cannot leave index 0. Equality in `i ≤ max_reach` is reachable.
+
+**If jumps had to be exact:** With `[2, 0, 0]`, index 2 would be reachable but index 1 would not. The prefix reasoning would fail. With one exact forward jump per position, we could simply follow that single path; this rule change does not by itself require BFS or DP.
+
+Related problem: Jump Game II  
+
+Jump Game II asks for the fewest jumps, assuming the destination is reachable. On `[2, 3, 1, 1, 4]`, the first jump can reach indices 1 and 2; from those positions, a second jump can reach indices 3 and 4. Grouping positions by the number of jumps resembles the BFS levels you have studied. The answer is 2. This is a further problem, not something the current yes-or-no algorithm counts.
+
+<GreedyDecisionSimulator mode="jump" />
+
+## Gas Station: choose where a circular trip begins
+
+There are n stations on a circular road. At station i, collect `gas[i]` units of fuel, then spend `cost[i]` units to drive to the next station. After the last station, the road returns to station 0.
+
+You choose one starting station and begin with an empty tank. The tank has no capacity limit. Return a starting index that lets you complete one full circuit, or `−1` if none works. You must have enough fuel for each road, not just enough fuel on average.
+
+Five stations on a clockwise circular route
+
+We will first use `gas = [5, 1, 2, 3, 4]` and `cost = [4, 4, 1, 5, 1]`. At station 0, collecting 5 and spending 4 increases the tank balance by 1.
+
+Call `gas[i] − cost[i]` the **net change** at station i: the amount by which the balance changes after collecting fuel and taking the outgoing road. For this example, the net changes are `[1, −3, 1, −2, 3]`.
+
+A computed negative balance means we could not afford that road. It represents a failed attempt, not permission to borrow fuel from a later station.
+
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="trip" />
+
+## Work through one starting choice
+
+Try starting at station 0 with an empty tank. At each row, collect the station’s fuel before paying for the road to the next station.
+
+<table><thead><tr><th>Station</th><th>On arrival</th><th>After collecting</th><th>Road cost</th><th>After paying</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0 + 5 = 5</td><td>4</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1 + 1 = 2</td><td>4</td><td>−2: cannot leave</td></tr></tbody></table>
+
+This start fails at station 1. The two units available there cannot pay for a road costing four. Fuel at station 2 does not help because we cannot reach it.
+
+Now consider starting at station 4. It supplies enough fuel to carry into the earlier stations after the route wraps around.
+
+<table><thead><tr><th>Station visited</th><th>Net change</th><th>Tank after its road</th></tr></thead><tbody><tr><td>4</td><td>+3</td><td>3</td></tr><tr><td>0</td><td>+1</td><td>4</td></tr><tr><td>1</td><td>−3</td><td>1</td></tr><tr><td>2</td><td>+1</td><td>2</td></tr><tr><td>3</td><td>−2</td><td>0</td></tr></tbody></table>
+
+The tank never becomes negative, so station 4 is a valid start. Ending with exactly zero is allowed. The route order was `4 → 0 → 1 → 2 → 3 → 4`.
+
+The direct approach would perform this same check for every starting station. Next, inspect what work those repeated attempts share.
+
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="trip" />
+
+
+## Check your understanding
+
+Does the farthest-reachable scan automatically tell you the minimum number of jumps?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Minimum jumps is a different objective requiring additional reasoning.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/the-forward-rule-and-why-it-is-safe) · [Next page](/docs/algorithm-design/greedy-algorithms/gas-station-try-each-start)

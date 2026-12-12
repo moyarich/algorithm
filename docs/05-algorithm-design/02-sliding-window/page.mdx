@@ -5,24 +5,10 @@ description: Update the state of a contiguous range as values enter and leave it
 
 # Sliding Window
 
-A window is a contiguous range of the input. Instead of recalculating its sum from scratch, move it one position by subtracting the outgoing value and adding the incoming value.
+Imagine a cardboard frame that shows three tiles at a time. When you slide it right, one tile disappears and one new tile appears. You do not need to count everything inside again.
 
-## Worked example
+## Learn step by step
 
-Find the largest sum of exactly k consecutive values. A fixed-length window works with negative values too. A variable-length window that shrinks whenever the sum rises needs a separate argument that shrinking cannot skip a valid answer.
-
-<PythonTrace example="sliding-window" />
-
-After the initial sum, each move takes O(1) time. The whole scan takes O(n) time and uses O(1) auxiliary space.
-
-## Practice
-
-Move a size-2 window over `[4, -2, 3, 1]`. Which window has the largest sum?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    The window sums are 2, 1, and 4. The final window, containing 3 and 1, has
-    the largest sum.
-  </p>
-</details>
+- [Understand the idea](/docs/algorithm-design/sliding-window/understand-the-idea)
+- [Worked example](/docs/algorithm-design/sliding-window/worked-example)
+- [Practice](/docs/algorithm-design/sliding-window/practice)

@@ -1,0 +1,99 @@
+---
+title: "Dynamic Programming I"
+---
+
+## Explore choices before optimizing
+
+Imagine planning lunch with two breads and two fillings. Draw a tree of choices: each bread has two possible fillings. There are four complete lunches.
+
+Backtracking explores those branches. Memoization helps only when different branches ask the same reusable question.
+
+## Dynamic Programming I
+
+Many algorithm problems ask us to make several related decisions: which items to include, how to arrange them, or how to reach a target. Choosing one option leaves a smaller problem with some decisions already made. Recursion lets us describe that remaining work with the same function.
+
+You have already studied recursion, the call stack, and depth-first search in trees and graphs. We will use those ideas to explore possible solutions. The next calls will come from choices allowed by the problem, so the search structure is generated as the algorithm runs.
+
+1 
+
+#### Lecture 1 · Backtracking
+
+Learn to describe a partial solution, try each allowed choice, and return to earlier decisions to try alternatives. **Backtracking** is this systematic exploration of choices, with shared working data restored between branches. We will generate subsets, permutations, and combinations, then reject branches that cannot produce an answer.
+
+2 
+
+#### Lecture 2 · Top-down dynamic programming
+
+Some recursive calls solve the same remaining problem more than once. **Memoization** stores a completed subproblem’s return value for later reuse. **Top-down** means we begin with the original problem and recursively request the smaller answers it needs.
+
+The progression matters: first make the recursive solution correct, then identify work that can be reused. You will practice explaining what a call means, tracing its state, and accounting for both the search and the answers it produces.
+
+Backtracking by itself is not dynamic programming. Memoization helps when repeated calls ask the same well-defined subproblem; it does not remove the cost of writing every answer a problem requires.
+
+## From traversal to recursive search
+
+In tree DFS, a node stores links to its children. In a recursive search, the algorithm generates the next states from the choices currently allowed. We call this an **implicit** structure: the whole structure is not stored in advance. A state is the information describing the current partial solution and the work still to do.
+
+Recursion and DFS support backtracking; repeated subproblems lead to memoization.
+
+Recursion and DFS support backtracking; repeated subproblems lead to memoization.  
+
+### What carries over from DFS
+
+A call enters one state, explores a child completely, and then returns to try another child. The call stack records the active chain of calls and where each caller will resume. A recursion tree is a drawing of these calls and their parent-child relationships. We do not need to implement a separate tree data structure.
+
+What changes is how we find the children. When generating arrangements, for example, a child might mean placing one available value into the next position. The possible children depend on the choices already made. After finishing that child, we restore its changes so another child begins with the correct available values.
+
+### What comes after recursive search
+
+Later, we will distinguish the history that reached a call from the information needed to answer its remaining question. If different histories produce the same remaining question, its answer may be reusable. Lecture 2 develops that idea through memoized recursion. Dynamic Programming II will then compute these kinds of subproblem answers using loops and tables, after we have learned to define them precisely.
+
+<BacktrackingSimulator compare />
+
+## What you will learn
+
+By the end of Lecture 1, you should be able to explain a backtracking solution before writing its code. Your explanation should specify what one call explores, how it stops, and why every required answer is produced exactly once. These are correctness questions, not just descriptions of syntax.
+
+1 
+
+#### Model the choices
+
+Identify the partial solution, the allowed next decisions, and the information each call needs. Explain the root, a branch, and a completed answer in a small decision tree.
+
+2 
+
+#### Write and trace the search
+
+Use base cases and choose, explore, undo. Predict which line runs after a recursive call returns and which changes belong to the current call rather than its children.
+
+3 
+
+#### Control the search
+
+Distinguish subsets, permutations, and combinations by whether order matters and whether an input item can be reused. Prevent duplicate answers and justify why an unsuccessful branch can be skipped.
+
+4 
+
+#### Analyze and adapt
+
+Count the work done by calls, candidate checks, and answer copies. Separate working memory from stored output, then adapt an enumerating search to count solutions or find the best value.
+
+### How to study the simulations
+
+Before stepping, predict the next change to the path or active call. After stepping, compare that prediction with the trace message and state. If they differ, move back and identify the exact choice, return, or undo you missed. Being able to explain that transition is more useful than memorizing the final output order.
+
+Use **Back**, **Step**, **Play**, and **Reset** to inspect execution. The Python, JavaScript, and Java examples express the same algorithms as the inline traces.
+
+
+## Check your understanding
+
+Does every backtracking problem benefit from memoization?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Listing distinct outputs may require visiting every output.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Next page](/docs/algorithm-design/backtracking-and-memoization/practical-uses-of-backtracking)

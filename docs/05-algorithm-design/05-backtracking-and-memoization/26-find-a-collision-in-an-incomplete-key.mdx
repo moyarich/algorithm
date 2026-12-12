@@ -1,0 +1,145 @@
+---
+title: "Find a collision in an incomplete key"
+---
+
+## Find two questions that look alike but are not
+
+Imagine two students each need to spend exactly 4 tokens. One can choose from items costing 2 and 4; the other can choose only from an item costing 3.
+
+The first student can spend 4 in one purchase. The second cannot spend exactly 4. Caching both under the key 4 would mix two different answers. Include the remaining item index when it changes the available choices.
+
+## Find a collision in an incomplete key
+
+**The state includes an availability rule.** In House Robber, select non-adjacent values to maximize their total. This helper processes one index at a time. `helper(i, prev_robbed)` returns the best additional total from index `i` onward; the flag says whether index `i − 1` was selected. We can also call this flag `previous_taken`.
+
+Skipping the current house is always allowed and continues with a false flag. Taking it is allowed only when the incoming flag is false, and continues with a true flag. Earlier earnings are added by callers. Reaching the end returns zero because no value remains to be selected.
+
+<table><thead><tr><th>For [2, 7, 9, 3, 1]</th><th>Can take index 2?</th><th>Correct additional value</th></tr></thead><tbody><tr><td>helper(2, false)</td><td>Yes</td><td>9 + 1 = 10</td></tr><tr><td>helper(2, true)</td><td>No</td><td>3</td></tr></tbody></table>
+
+The two rows have the same suffix index but different legal choices. An entry `memo[2]` cannot represent both answers. The complete key for this helper is `(i, prev_robbed)`. This is a semantic collision: two different remaining problems were assigned the same key.
+
+**Compare the presets.** This debug simulator explores the skip branch before the take branch. In the correct version, it first computes `helper(4, false) = 1`. Later, `helper(4, true)` must return zero because the last house is blocked. The two states receive separate entries.
+
+In the broken version, both use key four. The later blocked call hits the entry containing one and returns before checking whether taking is permitted. Its parent can now include adjacent houses. Similar incorrect reuse propagates upward: the shown execution returns **22 instead of 12**. A larger hit count does not establish correctness.
+
+**Inspect the first wrong reuse.** Run the correct preset, then reset using the broken-key preset. Pause when `helper(4, true)` enters. Compare its flag, its lookup key, and the value it receives. The recurrence is unchanged; the omitted flag changes which answer the cache supplies.
+
+The later jump-by-two House Robber formulation will need only an index because it guarantees that the current house is available. Removing a field is safe when the state contract and transitions make it unnecessary, not when the cache simply ignores it.
+
+### Practice
+
+Fill the two correct results, then name the missing key field. Use previous_taken for the flag.
+
+- helper(2, false)
+- helper(2, true)
+- Missing field beside i
+
+<details>
+<summary>Explanation</summary>
+
+The same index does not mean the same available choices in this formulation. The complete key is (i, previous_taken). A cache must preserve this distinction.
+
+</details>
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def rob_with_state(nums):
+    memo = {}
+    def helper(i, prev_robbed):
+        if i == len(nums):
+            return 0
+        key = (i, prev_robbed)
+        if key in memo:
+            return memo[key]
+        skip_it = helper(i + 1, False)
+        result = skip_it
+        if not prev_robbed:
+            rob_it = nums[i] + helper(i + 1, True)
+            result = max(rob_it, skip_it)
+        memo[key] = result
+        return result
+    return helper(0, False)
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function robWithState(nums) {
+  const memo = new Map();
+  function helper(i, prev_robbed) {
+    if (i === nums.length) {
+      return 0;
+    }
+    const key = `${i},${prev_robbed}`;
+    if (memo.has(key)) {
+      return memo.get(key);
+    }
+    const skip_it = helper(i + 1, false);
+    let result = skip_it;
+    if (!prev_robbed) {
+      const rob_it = nums[i] + helper(i + 1, true);
+      result = Math.max(rob_it, skip_it);
+    }
+    memo.set(key, result);
+    return result;
+  }
+  return helper(0, false);
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+import java.util.*;
+class Solution {
+  int robWithState(int[] nums) {
+    Map<String, Integer> memo = new HashMap<>();
+    return helper(0, false, nums, memo);
+  }
+  private int helper(int i, boolean prev_robbed,
+      int[] nums, Map<String, Integer> memo) {
+    if (i == nums.length) {
+      return 0;
+    }
+    String key = i + "," + prev_robbed;
+    if (memo.containsKey(key)) {
+      return memo.get(key);
+    }
+    int skip_it = helper(i + 1, false, nums, memo);
+    int result = skip_it;
+    if (!prev_robbed) {
+      int rob_it = nums[i] + helper(i + 1, true, nums, memo);
+      result = Math.max(rob_it, skip_it);
+    }
+    memo.put(key, result);
+    return result;
+  }
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+Correct key: O(n) states × O(1) work
+
+<CourseExercise exercise="dynamic-programming-i-59" />
+
+<MemoSimulator mode="cache-key" />
+
+
+## Check your understanding
+
+What makes a cache key incomplete?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Different states with different answers can produce the same key.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/state-keys-follow-the-remaining-choices) · [Next page](/docs/algorithm-design/backtracking-and-memoization/choose-a-representation-and-a-safe-sentinel)

@@ -1,0 +1,59 @@
+---
+title: "What overlapping subproblems means"
+---
+
+## Different histories can share one future
+
+Imagine paying a bill using coins. Paying 1 then 2 or 2 then 1 leaves the same remaining balance if the supply is unlimited.
+
+A remaining amount of 4 is the same optimization state regardless of the coins used earlier, provided future coin availability is unchanged. If coins are limited, remaining inventory also matters.
+
+## What overlapping subproblems means
+
+**Overlapping subproblems** occur when a recursive computation requests the same subproblem more than once. “Same” means the inputs needed to determine the returned answer are equivalent.
+
+Ask what remains to be solved, not whether two branches look alike. In Fibonacci, every request for position four uses the same two dependencies and must return three. In a staircase problem with fixed move sizes, reaching a remainder of three through different histories leaves the same collection of possible future move sequences.
+
+<table><thead><tr><th>Computation</th><th>Subproblem identity</th><th>What repeats?</th></tr></thead><tbody><tr><td>Fibonacci</td><td>The integer argument <code>n</code></td><td>Several branches request the same Fibonacci value.</td></tr><tr><td>Merge sort on one array</td><td>The interval being sorted</td><td>The standard recursion partitions into distinct intervals; sibling intervals are not the same state.</td></tr><tr><td>Climbing Stairs</td><td>The number of stairs remaining</td><td>Different sequences of earlier steps can leave the same remaining count.</td></tr></tbody></table>
+
+Equal sizes do not necessarily mean equal states. Two array intervals of length four can contain different values. Conversely, two staircase histories can require the same future count even though the histories differ.
+
+Caching is safe when a completed result remains valid for every later request with the same key. It is useful when those later requests actually occur.
+
+This is a property of the problem states and the recurrence. A repeated numerical answer does not establish overlap: two unrelated subproblems might coincidentally both return seven. Similarly, two equal-sized merge-sort intervals still refer to different array locations and may require different sorted outputs.
+
+A useful check is to replace one occurrence with the result from another. Would the caller receive the correct answer without needing to know how the earlier branch arrived there? If a remaining budget, a restriction, or a previously used item changes the future, that information must be part of the state before the result can be shared.
+
+<MemoSimulator initialMemo={false} />
+
+## When dynamic programming is useful
+
+First, the answer must be expressible using results for smaller states. For counting problems, we may add the counts of disjoint choices. For optimization problems, we compare candidate costs or values.
+
+**Optimal substructure** is the optimization version of this property: an optimal answer can use optimal answers to the relevant subproblems. For Fibonacci or counting stairs, it is clearer to speak of a valid recurrence rather than an “optimal” count.
+
+For example, after selecting a house, suppose the remaining available suffix could produce a larger valid total than the one we used. Replacing that suffix selection would improve the full selection without creating an adjacency conflict. Therefore an optimal full selection uses an optimal suffix result, provided the state correctly represents which houses are available.
+
+<table><thead><tr><th>Requirement</th><th>Question to ask</th></tr></thead><tbody><tr><td>Valid recurrence</td><td>Does combining these child results solve exactly the state I defined?</td></tr><tr><td>Repeated states</td><td>Will different branches request the same remaining problem?</td></tr><tr><td>Manageable state space</td><td>How many states and transitions may need to be evaluated?</td></tr><tr><td>Progress toward a base case</td><td>Does each dependency move closer to termination?</td></tr></tbody></table>
+
+These examples have decreasing remaining amounts or increasing indices, so their dependencies are acyclic. Adding a cache alone does not make a recursion with a dependency cycle terminate.
+
+The recurrence must also cover every permitted first choice. Memoization can make an incorrect recurrence run faster, but it cannot repair a missing choice or an invalid combination of child answers. Establish correctness on small examples before judging performance.
+
+Overlap explains the opportunity to reuse work; the state count explains whether that reuse is enough. A state containing an arbitrary subset can have exponentially many possible values even if it is represented by one variable. Dynamic programming is practical when the reachable states and the work for each fit the input limits.
+
+<MemoSimulator mode="robber" />
+
+
+## Check your understanding
+
+When are two subproblems truly equivalent?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When they have the same relevant state and therefore the same valid future choices and result.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/locate-the-repeated-work) · [Next page](/docs/algorithm-design/backtracking-and-memoization/separate-the-goal-from-the-technique)

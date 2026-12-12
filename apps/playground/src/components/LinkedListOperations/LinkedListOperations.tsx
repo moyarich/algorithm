@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { pointerFrames, type Mode } from "./PointerFrames.js";
-import { ListChain, ListNodeTable } from "./ListViews.js";
+import { ListChain, ListNodeTable, ListFlow } from "./ListViews.js";
 
 const carriages=["Food","Mail","Wood"];
 const cases=[
@@ -31,6 +31,7 @@ export function LinkedListOperations({mode}:{mode:Mode}){
     <TracePlayer key={mode+index+String(broken)+n+":"+m} frames={pointerFrames(mode,values,target,broken,n,m)} render={frame=><>
       <p role="status">{frame.phase}: {frame.note}</p><p>Head: {frame.head??"None"} · Reference writes: {frame.writes}</p>
       <p>{Object.entries(frame.pointers).map(([name,id])=>name+" = "+(id??"None")).join(" · ")}</p>
+      <ListFlow nodes={frame.nodes} refs={{...frame.pointers,head:frame.head}}/>
       <ListNodeTable nodes={frame.nodes}/>
       <ListChain nodes={frame.nodes} head={frame.head}/>
     </>}/>

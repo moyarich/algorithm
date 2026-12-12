@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Arrays and Strings: Worked example
+
+Try moving zeroes in [0, 4, 0, 7]. Keep a finger on the next empty destination. Read 4 and move it there; do the same for 7. Fill the remaining positions with zeroes. The result is [4, 7, 0, 0].
+
+## Worked example
+
+Compact a list by moving nonzero values toward the front while preserving their order. The read position scans the list. The write position marks the end of the kept prefix. It never overtakes the read position, so the scan cannot overwrite a value it still needs.
+
+<PythonTrace example="arrays-and-strings" />
+
+The two passes take O(n) time and use O(1) auxiliary space.
+
+---
+
+[Lesson overview](/docs/foundations/arrays-and-strings) · [Previous page](/docs/foundations/arrays-and-strings/understand-the-idea) · [Next page](/docs/foundations/arrays-and-strings/practice)

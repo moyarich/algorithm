@@ -1,0 +1,140 @@
+---
+title: "Iterative depth-first traversal with an explicit stack"
+---
+
+## Keep a pile of branches still to visit
+
+Imagine exploring folders without relying on another person to remember the unfinished folders. Write pending folders on cards and place them on a stack.
+
+For root A with children B and C, pop A, then push C followed by B. B is removed next. Maximum depth can also be calculated by carrying the depth alongside each pending node.
+
+## Iterative depth-first traversal with an explicit stack
+
+This is preorder traversal without recursion. It uses one while loop and one list as a stack, and produces identical output. It applies the stack from the earlier module directly.
+
+Pane 3 shows different content on this slide. Because there is no recursion, there are no call frames. The pane instead shows the explicit stack, which is a list of nodes awaiting processing, ordered with the top of the stack first. The loop invariant is that **the stack contains nodes that have been discovered but not yet visited**. Each iteration pops a node, visits it, and pushes its children. Replacing the stack with a queue produces breadth-first traversal, which is covered in Trees II.
+
+### Why the right child is pushed first
+
+This is the one line in the function that is not obvious. A stack is last in, first out, so **the child pushed last is popped first**. Preorder requires the left child to be visited first, so the left child must be pushed second. Exchanging the two pushes produces the order node, right, left, which is a mirrored preorder.
+
+<table><tbody>
+    <tr><th></th><th>Recursive</th><th>Iterative</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(h)</td><td>O(h)</td></tr>
+    <tr><td>Location of the memory</td><td>the call stack, which has a fixed size limit</td><td>the heap, which can grow</td></tr>
+    <tr><td>Length</td><td>four lines</td><td>ten lines, with more scope for error</td></tr>
+  </tbody></table>
+
+**Use the recursive version by default.** Use the iterative version when the tree may be deep enough to overflow the call stack, when the traversal must be paused and resumed, or when an interviewer requests it in order to test whether you understand that recursion uses a stack.
+
+Iterative inorder and postorder traversals are harder to write than preorder. They require either a flag recording whether a node's left subtree has been processed, or a two-stack construction. Preorder is the version to know from memory.
+
+<TreeDfsSimulator mode="preorder" />
+
+## Maximum Depth of Binary Tree
+
+**Given the root of a binary tree, return its maximum depth**, defined as the number of nodes on the longest path from the root down to a leaf.
+
+Tree A → **3**
+Tree B → **4**
+Tree C → **3**
+a single node → **1**
+None → **0**
+
+Note the convention. This problem counts **nodes**, so a single node has depth 1 rather than 0. This is the LeetCode definition, and it differs by exactly one from the edge-counting height defined on slide ⟦r:termDepth⟧. Both conventions are valid. State which one is in use before writing the code.
+
+### Deriving the solution from the template
+
+Apply the three standard questions.
+
+1
+
+#### What is the answer for an empty tree?
+
+**0.** An empty tree contains no nodes, so its depth is 0. This is the base case, and it is what makes max_depth(None) a valid call rather than an error.
+
+2
+
+#### What do I need from my children?
+
+The depth of each subtree. Assume both calls return the correct value.
+
+3
+
+#### What does this node contribute?
+
+One level. The longest path through this node continues into the deeper subtree, so the result is 1 + max(left, right). The 1 accounts for the current node, and max discards the shallower subtree.
+
+That is the complete solution, and it is the structure used by five further problems in this lesson. Step through the simulator and observe that values are returned upward, and that no result is known until the deepest frame returns.
+
+### Complexity and variants
+
+time **O(n)** · one call per node
+space **O(h)** · the call stack
+
+The following variants use the same function with a different combine step. Producing them from the template is the objective of learning the template.
+
+<table><tbody>
+    <tr><th>Problem</th><th>Base case</th><th>Combine</th></tr>
+    <tr><td>Maximum depth</td><td>0</td><td>1 + max(left, right)</td></tr>
+    <tr><td>Count nodes</td><td>0</td><td>1 + left + right</td></tr>
+    <tr><td>Sum of all values</td><td>0</td><td>root.val + left + right</td></tr>
+    <tr><td>Count leaves</td><td>0</td><td>1 if leaf, else left + right</td></tr>
+    <tr><td>Minimum depth</td><td>0</td><td>not 1 + min(left, right). See slide ⟦r:baseCase⟧</td></tr>
+  </tbody></table>
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def max_depth(root):
+    if not root:
+        return 0
+    left = max_depth(root.left)
+    right = max_depth(root.right)
+    return 1 + max(left, right)
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function maxDepth(root) {
+  if (!root) return 0;
+  const left = maxDepth(root.left);
+  const right = maxDepth(root.right);
+  return 1 + Math.max(left, right);
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+int maxDepth(TreeNode root) {
+  if (root == null) return 0;
+  int left = maxDepth(root.left);
+  int right = maxDepth(root.right);
+  return 1 + Math.max(left, right);
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<TreeDfsSimulator mode="depth" />
+
+
+## Check your understanding
+
+Why push the right child first when you want left-first preorder?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The stack removes its most recently added item first.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-producing-a-traversal-order) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/same-tree)

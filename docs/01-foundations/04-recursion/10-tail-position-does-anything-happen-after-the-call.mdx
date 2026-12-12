@@ -1,0 +1,150 @@
+---
+title: "Tail position: does anything happen after the call?"
+---
+
+## Start with the idea
+
+Imagine handing a task to someone else. If there is nothing left for you to do once they finish, you can simply pass their answer along. If you still need to add something to the answer, your task remains unfinished.
+
+Returning a recursive call directly is a tail call. Returning one plus the result of that call is not, because the addition must happen afterward. Python does not automatically eliminate tail-recursive stack frames.
+
+## Tail position: does anything happen after the call?
+
+A recursive call is in **tail position** when it is the very last action the function performs. Nothing happens after it returns except handing that same value straight up.
+
+The multiply moved *before* the call, folded into the acc argument, rather than being left for afterwards.
+
+Why that matters: **a frame with nothing left to do does not need to be kept.** Runtimes that perform **tail-call optimization (TCO)**, including Scheme, Elixir and Erlang, reuse the current frame instead of pushing a new one, so the tree's height stops costing anything. O(n) space becomes O(1).
+
+Next slide: all three variants side by side. The number to watch is *deepest*.
+
+```python
+# NOT tail recursive: the multiplication happens *after* the recursive call
+# returns, since there is still work left once factorial(n - 1) comes back.
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+# Tail recursive: the call is the very last thing that happens, so by the
+# time it is made, this frame has no work of its own left.
+def factorial_tail(n, acc=1):
+    if n == 0:
+        return acc
+    return factorial_tail(n - 1, acc * n)
+```
+
+```javascript
+// NOT tail recursive: the multiplication happens *after* the recursive call
+// returns, since there is still work left once factorial(n - 1) comes back.
+function factorial(n) {
+  if (n === 0) {
+    return 1;
+  }
+  return n * factorial(n - 1);
+}
+
+// Tail recursive: the call is the very last thing that happens, so by the
+// time it is made, this frame has no work of its own left.
+function factorialTail(n, acc = 1) {
+  if (n === 0) {
+    return acc;
+  }
+  return factorialTail(n - 1, acc * n);
+}
+```
+
+```java
+class Solution {
+  // NOT tail recursive: the multiplication happens *after* the recursive call
+  // returns, since there is still work left once factorial(n - 1) comes back.
+  static long factorial(int n) {
+    if (n == 0) {
+      return 1;
+    }
+    return n * factorial(n - 1);
+  }
+
+  // Tail recursive: the call is the very last thing that happens, so by the
+  // time it is made, this frame has no work of its own left.
+  static long factorialTail(int n, long acc) {
+    if (n == 0) {
+      return acc;
+    }
+    return factorialTail(n - 1, acc * n);
+  }
+}
+```
+
+<RecursionExamples mode="tail" />
+
+## Three runs, compared on peak frames
+
+### First the ordinary version, as a baseline
+
+The code is unchanged from earlier. What matters is the owes row in each frame: every one is holding a multiplication it still has to perform, which is why none can be discarded.
+
+### Now the tail-style version, in two different runtimes
+
+The same function both times: the accumulator has moved the multiply *before* the call, so no frame owes anything. Switch the runtime and watch **deepest**, which is the only number that changes.
+
+<table><tbody>
+    <tr><th>run</th><th>time</th><th>space</th><th>why</th></tr>
+    <tr><td>factorial · Python</td><td>O(n)</td><td>O(n)</td><td>every frame owes a multiplication, so none can be discarded</td></tr>
+    <tr><td>factorial_tail · Python</td><td>O(n)</td><td>O(n)</td><td>no frame owes anything, and Python keeps them all regardless</td></tr>
+    <tr><td>factorial_tail · Scheme</td><td>O(n)</td><td>O(1)</td><td>the runtime reuses one frame, so height costs nothing</td></tr>
+  </tbody></table>
+
+The middle row is the important one. The code is correctly tail-recursive and the accumulator is doing its job, and it saves **nothing**.
+
+<RecursionExamples mode="tail" />
+
+## Python and most JavaScript engines do not do this
+
+**Python does not perform tail-call optimization, and most JavaScript engines do not either.**
+
+In Python this is a deliberate, documented decision rather than an oversight. Guido van Rossum has written about rejecting TCO, partly because it makes stack traces harder to read when debugging: a frame that got reused is a frame that no longer appears in your traceback.
+
+JavaScript's ES6 spec technically *permits* proper tail calls, and Safari's JavaScriptCore is the one major engine that implements them. V8 (Chrome, Node.js) shipped an implementation and then removed it, and SpiderMonkey (Firefox) declined to add one. Java, Go, C# and Rust do not have it either.
+
+### The practical consequence
+
+Restructuring into tail-recursive style does **not** protect you from slide 19's crash in Python or JavaScript. If your input can make the tree tall, the fix is to **convert the function to a loop**, not to rewrite it in tail form.
+
+#### Languages with TCO
+
+Scheme, Elixir, Erlang and a handful of other functional languages. Deep tail recursion is idiomatic and safe there.
+
+#### Languages without it
+
+Python, JavaScript on V8 and SpiderMonkey (Chrome, Node.js, Firefox), Java, Go, C# and Rust. "Make it tail recursive" is not a fix for depth.
+
+## The two most common bugs
+
+#### 1 · Missing or unreachable base case
+
+A tree with no leaves → stack overflow. First move, always: find the base case and manually confirm that **every** recursive call moves the input closer to it, every single time.
+
+#### 2 · The combine step in the wrong place
+
+Using a value before the recursive call returned it, or combining in the wrong order. Produces code that **runs fine and returns the wrong answer**. Tracing a tiny example by hand usually finds it faster than reading the code.
+
+Bug #2 is easy to write because of the point from slide 16: the work after a recursive call has not happened yet at the moment that call is made. Code that assumes otherwise still reads correctly.
+
+There is a third bug to note: **an accidentally expensive node.** Slicing, string concatenation, or an in check on a list inside a recursive case does not change the tree's shape, so the function still *looks* linear while the work per node has become O(n). That was slide 22.
+
+<RecursionExamples mode="overflow" />
+
+
+## Check your understanding
+
+Does tail recursion guarantee constant stack space in Python?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Tail-call elimination depends on the language and runtime.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/two-children-per-node-and-the-tree-fans-out) · [Next page](/docs/foundations/recursion/print-every-frame-as-it-opens-and-closes)

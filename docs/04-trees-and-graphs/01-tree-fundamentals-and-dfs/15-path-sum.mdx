@@ -1,0 +1,116 @@
+---
+title: "Path Sum"
+---
+
+## Spend exactly the available budget
+
+Imagine walking through a tree of toll roads. Each node costs a few coins, and you have exactly 7 coins to spend before reaching a leaf.
+
+With root 3 and leaf children 4 and 2, the path 3 → 4 costs 7, while 3 → 2 costs 5. Subtract the current cost before exploring the children. Only accept a match at a leaf.
+
+## Path Sum
+
+**Given the root of a binary tree and a target value, return whether any root-to-leaf path has values summing to the target.**
+
+Two definitions must be established before writing any code. Confirming them is appropriate in an interview.
+
+- **A root-to-leaf path is constrained at both ends.** It begins at the root and ends at a leaf. The path 5 → 4 does not qualify, and neither does 4 → 11. Partial paths are excluded.
+
+- **A leaf is a node with no children.** It is not a node at which the remaining target reaches zero. The test is not root.left and not root.right.
+
+### Two ways to carry the sum
+
+This problem is top-down: the target is passed down the tree as a parameter. There are two equivalent implementations.
+
+#### Subtract
+
+Pass target - root.val down. At a leaf, test target == 0. One value is passed and no running total is required.
+
+#### Accumulate
+
+Pass a running total down. At a leaf, test total == target. Both the total and the original target must be in scope.
+
+Both are the same algorithm. **Subtraction is the more common implementation** because it passes one value instead of two, and because the parameter then represents the amount still to be found below the current node. That is the value the simulator displays at each node.
+
+The null case returns False rather than testing the target. Reaching None means the traversal has passed below a node with one child. That is not a root-to-leaf path, so it cannot qualify regardless of the remaining target. This is the same distinction as in the minimum-depth error: an absent child is not a leaf.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def has_path_sum(root, target):
+    if not root:
+        return False
+    target -= root.val
+    if not root.left and not root.right:      # a leaf: path complete
+        return target == 0
+    return (has_path_sum(root.left, target)
+            or has_path_sum(root.right, target))
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function hasPathSum(root, target) {
+  if (!root) return false;
+  target -= root.val;
+  if (!root.left && !root.right) {            // a leaf: path complete
+    return target === 0;
+  }
+  return hasPathSum(root.left, target)
+      || hasPathSum(root.right, target);
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+boolean hasPathSum(TreeNode root, int target) {
+  if (root == null) return false;
+  target -= root.val;
+  if (root.left == null && root.right == null) {
+    return target == 0;                       // a leaf: path complete
+  }
+  return hasPathSum(root.left, target)
+      || hasPathSum(root.right, target);
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<TreePathSimulator mode="path" />
+
+## Simulator: passing the target down the tree
+
+The call-frame table displays the target remaining to be found below each node. The highlighted path is the root-to-leaf path currently being tested. Focus on the following three points.
+
+- **Every frame holds its own target.** The call-frame table lists them. When one branch fails and the next begins, the new branch receives the parent's value again. No undo operation is required, because no value is shared between frames.
+
+- **The leaf test.** Both leaves are tested. Calls that receive None return before the test is reached.
+
+- **Short-circuit evaluation of or.** Once a call returns True, that value propagates to the top and the remaining nodes are not visited.
+
+Run the simulator with target **20** and then with **21**. With target 21 no path qualifies, so the recursion tests every leaf and the run is longer. That case is the worst case, and it is the source of the O(n) bound.
+
+time **O(n)** worst case
+space **O(h)**
+best case: returns at the first qualifying path
+
+<TreePathSimulator mode="path" />
+
+
+## Check your understanding
+
+If the remaining budget becomes zero at an internal node, have you necessarily found a valid root-to-leaf path?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The path must reach a leaf.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/the-two-templates) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum-ii-the-append-recurse-undo-cycle)

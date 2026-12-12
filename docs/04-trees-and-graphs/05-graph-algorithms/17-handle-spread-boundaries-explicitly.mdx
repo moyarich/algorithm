@@ -1,0 +1,68 @@
+---
+title: "Handle spread boundaries explicitly"
+---
+
+## Count minutes only when the spread advances
+
+Imagine a room of tiles, with walls that water cannot cross. A tile discovered this minute becomes a source for the next minute, not the current one.
+
+In `[2, 1, 0, 1]`, the second tile changes after one minute. The zero blocks the spread, so the final fresh tile remains unreachable. Keep a fresh-item counter and check it at the end.
+
+## Handle spread boundaries explicitly
+
+If there are no fresh oranges at the start, return 0. The goal is already satisfied, even if there are also no rotten oranges. If fresh oranges exist but there is no initial source, the queue starts empty and the answer is `−1`.
+
+A nonempty queue does not guarantee success. A fresh orange can be separated from all sources by empty cells. When the queue becomes empty, inspect the fresh count: a positive value means at least one orange was unreachable. The elapsed time of the reachable region is not a valid answer for the whole grid.
+
+For `R` rows and `C` columns, the initial scan takes `O(RC)` time. Each orange is enqueued at most once and checks four neighboring positions, so the traversal is also `O(RC)`. The queue can require `O(RC)` space. This implementation changes the input grid; copy it first if the caller needs the original contents.
+
+| Input | Result | Reason |
+| --- | --- | --- |
+| [0, 2] | 0 | No fresh oranges remain initially |
+| [1] | −1 | Fresh orange but no source |
+| [2, 0, 1] | −1 | Empty cell blocks the only possible route |
+| The 3 × 4 lesson grid | 2 | All seven fresh oranges are reached |
+
+<GraphAlgorithmsSimulator mode="spread" />
+
+## Connectivity when edges arrive
+
+Imagine adding undirected links to a network one at a time. After each addition, you may need to ask whether two vertices already belong to the same connected group. A newly proposed edge can either join two separate groups or connect vertices that already have a path between them.
+
+DFS and BFS can answer a connectivity query by searching the current graph. Repeating a full traversal after many edge additions may repeat substantial work. **Union-Find**, also called a **disjoint-set union** structure or **DSU**, maintains the groups as they merge.
+
+The structure supports two main operations: `find(x)` identifies the group containing `x`, and `union(a, b)` merges the groups containing the two vertices. It does not find the actual route between them. This makes it useful for incremental undirected connectivity and for detecting when an incoming edge closes a cycle.
+
+<GraphAlgorithmsSimulator mode="union-find" />
+
+## Disjoint sets and representatives
+
+**Disjoint sets** are groups that do not overlap. Every vertex belongs to exactly one set. In an undirected graph, the connected components form such a collection: two components cannot share a vertex.
+
+Union-Find chooses one member of each set as its **representative**. The representative is an internal identifier, not a special vertex in the original problem. To test whether two vertices share a set, compare their representatives: `find(a) == find(b)`. Different vertex labels can still produce the same representative.
+
+The implementation stores a parent pointer for every vertex. Following pointers eventually reaches a root whose parent is itself; that root is the representative. These pointers form a separate bookkeeping structure. A pointer from 4 to 1 does not claim that the original graph contains edge 4—1. Initially every vertex is a one-member set, so `parent[v] = v`.
+
+| Vertex | Parent | Representative |
+| --- | --- | --- |
+| 1 | 1 | 1 |
+| 2 | 1 | 1 |
+| 3 | 1 | 1 |
+| 4 | 4 | 4 |
+| 5 | 4 | 4 |
+
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
+
+
+## Check your understanding
+
+What should the answer be if there are no fresh items initially?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Zero minutes, because no spread is required.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/rotting-oranges-model-simultaneous-spread) · [Next page](/docs/trees-and-graphs/graph-algorithms/find-a-representative-and-shorten-the-pointers)

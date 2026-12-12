@@ -1,0 +1,128 @@
+---
+title: "Repeated calls can ask the same question"
+---
+
+## Recognize the same question twice
+
+Imagine two classmates ask how many ways there are to climb the last three stairs. Their earlier routes differ, but the remaining question is identical.
+
+For stairs allowing steps of one or two, ways(4) calls ways(3) and ways(2). The ways(3) call also asks for ways(2). Save that answer once.
+
+## Repeated calls can ask the same question
+
+Suppose we want the number of ways to climb five stairs using steps of size one or two. Define `ways(r)` as the number of step sequences that climb exactly r remaining stairs. Sequences with different step orders count separately.
+
+After the first step, either four stairs or three stairs remain. The four-stair branch can also reach three remaining stairs by taking one more single step. Those calls have different histories, but both ask for the same value, `ways(3)`.
+
+The completions from three stairs are `[1,1,1]`, `[1,2]`, and `[2,1]`, so the answer is 3 each time. The earlier steps do not change which future moves are legal. A call for two remaining stairs similarly always has two completions.
+
+This is an **overlapping subproblem**: the same remaining question appears more than once during the recursion. To count five-stair sequences, we add the four-stair count, 5, and the three-stair count, 3, obtaining 8. We need those counts, not copies of every completion list.
+
+**Memoization** stores a subproblem's returned result after its first computation. A later call with the same state can return that saved value. It avoids recomputing ways(3); it does not remove any of the step sequences counted by that value.
+
+Select repeated states in the displayed portion of the tree. Select both visible occurrences of each repeated remainder. The diagram shows only its first levels; lower calls introduce additional repetition. Lecture 2 will turn this observation into a complete top-down DP method.
+
+### Practice
+
+In the displayed part of the tree, select every call whose remaining-stairs value also appears in another displayed call. Select both occurrences of each repeated value.
+
+- Root: 5 left
+- Left: 4 left
+- Right: 3 left
+- Left → left: 3 left
+- Left → right: 2 left
+- Right → left: 2 left
+- Right → right: 1 left
+
+<details>
+<summary>Explanation</summary>
+
+The two calls for 3 stairs share one answer, and the two calls for 2 stairs share another. The paths used to reach them differ, but each call has the same allowed future moves. This is overlapping subproblem structure.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-44" />
+
+## Memoization and top-down dynamic programming
+
+In Lecture 1, we described a problem as a sequence of choices, wrote recursive calls for the remaining work, and restored shared state when a branch finished. That gives us a correct search. It does not always give us an efficient one.
+
+Suppose a recursive call asks how many ways there are to finish three remaining steps. The choices made before reaching that point may differ, but the future choices are identical if the rules have not changed. Computing their count again repeats a problem whose answer we already know.
+
+Different branches may ask for the answer to the same remaining problem. **Memoization** stores that answer so a later call can reuse it. **Top-down dynamic programming** uses this approach with a recurrence: a rule that combines answers to smaller states.
+
+**Top-down** describes where evaluation begins: request the answer to the original problem, then recursively request the smaller answers needed to obtain it. Completed answers are stored as calls return. The program still uses the call stack; the memo table is additional storage with a different purpose.
+
+1 
+
+#### Find repeated work
+
+Use Fibonacci to distinguish a recursive call from a distinct subproblem.
+
+2 
+
+#### Define a reusable result
+
+Choose a complete state, add a cache, and account for its time and space.
+
+3 
+
+#### Apply the method
+
+Count staircase paths, maximize a non-adjacent sum, and minimize the number of coins.
+
+The connection to earlier lessons is the call stack and depth-first execution. Recursion trees will show which calls repeat; they are diagrams of these algorithms, not new input structures.
+
+We will first separate repeated calls from distinct states, then decide which results can safely be reused. That distinction explains both why memoization is correct and when it improves running time.
+
+<MemoSimulator compare />
+
+## What you will be able to do
+
+The main task is to describe what a recursive call returns. A useful state has a precise meaning, and its answer depends only on information represented by that state and the fixed input.
+
+For example, “the number of ways to finish `r` stairs using moves of one or two” is a function contract: it states the input, the allowed choices, and the meaning of the returned integer. It is more useful than describing `r` only as “the current state.”
+
+1 
+
+#### Derive a recurrence
+
+Specify the available choices, stopping conditions, and how to combine the returned values.
+
+2 
+
+#### Design and check a cache key
+
+Show that two calls with the same key require the same answer.
+
+3 
+
+#### Explain the improvement
+
+Count reachable states and transitions, including the recursion stack and cache.
+
+4 
+
+#### Implement three applications
+
+Solve Climbing Stairs, House Robber, and Coin Change with an explicit memo table.
+
+You will also practice recognizing when caching provides little benefit. A small number of parameters does not by itself guarantee a small number of states.
+
+For each application, you should be able to justify one base case, explain why all legal choices are covered, and show how a caller uses a returned result. You should also be able to identify which values belong in a stack frame and which completed result belongs in the cache. These explanations make it possible to derive and debug an implementation instead of memorizing a template.
+
+<CourseExercise exercise="memo-contract" />
+
+
+## Check your understanding
+
+Why can both callers reuse ways(2)?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The number of remaining ways depends only on the remaining stairs under these rules.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/practice-write-the-state-before-the-code) · [Next page](/docs/algorithm-design/backtracking-and-memoization/locate-the-repeated-work)

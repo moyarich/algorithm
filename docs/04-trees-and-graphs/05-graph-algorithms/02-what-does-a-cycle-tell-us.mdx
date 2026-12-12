@@ -1,0 +1,73 @@
+---
+title: "What does a cycle tell us?"
+---
+
+## Recognize a loop of dependencies
+
+Imagine three people each waiting for another person to finish before starting. A waits for B, B waits for C, and C waits for A. Nobody can begin.
+
+For an undirected road network A—B—C—A, you can return to your starting town without reusing an edge. In a directed dependency network, the arrows must form a consistently directed loop.
+
+## What does a cycle tell us?
+
+A cycle returns to its starting vertex through a sequence of edges. The meaning of that cycle depends on what the graph represents. We already know how a visited set prevents a traversal from running forever. Here the goal is different: determine whether a cycle exists and use that fact to answer a problem.
+
+In an undirected road network, the edges below provide more than one route between some locations. The route `0–1–2–0` forms a cycle. That may be useful: if one road closes, another route might still connect the locations. A cycle is a structural property, not automatically an error.
+
+For prerequisites, a directed cycle means the requirements cannot all be satisfied. If task A must finish before B, B before C, and C before A, none of those three tasks can start first. The arrows must be followed in their stated directions.
+
+We need separate detection rules for these two graph types. An undirected traversal must recognize the edge it just used to arrive. A directed traversal must distinguish a vertex on the current unfinished DFS path from a vertex whose work is complete.
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+<GraphAlgorithmsSimulator mode="directed-cycle" initialExample={1} />
+
+## An undirected edge appears twice
+
+An adjacency list stores an undirected edge in both directions. If the graph contains the edge `0–1`, then `1` appears in `graph[0]`, and `0` appears in `graph[1]`. These are two stored entries for one graph edge.
+
+Suppose a traversal starts at vertex 0 and discovers vertex 1 through that edge. Vertex 0 is already visited. When vertex 1 is processed, its adjacency list contains 0. This does not prove that the graph contains a cycle: the traversal is looking back along the same edge that discovered it.
+
+Call the vertex that discovered the current vertex its **parent**. Vertex 1 has parent 0. In our iterative implementation, each stack entry stores both values as `(node, parent)`. The entry `(1,0)` records that 0 discovered 1.
+
+A rule that reports a cycle whenever it sees any visited neighbor would reject even this two-vertex graph. The cycle test must first account for the parent. This parent relationship records how the traversal discovered vertices; it does not change the graph’s edges.
+
+| Adjacency entry | Meaning |
+| --- | --- |
+| graph[0] = [1] | The edge can be followed from 0 to 1. |
+| graph[1] = [0] | The same edge can be followed from 1 to 0. |
+| Stack entry: (1, 0) | Process vertex 1 with parent 0. |
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" initialExample={1} />
+
+## The parent check detects an undirected cycle
+
+When a stack entry `(node, parent)` is popped, inspect each neighbor of `node`. Skip a neighbor equal to `parent`. For an unseen neighbor, mark it visited and push `(neighbor, node)`. An already visited neighbor other than the parent proves that a cycle exists.
+
+Start at 0 in the example below. Processing 0 discovers 1 and then 2, marking both visited and pushing `(1,0)` followed by `(2,0)`. The stack removes its most recent entry first, so vertex 2 is processed next with parent 0.
+
+Vertex 2 first inspects neighbor 1. Vertex 1 is already visited and is not parent 0. The discovery edges already connect 2 to 1 through `2–0–1`; the additional edge `2–1` completes a cycle.
+
+Here, visited means **discovered and added to the stack**, not fully processed. Vertex 1 can still be waiting in the stack when the cycle is detected. The rule needs the existing connection between the vertices; it does not require both vertices to have finished their work.
+
+| Neighbor condition | Action |
+| --- | --- |
+| neighbor is parent | Skip the arrival edge. |
+| neighbor is not visited | Mark visited and push (neighbor, node). |
+| neighbor is visited and is not parent | Report a cycle. |
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+
+## Check your understanding
+
+Does a cycle always mean a problem in a road network?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Road cycles can be useful; dependency cycles may prevent a valid ordering.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/graphs-ii-cycles-dependencies-and-shortest-paths) · [Next page](/docs/trees-and-graphs/graph-algorithms/detect-cycles-across-the-whole-graph)

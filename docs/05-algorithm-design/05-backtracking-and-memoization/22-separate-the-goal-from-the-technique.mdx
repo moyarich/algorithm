@@ -1,0 +1,75 @@
+---
+title: "Separate the goal from the technique"
+---
+
+## Separate the question from the method
+
+Imagine counting ways to reach the top of a staircase. You may explore every route, remember each smaller answer, or build a table from the bottom.
+
+For four stairs, there are five routes using steps of one or two. All three methods should return five; they differ in how much work they repeat.
+
+## Separate the goal from the technique
+
+Backtracking describes how a search explores choices and reverses changes. Memoization describes how it reuses completed results. They can be combined, but neither term is a complete description of the other.
+
+The requested output determines what a recursive helper should return. If the question asks for all subsets, the output itself can contain exponentially many elements. If it asks only how many valid subsets exist, a single integer may summarize many completions. That smaller returned result can be reused when different histories leave the same future problem.
+
+<table><thead><tr><th>Question</th><th>A useful returned result</th><th>Main consideration</th></tr></thead><tbody><tr><td>List all valid subsets</td><td>A collection of subsets, or append each one to output</td><td>All requested outputs still need to be produced.</td></tr><tr><td>Count valid completions</td><td>An integer</td><td>Add counts without double-counting equivalent answers.</td></tr><tr><td>Find the least cost</td><td>A cost, or an impossible marker</td><td>Compare valid child results and include the current choice cost.</td></tr><tr><td>Decide whether a completion exists</td><td>A Boolean</td><td>Return true when any allowed choice succeeds.</td></tr></tbody></table>
+
+Backtracking can count or optimize, and dynamic programming can retain choices for reconstruction or return structured values. Our examples use scalar results because they summarize a large search compactly.
+
+Before caching a function that changes shared output, check whether skipping its body on a cache hit would also skip a required effect.
+
+Consider a helper that appends full paths to a shared result list. A cache hit that returns without running the body would omit the outputs required for the current prefix. Caching the number of completions is safe only when the caller needs that count, not when the caller still needs each full path.
+
+The combination operation also follows the goal: add disjoint counts, choose the smaller cost, choose the larger value, or use a logical OR for existence. We will keep these meanings explicit so that changing a problem from counting to minimizing changes both the recurrence and its base values deliberately.
+
+<MemoSimulator compare />
+
+## How a memo table is used
+
+A **cache**, or **memo table**, maps a state key to its completed result. A **cache hit** means that key is present. A **cache miss** means the state still needs to be evaluated.
+
+For Fibonacci, the key is the requested sequence position and the stored value is the answer at that position. An entry such as `4 → 3` means “the complete answer to `fib(4)` is three.” It does not mean that position four has merely been visited.
+
+<table><thead><tr><th>Request</th><th>Action</th><th>Result</th></tr></thead><tbody><tr><td>First request for <code>fib(4)</code></td><td>Compute its dependencies, then store <code>memo[4] = 3</code></td><td>3</td></tr><tr><td>Later request for <code>fib(4)</code></td><td>Read the stored value; do not expand the children</td><td>3</td></tr></tbody></table>
+
+The table stores an answer, not a suspended function call. On a hit, the current call returns immediately. The calling function then continues from the line where it requested that answer.
+
+During the first request for `fib(4)`, the call stack keeps that frame alive while `fib(3)` and `fib(2)` return. Only when their values have been added is the entry ready to store. Saving a partial sum as the completed answer would make later hits incorrect.
+
+A **stack frame** holds unfinished work: arguments, local variables, and the return location for one invocation. A **memo entry** holds a completed answer that survives after that frame disappears. Many different callers can use the same entry, but each caller resumes with its own local state.
+
+In the exercise, arrange the phases for a non-base cache miss. Then compare a hit: it still enters the helper and performs a lookup, but it skips child evaluation and immediately returns the stored answer. This is why cache hits count as calls without counting as fresh computations.
+
+### Practice
+
+A non-base state is missing from the cache. Put its execution phases in order.
+
+- Return the completed result
+- Store the completed result
+- Check whether the key is present
+- Evaluate and combine the child results
+
+<details>
+<summary>Explanation</summary>
+
+A miss leads to computation, then storage, then return. A hit returns the stored answer after the lookup and skips the other phases.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-52" />
+
+
+## Check your understanding
+
+Does memoization change the mathematical answer?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It changes how often each reusable subproblem is computed.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/what-overlapping-subproblems-means) · [Next page](/docs/algorithm-design/backtracking-and-memoization/trace-fibonacci-with-memoization)

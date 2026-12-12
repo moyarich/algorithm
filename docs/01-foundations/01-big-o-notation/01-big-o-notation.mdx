@@ -1,0 +1,56 @@
+---
+title: "Big O Notation"
+---
+
+## Start with the idea
+
+Imagine two ways to count books: read the number on a shelf label, or count every book. Which takes more work when the shelf gets longer?
+
+With 4 books, counting takes 4 visits. With 8, it takes 8. Reading a trustworthy label takes one visit in both cases.
+
+## Big O Notation
+**Big O notation** is a mathematical notation used in computer science to describe the **asymptotic upper bound** of an algorithm's runtime complexity in terms of the input size. It provides a standardized and concise way to express how an algorithm's performance **scales as the input size grows**.
+### Why do we need Big O?
+Not all code is created equal. Some solutions are fast and efficient; others are slow and break down when the data gets big. Big O helps us measure how well our code **scales** as input grows.
+Whether you're writing a search algorithm for 10 users or 10 million, Big O lets you reason about performance *before you even run the code* — which is key if you care about speed, cost, or user experience.
+
+## Why does it matter?
+Big O helps you:
+#### Compare algorithms
+Know which one handles large inputs better.
+#### Predict performance
+Understand how code will scale as data grows.
+#### Optimize wisely
+Focus on the slowest part of your code.
+#### Plan resources
+Be smart about memory or CPU usage.
+#### Solve problems better
+Pick the right tools and data structures.
+This is not just interview trivia — software engineers reach for Big O on the job whenever they choose a data structure, design a database query, or debug why a feature slows to a crawl once real user data hits it.
+### Big O notation — formal rules
+Ignore constants: O(2n) → O(n)
+O(0.5n²) → O(n²)
+Discard lower-order terms: O(n² + n) → O(n²)
+
+## Time complexity and space complexity
+### What is time complexity?
+Time complexity tells you **how the number of steps in your algorithm grows with input size**.
+It doesn't measure actual seconds — it shows how the *work* grows as your input grows. For example, doubling the input might double the work (O(n)), or quadruple it (O(n²)). Push the input 10× larger and that O(n²) cost balloons **100×**. It's a way to predict how your code will scale — before you ever run it and time it.
+### What is space complexity?
+Space complexity is **how much memory your algorithm needs to run** — not just for the input, but for any extra variables, data structures, or recursive calls. Think of it as:
+Space complexity = input space + extra (auxiliary) space
+Efficient code often balances time and space. Using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+
+
+## Check your understanding
+
+What happens to the work if the number of books doubles?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Counting doubles; reading the label does not.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Next page](/docs/foundations/big-o-notation/accessing-an-element-by-index)

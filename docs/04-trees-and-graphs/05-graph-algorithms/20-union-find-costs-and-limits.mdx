@@ -1,0 +1,67 @@
+---
+title: "Union-Find costs and limits"
+---
+
+## Choose the right tool for changing connectivity
+
+Imagine maintaining a list of clubs that can merge but never split. You need quick answers to whether two people belong to the same club, not the actual chain of friendships.
+
+Union by size or rank keeps representative trees shallow, and path compression shortens paths. Together they give nearly constant amortized operation cost. For an actual shortest route, use a graph search instead.
+
+## Union-Find costs and limits
+
+With union by rank and path compression, a sequence of `m` operations after initializing `n` elements takes `O(n + m α(n))` time. The inverse Ackermann function `α(n)` grows extremely slowly, so this is close to constant time per operation in practice. Storage is `O(n)`.
+
+**Amortized** describes the average cost per operation over the entire sequence, with a bound on the total work. It does not mean that every individual call has exactly the same cost or that the bound depends on random inputs. Some finds follow longer paths; shortening those paths reduces later work.
+
+For Redundant Connection, the first rejected edge is the last input edge on the single cycle: every earlier cycle edge must already be present to provide the alternative path. This argument relies on the problem’s one-cycle guarantee. Basic Union-Find answers undirected connectivity as sets merge. It does not provide paths, shortest distances, directed reachability, or general edge deletion support.
+
+| Question | Basic Union-Find supports it? |
+| --- | --- |
+| Do these vertices share an undirected component? | Yes: compare representatives |
+| Add an edge and merge components | Yes: union the endpoints |
+| What route connects these vertices? | No: parent pointers are not graph routes |
+| Can a directed signal reach a vertex? | No: direction requires a different method |
+| Remove an edge and split a component | Not supported by this basic structure |
+
+## Choose an algorithm from the required result
+
+Begin with what the problem asks you to return. A valid dependency order, a minimum travel cost, a spread time, and a connectivity answer are different results. Seeing an adjacency list or a grid is not enough to choose the algorithm.
+
+Next identify the restrictions. Does an arrow mean a prerequisite or a route that can be traveled? Are edge costs equal, nonnegative but different, or possibly negative? Is there one starting point or several? Is the graph fixed, or are undirected edges arriving over time?
+
+Use those answers to choose the method below. A problem can require more than one stage, such as building a directed adjacency list and then applying Kahn’s algorithm. Before writing code, state the meaning of the algorithm’s main record: remaining indegree, tentative distance, arrival layer, or representative.
+
+| Required result and input | Method | Main record |
+| --- | --- | --- |
+| Cycle in an undirected simple graph | DFS with a parent check | Visited set + arrival parent |
+| Cycle among directed prerequisites | Three-state DFS | UNSEEN / ACTIVE / DONE |
+| Order that respects directed prerequisites | DFS topological sort or Kahn | Finish list or remaining indegree |
+| Fewest equal-cost steps from one source | BFS | Distance layer + queue |
+| Minimum total nonnegative edge cost | Dijkstra | Tentative distance + min-heap |
+| Nearest source or simultaneous equal-rate spread | Multi-source BFS | All sources at distance 0 |
+| Connectivity as undirected edges are added | Union-Find | Representative of each component |
+
+## Final assessment and independent practice
+
+Match each scenario to an algorithm, then explain the input fact that makes the choice appropriate. A method name alone is incomplete reasoning. For example, a grid may require ordinary BFS, multi-source BFS, or Dijkstra depending on the starting points and movement costs.
+
+For independent practice, implement Course Schedule, Course Schedule II, Network Delay Time, Rotting Oranges, and Redundant Connection without the simulator. Before running each solution, predict its result on one ordinary example and one boundary case. Explain what each major state record means while the loop or recursion is in progress.
+
+If an explanation is unclear, revisit the corresponding rule: active-path detection in slide 14, topological order in slide 20, remaining indegree in slide 26, relaxation in slide 38, time layers in slide 45, or representatives in slide 51. You should be able to justify both the algorithm’s result and its input restrictions.
+
+<CourseExercise exercise="graphs-ii-60" />
+
+
+## Check your understanding
+
+Can ordinary union-find reconstruct a shortest route between two members?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It records component membership, not the edges of a shortest path.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/redundant-connection-identify-the-removable-edge)

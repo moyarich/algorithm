@@ -1,0 +1,71 @@
+---
+title: "Recognize what can be safely left out"
+---
+
+## Discard choices only when you have a reason
+
+Imagine selecting activities from a timetable. A greedy algorithm can ignore many schedules only after showing that one choice preserves at least one optimal schedule.
+
+For intervals `[1, 4]`, `[1, 2]`, `[2, 3]`, `[3, 4]`, choosing the earliest finish allows three activities. Replacing the first activity of an optimal schedule with an earlier-finishing compatible one cannot reduce the time available afterward.
+
+## Recognize what can be safely left out
+
+The examples so far used different greedy rules. Their common feature was a reason we could avoid some work without losing the answer. Begin with that reason when you investigate a new problem.
+
+<table><thead><tr><th>Example</th><th>Work we avoided</th><th>Reason</th></tr></thead><tbody><tr><td>Assign Cookies</td><td>Trying every child–cookie assignment.</td><td>Matching the smallest unmet requirement with the smallest sufficient cookie leaves larger cookies available for larger requirements.</td></tr><tr><td>Jump Game</td><td>Trying every route to the final index.</td><td>With jumps of any length up to the limit, the reachable positions from the start have no gaps. A boundary can summarize them.</td></tr><tr><td>Gas Station</td><td>Retrying every station in a failed attempt.</td><td>A start inside the failed segment begins with no more fuel than the original attempt had at that position. It cannot pass the point where that attempt failed.</td></tr></tbody></table>
+
+A minimum or maximum objective, a useful sort order, or a small amount of needed state can suggest a greedy approach. These are clues, not guarantees. Large input limits may rule out a slow solution, but they do not prove that a proposed greedy rule is correct.
+
+Ask: **What information or alternatives am I leaving out, and why can none of them change the answer?**
+
+<CourseExercise exercise="greedy-safe" />
+
+## Try to break a proposed rule
+
+A **counterexample** is one valid input on which a rule produces the wrong answer. It disproves that rule; another greedy rule may still work for the problem.
+
+Consider this rule for Assign Cookies: **give each child the largest remaining cookie that fits**. Process requirements from smallest to largest.
+
+<table><thead><tr><th>Step</th><th>Requirements [1, 3]</th><th>Cookies [1, 3]</th></tr></thead><tbody><tr><td>First child</td><td>Needs size 1.</td><td>The rule gives this child size 3.</td></tr><tr><td>Second child</td><td>Needs size 3.</td><td>Only size 1 remains, so the child is unsatisfied.</td></tr></tbody></table>
+
+Compare this with giving cookie 1 to the first child and cookie 3 to the second. We need only two children to expose the problem with the largest-cookie rule.
+
+How to search for small counterexamples 
+
+Try one attractive choice that blocks two useful choices, equal priorities, zero values where allowed, and boundary values. Compare your rule with a brute-force solution on small generated inputs. Give each implementation its own copy if it sorts the input.
+
+Tests can disprove a rule. Passing many tests does not replace an explanation that covers every valid input.
+
+<CourseExercise exercise="greedy-algorithms-41" />
+
+## Changing a constraint can change the correct approach
+
+A **knapsack** problem asks which items to put in a bag with limited capacity. The goal is the greatest total value without exceeding the weight limit. Here the limit is 50. We will change one rule: whether an item can be divided.
+
+<table><thead><tr><th>Item</th><th>Value</th><th>Weight</th><th>Value per unit weight</th></tr></thead><tbody><tr><td>A</td><td>60</td><td>10</td><td>6</td></tr><tr><td>B</td><td>100</td><td>20</td><td>5</td></tr><tr><td>C</td><td>120</td><td>30</td><td>4</td></tr></tbody></table>
+
+**Fractional knapsack:** you may take any fraction of an item. In decreasing value-per-weight order, take A, B, and 20/30 of C. Weight is 50 and value is **240**. Exchanging a lower-value unit for an available higher-value unit cannot make the answer worse.
+
+**0/1 knapsack:** take either zero or one whole copy of each item. A fraction is not allowed. The same rule takes A and B for value 160, then cannot fit C. Taking B and C gives **220**.
+
+Capacity allocation in fractional and indivisible knapsack
+
+A proof for divisible quantities does not automatically apply to indivisible items. Read the constraints as carefully as the objective.
+
+For the whole-item version, comparing combinations matters: taking the best value per unit of weight can leave space that the remaining items cannot use. This is why a familiar DP approach is useful here. Greedy and DP are ways to reason about choices; the problem constraints determine which simplifications are valid.
+
+<KnapsackSimulator />
+
+
+## Check your understanding
+
+Does choosing the shortest activity always maximize the count?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A short activity may overlap two activities that could otherwise both be selected.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/complete-the-part-that-wraps-around) · [Next page](/docs/algorithm-design/greedy-algorithms/choose-an-approach-from-the-required-answer)

@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Sliding Window: Worked example
+
+A fixed window keeps the same number of items. A variable window may grow or shrink, but you need a rule that proves it is safe to discard items.
+
+## Worked example
+
+Find the largest sum of exactly k consecutive values. A fixed-length window works with negative values too. A variable-length window that shrinks whenever the sum rises needs a separate argument that shrinking cannot skip a valid answer.
+
+<PythonTrace example="sliding-window" />
+
+After the initial sum, each move takes O(1) time. The whole scan takes O(n) time and uses O(1) auxiliary space.
+
+---
+
+[Lesson overview](/docs/algorithm-design/sliding-window) · [Previous page](/docs/algorithm-design/sliding-window/understand-the-idea) · [Next page](/docs/algorithm-design/sliding-window/practice)

@@ -1,0 +1,123 @@
+---
+title: "Categories of tree problems"
+---
+
+## Recognize the question, not the problem name
+
+Imagine receiving requests about a folder hierarchy: count files, compare layouts, find a route, or measure the longest branch. Identify the information needed before choosing a traversal.
+
+A subtree aggregate usually returns information upward. A root-to-leaf constraint often passes information downward. A comparison may visit corresponding nodes in two trees together.
+
+## Categories of tree problems
+
+Eight categories cover almost all tree problems. Five of them are covered in this lesson.
+
+<table><tbody>
+    <tr><th>Category</th><th>Examples</th><th>Status</th></tr>
+    <tr><td><strong>1. Measure a property</strong></td><td>max depth, min depth, count nodes, sum of values, count leaves</td><td>covered</td></tr>
+    <tr><td><strong>2. Compare two trees</strong></td><td>same tree, symmetric, subtree of another tree, merge two trees</td><td>covered</td></tr>
+    <tr><td><strong>3. Transform or modify</strong></td><td>invert, flatten to a linked list, prune zero-subtrees</td><td>covered (invert)</td></tr>
+    <tr><td><strong>4. Path problems</strong></td><td>path sum, path sum II, binary tree paths, max path sum</td><td>covered</td></tr>
+    <tr><td><strong>5. Property validation</strong></td><td>balanced, valid BST, is complete</td><td>covered (balanced)</td></tr>
+    <tr><td><strong>6. Level-based</strong></td><td>level order, right side view, zigzag, maximum width, average per level</td><td>Trees II, using BFS</td></tr>
+    <tr><td><strong>7. Construct or reconstruct</strong></td><td>build from preorder + inorder, serialize and deserialize</td><td>Trees II</td></tr>
+    <tr><td><strong>8. Ancestors and relationships</strong></td><td>lowest common ancestor, distance between nodes, path to a node</td><td>Trees II</td></tr>
+  </tbody></table>
+
+### A procedure for solving a tree problem
+
+1
+
+#### Clarify the definitions
+
+Determine whether lengths are measured in edges or nodes, whether paths are root-to-leaf or unrestricted, whether the tree can be empty, whether values can be negative, and whether a node counts as its own ancestor. Each of these changes the code.
+
+2
+
+#### Draw a small example
+
+Use four to six nodes, asymmetric, including a node with exactly one child. Symmetric examples conceal errors.
+
+3
+
+#### Draw the case most likely to fail
+
+Consider the empty tree, a single node, a skewed chain, and a tree whose answer is not at the root. State what the proposed approach returns for that case before writing the code.
+
+4
+
+#### Say what one call returns
+
+State one sentence including the return type and the phrase "of this subtree". This step determines whether the implementation is correct.
+
+5
+
+#### Write the base case first
+
+Write the base case as the first line. Then write the two recursive calls, then the combine step, in that order.
+
+6
+
+#### State the complexity, both letters
+
+State both: "O(n) time, O(h) space, where h is the height, which is log n for a balanced tree and n in the worst case." State this without being asked.
+
+## Practice set
+
+The problems are grouped into three tiers. For each problem, identify its pattern from slide ⟦r:recapTable⟧ before writing any code.
+
+### Warm-up: the maximum-depth structure with a different combine step
+
+<table><tbody>
+    <tr><th>Problem</th><th>Pattern</th></tr>
+    <tr><td>Count the nodes in a tree</td><td>bottom-up · 1 + l + r</td></tr>
+    <tr><td>Sum all the values</td><td>bottom-up · root.val + l + r</td></tr>
+    <tr><td>Count the leaves</td><td>bottom-up · needs a leaf case</td></tr>
+    <tr><td>Minimum depth</td><td>bottom-up · the one-child case from slide ⟦r:baseCase⟧</td></tr>
+    <tr><td>Find the maximum value in the tree</td><td>bottom-up · max(root.val, l, r)</td></tr>
+  </tbody></table>
+
+### Core: all seven problems, written from an empty file without notes
+
+The seven problems are maximum depth, same tree, invert, path sum, symmetric, balanced and diameter. Test each solution against five cases: **the empty tree, a single node, a skewed tree, a node with one child, and a tree whose answer is not at the root.** If a solution is correct only when called on the original root, the statement of what the function returns was incorrect.
+
+### Extension: each problem introduces one new technique
+
+<table><tbody>
+    <tr><th>Problem</th><th>New technique</th></tr>
+    <tr><td><strong>Subtree of Another Tree</strong></td><td>a traversal that calls is_same_tree at every node, costing O(n·m)</td></tr>
+    <tr><td><strong>Path Sum II</strong></td><td>backtracking: append, recurse, then pop</td></tr>
+    <tr><td><strong>Binary Tree Paths</strong></td><td>the same backtracking, collecting strings instead of lists</td></tr>
+    <tr><td><strong>Merge Two Binary Trees</strong></td><td>two-parameter recursion that constructs nodes instead of comparing them</td></tr>
+    <tr><td><strong>Binary Tree Maximum Path Sum</strong></td><td>the diameter structure with sums, and negative values, which requires clamping a child's contribution at 0</td></tr>
+  </tbody></table>
+
+### Written exercises, half a page each
+
+1
+
+#### One paragraph, no code
+
+Explain to a reader who understands loops but not recursion why max_depth is correct. Do not trace the execution. The explanation must refer to the base case and the combine step, which is an argument by induction.
+
+2
+
+#### A design question
+
+A company organization chart contains 50,000 people. The two most frequent queries are "list everyone under this manager" and "list the chain of command above this person". State what each node should store, and which of the two queries your choice makes more expensive.
+
+If a problem takes more than ten minutes, write the three answers from slide ⟦r:subproblem⟧ on paper before continuing. Most difficulty at this stage comes from an unstated definition of what the function returns.
+
+
+## Check your understanding
+
+What should you determine before choosing a recursive template?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>What each call promises to return and what information it needs from its children or parent.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/summary-of-all-seven-problems) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/trees-ii-what-follows)

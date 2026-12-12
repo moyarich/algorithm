@@ -1,0 +1,183 @@
+---
+title: "Lecture 1 summary"
+---
+
+## Turn visiting into calculating
+
+A traversal tells us which nodes we see. A computation tells us what answer to return after seeing them. Think of counting objects inside nested boxes instead of merely opening the boxes.
+
+For a root with two leaf children, count each child as one, then combine them with the root: 1 + 1 + 1 = 3. Decide what the smaller calls promise to return before implementing the parent.
+
+## Lecture 1 summary
+
+### Vocabulary
+
+**root** only node with no parent
+**leaf** no children
+**subtree** a node + all descendants
+**depth** edges from root down
+**height** edges down to deepest leaf
+**level** all nodes at one depth
+**n nodes** ⇒ n−1 edges, n+1 nulls
+
+### The template
+
+### The three orders on Tree A
+
+preorder1 2 4 5 3 6 &nbsp;·&nbsp; node → left → right &nbsp;·&nbsp; serialize, pass down
+inorder4 2 5 1 3 6 &nbsp;·&nbsp; left → node → right &nbsp;·&nbsp; sorted output from a BST
+postorder4 5 2 6 3 1 &nbsp;·&nbsp; left → right → node &nbsp;·&nbsp; compute from children
+
+### Cost
+
+<table><tbody>
+    <tr><th>Operation</th><th>Time</th><th>Space</th><th>Note</th></tr>
+    <tr><td>Any DFS traversal</td><td>O(n)</td><td>O(h)</td><td>h = log n balanced, n − 1 skewed</td></tr>
+    <tr><td>Reach a node at depth d</td><td>O(d)</td><td>O(1)</td><td>follow d references, no indexing</td></tr>
+    <tr><td>Iterative DFS</td><td>O(n)</td><td>O(h)</td><td>same cost, heap instead of call stack</td></tr>
+  </tbody></table>
+
+### The three problems, as template instances
+
+<table><tbody>
+    <tr><th>Problem</th><th>Base case</th><th>Combine</th><th>Order</th></tr>
+    <tr><td>Maximum depth</td><td>return 0</td><td>1 + max(left, right)</td><td>postorder</td></tr>
+    <tr><td>Same tree</td><td>both None → True · one None → False</td><td>vals equal and left_ok and right_ok</td><td>preorder</td></tr>
+    <tr><td>Invert</td><td>return None</td><td>swap the two children</td><td>either</td></tr>
+  </tbody></table>
+
+**The main result of Lecture 1:** a child reference is a complete tree, so the function being written already applies to it. The only work remaining at each node is the combine step.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def solve(root):
+    if not root:                 # 1. BASE CASE: the answer for an empty tree
+        return base_value
+
+    left  = solve(root.left)     # 2. RECURSE: assume these are correct
+    right = solve(root.right)
+
+    return combine(left, right, root.val)   # 3. COMBINE: the problem-specific step
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function solve(root) {
+  if (!root) {                   // 1. BASE CASE: the answer for an empty tree
+    return baseValue;
+  }
+  const left  = solve(root.left);   // 2. RECURSE: assume these are correct
+  const right = solve(root.right);
+
+  return combine(left, right, root.val);   // 3. COMBINE: the problem-specific step
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+int solve(TreeNode root) {
+  if (root == null) {            // 1. BASE CASE: the answer for an empty tree
+    return baseValue;
+  }
+  int left  = solve(root.left);     // 2. RECURSE: assume these are correct
+  int right = solve(root.right);
+
+  return combine(left, right, root.val);   // 3. COMBINE: the problem-specific step
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<CourseExercise exercise="trees-template" />
+
+## From traversal to computation
+
+In Lecture 1 the task was to visit every node, and the traversal was the entire algorithm. In Lecture 2 the task is to compute a value using information returned from below. The traversal is only the mechanism. The subject of each problem is what a node does with the values its children return.
+
+There are four patterns. Every remaining problem in this lesson, and most tree problems in general, uses one of them.
+
+1
+
+#### Bottom-up: return a value, combine it
+
+Postorder. The children return values and the node combines them. Used by maximum depth, node count, sum and height.
+
+2
+
+#### Top-down: pass state through parameters
+
+Preorder. The node passes each child the information it requires. Used by Path Sum, problem 4.
+
+3
+
+#### Two-parameter: recurse on a pair of nodes
+
+Two positions advance together. Used by Same Tree and by Symmetric Tree, problem 5.
+
+4
+
+#### Return one thing, track another
+
+The function returns a height, and the answer accumulates in a variable declared outside the recursion. Used by Balanced and Diameter, problems 6 and 7.
+
+Each of the four problems that follow is the smallest complete example of its pattern. Two of them, Balanced and Diameter, use the **same structure with a different accumulated value**. That equivalence is the most widely applicable result in this lesson.
+
+The next five slides cover the framework: identifying the subproblem, choosing a base case, and determining the direction in which information travels.
+
+<CourseExercise exercise="trees-patterns" />
+
+## Three questions for converting a problem into code
+
+Answer these three questions in order for any tree problem. They correspond to the three parts of the template.
+
+1
+
+#### What does this function return for *one* subtree?
+
+State this in one sentence, including the return type. "It solves the problem" is not sufficient. A correct statement is: "it returns the number of nodes on the longest path in this subtree, as an int." If this sentence cannot be stated, the body of the function cannot be written correctly.
+
+2
+
+#### What do I need from my children to answer it?
+
+Usually the same value from each child. If the value required from a child is not the value the function returns, the problem uses the "return one thing, track another" pattern (slide ⟦r:trackAnother⟧).
+
+3
+
+#### What does the current node contribute?
+
+Its value, one level of depth, or one unit of a count. This becomes the combine step.
+
+### Worked example: maximum depth
+
+<table><tbody>
+    <tr><th>Question</th><th>Maximum depth</th></tr>
+    <tr><td>1. returns</td><td>"the number of nodes on the longest root-to-leaf path <em>of this subtree</em>, as an int"</td></tr>
+    <tr><td>2. needs</td><td>the same number for the left subtree and for the right subtree</td></tr>
+    <tr><td>3. contributes</td><td>one level, giving 1 + max(left, right)</td></tr>
+  </tbody></table>
+
+Note the phrase **"of this subtree"** in the first answer. Every recursive function in this lesson answers a question about the subtree it received, not about the original tree. Omitting that qualification produces a function that is correct only when called on the original root.
+
+<CourseExercise exercise="trees-template" />
+
+
+## Check your understanding
+
+What should a function that counts nodes return for an empty tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Zero.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/same-tree) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/choosing-the-base-case)

@@ -5,22 +5,10 @@ description: Precompute cumulative totals and answer range-sum queries in consta
 
 # Prefix Sums
 
-Build an array where `prefix[i]` is the sum of the first i values. Start it with zero so a range beginning at index zero uses the same formula as every other range. The sum of indices in the half-open interval `[left, right)` is `prefix[right] - prefix[left]`.
+Imagine saving coins every day and writing down your total savings after each day. To find how much you saved during a particular period, subtract the earlier total from the later total.
 
-## Worked example
+## Learn step by step
 
-<PythonTrace example="prefix-sums" />
-
-Building prefix sums takes O(n) time and O(n) space. Each subsequent range query takes O(1) time. If the input changes, update or rebuild the prefix array before using it again.
-
-## Practice
-
-For `[2, -1, 4, 3, -2]`, find the sum of `[1, 4)`.
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    The prefix array is [0, 2, 1, 5, 8, 6]. Subtract prefix[1] from prefix[4] to
-    get 8 − 2 = 6.
-  </p>
-</details>
+- [Understand the idea](/docs/algorithm-design/prefix-sums/understand-the-idea)
+- [Worked example](/docs/algorithm-design/prefix-sums/worked-example)
+- [Practice](/docs/algorithm-design/prefix-sums/practice)

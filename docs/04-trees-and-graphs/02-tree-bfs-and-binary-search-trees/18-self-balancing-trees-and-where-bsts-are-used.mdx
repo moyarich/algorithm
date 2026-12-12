@@ -1,0 +1,187 @@
+---
+title: "Self-balancing trees, and where BSTs are used"
+---
+
+## Keep the search paths short
+
+Imagine organizing numbered cards so that finding any card takes only a few branch decisions. Adding cards in sorted order to an ordinary BST can create a long chain; balancing operations prevent that shape.
+
+Inserting 1, 2, 3 creates a chain. A left rotation around 1 makes 2 the root, with 1 and 3 as children, preserving inorder order.
+
+## Self-balancing trees, and where BSTs are used
+
+The fix is to rebalance during insert and delete. You do not implement these here, but you should know the names and what each guarantees.
+
+<table><tbody>
+    <tr><th>Structure</th><th>Guarantee</th><th>Typical use</th></tr>
+    <tr><td><strong>AVL tree</strong></td><td>Strictly balanced, height about 1.44 log n</td><td>Read-heavy workloads</td></tr>
+    <tr><td><strong>Red-black tree</strong></td><td>Height at most 2 log n, cheaper rebalancing</td><td>Language standard libraries</td></tr>
+    <tr><td><strong>B-tree / B+ tree</strong></td><td>Many keys per node, so the tree is very shallow</td><td>Database and filesystem indexes</td></tr>
+    <tr><td><strong>Treap / skip list</strong></td><td>Balanced with high probability</td><td>Concurrent structures</td></tr>
+  </tbody></table>
+
+Balanced search trees guarantee logarithmic height; randomized structures generally provide expected logarithmic operation costs rather than a deterministic worst-case guarantee.
+
+### Where these are used
+
+- **Database indexes.** CREATE INDEX in PostgreSQL, MySQL or SQLite builds a B+ tree. It is why WHERE id = 5 is instant and WHERE id BETWEEN 5 AND 50 is efficient — a range query is an inorder walk across the leaves.
+
+- **std::map and std::set in C++, TreeMap in Java.** Red-black trees. They keep keys sorted, which a hash map cannot do.
+
+- **Filesystems.** ext4, NTFS and Btrfs use B-trees for directory indexes.
+
+- **Key-value stores.** LSM trees in RocksDB and Cassandra use in-memory sorted structures before flushing to disk.
+
+### Choosing between a hash map and a BST
+
+<table><tbody>
+    <tr><th>What you need</th><th>Use</th></tr>
+    <tr><td>Exact lookup only, order does not matter</td><td>Hash map · O(1) average</td></tr>
+    <tr><td>Sorted order, range queries, min or max, "next larger key", ordered iteration</td><td>Balanced BST · O(log n)</td></tr>
+  </tbody></table>
+
+A hash map is faster for point lookups but cannot answer "give me every key between 100 and 200, in order". A balanced BST can, at the cost of a slower lookup.
+
+### Deletion, in brief
+
+Deletion is not in this week's problem set, but you should recognise the three cases.
+
+**Why the inorder successor works in case 3.** It is the next value in sorted order, so putting it in the deleted node's place leaves the inorder sequence sorted with exactly one value removed. And the successor is the leftmost node of the right subtree, so it has no left child, which is why deleting it always falls into case 1 or case 2.
+
+<BstSimulator mode="delete" />
+
+## Reference summary
+
+### The BFS template
+
+### The BST descent template
+
+### Which tool each question needs
+
+<table><tbody>
+    <tr><th>The question asks about</th><th>Use</th></tr>
+    <tr><td>Levels, rows, side views, averages per level</td><td>BFS + level template</td></tr>
+    <tr><td>Minimum depth, nearest, shallowest</td><td>BFS + early return</td></tr>
+    <tr><td>Zigzag</td><td>BFS + reverse the odd levels</td></tr>
+    <tr><td>Sorted order, kth smallest, min or max, closest value</td><td>BST inorder</td></tr>
+    <tr><td>Validate a BST</td><td>Bounds (low, high), or inorder with prev</td></tr>
+    <tr><td>LCA in a BST</td><td>Walk down to the split point</td></tr>
+    <tr><td>LCA in a general tree</td><td>DFS, postorder · LC 236</td></tr>
+    <tr><td>Paths, depth, diameter, symmetry</td><td>DFS · Trees I</td></tr>
+  </tbody></table>
+
+### Complexity
+
+<table><tbody>
+    <tr><th>Operation</th><th>Time</th><th>Space</th></tr>
+    <tr><td>BFS traversal</td><td>O(n)</td><td>O(w)</td></tr>
+    <tr><td>DFS traversal</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>BST search / insert / delete</td><td>O(h)</td><td>O(1) iterative</td></tr>
+    <tr><td>BST inorder</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>Validate a BST</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>Kth smallest, with the early stop</td><td>O(h + k)</td><td>O(h)</td></tr>
+    <tr><td>LCA in a BST</td><td>O(h)</td><td>O(1)</td></tr>
+  </tbody></table>
+
+h = log n when balanced and h = n when degenerate. Always state it that way.
+
+### Five common mistakes
+
+1. list.pop(0) is O(n). Use deque.popleft().
+
+1. Minimum depth with a bare min() breaks on one-child nodes. None is not a leaf.
+
+1. Right side view means the last node per level, not the right-child chain.
+
+1. BST validation cannot be done with parent-child comparisons alone.
+
+1. Sorted insertion order turns a BST into a linked list.
+
+```python
+from collections import deque
+
+queue = deque([root])
+while queue:
+    level_size = len(queue)          # snapshot the level boundary
+    for i in range(level_size):      # keep i for position-based problems
+        node = queue.popleft()
+        # per-node work here
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    # per-level work here
+```
+
+```javascript
+const queue = [root];
+while (queue.length) {
+  const levelSize = queue.length;    // snapshot the level boundary
+  for (let i = 0; i < levelSize; i++) {  // keep i for position problems
+    const node = queue.shift();
+    // per-node work here
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  // per-level work here
+}
+```
+
+```java
+Deque<TreeNode> queue = new ArrayDeque<>();
+queue.add(root);
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();      // snapshot the level boundary
+  for (int i = 0; i < levelSize; i++) {  // keep i for position problems
+    TreeNode node = queue.poll();
+    // per-node work here
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  // per-level work here
+}
+```
+
+```python
+node = root
+while node:
+    if   target == node.val: ...          # found
+    elif target <  node.val: node = node.left
+    else:                    node = node.right
+```
+
+```javascript
+let node = root;
+while (node) {
+  if      (target === node.val) { /* found */ }
+  else if (target <   node.val) node = node.left;
+  else                          node = node.right;
+}
+```
+
+```java
+TreeNode node = root;
+while (node != null) {
+  if      (target == node.val) { /* found */ }
+  else if (target <  node.val) node = node.left;
+  else                         node = node.right;
+}
+```
+
+<CourseExercise exercise="tree-choice" />
+
+## Checkpoint: binary search trees
+
+<CourseExercise exercise="bst-checkpoint" />
+
+
+## Check your understanding
+
+Why do rotations matter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>They can reduce tree height while preserving the search ordering rule.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/lowest-common-ancestor)

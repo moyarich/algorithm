@@ -1,0 +1,121 @@
+---
+title: "What stack depth costs"
+---
+
+## Start with the idea
+
+Imagine stacking unfinished homework sheets on a desk. Whenever one question depends on another, place the new sheet on top. Remove a sheet when its question is answered.
+
+A chain of 100 unfinished calls can require 100 stack frames at its deepest point. A loop that reuses a fixed number of variables can avoid that growing call stack.
+
+## What stack depth costs
+
+You met frames and the push/pop rule on slide 6. Now that you have watched five of them stack up and unwind, with the receipt on slide 8 and the tree on slide 16 telling the same story, here are the consequences.
+
+The part that matters for recursion: **when factorial(4) calls factorial(3), the frame for factorial(4) doesn't disappear.** It stays, paused, still holding its own n = 4, waiting for a value it can multiply.
+
+#### Each frame is private
+
+Five open frames of factorial means five separate copies of n, and none can see the others'.
+
+#### The stack is real and finite
+
+A fixed chunk of memory reserved per process, not an abstraction. Enough frames and you run out.
+
+#### Live frames = one path
+
+However wide the execution tree gets, only one root-to-leaf path is ever on the stack at once. That's why space follows *height*.
+
+#### Depth is what recursion costs
+
+Recursion trades memory for expressiveness. Whether that is worth it depends on how tall the tree can get on real input.
+
+<RecursionSimulator mode="factorial" />
+
+## The iterative version, for contrast
+
+Here is the iterative factorial. Step it and compare the frame strip with the previous slide's: it never grows past one.
+
+<table><tbody>
+    <tr><th></th><th>nodes / iterations → time</th><th>frames → space</th></tr>
+    <tr><td>factorial (recursive)</td><td>n + 1 calls → O(n)</td><td>n + 1 frames alive → O(n)</td></tr>
+    <tr><td>factorial_iterative</td><td>n iterations → O(n)</td><td>1 frame, 2 variables → O(1)</td></tr>
+  </tbody></table>
+
+Identical time, and the loop wins on space. **This is why factorial is a teaching example rather than a recommendation.** The data, a plain number counting down, has no nested structure, so recursion buys nothing here. The comparison changes once the data is nested.
+
+<RecursionExamples mode="iterative" />
+
+## No base case, or one that can never be reached
+
+In tree language the bug is simple: **no leaves**. Every node has a child, so no node can ever return, so no frame can ever be popped. Frames keep getting pushed (1, 2, 3…) and the stack only grows. Every process has a finite chunk of memory set aside for it, so this cannot continue forever.
+
+There are two ways to end up here, and they are *not* equally easy to spot.
+
+### Bug 1: no stopping condition
+
+The function has no stopping condition at all. Read it once and the problem is obvious: there is no if in the body, so no call can ever answer directly.
+
+### Bug 2: a base case that is never reached
+
+This function *has* a base case, written correctly, right where you'd expect it. What's wrong is the **step size**: subtracting 2 from an odd number means the sequence runs 5 → 3 → 1 → −1 → −3 …, and 0 is never one of those values. The test on line 2 is evaluated on every single call and is never once true.
+
+This version survives review and terminates on an even input, then crashes the first time it is given an odd number. It is not correct even when it does terminate: skipping by 2 from n = 4 computes 4 × 2 × 1 = 8 rather than 24. It is also why the **shrinking check** is its own question in the four-question process: "does it get smaller" is not enough, because the sequence also has to *land* on the base case.
+
+Different languages report the failure differently:
+
+- **Python** raises RecursionError: maximum recursion depth exceeded. It does not wait for real memory exhaustion; it counts calls and stops around 1000 by default, so the failure is predictable.
+
+- **JavaScript**: RangeError: Maximum call stack size exceeded. **Java**: StackOverflowError.
+
+- **C / C++ / Go / Rust**: often no check at all, and the process can segfault once the stack memory is gone.
+
+This is not a rare edge case. It is the **guaranteed outcome** of forgetting a base case or writing a recursive case that doesn't reliably shrink toward one. Whenever you see one of these errors, find the base case and confirm by hand that every call moves closer to it.
+
+<RecursionExamples mode="overflow" />
+
+## Four questions for problems without a formula
+
+We got factorial's two pieces for free, because the math definition handed them over. **Most problems don't**, so run this process every time, *before* writing code:
+
+1
+
+#### Base case
+
+What's the **smallest / simplest input** where I already know the answer, with no computation at all?
+
+2
+
+#### Recursive case
+
+How can I express the answer in terms of the answer to a **strictly smaller** version of the same problem?
+
+3
+
+#### Shrinking check
+
+Does every recursive call **move toward the base case**? If not, you have written the previous slide.
+
+4
+
+#### Combine step
+
+Given the (trusted) answer from the recursive call, **what do I do with it**? Usually the only line of real logic in the whole function.
+
+Questions 1 and 2 are about *understanding the problem*, 3 is a safety check, and only 4 is about writing code. Answering all four in plain English first makes the code much easier to write.
+
+Now that you have the tree, add a fifth question: **what shape does the execution tree have?** One recursive call per invocation means a chain, with height n and about n nodes. Two means branching, with height n but up to 2ⁿ nodes. You can answer that before you run anything.
+
+
+## Check your understanding
+
+Does a recursive function that performs only one call per step automatically use constant stack space?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Unless the language or implementation eliminates those frames, they can accumulate until the stopping condition is reached.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/the-pattern-in-the-definition) · [Next page](/docs/foundations/recursion/the-four-questions-answered-in-words-then-translated)

@@ -1,0 +1,6 @@
+.trace-flow-card { display:grid; justify-items:center; min-width:52px; color:CanvasText; }
+.trace-flow-value { padding:8px; min-width:40px; min-height:36px; display:grid; place-items:center; border:1px solid currentColor; border-radius:7px; background:Canvas; text-align:center; font-weight:600; white-space:nowrap; }
+.trace-flow-value[data-active="true"] { color:white; background:#2563eb; border-color:#2563eb; }
+.trace-flow-value[data-missing="true"] { border-style:dashed; }
+.trace-flow-card small { font-size:11px; background:Canvas; }
+.trace-flow-card .react-flow__handle { opacity:0; pointer-events:none; }

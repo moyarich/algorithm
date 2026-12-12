@@ -1,0 +1,17 @@
+---
+title: "Understand the idea"
+---
+
+# Hash Maps and Sets: Understand the idea
+
+Imagine a coat check with numbered tickets. A ticket lets you find its coat without checking every coat. A map connects a key to a value. A set is more like a guest list: it answers whether a name is present.
+
+If Ana has 3 stickers and Bo has 5, a map can store both names and counts. A set containing Ana and Bo remembers the names but not the counts. A hash function helps choose where to look for a key; different keys can sometimes land in the same place.
+
+## Technical explanation
+
+A **map** stores values under distinct keys. A **set** stores distinct values and answers membership questions. In Python, use a `dict` for a mapping and a `set` when membership alone is enough. Lookup and insertion are expected O(1) for ordinary hash distributions, with worse performance possible under many collisions.
+
+---
+
+[Lesson overview](/docs/foundations/hash-maps-and-sets) · [Next page](/docs/foundations/hash-maps-and-sets/worked-example)

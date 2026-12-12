@@ -5,22 +5,10 @@ description: Rule out candidate pairs by moving one endpoint at a time.
 
 # Two Pointers
 
-Use two pointers when comparing their positions tells you which candidates can be discarded. To find a target pair in an ascending array, start at both ends. If the sum is too small, the left value cannot reach the target with any remaining partner. If the sum is too large, the right value cannot reach it with any remaining partner. Move the pointer you just ruled out.
+Imagine two people standing at opposite ends of a line of numbered cards. They compare their cards and move closer together. In an ordered line, the comparison tells them which person should move.
 
-## Worked example
+## Learn step by step
 
-<PythonTrace example="two-pointers" />
-
-Each iteration moves one pointer inward, so the scan takes O(n) time and O(1) auxiliary space. The sorted order is what makes each move safe.
-
-## Practice
-
-For `[1, 2, 4, 7, 11]` and target 9, what are the first two pointer moves?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    Start with 1 and 11. Their sum is 12, so move the right pointer to 7. Then
-    the sum is 8, so move the left pointer to 2. The new sum is 9.
-  </p>
-</details>
+- [Understand the idea](/docs/algorithm-design/two-pointers/understand-the-idea)
+- [Worked example](/docs/algorithm-design/two-pointers/worked-example)
+- [Practice](/docs/algorithm-design/two-pointers/practice)

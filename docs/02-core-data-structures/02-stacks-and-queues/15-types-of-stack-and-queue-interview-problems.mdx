@@ -1,0 +1,120 @@
+---
+title: "Types of stack and queue interview problems"
+---
+
+## Choose by what must be remembered
+
+Imagine three tasks: undo the latest edit, process the earliest print request, and find the nearest exit through an equal-step maze. Decide what information is waiting and which item should be processed next.
+
+| Task | What waits | Next item |
+| --- | --- | --- |
+| Undo | Past edits | Most recent |
+| Print jobs | Pending jobs | Oldest |
+| Maze BFS | Discovered cells | Earliest discovered |
+
+The first uses a stack. The other two use queues. If the next item must instead be the most urgent, consider a priority queue.
+
+## Types of stack and queue interview problems
+
+Fourteen families: seven for stacks and seven for queues. Each family is defined by what the structure holds, so that column is the fastest way to recognize the shape of a new problem.
+
+### Stack families
+
+<table><tbody>
+    <tr><th>Family</th><th>Problems</th><th>What the stack holds</th></tr>
+    <tr><td><strong>1 · Validation &amp; pairing</strong></td><td>Valid Parentheses · Valid Parenthesis String · Minimum Add to Make Valid</td><td>unmatched openers</td></tr>
+    <tr><td><strong>2 · Nested parsing &amp; expressions</strong></td><td>Decode String · Simplify Path · Evaluate RPN · Basic Calculator</td><td>pending context</td></tr>
+    <tr><td><strong>3 · Augmented-state design</strong></td><td>Min Stack · Max Stack · stack with O(1) middle</td><td>value + derived data</td></tr>
+    <tr><td><strong>4 · Recursion replacement</strong></td><td>Iterative traversals · iterative flood fill · explicit backtracking</td><td>pending work items</td></tr>
+    <tr><td><strong>5 · Monotonic stack</strong></td><td>Next Greater Element · Daily Temperatures · Largest Rectangle · Trapping Rain Water · Stock Span</td><td>elements awaiting an answer, sorted</td></tr>
+    <tr><td><strong>6 · Greedy string construction</strong></td><td>Remove K Digits · Remove Duplicate Letters · Backspace String Compare</td><td>the output itself</td></tr>
+    <tr><td><strong>7 · Design &amp; systems</strong></td><td>Undo/redo · browser history · nested iterators</td><td>multiple coordinated stacks</td></tr>
+  </tbody></table>
+
+### Queue families
+
+<table><tbody>
+    <tr><th>Family</th><th>Problems</th><th>What the queue holds</th></tr>
+    <tr><td><strong>1 · Implementation &amp; design</strong></td><td>Implement Queue Using Stacks · Design Circular Queue · Design Hit Counter</td><td>the elements themselves</td></tr>
+    <tr><td><strong>2 · Streaming windows</strong></td><td>Moving Average · Number of Recent Calls · rate limiters</td><td>the live window</td></tr>
+    <tr><td><strong>3 · BFS on trees</strong> ← next week</td><td>Level order · zigzag · right-side view · minimum depth · level averages</td><td>the current frontier</td></tr>
+    <tr><td><strong>4 · BFS on grids</strong> ← next week</td><td>Shortest path in binary matrix · number of islands · rotting oranges · walls and gates · 01 matrix</td><td>the frontier · multi-source variants live here</td></tr>
+    <tr><td><strong>5 · BFS on graphs</strong></td><td>Word Ladder · Open the Lock · unweighted shortest path · bipartite check</td><td>the frontier</td></tr>
+    <tr><td><strong>6 · Topological sort (Kahn's)</strong></td><td>Course Schedule · Alien Dictionary</td><td>nodes with in-degree 0</td></tr>
+    <tr><td><strong>7 · Monotonic deque</strong></td><td>Sliding Window Maximum · shortest subarray with sum ≥ k</td><td>candidates, sorted, both ends live</td></tr>
+  </tbody></table>
+
+### The recognition flowchart
+
+```text
+   Does the problem involve nesting or matching?            → stack (pairing)
+   Does it need the most recent / nearest previous item?    → stack
+   Does it ask for next/previous greater or smaller?        → MONOTONIC stack
+   Is the recursive solution too deep, or does it need
+       inspecting, pausing or bounding?                    → application stack
+   Does it need a recent window of a stream?                → queue
+   Does it need level-by-level output, or fewest steps?     → BFS (queue)
+   Does it need an extreme WITHIN a sliding window?         → monotonic deque
+   Does it need the most extreme item overall, repeatedly?  → heap (a later week)
+```
+
+**Six of the fourteen families above are BFS families.** The tree and graph lessons next week apply this queue to new definitions of the word neighbor. The traversal loop in simulators 16 and 17 is the same loop those lessons use.
+
+## Complexity and pitfalls: one page for the week
+
+<table><tbody>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th><th>Notes</th></tr>
+    <tr><td><strong>Stack (array)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)&#42;</td><td>O(1)</td><td>O(n)</td><td>&#42;amortized: the doubling copy</td></tr>
+    <tr><td><strong>Stack (linked)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>worst case, plus one pointer per node</td></tr>
+    <tr><td><strong>Queue (circular array)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(capacity)</td><td>fixed capacity, chosen in advance</td></tr>
+    <tr><td><strong>Queue (linked)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>needs both a head and a tail pointer</td></tr>
+    <tr><td><strong>Deque</strong></td><td>O(1) both ends</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>the default choice for both</td></tr>
+    <tr><td><strong>Queue via 2 stacks</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(1)&#42;</td><td>O(n)</td><td>&#42;amortized: 4 moves per element</td></tr>
+    <tr><td><strong>Naive list queue</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>pop(0): never do this</td></tr>
+    <tr><td><strong>BFS (level order)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(max width)</td><td>time O(n) · DFS is O(depth) space</td></tr>
+    <tr><td><strong>BFS (grid)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(r × c)</td><td>time O(r × c)</td></tr>
+  </tbody></table>
+
+### The ten pitfalls of the week
+
+1. **No empty check before peek / pop / front**: the check must come before the access
+
+1. **Forgetting the final "the stack must be empty" validation**: a loop that finishes without an error does not mean the input is valid
+
+1. **&lt; versus &lt;=** in monotonic conditions and window-expiry tests: the word "strictly" in the problem statement decides which one you need
+
+1. **if instead of while** when several items can resolve or expire at once
+
+1. **Storing values when the problem needs indices**: if the answer is a distance between positions, a stored value cannot give it
+
+1. **list.pop(0) in Python**: it makes the loop O(n²), and BFS is the most common place this appears
+
+1. **Pouring in_stack → out_stack when out_stack is not empty**: this rule sets the output order, so it is correctness, not optimization
+
+1. **Reading len(queue) inside the level loop** instead of saving the level size before the loop starts
+
+1. **Marking BFS nodes visited on dequeue rather than enqueue**: the answer is still correct, but the queue grows much larger and large inputs fail
+
+1. **Missing the size counter in a circular buffer**: empty and full cannot be told apart
+
+### Amortized analysis: the recurring theme
+
+**Amortized analysis appeared four times this week:** the array resize (module 3), monotonic stack pops (module 6), two-stack queue transfers (module 9), and time-window expiry (module 9).
+
+All four use the same argument: **a while loop inside a for loop is not automatically O(n²).** Count the total number of operations across the whole run, not the worst case of a single iteration.
+
+To make this argument for a specific algorithm, name the elements that can be popped at most once, then count the total pops.
+
+
+## Check your understanding
+
+What question is more useful than memorizing a list of problem names?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Ask what the collection stores and which waiting item must be processed next.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/bfs-beyond-nested-lists) · [Next page](/docs/core-data-structures/stacks-and-queues/what-to-keep-and-what-comes-next)

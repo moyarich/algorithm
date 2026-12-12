@@ -1,0 +1,76 @@
+---
+title: "Two nested for loops"
+---
+
+## Start with the idea
+
+Imagine every child in a class choosing every child, including themselves, as a partner. Four children produce 16 ordered pairs; eight produce 64.
+
+Draw a square grid with one row and one column per child. Every cell represents a pair. Doubling both sides makes four times as many cells.
+
+## Two nested for loops
+The performance of a quadratic algorithm is directly related to the **squared size** of the input data collection.
+Below, if the array has n items the outer loop executes n times, and the inner loop executes n times **for each** iteration of the outer loop — n² prints in total. If the size of the array is 10, the loop runs 10×10 times and the function prints **100 times**.
+**Try this experiment:** leave the speed at 0.10s/step and hit ▶ Play for n = 4, then 10, then 100. At n = 4 it finishes in a few seconds; at n = 10 it's 100 prints (~15 seconds); at n = 100 it's **10,000 prints (~20 minutes)** — you'll give up waiting long before it finishes. That runaway growth is exactly what O(n²) means.
+
+```python
+def print_all_possible_ordered_pairs(my_list):
+    for first_item in my_list:      # O(n)
+        for second_item in my_list: # O(n)
+            print(first_item, second_item)
+```
+
+<GrowthSimulator kind="square" />
+
+## Is it possible for a nested loop to NOT be O(n²)? Yes, absolutely.
+Two nested loops do **not** automatically mean O(n²). What matters is **how many times the innermost line runs in total**, not the nesting depth. Case one: the inner loop runs a **constant** number of times.
+The inner loop below is fixed at 5 regardless of input, so the total is 5n. Drop the constant and it is **O(n)**. Notice in the grid: the column count grows with n, but each column is always exactly 5 tall.
+**Try the same experiment as the preceding example:** at 0.10s/step, play n = 4, 10, and 100. Note how the speed difference between n = 4 and n = 100 **shrinks dramatically** compared to the O(n²) version — n = 100 here is only 500 prints (~1 minute), while on the preceding example it was 10,000 (~20 minutes). Same nesting depth, wildly different growth.
+
+```python
+for item in my_list:        # n times
+    for i in range(5):      # always 5, regardless of input
+        print(item, i)
+```
+
+<GrowthSimulator kind="five" />
+
+## Inner loop iterates over a different input
+Case two: the two loops walk **two different inputs**. If the lists are different sizes, the total work is n × m — this is **O(n × m)**, not O(n²).
+When m grows proportionally to n, this becomes O(n²). Try the different n × m shapes below — including the lopsided **6 × 20** — and watch the grid change from tall-and-narrow to wide-and-short. The operation count is always rows × columns.
+
+```python
+for a in list_a:            # n times
+    for b in list_b:        # m times
+        print(a, b)
+```
+
+<GrowthSimulator kind="product" />
+
+## The inner pointer never resets
+Case three: the classic **two-pointer** pattern. The inner while loop *looks* like it adds a factor of n — but across the **entire run**, left only ever moves forward, at most n times **total**. It never resets back to 0 for each right.
+In this simulation the condition keeps the window at most 3 elements wide. Watch the "left has moved" bar: it fills once across the whole run, not once per outer iteration. The whole function is **O(n), not O(n²)**.
+
+```python
+left = 0
+for right in range(n):          # looks nested...
+    while left < right - 2:     # ...but left only
+        left += 1               # moves FORWARD: n times total
+    window = my_list[left:right+1]
+```
+
+<GrowthSimulator kind="two-pointers" />
+
+
+## Check your understanding
+
+If each child instead chooses exactly five stickers, what is the growth rate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>O(n): each child adds a fixed five choices.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/halve-the-problem-every-step) · [Next page](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set)

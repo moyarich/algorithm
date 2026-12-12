@@ -1,0 +1,57 @@
+---
+title: "Counting connected components"
+---
+
+## Count separate groups of houses
+
+Imagine a map of five houses with roads A—B and C—D. House E has no road. You want to know how many separate road networks exist.
+
+Start a traversal at A and mark A,B. Skip B in the outer loop. Start at C and mark C,D. Finally start at E. Three starts were needed, so there are three connected components.
+
+## Counting connected components
+
+The outer loop gives a count for free: increment a counter each time a traversal is launched. A slightly more useful version records, for each vertex, *which* component it belongs to.
+
+<table>
+    <tr><th>Question</th><th>Answer with the label map</th><th>Cost after the one pass</th></tr>
+    <tr><td>How many components?</td><td>count</td><td>O(1)</td></tr>
+    <tr><td>Are u and v connected?</td><td>label[u] == label[v]</td><td>O(1)</td></tr>
+    <tr><td>Which vertices are with u?</td><td>all v with label[v] == label[u]</td><td>O(V)</td></tr>
+    <tr><td>Size of the largest component?</td><td>count each label</td><td>O(V)</td></tr>
+  </table>
+
+The label map **replaces** the visited set. A vertex is visited if and only if it has a label. This pattern, one dictionary that stores the answer and also serves as the visited set, appears again in this lecture with  dist  and  parent .
+
+Applications: friend groups, the islands problem on slide ⟦r:simIslands⟧, checking whether a network is fully connected, detecting a partition after a failure.
+
+<GraphWalkSimulator mode="components-bfs" />
+
+## Label every vertex with its component
+
+**Goal.** Return  count = 2  and  label = &#123;A:1, B:1, C:1, D:1, E:1, F:2, G:2&#125;  for Graph G. The inner traversal is BFS this time, to show that either traversal works here.
+
+Watch the component label: a vertex receives it the moment it enters the queue. When the outer loop reaches an already-coloured vertex, it moves on at once.
+
+<GraphWalkSimulator mode="components-bfs" />
+
+## Exercise: label the components
+
+An inline ten-vertex graph is shown below. Pick a group number, click every vertex in that component, then select another group. Press **Check** when all ten are assigned. The answer is checked as a partition: which vertices share a colour matters, which group number you assigned does not.
+
+The correct-check feedback reports how many of the components contain a cycle, and the minimum number of edges needed to join everything into one component.
+
+<GraphAssessment mode="components" />
+
+
+## Check your understanding
+
+Why check every vertex in an outer loop?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A traversal from one vertex cannot reach disconnected components.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/the-infinite-loop-on-purpose) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/number-of-islands)

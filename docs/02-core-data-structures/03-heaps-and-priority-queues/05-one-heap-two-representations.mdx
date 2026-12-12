@@ -1,0 +1,71 @@
+---
+title: "One heap, two representations"
+---
+
+## Store a tree without arrows
+
+Imagine assigning seats in a theater row by row, from left to right. A complete binary tree can be numbered in the same way, allowing the relationships to be calculated from each seat number.
+
+For `[2, 5, 3, 9, 7]`, index 0 has children 1 and 2. Index 1 has children 3 and 4. In zero-based indexing, the children of i are 2i + 1 and 2i + 2, and the parent of a nonroot node is floor((i − 1) / 2).
+
+## One heap, two representations
+
+Number positions in **level order**: the root first, then each level from left to right. That number is the array index.
+
+This is the same visitation order as BFS on a tree. The tree and the array below are two views of one collection; neither is a separate copy to maintain.
+
+<HeapSimulator mode="build" />
+
+## The Index Formulas
+
+For a node at index i in a zero-indexed array:
+
+<table><thead><tr><th>Relative</th><th>Index</th></tr></thead><tbody><tr><td>Left child</td><td><code>2&#42;i + 1</code></td></tr><tr><td>Right child</td><td><code>2&#42;i + 2</code></td></tr><tr><td>Parent, if i &gt; 0</td><td><code>(i - 1) // 2</code> (integer division)</td></tr></tbody></table>
+
+A child index ≥ n means the child does not exist. Index 0 is the root and has no parent. In a nonempty heap, indices n//2 through n−1 are leaves: they have no children.
+
+<HeapStructureSimulator mode="indices" />
+
+## Check: Navigate the Array
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-19" />
+
+## Peek: read the root
+
+The highest-priority item is always at index 0. **Peek** reads that cell without changing the heap, so it costs O(1).
+
+Check that the heap is nonempty before accessing the root.
+
+**1** 0   **3** 1   **2** 2   **7** 3   **4** 4   
+
+```text
+minimum = heap[0]  # nonempty heap
+```
+
+```text
+const minimum = heap.peek();
+```
+
+```text
+Integer minimum = heap.peek();
+```
+
+The difficult part is preserving this guarantee during insertion and removal. The next slides explain those repairs.
+
+<HeapStructureSimulator mode="peek" />
+
+
+## Check your understanding
+
+Which array index is the parent of index 4?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Index 1, using floor((4 − 1) / 2).</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/check-valid-min-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/push-the-idea)

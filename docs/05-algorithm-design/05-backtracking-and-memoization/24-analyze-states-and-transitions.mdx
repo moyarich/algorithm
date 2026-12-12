@@ -1,0 +1,92 @@
+---
+title: "Analyze states and transitions"
+---
+
+## Count unique questions and work per question
+
+Imagine a worksheet with ten distinct questions, each appearing many times. Solve each unique question once.
+
+For Fibonacci from 0 through n, there are n+1 states and at most two smaller-state requests per nonbase state. Memoization therefore gives O(n) time and O(n) cache and stack space.
+
+## Analyze states and transitions
+
+For these acyclic recurrences, each stored state is fully evaluated once. Later incoming requests cost a lookup. Count the reachable states and the choices examined while evaluating each state.
+
+A **transition** is one dependency from a state to a child state. For Fibonacci, a non-base state has two transitions: to the preceding two arguments. Several transitions may request the same child; the first computes it and the later ones reuse its answer.
+
+**Time:** sum the work over reachable states. A common bound is number of states × maximum work per state.
+**Auxiliary space:** cache storage + maximum live call stack + other temporary storage.
+
+<table><thead><tr><th>Problem</th><th>Stored states, up to</th><th>Choices per state</th><th>Time</th></tr></thead><tbody><tr><td>Fibonacci</td><td>n</td><td>2</td><td>O(n)</td></tr><tr><td>Climbing Stairs</td><td>n</td><td>2</td><td>O(n)</td></tr><tr><td>House Robber</td><td>n</td><td>2</td><td>O(n)</td></tr><tr><td>Coin Change</td><td>A</td><td>m coin types</td><td>O(A · m)</td></tr></tbody></table>
+
+These bounds assume constant-time arithmetic and expected constant-time map operations. Large integer answers require more arithmetic work. If keys or stored answers are large, count their construction and storage costs too.
+
+Multiplying parameter ranges gives an upper bound on states. Some combinations may never be reached; a top-down implementation evaluates only those it requests.
+
+For example, a coin-change state with remainder six may try each of three denominations. Even if every child answer is already cached, the state still examines three candidates and updates its minimum. A small cache does not remove this per-state loop.
+
+Do not multiply the total number of calls in the uncached recursion tree by the number of states. That counts work the cache prevents. Instead, charge full evaluation once per stored state and a lookup to each requested transition. Constant-time, uncached base cases are charged to the transitions that reach them.
+
+<MemoSimulator />
+
+## Fibonacci: compare the actual costs
+
+The naive version repeatedly expands subtrees. The memoized version stores every non-base Fibonacci result that is requested. For `n ≥ 2`, the latter makes `2n − 1` calls under the implementation used here.
+
+The formula follows directly from the code. There is one initial helper call. Each of the `n − 1` non-base states, from two through `n`, is computed once and requests two children. Therefore total helper entries are `1 + 2(n − 1)`, including hits and base-case calls.
+
+<table><thead><tr><th>Input n</th><th>Naive calls</th><th>Memoized calls</th></tr></thead><tbody><tr><td>6</td><td>25</td><td>11</td></tr><tr><td>10</td><td>177</td><td>19</td></tr><tr><td>20</td><td>21,891</td><td>39</td></tr><tr><td>30</td><td>2,692,537</td><td>59</td></tr></tbody></table>
+
+<table><thead><tr><th>Resource</th><th>Naive</th><th>Memoized</th></tr></thead><tbody><tr><td>Time</td><td>Θ(φⁿ), where φ ≈ 1.618</td><td>O(n) under fixed-cost arithmetic</td></tr><tr><td>Recursion stack</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Cache</td><td>None</td><td>O(n) entries</td></tr></tbody></table>
+
+Both versions have a longest chain proportional to `n`. Memoization shortens the total computation but does not shorten that chain. The trade adds cache memory to avoid repeated recursive evaluation.
+
+For the naive version, let `C(n)` count calls. Then `C(0) = C(1) = 1` and `C(n) = 1 + C(n − 1) + C(n − 2)`. The added one counts the current invocation. This recurrence explains why counting only the seven possible arguments for `n = 6` badly underestimates uncached work.
+
+The table compares algorithmic operations, not wall-clock measurements. Language overhead and integer representation affect measured runtime, but the growth patterns explain the widening difference. More cache entries do not imply more stack frames: completed entries remain after the corresponding calls return.
+
+<MemoSimulator />
+
+## A cache key must determine the answer
+
+A **cache key** identifies the remaining problem. If two calls use the same key, their required return values must be equal. Missing information can cause a valid result for one situation to be reused in a different situation.
+
+Test a proposed key by imagining two different histories that produce it. If one history leaves a choice available and the other does not, the key has lost information that matters. If the histories only differ in work that has already been completed and accounted for by the caller, that history may be safely omitted.
+
+For a cache created inside one House Robber invocation, the array is fixed. The state `best_from(i)` means “the best additional value from index i onward, with house i available.” Its key can be just `i`.
+
+Fixed input need not be repeated in every key when the cache belongs to that one input. If you reuse the cache across different inputs, include the input identity or clear the cache. Extra information can be correct but reduce reuse.
+
+The phrase “best additional value” matters. A caller that has already collected two and a caller that has collected seven can both reuse a suffix answer of ten, then add their own earlier totals. If the helper instead returned a final total that included past earnings, the same index could require different return values.
+
+Including the entire earlier path can make a key complete, but it often keeps equivalent future problems separate and prevents useful hits. State design aims to retain everything that changes the remaining answer while leaving past details with the caller. Explain that claim using the function contract before deciding which key fields are unnecessary.
+
+### Practice
+
+For best_from(i), with a fresh cache for each fixed input, classify these possible key fields.
+
+- Needed
+- Not needed here
+
+<details>
+<summary>Explanation</summary>
+
+The function returns the best additional money in an available suffix. Earlier earnings are added by callers and do not change that suffix result. This answer depends on the stated function meaning.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-57" />
+
+
+## Check your understanding
+
+Is every memoized algorithm automatically linear?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Count the reachable states and the work needed to evaluate each state.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/trace-fibonacci-with-memoization) · [Next page](/docs/algorithm-design/backtracking-and-memoization/state-keys-follow-the-remaining-choices)

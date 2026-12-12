@@ -1,0 +1,105 @@
+---
+title: "Counting conflicts is not enough"
+---
+
+## Conflicts are not the same as removals
+
+Imagine a long meeting from 1 to 7 overlapping three short meetings: 1–3, 3–5, and 5–7. The short meetings do not overlap each other.
+
+There are three conflicting pairs, but removing the single long meeting resolves every conflict. Counting conflicting pairs does not tell us how many intervals to remove.
+
+## Counting conflicts is not enough
+
+Another proposed rule is to accept the request that overlaps the fewest others. A **conflict** here means that two requests cannot both use the resource.
+
+The count tells us how many individual requests a choice blocks. It does not tell us how many of those requests could have been accepted together. Blocking two compatible requests can be worse than blocking several requests that all overlap one another.
+
+The counterexample below has a uniquely lowest conflict count, so the failure cannot be fixed by choosing a different request when counts tie.
+
+Optional worked counterexample: all 11 intervals  
+
+Count how many other intervals each request overlaps, then select the one with the fewest conflicts. The following **11-interval counterexample** shows why this local count is insufficient. Identical intervals represent distinct requests.
+
+M has the fewest conflicts, but choosing it prevents a four-request schedule.
+
+M has the fewest conflicts, but choosing it prevents a four-request schedule.   
+
+<table><thead><tr><th>Interval or group</th><th>Conflicting requests</th><th>Count</th></tr></thead><tbody><tr><td>M</td><td>T2, T3</td><td>2</td></tr><tr><td>T1 / T4</td><td>L1–L3 / R1–R3</td><td>3</td></tr><tr><td>T2 / T3</td><td>M plus L1–L3 / M plus R1–R3</td><td>4</td></tr><tr><td>Each L / each R</td><td>Two T requests and the other two L / R requests</td><td>4</td></tr></tbody></table>
+
+The rule selects M first, removing T2 and T3. At most one request from the left group and one from the right group can now join M, giving **3**. But T1, T2, T3, and T4 are mutually compatible, giving **4**.
+
+M has a uniquely smallest conflict count. No tie-breaking rule can repair this first decision.
+
+We have rejected three plausible rules. Next, consider when the resource becomes available again after the choice.
+
+<IntervalSimulator mode="conflicts" initialExample={10} compare />
+
+## Finish earlier to leave room for later requests
+
+Suppose we could begin with request A, ending at 3, or request B, ending at 5. Finishing at 3 leaves the resource available for every request that could follow a finish at 5. It may allow additional requests as well.
+
+A can be followed by C and D. B can be followed by D, but it blocks C.
+
+A can be followed by C and D. B can be followed by D, but it blocks C.   
+
+<table><thead><tr><th>First choice</th><th>Later compatible requests shown</th><th>Total</th></tr></thead><tbody><tr><td>A ends at 3</td><td>C starts at 3; D starts at 5.</td><td>3</td></tr><tr><td>B ends at 5</td><td>Only D remains compatible.</td><td>2</td></tr></tbody></table>
+
+This suggests a rule: **choose the available request with the earliest end, then repeat among requests that start at or after that end.** Sorting by end lets us examine candidates in exactly that order.
+
+The claim is about the ending time, not the request’s duration. A long request ending early can be a better first choice than a short request ending late. We will now show why the rule cannot reduce the best possible number of requests.
+
+<IntervalSimulator compare />
+
+## Why the earlier finish cannot reduce the answer
+
+Imagine someone gives us a schedule that accepts as many requests as possible. We do not need to know how they found it. Ask whether we can change its first request to our earliest-ending request without losing any accepted requests.
+
+1 
+
+#### Start with a best possible schedule
+
+Let `o` be its first interval. Let `g` be an interval with the smallest end among all available requests.
+
+2 
+
+#### Replace its first choice
+
+Because `end(g) ≤ end(o)`, replace `o` with `g`. Every later interval starts at or after `end(o)`, so it still fits after `g`.
+
+3 
+
+#### Keep the same number of requests
+
+The replacement keeps the same number of intervals. Therefore, some optimal schedule begins with the greedy choice.
+
+4 
+
+#### Repeat on the remaining problem
+
+Discard intervals incompatible with `g`. Apply the same argument to intervals starting at or after `end(g)`.
+
+Replacing the first interval with an earlier-ending one preserves every later request.
+
+Replacing the first interval with an earlier-ending one preserves every later request.  
+
+This reasoning is an **exchange argument**: replace a different choice in a best possible solution with our choice, and show that the result is still just as good. Applying the same replacement to each remaining decision justifies the whole algorithm.
+
+Optional: compare the schedules after every accepted request  
+
+This alternative is called a **stays-ahead argument**. Compare greedy’s k-th accepted interval with the k-th interval of any valid schedule. The first greedy end is smallest. Inductively, the competing k-th interval is available after greedy’s previous interval, so greedy’s k-th end is no larger. If another schedule accepted more intervals, its next interval would also be available to greedy, a contradiction.
+
+<IntervalSimulator compare />
+
+
+## Check your understanding
+
+Why can one removal resolve multiple conflicts?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A single interval may overlap many other intervals.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/recall-the-direct-approach-take-or-skip) · [Next page](/docs/algorithm-design/greedy-algorithms/removing-the-fewest-means-keeping-the-most)

@@ -1,0 +1,86 @@
+---
+title: "Audit every value before overwriting"
+---
+
+## Ask which version of each value is needed
+
+Imagine updating a shared scoreboard while other calculations still depend on earlier scores. Label each dependency as belonging to the previous row or the current row before overwriting anything.
+
+For one-row LCS, keep old diagonal in a temporary variable, read the old upper value from the current column, and use the new left value from the previous column. Save the old upper value for the next iteration.
+
+## Audit every value before overwriting
+
+Space optimization is correct only if each recurrence reads the intended state. For every read, identify the original table cell, whether it belongs to the old or new row, and which version is currently stored.
+
+<table><thead><tr><th>Needed value</th><th>Stored location before update</th><th>Required version</th></tr></thead><tbody><tr><td>Upper neighbor</td><td><code>dp[j]</code></td><td>Previous row</td></tr><tr><td>Left neighbor</td><td><code>dp[j−1]</code></td><td>Current row</td></tr><tr><td>Diagonal neighbor</td><td><code>prev_diag</code></td><td>Previous row, previous column</td></tr></tbody></table>
+
+If a needed value will be lost, preserve it first or use rolling rows. Changing loop direction helps only when it satisfies *all* of the recurrence’s dependencies.
+
+### Practice
+
+Choose the correct order for one LCS array update.
+
+- Save old dp[j] into saved
+- Compute the new dp[j]
+- Set prev_diag to saved
+
+<details>
+<summary>Explanation</summary>
+
+Save the old value before overwriting. Use the old diagonal during computation. Then advance the diagonal for the next column.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-82" />
+
+## Check what reverse iteration reads
+
+Consider Unique Paths initialized with `[1,1,1,1]`. A student processes the first new row from right to left, updating columns three, two, then one.
+
+Each update still adds `dp[c] + dp[c−1]`. But now the left entry has not yet been updated for the current row. The formula reads two previous-row values instead of old up and new left.
+
+Reverse order is not always wrong. Some other recurrences need the old value to the left. The correct direction follows from the required versions of the state.
+
+### Practice
+
+Enter the array values after this one right-to-left pass.
+
+- dp[0]
+- dp[1]
+- dp[2]
+- dp[3]
+
+<details>
+<summary>Explanation</summary>
+
+The result is [1,2,2,2]. Each updated cell reads 1 + 1. The correct row is [1,2,3,4], obtained by reading the newly computed left value during a left-to-right pass.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-83" />
+
+## Time, space, and reconstruction
+
+<table><thead><tr><th>Problem</th><th>Time</th><th>Full table</th><th>Value-only optimization</th></tr></thead><tbody><tr><td>Unique Paths</td><td>O(mn)</td><td>O(mn)</td><td>O(n): one array</td></tr><tr><td>Minimum Path Sum</td><td>O(mn)</td><td>O(mn)</td><td>O(n): one array</td></tr><tr><td>LCS length</td><td>O(mn)</td><td>O(mn)</td><td>O(min(m,n)): shorter string as columns</td></tr></tbody></table>
+
+All versions compute the same set of states. Space optimization reduces how many answers remain stored at once; it does not change the work needed to evaluate those states.
+
+Keeping the full table makes the traceback procedures from this lesson straightforward. Keeping only the last row loses the earlier choices those procedures need. More advanced reconstruction methods can use less memory, but they require additional work beyond these simple implementations.
+
+First verify the full-table solution. Then optimize when memory matters and the required output is only the final count, cost, or length. Keep enough history when the output also needs a path or sequence.
+
+<MatrixSimulator compare />
+
+
+## Check your understanding
+
+Does reducing table storage automatically reduce the number of transitions?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Space optimization may leave the time complexity unchanged.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/lcs-also-needs-the-old-diagonal) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/common-errors-and-how-to-locate-them)

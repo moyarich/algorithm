@@ -2,10 +2,9 @@ import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { tabulationFrames,type TableMode,type TableStrategy } from "./TabulationDecisions.js";
 import { StateTable } from "./StateTable.js";
-const coins=[{label:"1, 3, 4 → 6",values:[1,3,4],n:6},{label:"2 → 3",values:[2],n:3},{label:"2, 4 → 7",values:[2,4],n:7},{label:"Zero amount",values:[1,3,4],n:0}];
-const houses=[[2,7,9,3,1],[2,1,1,2],[],[5]];
+import { coinExamples as coins, rewardExamples as houses, stairExample } from "./DpExamples.js";
 export function TabulationSimulator({mode:initialMode="stairs",initialStrategy="full",initialExample=0,compare=false}:{mode?:TableMode;initialStrategy?:TableStrategy;initialExample?:number;compare?:boolean}){
- const [mode,setMode]=useState(initialMode),[strategy,setStrategy]=useState(initialStrategy),[example,setExample]=useState(initialExample),[n,setN]=useState(5),[broken,setBroken]=useState(false);
+ const [mode,setMode]=useState(initialMode),[strategy,setStrategy]=useState(initialStrategy),[example,setExample]=useState(initialExample),[n,setN]=useState(stairExample),[broken,setBroken]=useState(false);
  const coin=coins[example]??coins[0],input=mode==="coins"?coin.values:mode==="robber"?houses[example]??houses[0]:[],size=mode==="coins"?coin.n:n;
  return <section aria-label="One-dimensional dynamic programming">
  {compare&&<label>Problem <select value={mode} onChange={e=>{setMode(e.target.value as TableMode);setStrategy("full");setExample(0);setBroken(false);}}><option value="stairs">Climbing Stairs</option><option value="robber">House Robber</option><option value="coins">Coin Change</option></select></label>}

@@ -1,0 +1,65 @@
+---
+title: "Directed acyclic graphs"
+---
+
+## Arrange tasks without circular waiting
+
+Imagine preparing breakfast: toast bread before adding jam; boil water before making tea. The two chains are independent and can be interleaved.
+
+Bread → Toast → Jam and Water → Tea form a directed acyclic graph (DAG). One valid order is Bread, Water, Toast, Tea, Jam. Another is Water, Tea, Bread, Toast, Jam.
+
+## Directed acyclic graphs
+
+A **directed acyclic graph** is a directed graph with no directed cycles. It is usually abbreviated **DAG**. “Acyclic” means that following the arrows cannot return you to the starting vertex.
+
+A DAG can branch, have several incoming edges at one vertex, and contain disconnected components. The diamond below is a DAG even though there are two directed paths from 0 to 3. Shared destinations do not create a cycle unless a directed path also returns to an earlier vertex.
+
+Direction matters. If we ignored the arrows in the diamond, its undirected edges would form a loop. That does not make it a directed cycle: the route would require following some arrows backward. When checking a DAG, only directed paths count.
+
+Prerequisites that can all be satisfied form a DAG. At least one vertex in every nonempty DAG has no incoming edges. Otherwise, we could repeatedly follow an incoming edge to an earlier prerequisite. In a finite graph, eventually a vertex would repeat, producing a directed cycle.
+
+That fact gives us a starting point for building an order: there is some task with no remaining prerequisite. We will first define the required order, then see how DFS and a queue-based algorithm construct one.
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## What is a topological order?
+
+A **topological order** lists every vertex of a directed graph exactly once so that, for every edge `u → v`, vertex `u` appears before vertex `v`. For a prerequisite graph, every prerequisite appears before the course or task that needs it.
+
+The diamond has at least two valid orders: `[0,1,2,3]` and `[0,2,1,3]`. Both place 0 before 1 and 2, and both place 1 and 2 before 3. An order need not be unique, and “topological” does not mean numerical or alphabetical.
+
+The sequence `[0,1,3,2]` is invalid because edge `2 → 3` requires 2 to appear first. To check a proposed order, record each vertex’s position and confirm `position[u] &lt; position[v]` for every edge. Also check that every vertex appears exactly once.
+
+A directed graph has a topological order exactly when it is a DAG. A directed cycle would require each cycle vertex to appear before the next and the last to appear before the first. No linear list can satisfy those requirements.
+
+| Proposed order | Valid? | Reason |
+| --- | --- | --- |
+| [0,1,2,3] | Yes | All four arrows point forward in the list. |
+| [0,2,1,3] | Yes | 1 and 2 have no requirement between them. |
+| [0,1,3,2] | No | 2 must appear before 3. |
+
+<GraphAlgorithmsSimulator mode="dfs-topological" />
+
+## Build a valid task order
+
+Click the vertices in an order that satisfies every prerequisite. A vertex can be selected when all vertices with arrows into it have already been selected. Your selections form the proposed execution order.
+
+This exercise accepts every valid topological order of the graph. After 0, you may choose either 1 or 2. Explain why 3 must wait until both have been selected.
+
+After selecting an order, use **Check answer**. If the order breaks a requirement, inspect the reported edge and move its prerequisite earlier. Include every vertex exactly once; selecting an allowed first task is only the first step.
+
+<CourseExercise exercise="graphs-ii-21" />
+
+
+## Check your understanding
+
+Must a DAG have exactly one valid order?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Independent tasks can often be arranged in several valid ways.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/course-schedule-can-every-course-be-completed) · [Next page](/docs/trees-and-graphs/graph-algorithms/recognize-when-topological-sorting-applies)

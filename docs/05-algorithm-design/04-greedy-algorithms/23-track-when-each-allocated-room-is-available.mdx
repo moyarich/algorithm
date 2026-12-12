@@ -1,0 +1,103 @@
+---
+title: "Track when each allocated room is available"
+---
+
+## Keep the earliest available room at the top
+
+Imagine a receptionist tracking room availability. Each room has a note showing when its current booking finishes. Look at the earliest finish before assigning the next meeting.
+
+Process [1,4), [2,5), [4,6), [6,7). Room end times start at 4, then 4 and 5. At time 4, reuse the room ending at 4 and update it to 6. At time 6, reuse the room ending earliest. Only two rooms are required.
+
+## Track when each allocated room is available
+
+Process meetings in start order. At each arrival, ask whether any allocated room is free. We only need to check the room whose latest meeting ends earliest: if even that room is busy, all allocated rooms are busy.
+
+A **min-heap** is a priority queue that makes its smallest value available at the root. It lets us read the earliest end in O(1) time and insert or remove an end in O(log n) time. The rest of the heap is not a fully sorted list.
+
+Store **one end time per allocated room**: the end of that room’s most recently assigned meeting. Entries remain in the heap even when their rooms are idle.
+
+1 
+
+#### Check the minimum end
+
+If the heap is nonempty and its minimum is ≤ the current start, at least one room is free.
+
+2 
+
+#### Reuse or allocate
+
+For reuse, remove one minimum entry and insert the new meeting’s end. If no room is free, insert the end without removing an entry.
+
+3 
+
+#### Justify each new room
+
+If the minimum end is greater than the start, every allocated room is busy. With the arriving meeting, this many rooms are required by simultaneous demand.
+
+A valid assignment uses three rooms. Idle time does not remove an allocated room from the heap.
+
+A valid assignment uses three rooms. Idle time does not remove an allocated room from the heap.  
+
+Every increase in allocated rooms is forced by a number of rooms that simultaneous meetings require. The algorithm therefore reaches the minimum possible count.
+
+<IntervalSimulator mode="heap" initialExample={5} />
+
+## Meeting rooms: min-heap
+
+### What one heap entry means
+
+`rooms` stores one end time per allocated room: when that room’s most recently assigned meeting ends. An entry stays in the heap after its room becomes idle. The heap size therefore counts allocated rooms, not meetings currently in progress.
+
+### Why inspect the smallest end?
+
+If the smallest end is at or before the next start, that room can be reused. Pop its old end and push the new meeting’s end. Otherwise every allocated room is busy, so another room is necessary. No meeting can be rejected.
+
+### Work one arrival
+
+After the first three meetings, the heap contains ends 4, 5, and 6. For `[5,9)`, the minimum is 4, and `4 ≤ 5`. Reuse that room by replacing 4 with 9. Three rooms remain allocated; we do not need a fourth.
+
+Room labels show which meetings share a room. The heap array shows availability entries, with the minimum at its root. An idle room can still appear there. The highlighted meeting is the one currently being assigned.
+
+**Check your understanding:** pop only one entry when reusing a room. After each complete iteration, the heap has one entry for each allocated room. Between the separate pop and push lines, the reused room’s entry is temporarily absent.
+
+Predict: why can ends 5 and 6 remain at start 8?  
+
+They represent rooms that are already free. Reuse the room with end 5 for [8,10); the room with end 6 remains available. A different algorithm that removes all ended meetings must separately record its maximum heap size.
+
+<IntervalSimulator mode="heap" initialExample={5} />
+
+## For a count, separate starts from ends
+
+Suppose the output only needs the number of rooms, not an assignment of meetings to room names. Then we can count changes in demand without preserving the pairing between each start and end.
+
+At any time, **active meetings = starts so far − ends so far**. Each meeting contributes +1 when it starts and −1 when it ends. For this count, knowing which meeting ended is unnecessary.
+
+<table><thead><tr><th>Event time</th><th>Change</th><th>Active afterward</th></tr></thead><tbody><tr><td>1</td><td>A starts: +1</td><td>1</td></tr><tr><td>2</td><td>B starts: +1</td><td>2</td></tr><tr><td>3</td><td>C starts: +1</td><td>3</td></tr><tr><td>4</td><td>C ends: −1</td><td>2</td></tr><tr><td>5</td><td>A ends: −1; D starts: +1</td><td>2</td></tr></tbody></table>
+
+Sort all starts into one array and all ends into another. Compare the next unprocessed value in each array to find the next event. Processing events in time order is called a **sweep**.
+
+If the times are equal, process the end first. A room becomes available at that exact time, so processing a tied start first would briefly count too many simultaneous meetings.
+
+Keep both `active`, the current count, and `peak`, the largest count seen. The answer is `peak`.
+
+Stop after processing the final start. Every remaining event is an end, so none can increase the peak. Sorting costs O(n log n), and the two arrays use O(n) space.
+
+When do we still need the original pairs?  
+
+The separate arrays answer how many rooms are needed. To output each meeting’s room assignment, preserve the meeting records and use room identifiers with the availability heap.
+
+<IntervalSimulator mode="sweep" initialExample={5} />
+
+
+## Check your understanding
+
+What does a min-heap of room end times make easy?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Checking whether at least one allocated room is available for the next meeting.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/meeting-rooms-ii-every-request-must-fit) · [Next page](/docs/algorithm-design/greedy-algorithms/meeting-rooms-event-sweep)

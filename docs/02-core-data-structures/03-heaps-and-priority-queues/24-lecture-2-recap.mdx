@@ -1,0 +1,104 @@
+---
+title: "Lecture 2 recap"
+---
+
+## Teach the idea back with a tiny example
+
+Imagine showing a friend a scoreboard with scores 4, 9, 2, 7 and 8. Ask them to explain why retaining the three highest scores requires quick access to the smallest retained score.
+
+Start with three scores, replace the cutoff only when a better candidate arrives, and finish with 7, 8 and 9. Then explain how the same min-heap ordering can serve urgent jobs or merge sorted schedules by selecting a different priority key.
+
+## Lecture 2 recap
+
+1 
+
+#### Bounded top-k
+
+Retain the best k and put the worst retained item at the root. Largest k uses a min-heap; smallest k uses a max-heap.
+
+2 
+
+#### Count then rank
+
+Compute frequencies in a hash map, then rank the distinct values. Include the map in the space bound.
+
+3 
+
+#### Numeric streams
+
+Keep the same heap across calls. Report the kth result only after k values have arrived.
+
+4 
+
+#### K-way merge
+
+Keep at most one frontier item per input. Refill only from the source that was removed.
+
+5 
+
+#### Scheduling and Dijkstra
+
+Model the heap entries precisely. Reuse availability times or skip obsolete distance entries as appropriate.
+
+6 
+
+#### Heap or sort
+
+Prefer a simple sort for static input when you need most or all values in order.
+
+## Final Quiz
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-94" />
+
+## Practice Problems
+
+**Warm-up (Easy)**
+
+- 1046 Last Stone Weight ✔
+- 703 Kth Largest Element in a Stream ✔
+- 2558 Take Gifts From the Richest Pile
+- 1337 The K Weakest Rows in a Matrix 
+
+**Core (Medium)**
+
+- 215 Kth Largest Element in an Array ✔
+- 973 K Closest Points to Origin ✔
+- 347 Top K Frequent Elements ✔
+- 692 Top K Frequent Words *(tie-breaking by alphabetical order is the twist)*
+- 378 Kth Smallest Element in a Sorted Matrix *(k-way merge on rows)*
+- 373 Find K Pairs with Smallest Sums *(next-best candidate expansion)*
+- 1834 Single-Threaded CPU *(scheduling)*
+- 621 Task Scheduler / 767 Reorganize String *(count + max-heap)*
+- 1167 / LintCode: Minimum Cost to Connect Sticks *(repeated extract + reinsert)*
+- 743 Network Delay Time *(Dijkstra refresher)* 
+
+**Challenge (Hard)**
+
+- 23 Merge k Sorted Lists ✔
+- 502 IPO *(two-phase: sort + max-heap)*
+- 295 Find Median from Data Stream *(two heaps; a preview of next steps)*
+- 871 Minimum Number of Refueling Stops *(greedy + max-heap of &quot;missed&quot; options)*
+
+## Looking ahead
+
+You now have the structure and patterns needed for the core problems in this lesson. Before writing a heap solution, state what one entry represents, what its priority means, and what remains true after each update.
+
+<table><thead><tr><th>Later topic</th><th>How it extends this lesson</th></tr></thead><tbody><tr><td>Two heaps</td><td>Partition values into a lower and upper half to maintain a running median</td></tr><tr><td>Indexed priority queues</td><td>Add a position map to update a known entry in O(log n)</td></tr><tr><td>Heapsort</td><td>Use in-place root/end swaps and a shrinking heap to sort with O(1) auxiliary storage</td></tr><tr><td>A* search</td><td>Add a heuristic estimate to a path candidate’s priority</td></tr></tbody></table>
+
+These are next steps, not additional requirements for this lesson. Repeatedly popping into a separate output array is O(n log n), but that separate output is not an in-place heapsort.
+
+
+## Check your understanding
+
+What should you decide before selecting a heap implementation?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>What the priority means, whether the smallest or largest key should be removed, how ties are handled, and whether the collection is bounded.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/choose-a-structure-from-the-operations)

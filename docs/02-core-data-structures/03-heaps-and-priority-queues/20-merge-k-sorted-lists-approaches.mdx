@@ -1,0 +1,77 @@
+---
+title: "Merge K Sorted Lists: Approaches"
+---
+
+## Merge several ordered delivery lists
+
+Imagine three couriers with departure times already in ascending order: A has 2, 8; B has 1, 6; C has 3, 5. You want one combined schedule.
+
+Put the first time from each list in a min-heap. Remove 1 from B and add B's next time, 6. Remove 2 from A and add 8. Continue to obtain 1, 2, 3, 5, 6, 8. The heap holds at most one current candidate per nonempty list.
+
+## Merge K Sorted Lists: Approaches
+
+Let **N** = total number of nodes, **k** = number of lists.
+
+<table><thead><tr><th>Approach</th><th>Idea</th><th>Time</th><th>Space</th></tr></thead><tbody><tr><td>Collect &amp; sort</td><td>Dump every value into an array, sort, rebuild a list</td><td>O(N log N)</td><td>O(N)</td></tr><tr><td>Merge one at a time</td><td>merge(L0, L1), then merge result with L2, …</td><td>O(k · N)</td><td>O(1)</td></tr><tr><td><strong>Min-heap of frontier</strong></td><td>Heap holds the current head of each list</td><td><strong>O(N log k)</strong></td><td><strong>O(k)</strong></td></tr><tr><td>Divide &amp; conquer</td><td>Merge pairs of lists, then pairs of results (like merge sort)</td><td>O(N log k)</td><td>O(log k) recursion</td></tr></tbody></table>
+
+**Why &quot;one at a time&quot; is slow:** the merged list keeps growing, and you walk it again for every new list. With k lists of length n each, that&#x27;s n + 2n + 3n + … ≈ k²n/2 = O(kN).
+
+The heap approach gets O(N log k) because every node is pushed once and popped once, and the heap never holds more than k nodes.
+
+Divide &amp; conquer is a great alternative (it reuses your merge-two-lists code from the Linked Lists lesson). The heap version generalizes better, e.g. to streams of sorted data.
+
+## Tie-breaking for linked-list nodes
+
+Python cannot usually order ListNode payloads. If we push (node.val, node), two equal values would force a comparison between node objects.
+
+Instead, push **(node.val, list index, node)**. The list index safely breaks ties because the frontier heap contains at most one node from each list at a time.
+
+**value** priority   **list index** tie-breaker   **node** payload   
+
+For example, (1, 0, a1) precedes (1, 1, b1). Python never needs to compare a1 and b1.
+
+In Java and JavaScript, comparators inspect only the fields you specify. These simulations include the same list-index tie rule so that equal values have a predictable visual order.
+
+<PriorityQueueSimulator mode="merge" />
+
+## Merge K Sorted Lists
+
+Each sorted list contributes at most one frontier node. Remove the smallest frontier, link it to the output, then add its successor from the same list.
+
+### What remains true
+
+The next output node must be among the frontiers. No later node in a sorted input can be smaller than that input’s current front.
+
+### What to watch
+
+List indices break value ties. The output view shows the committed prefix and the source-node identities. The simulation models the frontier and committed sequence, rather than displaying individual next-pointer writes.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="merge" />
+
+## Scheduling and candidate selection
+
+A changing candidate set appears in many algorithms: select the best currently available candidate, act on it, and insert any new candidates that action creates.
+
+The priority queue makes selection efficient. It does not establish that a greedy choice is correct; that argument depends on the problem.
+
+<table><thead><tr><th>Use</th><th>Heap contents</th><th>Priority</th></tr></thead><tbody><tr><td>Meeting rooms</td><td>One availability time per allocated room</td><td>Earliest available</td></tr><tr><td>Ready-task scheduling</td><td>Tasks available to run</td><td>Duration or assigned priority</td></tr><tr><td>Event simulation</td><td>Pending events</td><td>Earliest timestamp</td></tr><tr><td>Dijkstra</td><td>Discovered distance candidates</td><td>Smallest tentative distance</td></tr><tr><td>Prim</td><td>Candidate edges</td><td>Lowest edge weight</td></tr><tr><td>Huffman coding</td><td>Partial code trees</td><td>Lowest frequency</td></tr><tr><td>IPO</td><td>Affordable projects</td><td>Highest profit</td></tr></tbody></table>
+
+<PriorityQueueSimulator mode="rooms" />
+
+
+## Check your understanding
+
+Why is it safe not to put every departure time into the heap initially?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every later time in a sorted list is at least its current first unprocessed time.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-in-a-stream) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/meeting-rooms-ii-availability-times)

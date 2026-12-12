@@ -5,25 +5,10 @@ description: "Use keys, membership, and frequency counts."
 
 # Hash Maps and Sets
 
-A **map** stores values under distinct keys. A **set** stores distinct values and answers membership questions. In Python, use a `dict` for a mapping and a `set` when membership alone is enough. Lookup and insertion are expected O(1) for ordinary hash distributions, with worse performance possible under many collisions.
+Imagine a coat check with numbered tickets. A ticket lets you find its coat without checking every coat. A map connects a key to a value. A set is more like a guest list: it answers whether a name is present.
 
-## Worked example
+## Learn step by step
 
-To find the indices of two values with a target sum, store the values you have already seen. For each new value, look up its complement before inserting it. This order prevents a single element from pairing with itself.
-
-<PythonTrace example="hash-maps-and-sets" />
-
-For `[8, 3, 5, 2]`, the first three complement checks miss. At 2, the complement 8 is already stored at index 0. The scan takes expected O(n) time and O(n) space.
-
-## Practice
-
-How would you count how many times each character occurs? Which answer would a set lose?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    Store a count per character in a dictionary. On each character, assign its
-    previous count plus one, starting from zero. A set can tell you which
-    characters appeared, but it cannot tell you how often each appeared.
-  </p>
-</details>
+- [Understand the idea](/docs/foundations/hash-maps-and-sets/understand-the-idea)
+- [Worked example](/docs/foundations/hash-maps-and-sets/worked-example)
+- [Practice](/docs/foundations/hash-maps-and-sets/practice)

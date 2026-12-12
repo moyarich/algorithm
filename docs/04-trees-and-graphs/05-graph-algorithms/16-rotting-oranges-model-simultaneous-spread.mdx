@@ -1,0 +1,59 @@
+---
+title: "Rotting Oranges: model simultaneous spread"
+---
+
+## Start every spreading source together
+
+Imagine several wet tiles spreading water to neighboring dry tiles once per minute. All wet tiles spread simultaneously, so starting a separate search from each would repeat work.
+
+For a row `[2, 1, 1, 1, 2]`, both ends begin as sources. After one minute their immediate neighbors change to 2; after two minutes the center changes. Multi-source BFS starts with both source positions in one queue.
+
+## Rotting Oranges: model simultaneous spread
+
+The input is a rectangular grid. A value of `0` is an empty cell, `1` is a fresh orange, and `2` is a rotten orange. During each minute, every rotten orange makes its fresh neighbors rotten. Neighbors share a side: up, down, left, or right. Diagonal contact does not count.
+
+Return the minimum number of minutes until no fresh oranges remain. Return `−1` if any fresh orange can never be reached. Empty cells block spread; they are not stepping stones through which the process can travel.
+
+Treat every initially rotten orange as a BFS source at minute 0. Count all fresh oranges during the initial scan. Each discovery changes one fresh cell to rotten, decrements the fresh count, and adds the cell to the next layer. The example has two initial sources and seven fresh oranges. It finishes in two minutes.
+
+| Minute | Newly rotten cells |
+| --- | --- |
+| 0 | (0,0), (2,3): initial sources |
+| 1 | (1,0), (0,1), (1,3), (2,2) |
+| 2 | (1,1), (0,2), (2,1) |
+
+<GraphAlgorithmsSimulator mode="spread" />
+
+## Execute Rotting Oranges
+
+During the initial scan, watch both rotten cells enter the queue before any spreading begins. The counter starts at seven fresh oranges. The first layer processes the two sources and discovers four fresh neighbors, leaving three fresh oranges.
+
+The second layer processes those four newly rotten cells and discovers the remaining three fresh oranges. Some of those cells are adjacent to more than one current source. They still enter the queue only once because the grid changes as soon as a cell is scheduled.
+
+Stop when the fresh count reaches zero. There is no need to process the final queue just to prove that already rotten cells have no fresh neighbors. The answer is 2. Compare this run with the blocked-cell, no-source, and no-fresh examples using the example selector.
+
+<GraphAlgorithmsSimulator mode="spread" />
+
+## Select the cells first reached at minute two
+
+Return to the original grid. The two cells containing 2 are rotten at minute 0. Their fresh side-neighbors become rotten at minute 1. Now identify the cells that become rotten **for the first time at minute 2**.
+
+Click every cell in that minute-2 set. Do not include the initial sources or the cells reached at minute 1. Each selected cell must have an allowed path of length two from a source and no shorter allowed path. Empty cells and diagonal moves cannot be used.
+
+The order of your clicks does not matter because cells in the same layer are reached at the same time. After checking, compare your selected set with the displayed time labels. A BFS implementation may enqueue that set in a particular order, but that order does not change the elapsed minute.
+
+<CourseExercise exercise="graphs-ii-48" />
+
+
+## Check your understanding
+
+Why enqueue every initial source before processing the first minute?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every source begins spreading at the same time.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/interpret-the-result-and-analyze-the-cost) · [Next page](/docs/trees-and-graphs/graph-algorithms/handle-spread-boundaries-explicitly)

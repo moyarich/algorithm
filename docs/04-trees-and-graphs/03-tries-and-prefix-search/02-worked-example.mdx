@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Tries and Prefix Search: Worked example
+
+To look for cat, follow c, then a, then t. If any step is missing, the word cannot be stored. If all steps exist, check the end marker.
+
+## Worked example
+
+Use a dictionary of children at each node. Walking an existing path answers a prefix query. An exact search additionally checks the terminal marker.
+
+<PythonTrace example="tries-and-prefix-search" />
+
+Insert and lookup take expected O(k) time for a word or prefix of length k. Space grows with the number of distinct prefixes stored.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tries-and-prefix-search) · [Previous page](/docs/trees-and-graphs/tries-and-prefix-search/understand-the-idea) · [Next page](/docs/trees-and-graphs/tries-and-prefix-search/practice)

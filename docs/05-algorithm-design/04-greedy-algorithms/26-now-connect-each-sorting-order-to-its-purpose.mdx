@@ -1,0 +1,81 @@
+---
+title: "Now connect each sorting order to its purpose"
+---
+
+## Match sorting order to the goal
+
+Imagine organizing activity bookings, room reservations and inspection ranges. Each uses endpoints, but the decisions differ.
+
+Sort by finish time when maximizing compatible activities or choosing markers at right endpoints. Sort by start time when assigning rooms as bookings arrive. A sweep can sort starts and ends independently.
+
+## Now connect each sorting order to its purpose
+
+The sort key should support the decision we need to make. A correct sort key still needs a correct rule inside the loop.
+
+<table><thead><tr><th>Question</th><th>Useful order</th><th>Information to retain</th></tr></thead><tbody><tr><td>Combine overlapping ranges</td><td>Increasing start</td><td>Largest end in the current group.</td></tr><tr><td>Schedule every meeting using few rooms</td><td>Increasing start</td><td>One availability time per allocated room, or sorted end events.</td></tr><tr><td>Select the most compatible intervals</td><td>Increasing end</td><td>End of the last selected interval.</td></tr><tr><td>Hit all closed intervals with few points</td><td>Increasing end</td><td>Position of the most recent point.</td></tr></tbody></table>
+
+For selection, an earlier finish leaves at least as much space for future intervals. For scheduling every meeting, increasing start lets us assign resources as meetings arrive.
+
+A future request may fit after A but not after B. Every request that starts after B also starts after A.
+
+A future request may fit after A but not after B. Every request that starts after B also starts after A.  
+
+Sorting by start can also solve selection if each conflict keeps the smaller end. Both variants use the same earlier-finish reasoning, but only the start-sorted version needs to consider replacing the previous candidate.
+
+<IntervalSimulator compare />
+
+## Check: endpoint rules and sorting order
+
+Answer using the interval model and the purpose of the algorithm. Use `yes` or `no` for overlap, and `start` or `end` for the sort key.
+
+<CourseExercise exercise="greedy-algorithms-77" />
+
+## Choose a method from the objective
+
+1 
+
+#### Keep the most, or remove the fewest
+
+Try increasing end order with an earliest-finish selection rule. For half-open intervals, accept when `start ≥ prev_end`.
+
+2 
+
+#### Hit every closed interval with few points
+
+Try increasing end order. Place a new point at the current end when `start &gt; point`.
+
+3 
+
+#### Schedule everything or count simultaneous use
+
+Try start order with room availability times, or a sweep of start and end events.
+
+4 
+
+#### Merge or take the union of ranges
+
+Try start order. When a range joins the current group, extend the group end with `max(frontier, end)`.
+
+Before coding, answer three questions:
+
+- **Endpoint model:** Is the end included? What should happen at a tie?
+- **Objective:** Are we selecting requests, scheduling all of them, covering them with points, or combining their ranges?
+- **State:** Is one value enough, or do we need a heap, pointers, or event counts? 
+
+This guide proposes a starting point. A modified objective, such as maximizing total payment, can invalidate the earliest-finish selection rule.
+
+<CourseExercise exercise="greedy-objective" />
+
+
+## Check your understanding
+
+Is there one sorting order that solves all interval problems?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Choose the order that supports the invariant and objective.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/minimum-arrows-execution) · [Next page](/docs/algorithm-design/greedy-algorithms/common-mistakes-to-check-before-submitting)

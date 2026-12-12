@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { reorderFrames, referenceFrames, navigationFrames, type Mode } from "./ListStructureFrames.js";
-import { ListChain, ListNodeTable } from "./ListViews.js";
+import { ListChain, ListNodeTable, ListFlow } from "./ListViews.js";
 
 const train=["Food","Mail","Wood","Tools","Steel","Grain"];
 
@@ -27,6 +27,7 @@ export function ListStructureSimulator({mode}:{mode:Mode}){
       <p>{mode==="array-move"?"Slot writes":"Object/reference writes"}: {frame.writes}</p>
       {frame.slots?<ol aria-label="Array slots">{frame.slots.map((carriage,i)=><li key={i}>{carriage??"Open slot"}</li>)}</ol>:<>
         <p>{Object.entries(frame.refs).map(([name,id])=>name+" = "+(id===null?"None":"#"+id)).join(" · ")}</p>
+        <ListFlow nodes={frame.nodes} refs={frame.refs} doubly={mode==="doubly"}/>
         <ListNodeTable nodes={frame.nodes} doubly={mode==="doubly"}/>
         {Object.hasOwn(frame.refs,"head")&&<ListChain nodes={frame.nodes} head={frame.refs.head}/>}
       </>}

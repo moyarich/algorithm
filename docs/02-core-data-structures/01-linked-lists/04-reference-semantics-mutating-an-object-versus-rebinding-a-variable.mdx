@@ -1,0 +1,116 @@
+---
+title: "Reference semantics: mutating an object versus rebinding a variable"
+---
+
+## Start with the idea
+
+Imagine two people holding directions to the same toy. If one person paints the toy, both see the change. If one person changes their directions to another toy, the other person's directions stay the same.
+
+Two variables can refer to one node. Changing the node affects both views; assigning one variable a new node does not change the original node.
+
+## Reference semantics: mutating an object versus rebinding a variable
+
+This causes more linked list bugs than anything else, so it is worth getting exactly right. When you write a = Node("Sunrise"), the node lives somewhere in memory and a holds a *reference* to it — an address, not the object itself. Two consequences:
+
+y.data = "Neon" **modified the object.** y = Node("Drift") **repointed the variable.** Completely different operations, and only the first is visible to anyone else holding a reference.
+
+Hold onto that. In Module 3 you will see a "remove song" function that looks entirely correct, runs without error, and changes nothing at all — because it repoints a variable when it needed to modify an object.
+
+```python
+x = Node("Sunrise")
+y = x                  # y refers to the SAME node, not a copy
+y.data = "Neon"
+print(x.data)          # "Neon"  ← x changed too, because there is only one node
+```
+
+```javascript
+const x = new Node("Sunrise");
+const y = x;             // y refers to the SAME node, not a copy
+y.data = "Neon";
+console.log(x.data);     // "Neon"  ← x changed too, because there is only one node
+```
+
+```java
+Node x = new Node("Sunrise");
+Node y = x;              // y refers to the SAME node, not a copy
+y.data = "Neon";
+System.out.println(x.data);  // "Neon"  ← x changed too
+```
+
+```python
+x = Node("Sunrise")
+y = x
+y = Node("Drift")      # this REPOINTS y at a different object
+print(x.data)          # "Sunrise"  ← x is untouched
+```
+
+```javascript
+let x = new Node("Sunrise");
+let y = x;
+y = new Node("Drift");   // this REPOINTS y at a different object
+console.log(x.data);     // "Sunrise"  ← x is untouched
+```
+
+```java
+Node x = new Node("Sunrise");
+Node y = x;
+y = new Node("Drift");   // this REPOINTS y at a different object
+System.out.println(x.data);  // "Sunrise"  ← x is untouched
+```
+
+<ListStructureSimulator mode="alias" />
+
+## Dereferencing a chain of references
+
+Using the playlist Sunrise → Neon → Drift, what does each of these give you?
+
+Step it and watch where the walker lands *before* anything asks it for .data:
+
+Notice also that reading the third song took two hops. **There is no playlist[2].**
+
+```python
+def read_song(head, hops):
+    node = head
+    for _ in range(hops):
+        node = node.next     # one hop along the arrows
+    return node.data         # crashes if node is None
+```
+
+<LinkedListSimulator mode="traverse" />
+
+## Why indexed access is O(n)
+
+This diagram answers "why is reaching element *k* O(n)?" better than any explanation:
+
+```text
+ARRAY — contiguous. Index math works.
+addr: 1000     1008     1016     1024
+     ┌────────┬────────┬────────┬────────┐
+     │Sunrise │  Neon  │ Drift  │ Not Like Us │   playlist[2] → 1000 + (2 × 8) = 1016
+     └────────┴────────┴────────┴────────┘   One calculation. Done.
+
+LINKED LIST — scattered. No formula can exist.
+addr 4820: [ Sunrise │ →7112 ]
+addr 7112: [ Neon    │ →2004 ]     Where's the 3rd song? At 2004.
+addr 2004: [ Drift   │ →None  ]    But nothing about "4820" and "3"
+                                   computes 2004. You must start at
+                                   head and follow the arrows.
+```
+
+The array knows where element *k* is because of arithmetic. The linked list can only know by walking. No cleverness gets around this — **the information simply is not there.**
+
+<LinkedListSimulator mode="traverse" />
+
+
+## Check your understanding
+
+If two variables point to A, does assigning one variable to B modify A?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Reassignment changes only that variable's reference.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/linked-lists-are-better-than-arrays-when-reordering-elements) · [Next page](/docs/core-data-structures/linked-lists/the-five-core-operations-and-the-significance-of-ordering)

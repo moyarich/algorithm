@@ -1,0 +1,96 @@
+---
+title: "Complexity of each operation"
+---
+
+## Start with the idea
+
+Think of the difference between finding a particular clue and changing the directions on a clue already in your hand.
+
+Searching 100 clues may take 100 visits. Changing a known link takes a fixed number of writes. Count those two jobs separately.
+
+## Complexity of each operation
+
+You have seen five operations on a real playlist. Now put numbers on them. Answer each row **before** opening — and answer with a *reason*. Guessing "O(n)" is easy; the reason is what an interviewer is listening for.
+
+<table><tbody>
+    <tr><th>Operation</th><th>Complexity</th><th>Why?</th></tr>
+    <tr><td>Jump to song <em>k</em></td><td>?</td><td></td></tr>
+    <tr><td>Find a song by title</td><td>?</td><td></td></tr>
+    <tr><td>Play Now (insert at head)</td><td>?</td><td></td></tr>
+    <tr><td>Add to playlist (insert at tail, no tail pointer)</td><td>?</td><td></td></tr>
+    <tr><td>Play Next (insert after a held node)</td><td>?</td><td></td></tr>
+    <tr><td>Remove the first song</td><td>?</td><td></td></tr>
+    <tr><td>Remove a song you already hold a reference to</td><td>?</td><td></td></tr>
+  </tbody></table>
+
+<CourseExercise exercise="linked-lists-21" />
+
+## Array and singly linked list compared
+
+Insert and remove are listed separately, because for a singly linked list they are *not* the same cost — and conflating them is how the trap on the next slide gets set.
+
+<table><tbody>
+    <tr><th>Operation</th><th>Array</th><th>Singly Linked List</th></tr>
+    <tr><td>Jump to index <em>k</em></td><td>O(1) </td><td>O(n)</td></tr>
+    <tr><td>Search, unsorted</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Search, sorted</td><td>O(log n) </td><td>O(n) — no binary search</td></tr>
+    <tr><td>Insert at <strong>front</strong></td><td>O(n)</td><td>O(1) </td></tr>
+    <tr><td>Remove from <strong>front</strong></td><td>O(n)</td><td>O(1) </td></tr>
+    <tr><td>Insert at <strong>end</strong></td><td>O(1) amortised </td><td>O(n), or O(1) with a tail</td></tr>
+    <tr><td>Remove from <strong>end</strong></td><td>O(1) </td><td>O(n) —  <em>even with</em> a tail</td></tr>
+    <tr><td>Insert after a <strong>held node</strong></td><td>O(n)</td><td>O(1) </td></tr>
+    <tr><td>Remove a <strong>held node</strong></td><td>O(n)</td><td>O(n) —  you need its predecessor</td></tr>
+    <tr><td>Memory per element</td><td>The value, or one reference to it</td><td>Value + reference + object overhead</td></tr>
+  </tbody></table>
+
+The two  rows are the same fact wearing two hats: **a singly linked list can always move forward and never backward, so any operation whose target is "the node before X" costs a walk from the head.** A tail pointer buys you the end of the list; it does not buy you the node before the end. Module 6 is the structure that fixes both rows at once.
+
+## Examining the claim of O(1) insertion
+
+You will say that sentence in an interview. Then: *the user drops a song at **position 500** of a 1,000-song playlist. Array or linked list — which is faster?*
+
+```python
+def insert_in_array(playlist, position, song):
+    i = position - 1          # address arithmetic — no walking
+    playlist.insert(i, song)     # …then shift everything after i
+
+def insert_in_list(head, position, new_node):
+    cur = head
+    for _ in range(position - 2):
+        cur = cur.next        # no arithmetic can exist here
+    new_node.next = cur.next  # two reference writes
+    cur.next = new_node
+```
+
+<LinkedListAssessment mode="insertion-cost" />
+
+## Memory overhead and cache locality
+
+For a single value, an array slot holds one reference (~8 bytes). A linked list node is a full object: the value, the next reference, and per-object overhead. In a compact language like C or Java that is roughly **4–5× the memory** for the same data. In CPython it is considerably worse — every node carries an object header and its own attribute storage, so a Node runs to *dozens* of bytes against 8 for a list slot.
+
+Then there is cache behaviour, which matters more than most people expect. Arrays are contiguous, so fetching one element pulls its neighbours into cache for free. Linked list nodes are scattered — **each hop can stall the processor for hundreds of cycles.**
+
+This is why your music player almost certainly stores the *library* in an array and only uses linked structures for the *playlist*. **The library gets indexed and scrolled; the playlist gets reordered.**
+
+### Selection criteria
+
+```text
+Need element k, or iterating a lot in a hot loop?     → ARRAY
+Constant insert/remove while already positioned?      → LINKED LIST
+Heavy insert/remove at the front (queue, stack)?      → LINKED LIST (or deque)
+Not sure?                                             → ARRAY, then measure
+```
+
+
+## Check your understanding
+
+Does inserting at position 100 always take constant time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Finding the predecessor may take linear time, even though rewiring it takes constant time.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/the-five-edge-cases-empty-single-first-last-absent) · [Next page](/docs/core-data-structures/linked-lists/checkpoint-questions)

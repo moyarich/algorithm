@@ -1,0 +1,128 @@
+---
+title: "Built-in Priority Queues: Java `PriorityQueue`"
+---
+
+## Use the built-in tool
+
+Imagine a dispatcher who needs to schedule jobs, not build a scheduling machine from scratch. Standard libraries already provide priority queues or heap operations.
+
+In Java, offer priorities 5, 2, 7 to a PriorityQueue. Peek gives 2 and poll removes 2. Iterating over the queue is not the same as repeatedly polling it in priority order.
+
+## Built-in Priority Queues: Java `PriorityQueue`
+
+```text
+import java.util.*;
+
+// Min-heap (natural ordering)
+PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+
+// Max-heap
+PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+// or: new PriorityQueue<>((a, b) -> Integer.compare(b, a));
+
+minHeap.offer(5);          // push      O(log n)
+minHeap.offer(1);
+minHeap.peek();            // → 1        O(1)    (returns null if empty)
+minHeap.poll();            // → 1        O(log n)(returns null if empty)
+minHeap.size();
+minHeap.isEmpty();
+
+// Build from a collection: O(n)
+PriorityQueue<Integer> h = new PriorityQueue<>(List.of(9, 5, 7, 2, 8));
+```
+
+Key facts:
+
+- `PriorityQueue` is a **min-heap by default**.
+- `offer`/`add` push; `poll` pops; `peek` peeks. (`remove()`/`element()` throw on empty instead of returning `null`.)
+- Iterating over a `PriorityQueue` (for-each, `toString`) does **not** give sorted order. Only repeated `poll()` does.
+- `remove(Object)` and `contains` exist but are **O(n)**.
+
+## JavaScript: a reusable priority queue
+
+JavaScript does not provide a standard built-in priority queue. This lesson includes the heap class below, so the examples do not depend on a platform package.
+
+The **comparator** returns a negative value when its first argument has higher priority. Use `(a, b) =&gt; a - b` for a min-heap and `(a, b) =&gt; b - a` for a max-heap.
+
+The class also supplies bottom-up `heapify`, so building from an existing array takes O(n).
+
+```text
+class PriorityQueue {
+  constructor(compare = (a, b) => a - b) {
+    this.data = [];
+    this.compare = compare;
+  }
+  static heapify(items, compare = (a, b) => a - b) {
+    const heap = new PriorityQueue(compare);
+    heap.data = items.slice();
+    for (let i = Math.floor(heap.size()/2)-1; i >= 0; i--) heap.siftDown(i);
+    return heap;
+  }
+  size() { return this.data.length; }
+  peek() {
+    if (!this.size()) throw new Error("empty heap");
+    return this.data[0];
+  }
+  push(val) {
+    this.data.push(val);
+    let i = this.size() - 1;
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[parent]) >= 0) break;
+      [this.data[i], this.data[parent]] = [this.data[parent], this.data[i]];
+      i = parent;
+    }
+  }
+  pop() {
+    if (!this.size()) throw new Error("empty heap");
+    const top = this.data[0], last = this.data.pop();
+    if (this.size()) {
+      this.data[0] = last;
+      this.siftDown(0);
+    }
+    return top;
+  }
+  siftDown(i) {
+    for (;;) {
+      let best = i;
+      const left = 2*i+1, right = 2*i+2;
+      if (left < this.size() && this.compare(this.data[left],this.data[best]) < 0) best = left;
+      if (right < this.size() && this.compare(this.data[right],this.data[best]) < 0) best = right;
+      if (best === i) break;
+      [this.data[i],this.data[best]] = [this.data[best],this.data[i]];
+      i = best;
+    }
+  }
+}
+
+```
+
+## Cheat Sheet: Three Languages Side by Side
+
+<table><thead><tr><th>Task</th><th>Python</th><th>Java</th><th>JavaScript class</th></tr></thead><tbody><tr><td>Create min-heap</td><td><code>h = []</code></td><td><code>new PriorityQueue&lt;&gt;()</code></td><td><code>new PriorityQueue()</code></td></tr><tr><td>Create max-heap</td><td>Negate numeric values</td><td><code>Collections.reverseOrder()</code> comparator</td><td><code>(a,b) =&gt; b-a</code> comparator</td></tr><tr><td>Push</td><td><code>heapq.heappush(h,x)</code></td><td><code>h.offer(x)</code></td><td><code>h.push(x)</code></td></tr><tr><td>Peek</td><td><code>h[0]</code></td><td><code>h.peek()</code></td><td><code>h.peek()</code></td></tr><tr><td>Pop</td><td><code>heapq.heappop(h)</code></td><td><code>h.poll()</code></td><td><code>h.pop()</code></td></tr><tr><td>Size</td><td><code>len(h)</code></td><td><code>h.size()</code></td><td><code>h.size()</code></td></tr><tr><td>O(n) build</td><td><code>heapq.heapify(h)</code></td><td><code>new PriorityQueue&lt;&gt;(collection)</code> with natural order</td><td><code>PriorityQueue.heapify(items, compare)</code></td></tr><tr><td>Custom order</td><td>Tuples / <code>&#95;&#95;lt&#95;&#95;</code></td><td>Comparator</td><td>Compare function</td></tr></tbody></table>
+
+Repeated insertion into an initially empty queue is O(n log n) in the worst case. In particular, the Java max-heap examples below use repeated `offer` calls; do not count that setup as O(n).
+
+## Records and lexicographic order
+
+Real entries often contain both a priority and a payload, such as a task description. In Python, tuples compare **lexicographically**: compare the first fields, then the second fields if the first ones tie, and continue until a difference is found.
+
+<table><thead><tr><th>Entry</th><th>Selection order</th></tr></thead><tbody><tr><td><code>(1, &quot;fix prod bug&quot;)</code></td><td>First: priority 1</td></tr><tr><td><code>(2, &quot;code review&quot;)</code></td><td>Second: equal priority 2; “code review” comes first alphabetically</td></tr><tr><td><code>(2, &quot;write tests&quot;)</code></td><td>Third</td></tr></tbody></table>
+
+Place the priority first. Use `(-score, name)` for highest score first, then alphabetical name. Java and JavaScript can express the same rules with an explicit comparator.
+
+<PriorityQueueSimulator mode="records" />
+
+
+## Check your understanding
+
+Does printing a priority queue guarantee sorted output?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Only the next removal is guaranteed to follow the priority ordering.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/build-a-heap-in-o-n) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/custom-comparators-in-each-language)
