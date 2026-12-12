@@ -2,6 +2,12 @@
 title: "Recognize candidates, then verify them"
 ---
 
+## Look for repeated states, not just recursion
+
+Imagine exploring two different walking routes that converge at the same junction. If future choices depend only on the junction, the remaining calculation can be reused.
+
+For a route-counting task with a remaining fuel limit, two visits to the same junction may not be equivalent if their fuel differs. Include both the junction and remaining fuel when needed.
+
 ## Recognize candidates, then verify them
 
 Requests for a minimum, maximum, number of ways, or feasibility result often suggest summarizing recursive choices. They are useful clues, not proof that dynamic programming is appropriate. Begin by identifying the exact result: “is a solution possible?” and “how many distinct solutions exist?” may require different recurrences or different duplicate handling.
@@ -17,6 +23,16 @@ Use input limits after deriving the bound. An `O(n²)` method considers roughly 
 A requirement to return a count modulo some number only describes how to represent the result; it does not establish a DP recurrence. Sequential input and words such as “subsequence” are also clues rather than rules. Derive the transitions, show they reach base cases, identify repeated states, and estimate their total cost. Then compare with any simpler valid approach.
 
 <CourseExercise exercise="memo-contract" />
+
+
+## Check your understanding
+
+What evidence suggests memoization is appropriate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Repeated equivalent states, a well-defined result for each state, and a recurrence that can be evaluated without unresolved cycles.</p>
+</details>
 
 ---
 

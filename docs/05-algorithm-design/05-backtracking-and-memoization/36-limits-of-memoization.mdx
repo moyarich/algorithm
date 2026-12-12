@@ -2,6 +2,12 @@
 title: "Limits of memoization"
 ---
 
+## Caching is not a cure for every expensive search
+
+Imagine printing every possible arrangement of ten distinct name cards. Even a perfect cache cannot avoid printing each required arrangement.
+
+Memoization saves repeated computation but does not eliminate the cost of explicitly generating every distinct result. It also uses memory, and recursion may still exceed the call-stack limit.
+
 ## Limits of memoization
 
 Memoization reduces repeated evaluation; it does not guarantee a small problem. First consider the requested output. Listing all subsets of `n` distinct elements produces `2ⁿ` separate subsets. If each result explicitly stores its elements, the total writing work and output space are `Θ(n · 2ⁿ)`. Reusing intermediate results cannot remove that required output cost.
@@ -37,6 +43,16 @@ Compare algorithms by their actual cost. A pruned search can be small for constr
 To recover an optimal selection as well as its value, a DP can retain a winning decision or later compare computed candidates. The current lesson focuses on counts and values; reconstruction will be developed later. The central question now is whether each completed result depends only on its stated key.
 
 <CourseExercise exercise="memo-results" />
+
+
+## Check your understanding
+
+Can memoization make enumeration of all permutations polynomial?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The number of required outputs itself is factorial.</p>
+</details>
 
 ---
 

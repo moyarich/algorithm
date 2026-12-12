@@ -2,6 +2,12 @@
 title: "Practical uses of dynamic programming"
 ---
 
+## Recognize dynamic programming in everyday planning
+
+Imagine choosing a collection of souvenirs with a fixed budget. Every choice affects the money available for later souvenirs.
+
+A state defined by the next souvenir and remaining budget supports take-or-skip decisions. Memoization can reuse the best achievable reward for identical states reached by different purchase histories.
+
 ## Practical uses of dynamic programming
 
 The same state-and-recurrence reasoning appears in software beyond interview exercises. Each row identifies a practical problem, the information one state must summarize, and the result obtained by comparing or combining smaller states. The examples illustrate concrete state formulations.
@@ -110,6 +116,16 @@ A binomial lattice models a price moving up or down at each time step. Let `V(t,
 `V(t, k) = discount × (p · V(t + 1, k + 1) + (1 − p) · V(t + 1, k))`.
 
 Here `p` is the model’s risk-neutral probability. For an American-style exercise rule, also compare immediate exercise value. Different price paths can reach the same node, so its continuation value is reusable. The result is the option value under the specified model.
+
+
+## Check your understanding
+
+Does the state need to store every previous purchase?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Not if the next item and remaining budget fully determine the remaining optimization problem.</p>
+</details>
 
 ---
 

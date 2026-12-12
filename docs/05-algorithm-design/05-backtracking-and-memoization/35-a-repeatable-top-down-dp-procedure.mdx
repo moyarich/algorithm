@@ -2,6 +2,12 @@
 title: "A repeatable top-down DP procedure"
 ---
 
+## Turn an exhaustive question into a reusable answer
+
+Imagine planning a shopping trip with a limited budget. First write a question that can be answered using smaller versions of itself.
+
+For coin change, define best(r) as the fewest coins needed for remainder r. Specify the zero and impossible cases, list legal coin choices, compare their answers, and store each completed result.
+
 ## A repeatable top-down DP procedure
 
 A reliable top-down DP solution begins with a clear recursive contract. Write a sentence of the form “`f(state)` returns …” that specifies the remaining input, legal choices, and result. Avoid describing only what the function does procedurally; its return value must be meaningful independently of the path that called it.
@@ -48,6 +54,16 @@ Caches also own references to their keys and results. A long-lived cache can ret
 Track calls, cache hits, stored states, and base returns separately. More calls than stored states is normal. To confirm reuse, check that the same completed key does not execute its full recurrence repeatedly.
 
 <MemoSimulator mode="cache-key" />
+
+
+## Check your understanding
+
+When should a memo entry be written?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>After the state has been correctly evaluated, unless a specific algorithm requires a separate in-progress marker.</p>
+</details>
 
 ---
 

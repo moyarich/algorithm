@@ -2,6 +2,12 @@
 title: "Trace memoized Coin Change"
 ---
 
+## Find the cheapest way to pay exactly
+
+Imagine paying six tokens with coins worth 1, 3 and 4. You may reuse each denomination.
+
+The remaining amount is the state. For 6, try taking 1, 3 or 4 and add one coin to the best answer for the remainder. Two 3-value coins beat 4+1+1. A remainder of zero needs zero coins; an impossible remainder has infinite cost.
+
 ## Trace memoized Coin Change
 
 For denominations `[1, 3, 4]` and amount 6, `min_coins(rem)` returns the minimum additional coin count for an exact remainder, or infinity if none exists. Watch the active frame’s `rem`, chosen coin `c`, returned child `sub`, candidate, and current `best`. Each stack frame keeps its own loop position and best value.
@@ -105,6 +111,16 @@ class Solution {
 O(amount × coin types) time · O(amount) memo and stack
 
 <MemoSimulator mode="coins" />
+
+
+## Check your understanding
+
+Why remember the answer for a remainder?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Different earlier coin choices may lead to the same amount still owed.</p>
+</details>
 
 ---
 

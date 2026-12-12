@@ -2,6 +2,12 @@
 title: "Practice defining state keys"
 ---
 
+## Test a key by comparing two situations
+
+Imagine choosing snacks from a shelf, with each snack available at most once. Compare two situations with the same remaining budget but different remaining snacks.
+
+For prices [2,3,4], a budget of 4 can be spent exactly when the 4-price snack remains, but not when only the 3-price snack remains. A key using only budget can collide; include the next index.
+
 ## Practice defining state keys
 
 Design the state before writing code. For each case, imagine two different earlier histories and ask what facts determine the choices still available. The input arrays, strings, prices, and dictionary remain fixed during a solve. Your key should capture the conditions that vary between calls and affect the requested result.
@@ -101,6 +107,16 @@ A needs a presence check independent of value. B needs both changing parameters.
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-84" />
+
+
+## Check your understanding
+
+How can you check whether a proposed key is sufficient?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Try constructing two histories with the same key but different legal choices or correct results.</p>
+</details>
 
 ---
 

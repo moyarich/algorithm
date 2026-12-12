@@ -2,6 +2,12 @@
 title: "Coin Change does work for each denomination"
 ---
 
+## Count the work for every amount
+
+Imagine a price board with slots for amounts 0 through 6. To solve an amount, check each available coin that fits.
+
+With three denominations and seven possible amounts, there are at most seven distinct states and up to three candidate transitions per state. For amount A and m denominations, this gives O(A · m) time with constant-time cache operations.
+
 ## Coin Change does work for each denomination
 
 Let `A` be the target amount and `m` the number of denominations. Count **distinct states** first. With positive integer coins, every non-base call has a remainder between 1 and `A`. There are at most `A` positive states to store; some inputs reach fewer.
@@ -69,6 +75,16 @@ There are three ordered sequences but two combinations. A fixed denomination ord
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-76" />
+
+
+## Check your understanding
+
+Does each state take constant time when the denomination list grows?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The algorithm may inspect every denomination at each state.</p>
+</details>
 
 ---
 
