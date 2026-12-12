@@ -2,6 +2,12 @@
 title: "Recognize what can be safely left out"
 ---
 
+## Discard choices only when you have a reason
+
+Imagine selecting activities from a timetable. A greedy algorithm can ignore many schedules only after showing that one choice preserves at least one optimal schedule.
+
+For intervals `[1, 4]`, `[1, 2]`, `[2, 3]`, `[3, 4]`, choosing the earliest finish allows three activities. Replacing the first activity of an optimal schedule with an earlier-finishing compatible one cannot reduce the time available afterward.
+
 ## Recognize what can be safely left out
 
 The examples so far used different greedy rules. Their common feature was a reason we could avoid some work without losing the answer. Begin with that reason when you investigate a new problem.
@@ -49,6 +55,16 @@ A proof for divisible quantities does not automatically apply to indivisible ite
 For the whole-item version, comparing combinations matters: taking the best value per unit of weight can leave space that the remaining items cannot use. This is why a familiar DP approach is useful here. Greedy and DP are ways to reason about choices; the problem constraints determine which simplifications are valid.
 
 <KnapsackSimulator />
+
+
+## Check your understanding
+
+Does choosing the shortest activity always maximize the count?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A short activity may overlap two activities that could otherwise both be selected.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "The forward rule and why it is safe"
 ---
 
+## Move only from a place you can reach
+
+Imagine stepping stones numbered 0 through 4, each showing how far you can jump. You never get to use the jump power of a stone you cannot reach.
+
+For `[2, 0, 2, 0, 1]`, start with farthest = 0. At index 0, extend it to 2. Index 1 cannot extend it. Index 2 extends it to 4. For `[1, 0, 3]`, the frontier stops at 1, so index 2 is unreachable.
+
 ## The forward rule and why it is safe
 
 Before inspecting position i, first ask whether a route can reach it. If `i &gt; max_reach`, no launch position examined so far can reach i. Every earlier position has already been examined, so there is no unexamined reachable position that could get us past this gap. Return false.
@@ -49,6 +55,16 @@ Every earlier launch position has already been checked, so retrying different ro
 **Compare:** On `[1, 0]`, index 1 is both the boundary and the destination. No further jump is needed. Why must the failure test use &gt;, rather than ≥?
 
 <GreedyDecisionSimulator mode="jump" initialExample={2} />
+
+
+## Check your understanding
+
+Why is it incorrect to update the farthest position using index 2 in the second example?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Index 2 is not reachable from the start.</p>
+</details>
 
 ---
 

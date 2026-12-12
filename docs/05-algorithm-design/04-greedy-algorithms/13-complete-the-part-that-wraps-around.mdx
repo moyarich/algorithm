@@ -2,6 +2,12 @@
 title: "Complete the part that wraps around"
 ---
 
+## Check the road back to the beginning
+
+Imagine a circular bus route. Finding a starting point that reaches the final numbered stop is not enough; the bus must continue around the beginning and return to its start.
+
+For net fuel `[-2, 2, 0]`, the candidate start is 1. The balances on the full loop are 2, 2, 0. The total nonnegative balance is the additional condition that makes the candidate valid.
+
 ## Complete the part that wraps around
 
 The scan does not physically simulate a full trip from its returned start. In the first greedy example, it reaches the array end with candidate 3 and tank 6. The actual route still has stations 0, 1, and 2 to visit.
@@ -53,6 +59,16 @@ Let s be the final starting index, `P[k]` the net fuel before station k, and `T 
 These two cases cover every road of the circle. The algorithm needs only start and tank; the prefix-sum array is a way to explain correctness, not a required data structure.
 
 <GreedyDecisionSimulator mode="gas" initialStrategy="prefix" />
+
+
+## Check your understanding
+
+What if total net fuel is negative even though the final candidate reaches the last numbered stop?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No valid full-circuit start exists.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Turn the reasoning into one scan"
 ---
 
+## Skip starts that are already proven impossible
+
+Imagine a delivery route where you run out of fuel before reaching the next station. Starting later inside the failed segment cannot help if every prefix of the segment had nonnegative balance until the failure.
+
+For net fuel `[-2, 1, -3, 4]`, starting at 0 fails; start at 1, then fail at 2; start at 3. The total is zero, and starting at 3 gives balances 4, 2, 3, 0 around the loop.
+
 ## Turn the reasoning into one scan
 
 The total check rejects impossible inputs. The failed-segment reasoning tells us how to select a starting station without retrying each one.
@@ -50,6 +56,16 @@ The earlier direct trace made eleven station updates across five attempts. This 
 **Explain the update:** After failing at i = 3, why must the next candidate be 4 rather than 3?
 
 <GreedyDecisionSimulator mode="gas" initialExample={1} />
+
+
+## Check your understanding
+
+Why restart after the station where the running balance first becomes negative?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every possible start within the failed segment has been ruled out by the prefix balance argument.</p>
+</details>
 
 ---
 

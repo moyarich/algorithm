@@ -2,6 +2,12 @@
 title: "Gas Station: try each start"
 ---
 
+## Drive around a circular route
+
+Imagine three fuel stops arranged in a loop. At each stop, collect fuel and then spend fuel to reach the next stop. Your tank starts empty.
+
+Let gas = `[1, 4, 2]` and cost = `[3, 2, 2]`. Starting at stop 0 fails immediately. Starting at stop 1 gives balances 2, 2, 0 as you visit stops 1, 2, 0. That start completes the loop.
+
 ## Gas Station: try each start
 
 The direct algorithm makes a fresh trip attempt from each station. It follows the problem statement exactly: begin with zero fuel, collect and spend at each station, and stop an attempt at the first road that cannot be paid for.
@@ -47,6 +53,16 @@ A fresh attempt from k starts with zero fuel, which is no more than the original
 Therefore every start from s through j is impossible. Continue with `j + 1` and an empty tank. We skip those stations because we have ruled them out, not because we assume they look unpromising.
 
 <GreedyDecisionSimulator mode="gas" initialExample={1} />
+
+
+## Check your understanding
+
+Why is comparing total gas and total cost useful?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>If the total supply is smaller than the total cost, no starting point can complete the circuit.</p>
+</details>
 
 ---
 

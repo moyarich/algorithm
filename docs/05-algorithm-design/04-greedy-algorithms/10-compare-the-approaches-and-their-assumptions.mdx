@@ -2,6 +2,12 @@
 title: "Compare the approaches and their assumptions"
 ---
 
+## Compare remembering paths with remembering a boundary
+
+Imagine checking whether a stepping-stone course can be completed. Trying every sequence of jumps may revisit the same stone; a table remembers those answers; a frontier tracks only the information necessary for this particular yes-or-no question.
+
+For `[2, 1, 1, 0]`, index 0 reaches 2 and index 2 reaches 3. The last stone is reachable even though it has zero jump length.
+
 ## Compare the approaches and their assumptions
 
 <table><thead><tr><th>Approach</th><th>What it remembers</th><th>Worst-case time</th><th>Extra space</th></tr></thead><tbody><tr><td>Recursive search</td><td>Current route in the call stack</td><td>O(2ⁿ)</td><td>O(n)</td></tr><tr><td>Memoized or bottom-up DP</td><td>Can each index reach the end?</td><td>O(n²)</td><td>O(n)</td></tr><tr><td>Backward greedy</td><td>Leftmost known good index</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Forward greedy</td><td>Farthest reachable boundary</td><td>O(n)</td><td>O(1)</td></tr></tbody></table>
@@ -51,6 +57,16 @@ The tank never becomes negative, so station 4 is a valid start. Ending with exac
 The direct approach would perform this same check for every starting station. Next, inspect what work those repeated attempts share.
 
 <GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="trip" />
+
+
+## Check your understanding
+
+Does the farthest-reachable scan automatically tell you the minimum number of jumps?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Minimum jumps is a different objective requiring additional reasoning.</p>
+</details>
 
 ---
 

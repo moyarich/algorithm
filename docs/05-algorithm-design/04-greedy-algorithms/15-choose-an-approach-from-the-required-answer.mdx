@@ -2,6 +2,12 @@
 title: "Choose an approach from the required answer"
 ---
 
+## Choose the technique by the question
+
+Imagine three different planning jobs: determine if a stepping-stone course is reachable, minimize the number of coins for arbitrary denominations, and find a valid start on a fuel circuit.
+
+The reachability frontier and fuel-circuit scan use specific greedy invariants. Arbitrary coin change may require dynamic programming because the largest affordable coin is not always safe.
+
 ## Choose an approach from the required answer
 
 First state what the function must return. A single valid route, the best value, the number of possible routes, and every route are different tasks. A rule that keeps only one possibility cannot automatically answer all four.
@@ -43,6 +49,16 @@ We will first define what the ranges mean and what the problem asks us to minimi
 These problems share an input format. They need different decisions because their goals differ.
 
 <IntervalSimulator compare />
+
+
+## Check your understanding
+
+What should you do if you cannot justify a proposed greedy rule?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Test counterexamples and consider a more general technique such as dynamic programming or exhaustive search.</p>
+</details>
 
 ---
 
