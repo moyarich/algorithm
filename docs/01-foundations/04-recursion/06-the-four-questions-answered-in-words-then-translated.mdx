@@ -2,6 +2,12 @@
 title: "The four questions, answered in words then translated"
 ---
 
+## Start with the idea
+
+Before writing code, explain the problem as a task you could give another person. Identify what the function promises to return, when it can answer immediately, which smaller task it delegates, and how it combines the result.
+
+For counting the items in a nested collection, decide whether an item is a simple object or a smaller collection. Count simple objects directly and delegate nested collections to the same counting procedure.
+
 ## The four questions, answered in words then translated
 
 The problem: total up a pile of expense receipts, so that [12, 7, 25, 9] gives 53.
@@ -100,6 +106,16 @@ Permutations, combinations, maze solving and Sudoku: explore a branch, undo it, 
 Factorial, Fibonacci and Euclid's GCD. The definition hands you the structure.
 
 The next four slides cover the cases that come up most often in practice. Each shows the **real thing** being walked, in sync with the code, and for each the tree shape tells you the cost before you benchmark anything.
+
+
+## Check your understanding
+
+Why describe the function's promise before writing its recursive call?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The promise tells you what the smaller call returns and how to use its answer without expanding every call mentally.</p>
+</details>
 
 ---
 

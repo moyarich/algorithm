@@ -2,6 +2,12 @@
 title: "The pattern in the definition"
 ---
 
+## Start with the idea
+
+Imagine building a tower from blocks by repeatedly adding one block to a smaller tower. The smallest tower has no blocks. A recursive definition describes both the smallest case and the rule for constructing a larger answer.
+
+For the sum from 1 through 4, use 4 plus the sum through 3. Continue until the sum through 0 is zero. On the return journey the partial totals become 1, 3, 6 and 10.
+
 ## The pattern in the definition
 
 5! = 5 × (4 × 3 × 2 × 1). But (4 × 3 × 2 × 1) is exactly 4!. So:
@@ -90,6 +96,16 @@ Stop at the moment fact(0) returns and read it: every node is drawn, every frame
 **The work a recursive function does after its recursive call has not happened yet at the moment that call is made.** It happens on the way back up.
 
 <RecursionSimulator mode="factorial" />
+
+
+## Check your understanding
+
+Why is the sum through zero useful?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It is a complete answer requiring no further call, so it stops the recursion.</p>
+</details>
 
 ---
 

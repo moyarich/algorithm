@@ -2,7 +2,11 @@
 title: "Recursion"
 ---
 
-Imagine opening a box and finding a smaller box inside. You keep opening boxes until you find one with a toy instead of another box. Recursion solves a problem by asking the same question about a smaller problem, until it reaches a stopping point.
+## Start with the idea
+
+Imagine opening a series of smaller boxes until you reach a toy. You cannot keep opening boxes forever: there must be a box that contains the answer instead of another box.
+
+To count down from 3, say 3, ask the same procedure to count down from 2, then from 1. At 0, stop. Each call has a smaller job.
 
 ## Recursion
 
@@ -141,6 +145,16 @@ fib(1) fib(0)                             ← depth 3
 Same height, very different node counts. **Those two numbers are the two costs.** The next slide turns them into an analysis.
 
 <RecursionSimulator mode="factorial" />
+
+
+## Check your understanding
+
+What two things must a terminating recursive procedure have in this example?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A stopping condition and a recursive step that moves toward it.</p>
+</details>
 
 ---
 

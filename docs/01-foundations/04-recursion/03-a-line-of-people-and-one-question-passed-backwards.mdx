@@ -2,6 +2,12 @@
 title: "A line of people, and one question passed backwards"
 ---
 
+## Start with the idea
+
+Imagine standing in a line and asking the person ahead how many people are in front of you. They ask the next person, until the first person can answer zero. Each answer travels back with one added.
+
+With four people, the first person answers 0, the second answers 1, the third answers 2, and the fourth answers 3. Each person waits for a smaller version of the same answer.
+
 ## A line of people, and one question passed backwards
 
 Imagine you're the first person in a line, and your phone rings. Whoever's calling asks: *"How many people are in that line right now?"* That count needs to include **you**, since you're standing in it too. You can't see past the person directly behind you, so you don't know the total outright. Here is what you do:
@@ -79,6 +85,16 @@ You'll most often meet factorials in **counting problems**: n! is the number of 
 We are not using it for that reason, though. We are using it because of a detail visible directly in the definition above.
 
 <RecursionSimulator mode="factorial" />
+
+
+## Check your understanding
+
+Why does the answer travel backward after reaching the first person?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Each waiting person needs the answer from the person ahead before adding one.</p>
+</details>
 
 ---
 

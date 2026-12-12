@@ -2,6 +2,12 @@
 title: "What stack depth costs"
 ---
 
+## Start with the idea
+
+Imagine stacking unfinished homework sheets on a desk. Whenever one question depends on another, place the new sheet on top. Remove a sheet when its question is answered.
+
+A chain of 100 unfinished calls can require 100 stack frames at its deepest point. A loop that reuses a fixed number of variables can avoid that growing call stack.
+
 ## What stack depth costs
 
 You met frames and the push/pop rule on slide 6. Now that you have watched five of them stack up and unwind, with the receipt on slide 8 and the tree on slide 16 telling the same story, here are the consequences.
@@ -99,6 +105,16 @@ Given the (trusted) answer from the recursive call, **what do I do with it**? Us
 Questions 1 and 2 are about *understanding the problem*, 3 is a safety check, and only 4 is about writing code. Answering all four in plain English first makes the code much easier to write.
 
 Now that you have the tree, add a fifth question: **what shape does the execution tree have?** One recursive call per invocation means a chain, with height n and about n nodes. Two means branching, with height n but up to 2ⁿ nodes. You can answer that before you run anything.
+
+
+## Check your understanding
+
+Does a recursive function that performs only one call per step automatically use constant stack space?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Unless the language or implementation eliminates those frames, they can accumulate until the stopping condition is reached.</p>
+</details>
 
 ---
 

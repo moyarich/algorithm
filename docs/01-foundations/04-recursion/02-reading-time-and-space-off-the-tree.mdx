@@ -2,6 +2,12 @@
 title: "Reading time and space off the tree"
 ---
 
+## Start with the idea
+
+Imagine drawing a family tree of questions. Each question may ask smaller questions before answering. Count all the questions to estimate work; count the longest chain of unfinished questions to estimate the call stack.
+
+If one question asks two smaller questions and each of those asks two more, there are 1 + 2 + 4 = 7 questions, but only three levels. The number of calls and the maximum number active at once are different.
+
 ## Reading time and space off the tree
 
 Two facts turn the drawing into an analysis: **width is time, height is space.**
@@ -134,6 +140,16 @@ Two things to carry forward. **The receipt never disappeared** while tax() ran: 
 Cost here is fixed: always 2 calls, never more than 2 frames, so both time and space are O(1).
 
 <RecursionExamples mode="ordinary" />
+
+
+## Check your understanding
+
+If each call uses a constant amount of extra memory, what determines the stack space?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The maximum number of calls active at the same time, not the total number of calls.</p>
+</details>
 
 ---
 
