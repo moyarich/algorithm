@@ -7,19 +7,15 @@ description: "Follow links and update pointers."
 
 A **linked list** is a sequence built from separate objects. Each object is a **node** that stores a value and a reference to the next node. This chain of references determines the order: the nodes are not stored contiguously, and they have no indices.
 
-```text
-head
- │
- ▼
-┌───────┬──────┐   ┌───────┬──────┐   ┌───────┬──────┐
-│   A   │  ●───┼──▶│   B   │  ●───┼──▶│   C   │ None │
-└───────┴──────┘   └───────┴──────┘   └───────┴──────┘
-  value    next      value    next      value    next
-
-a node is one box: a value, and a reference to the next box
-the boxes may sit anywhere in memory — the arrows are the only record of the order
-reaching C means starting at head and following two references; there is no C at index 2
+```mermaid
+flowchart LR
+    head --> A["Food | next"]
+    A --> B["Mail | next"]
+    B --> C["Wood | next"]
+    C --> N["None"]
 ```
+
+Each box is a separate node. The arrows, not the objects' memory addresses, determine their order.
 
 This design creates the linked list's central trade-off. An array can calculate the address of element *k* and jump directly to it, but inserting an element may require shifting existing values to make room. A linked list cannot jump directly to element *k*; reaching it requires following references one at a time. In return, once the relevant position has been found, an element can be inserted or removed by updating only a few references—without moving any other element.
 
@@ -539,7 +535,7 @@ while (cur != null && cur.next != null)     // I need to look one node ahead
 def traverse(self):
     cur = self.head              # a separate walker
     while cur is not None:
-        play(cur.data)
+        print(cur.data)
         cur = cur.next
 ```
 
@@ -627,7 +623,7 @@ A dispatcher inserts a new carriage immediately after a known carriage. The call
 ```text
 BEFORE:   ... ──▶ [Mail] ──▶ [Wood] ──▶ ...
                      ▲
-                  now playing — the player already holds this reference
+                  known carriage — the caller already holds this reference
 
           [Tools │ None]
 

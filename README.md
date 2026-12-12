@@ -45,3 +45,14 @@ The Python trace player displays recorded execution states generated from the ex
 ## License
 
 See [LICENSE](LICENSE).
+
+## Diagrams
+
+Use fenced `mermaid` blocks in MDX to render diagrams. The renderer is loaded only when a diagram is present. Ordinary code fences retain syntax highlighting.
+
+````mdx
+```mermaid
+flowchart LR
+    A --> B
+```
+````

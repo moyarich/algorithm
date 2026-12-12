@@ -17,6 +17,7 @@ import {
 } from "@moyarich/moyaforge-mdx/vite";
 import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";
 import registry from "./registry.config.js";
+import { remarkMermaid } from "./src/components/MermaidDiagram/remarkMermaid.js";
 
 const contentRoot = import.meta.dirname;
 const importAliases = {
@@ -41,6 +42,7 @@ const compileMdx = mdx(
     // Only repository-controlled docs may use raw CSS previews.
     allowInlinePreviewStyles: true,
     additionalRemarkPlugins: [
+      remarkMermaid,
       [
         remarkRewriteSourceLinks,
         {
