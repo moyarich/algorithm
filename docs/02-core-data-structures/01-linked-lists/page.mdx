@@ -31,7 +31,7 @@ What transfers out of this is not the code. It is the ability to look at an unfa
 
 ### How to use this lesson
 
-- Every concept arrives attached to something real: a music player's up-next playlist, a delivery route driven backwards, an org chart where someone reports to themselves, two servers' logs merged into one timeline.
+- Every concept arrives attached to something real: a freight train whose carriages can be coupled and uncoupled, a delivery route driven backwards, an org chart where someone reports to themselves, two servers' logs merged into one timeline.
 
 - Use the inline simulators to inspect pointer states. **Step** advances the trace, **Back** revisits a state, and **Reset** starts over.
 
@@ -85,7 +85,7 @@ That is where linked lists help. They trade away fast access to "item number 4,0
 
 ### A note on the example used throughout this lesson
 
-The running example here is a **music player playlist**. Be clear about why: a real playlist is small enough that **an array is the right choice**, and that is what a real player would use. It is used here because it is concrete and easy to picture, and because it lets us reason about what would happen to a *theoretically large* playlist — the scale at which the trade-off in the table above starts to matter.
+The running example is a **freight train**. Each carriage represents a node, its cargo is the value, and the coupling to the next carriage represents `next`. The head reference identifies the first carriage; the last carriage has no next link. A train is a physical analogy, not a claim about how railway software stores its data: real couplings are bidirectional and rearranging actual carriages requires physical work. In the software model, only references change.
 
 The next slide defines that structure precisely. The one after it makes the trade-off visible, by performing the same reordering on an array and on a linked list.
 
@@ -133,21 +133,21 @@ These terms get conflated constantly, and imprecision here causes real defects l
 
 The head row is the one to internalise. If you picture head as a container holding the first element, your removal code will be wrong — because removing the first element means **reassigning a reference**, not emptying a box.
 
-### Using a linked list for a playlist
+### Using a linked list for a train
 
-Now give the values a meaning. If each node's data is a track, then the chain of next references *is* the play order, and "what plays after this" is not a separate concept — it is the field itself:
+Now give the values a meaning. Each node stores a carriage's cargo label. The chain of `next` references defines the order of the carriages, independent of where their objects are allocated in memory:
 
 ```text
 head
  │
  ▼
 ┌─────────┬──────┐   ┌─────────┬──────┐   ┌─────────┬──────┐
-│ Sunrise │  ●───┼──▶│   Neon  │  ●───┼──▶│  Drift  │ None │
+│ Food │  ●───┼──▶│   Mail  │  ●───┼──▶│  Wood  │ None │
 └─────────┴──────┘   └─────────┴──────┘   └─────────┴──────┘
-    song     next        song     next        song     next 
+    carriage     next        carriage     next        carriage     next 
 ```
 
-Nothing about the structure changed; only the interpretation of the value did. head is the track that plays first, Drift has next = None so the player knows the playlist has ended, and inserting a track means writing one next field rather than moving any track.
+Nothing about the structure changed; only the interpretation of the value did. `head` refers to the first carriage, Wood has `next = None`, and inserting a carriage after an existing node requires two reference writes without relocating existing objects.
 
 The next slide gives that structure its code — it is two very small classes — and builds a list one statement at a time.
 
@@ -161,7 +161,7 @@ That is genuinely all of it. Sit with that — you probably expected something l
 
 ### Constructing a list by hand
 
-Three songs, assembled one statement at a time. Watch which pane each line touches — **variable references and node objects**:
+Three carriages, assembled one statement at a time. Watch which pane each line touches — **variable references and node objects**:
 
 Notice that the three nodes existed before any of them were connected, and that connecting them wrote nothing but next fields. No value was copied and no object moved.
 
@@ -209,15 +209,15 @@ class LinkedList {
 ```
 
 ```python
-def build_playlist():
-    a = Node("Sunrise")
-    b = Node("Neon")
-    c = Node("Drift")
+def build_train():
+    a = Node("Food")
+    b = Node("Mail")
+    c = Node("Wood")
 
-    a.next = b        # after Sunrise, play Neon
-    b.next = c        # after Neon, play Drift
+    a.next = b        # couple Food to Mail
+    b.next = c        # couple Mail to Wood
 
-    head = a          # the playlist starts at Sunrise
+    head = a          # the train starts at Food
     return head
 ```
 
@@ -225,32 +225,32 @@ def build_playlist():
 
 ## Linked lists are better than arrays when reordering elements
 
-You are building a music player. The user's playlist is an array of **10,000 songs**. They drag the song **"Not Like Us"** by Kendrick Lamar from the bottom of the playlist all the way to **position 1** — they want it next.
+Imagine a rail-yard scheduling program representing an ordered inventory of **10,000 freight carriages** (across a yard, not a single real train). A dispatcher moves the carriage carrying **Tools** from the last position to the first. Compare the memory writes when the inventory is represented as an array or as linked nodes.
 
-Here is that in memory. The array's elements sit in one **contiguous** block, which is what makes playlist[5000] instantaneous — the computer calculates the address and jumps there. It is also what makes this so expensive:
+Here is that in memory. The array's elements sit in one **contiguous** block, which is what makes train[5000] instantaneous — the computer calculates the address and jumps there. It is also what makes this so expensive:
 
 ```text
-the playlist as an array: one contiguous block, 10,000 slots long
+the train as an array: one contiguous block, 10,000 slots long
 
-   slot     0  [ Sunrise     ]  ┐
-   slot     1  [ Neon        ]  │
-   slot     2  [ Drift       ]  │  every one of these 9,999 songs
+   slot     0  [ Food     ]  ┐
+   slot     1  [ Mail        ]  │
+   slot     2  [ Wood       ]  │  every one of these 9,999 carriages
           ...                   │  shifts one slot toward the back
-   slot  9998  [ Halo        ]  ┘
-   slot  9999  [ Not Like Us ]     <-- the song being dragged to slot 0
+   slot  9998  [ Grain        ]  ┘
+   slot  9999  [ Tools ]     <-- the carriage being dragged to slot 0
 
-   1.  temp = "Not Like Us"       lift it out; slot 9999 is now a hole
-   2.  9,999 songs each move      one slot toward the back, one at a time
-   3.  playlist[0] = temp            drop it into the slot that just came free
+   1.  temp = "Tools"       lift it out; slot 9999 is now a hole
+   2.  9,999 carriages each move      one slot toward the back, one at a time
+   3.  train[0] = temp            drop it into the slot that just came free
 
    about 10,000 memory writes, for one gesture, with the UI thread waiting.
 ```
 
-So the array is excellent at one thing and terrible at another, and **both come from the same fact** — the songs sit in one block:
+So the array is excellent at one thing and terrible at another, and **both come from the same fact** — the carriages sit in one block:
 
-#### Excellent at · jump straight to song #5,000
+#### Excellent at · jump straight to carriage #5,000
 
-The address is arithmetic: start + 5000 * 8. One calculation, no searching, however long the playlist is.
+The address is arithmetic: start + 5000 * 8. One calculation, no searching, however long the train is.
 
 #### Terrible at · insert or remove near the front
 
@@ -258,34 +258,34 @@ There is no such thing as squeezing something in. To make room at the front, eve
 
 ### The same operation on a linked list
 
-A linked list makes the opposite bargain. Instead of one contiguous block, **each song is its own object holding a reference to whichever song plays next**. Nothing needs to sit next to anything — so nothing needs to get out of the way. Here is that same drag, same song, same destination:
+A linked list makes the opposite bargain. Instead of one contiguous block, **each carriage is an object holding a reference to the following carriage**. The objects need not be adjacent in memory. Assume the dispatcher already holds references to the carriage and its predecessor:
 
 ```text
-BEFORE   head ──▶ [Sunrise] ──▶ ... ──▶ [Halo] ──▶ [Not Like Us] ──▶ None
-                                                         ^ the song being dragged to the front
+BEFORE   head ──▶ [Food] ──▶ ... ──▶ [Grain] ──▶ [Tools] ──▶ None
+                                                         ^ the carriage being dragged to the front
 
-WRITE 1  [Halo].next = None
-         the playlist closes up behind the song, which is now out of the chain.
+WRITE 1  [Grain].next = None
+         the train closes up behind the carriage, which is now out of the chain.
          Nothing was copied, and nothing moved.
 
-WRITE 2  [Not Like Us].next = [Sunrise]
-         the song claims the whole existing playlist, before anything is undone.
+WRITE 2  [Tools].next = [Food]
+         the carriage claims the whole existing train, before anything is undone.
 
-WRITE 3  head = [Not Like Us]
-         and the playlist starts there now.
+WRITE 3  head = [Tools]
+         and the train starts there now.
 
-AFTER    head ──▶ [Not Like Us] ──▶ [Sunrise] ──▶ ... ──▶ [Halo] ──▶ None
+AFTER    head ──▶ [Tools] ──▶ [Food] ──▶ ... ──▶ [Grain] ──▶ None
 
-         3 reference writes. Not one of the 10,000 songs moved in memory.
+         3 reference writes. Not one of the 10,000 carriages moved in memory.
 ```
 
-**Three writes, against about ten thousand.** And the three do not grow: three for a playlist of five, three for a playlist of ten million, because the songs were never in any particular place to begin with. **Only the arrows say what follows what** — and there are only ever three arrows to change.
+**Three writes, against about ten thousand.** And the three do not grow: three for a inventory of five, three for an inventory of ten million, because the carriages were never in any particular place to begin with. **Only the arrows say what follows what** — and there are only ever three arrows to change.
 
 **A linked list gives up the ability to jump to element *k*, in exchange for inserting and removing anywhere in constant time — *provided you are already standing at the node in front of the change*.**
 
 That final clause is the part almost everyone forgets, and it is where interview answers go wrong. Module 5 comes back to it with a concrete example.
 
-On the next two slides you will perform this drag yourself — on a playlist you can grab with the mouse — and watch each structure pay for it, one memory write per click.
+On the next two slides you will perform this reorder yourself using the simulator selectors — and watch each structure pay for it, one memory write per click.
 
 <ListStructureSimulator mode="array-move" />
 
@@ -293,44 +293,44 @@ On the next two slides you will perform this drag yourself — on a playlist you
 
 You now have everything the picture needs: head is an arrow, next is a reference to the following node, None ends the chain. Before spending that on a linked list, though, **watch the array do the same job** — because the whole argument depends on knowing exactly what it costs.
 
-Choose a song and destination position in the simulator, then step through the resulting array writes.
+Choose a carriage and destination position in the simulator, then step through the resulting array writes.
 
-Look at that code first. **It is two ordinary library calls** — a pop and an insert — and it is genuinely how you would write this. No loops, nothing clumsy, nothing to optimise. Which is exactly the problem: **the source gives you no hint of what it costs.** The right-hand pane is that same playlist as it actually sits in memory, and it does.
+Look at that code first. **It is two ordinary library calls** — a pop and an insert — and it is genuinely how you would write this. No loops, nothing clumsy, nothing to optimise. Which is exactly the problem: **the source gives you no hint of what it costs.** The right-hand pane is that same train as it actually sits in memory, and it does.
 
 Three things to notice as you step it, because between them they are the entire reason linked lists exist:
 
-- **The operation may require many writes.** Each shift copies one song into the open slot.
+- **The operation may require many writes.** Each shift copies one carriage into the open slot.
 
-- **Watch the hole travel.** The example below holds the selected song, shifts the intervening slots and fills the destination. A library pop followed by insert may perform two block moves instead.
+- **Watch the hole travel.** The example below holds the selected carriage, shifts the intervening slots and fills the destination. A library pop followed by insert may perform two block moves instead.
 
-- **Every copy touches a song the user never asked about.** They asked for one change; the machine performed several. Push the playlist up to 6 and the number climbs with it — and the 10,000-song playlist from Module 1 is the same arithmetic, ~10,000 times over.
+- **Every copy touches a carriage the user never asked about.** They asked for one change; the machine performed several. Increase the train size to 6 and the number climbs with it — and the 10,000-carriage train from Module 1 is the same arithmetic, ~10,000 times over.
 
-None of this is the library being badly written, and you could not write it better — in C or Java you would spell the same work out as memmove or System.arraycopy and pay exactly the same price, just visibly. **It is the direct consequence of the one thing that makes playlist[5000] instant:** the songs sit in one contiguous block, so there is no way to make room without moving what is already there.
+None of this is the library being badly written, and you could not write it better — in C or Java you would spell the same work out as memmove or System.arraycopy and pay exactly the same price, just visibly. **It is the direct consequence of the one thing that makes train[5000] instant:** the carriages sit in one contiguous block, so there is no way to make room without moving what is already there.
 
-So: same player, same gesture, and a structure that makes the opposite trade. Next slide.
+So: same inventory, same reorder operation, and a structure that makes the opposite trade. Next slide.
 
 ```python
-def move_in_array(playlist, old, dest):
-    temp = playlist[old]              # lift the dragged song out
+def move_in_array(train, old, dest):
+    temp = train[old]              # lift the dragged carriage out
     step = -1 if dest < old else 1
     for i in range(old, dest, step):
-        playlist[i] = playlist[i + step] # shift one song into the hole
-    playlist[dest] = temp             # drop it into the slot that came free
+        train[i] = train[i + step] # shift one carriage into the hole
+    train[dest] = temp             # drop it into the slot that came free
 ```
 
 <ListStructureSimulator mode="array-move" />
 
 ## Reordering a linked list: three reference writes
 
-**Identical four songs, identical source and destination positions.** The difference is only in the right-hand pane: instead of one block of slots, **each song is its own node holding a reference to whichever song plays next**. Nothing sits next to anything, so nothing has to get out of the way.
+**Identical four carriages, identical source and destination positions.** Instead of a block of slots, each carriage is a node holding a reference to the following carriage. The objects remain where they were allocated.
 
-**Watch the node table while you step.** The selected song temporarily leaves the reachable chain, but retains its original object identity. That is the whole idea, and it is easier to see than to say.
+**Watch the node table while you step.** The selected carriage temporarily leaves the reachable chain, but retains its original object identity. That is the whole idea, and it is easier to see than to say.
 
 ### The two structures compared
 
 <table><tbody>
     <tr><th>the identical gesture</th><th>array</th><th>linked list</th></tr>
-    <tr><td>Songs physically relocated</td><td>up to n − 1</td><td>0</td></tr>
+    <tr><td>Carriages physically relocated</td><td>up to n − 1</td><td>0</td></tr>
     <tr><td>Writes performed</td><td>distance + 1</td><td>3 for a nontrivial move</td></tr>
     <tr><td>Cost of a longer drag</td><td>more</td><td>identical</td></tr>
     <tr><td>Finding the position</td><td>O(1) — arithmetic</td><td>O(n) — a walk</td></tr>
@@ -342,20 +342,20 @@ Worth trying before you move on, because each one isolates something:
 
 - **The long drag, then the one-place nudge.** On the array the counter changed; here it does not budge off three.
 
-- **Drag the song currently at #1.** There is no node in front of it, so what changes is head itself rather than a node's field. **Remember this** — Module 3 hits that asymmetry in every single operation, and Module 4 is about deleting it.
+- **Select the carriage currently at #1.** There is no node in front of it, so what changes is head itself rather than a node's field. **Remember this** — Module 3 hits that asymmetry in every single operation, and Module 4 is about deleting it.
 
-- **Turn the playlist up to 6**, then re-run the same drag. The array's number would grow with it; three stays three.
+- **Increase the train size to 6**, then re-run the same drag. The array's number would grow with it; three stays three.
 
 ```python
 def move_in_list(head, node, before, target, dest):
-    if node is head:               # the song was first in the playlist
-        head = node.next           # 1. the playlist starts one song later
+    if node is head:               # the carriage was first in the train
+        head = node.next           # 1. the train starts one carriage later
     else:
-        before.next = node.next    # 1. the playlist closes behind it
+        before.next = node.next    # 1. the train closes behind it
 
     if dest == 0:                  # dropped at the very front
-        node.next = head           # 2. claim the whole playlist
-        head = node                # 3. head points at the new first song
+        node.next = head           # 2. claim the whole train
+        head = node                # 3. head points at the new first carriage
     else:
         node.next = target.next    # 2. claim its new neighbour
         target.next = node         # 3. the new predecessor relinks
@@ -366,66 +366,66 @@ def move_in_list(head, node, before, target, dest):
 
 ## Reference semantics: mutating an object versus rebinding a variable
 
-This causes more linked list bugs than anything else, so it is worth getting exactly right. When you write a = Node("Sunrise"), the node lives somewhere in memory and a holds a *reference* to it — an address, not the object itself. Two consequences:
+This causes more linked list bugs than anything else, so it is worth getting exactly right. When you write a = Node("Food"), the node lives somewhere in memory and a holds a *reference* to it — an address, not the object itself. Two consequences:
 
-y.data = "Neon" **modified the object.** y = Node("Drift") **repointed the variable.** Completely different operations, and only the first is visible to anyone else holding a reference.
+y.data = "Mail" **modified the object.** y = Node("Wood") **repointed the variable.** Completely different operations, and only the first is visible to anyone else holding a reference.
 
-Hold onto that. In Module 3 you will see a "remove song" function that looks entirely correct, runs without error, and changes nothing at all — because it repoints a variable when it needed to modify an object.
+Hold onto that. In Module 3 you will see a "remove carriage" function that looks entirely correct, runs without error, and changes nothing at all — because it repoints a variable when it needed to modify an object.
 
 ```python
-x = Node("Sunrise")
+x = Node("Food")
 y = x                  # y refers to the SAME node, not a copy
-y.data = "Neon"
-print(x.data)          # "Neon"  ← x changed too, because there is only one node
+y.data = "Mail"
+print(x.data)          # "Mail"  ← x changed too, because there is only one node
 ```
 
 ```javascript
-const x = new Node("Sunrise");
+const x = new Node("Food");
 const y = x;             // y refers to the SAME node, not a copy
-y.data = "Neon";
-console.log(x.data);     // "Neon"  ← x changed too, because there is only one node
+y.data = "Mail";
+console.log(x.data);     // "Mail"  ← x changed too, because there is only one node
 ```
 
 ```java
-Node x = new Node("Sunrise");
+Node x = new Node("Food");
 Node y = x;              // y refers to the SAME node, not a copy
-y.data = "Neon";
-System.out.println(x.data);  // "Neon"  ← x changed too
+y.data = "Mail";
+System.out.println(x.data);  // "Mail"  ← x changed too
 ```
 
 ```python
-x = Node("Sunrise")
+x = Node("Food")
 y = x
-y = Node("Drift")      # this REPOINTS y at a different object
-print(x.data)          # "Sunrise"  ← x is untouched
+y = Node("Wood")      # this REPOINTS y at a different object
+print(x.data)          # "Food"  ← x is untouched
 ```
 
 ```javascript
-let x = new Node("Sunrise");
+let x = new Node("Food");
 let y = x;
-y = new Node("Drift");   // this REPOINTS y at a different object
-console.log(x.data);     // "Sunrise"  ← x is untouched
+y = new Node("Wood");   // this REPOINTS y at a different object
+console.log(x.data);     // "Food"  ← x is untouched
 ```
 
 ```java
-Node x = new Node("Sunrise");
+Node x = new Node("Food");
 Node y = x;
-y = new Node("Drift");   // this REPOINTS y at a different object
-System.out.println(x.data);  // "Sunrise"  ← x is untouched
+y = new Node("Wood");   // this REPOINTS y at a different object
+System.out.println(x.data);  // "Food"  ← x is untouched
 ```
 
 <ListStructureSimulator mode="alias" />
 
 ## Dereferencing a chain of references
 
-Using the playlist Sunrise → Neon → Drift, what does each of these give you?
+Using the train Food → Mail → Wood, what does each of these give you?
 
 Step it and watch where the walker lands *before* anything asks it for .data:
 
-Notice also that reading the third song took two hops. **There is no playlist[2].**
+Notice also that reading the third carriage took two hops. **There is no train[2].**
 
 ```python
-def read_song(head, hops):
+def read_carriage(head, hops):
     node = head
     for _ in range(hops):
         node = node.next     # one hop along the arrows
@@ -442,13 +442,13 @@ This diagram answers "why is reaching element *k* O(n)?" better than any explana
 ARRAY — contiguous. Index math works.
 addr: 1000     1008     1016     1024
      ┌────────┬────────┬────────┬────────┐
-     │Sunrise │  Neon  │ Drift  │ Not Like Us │   playlist[2] → 1000 + (2 × 8) = 1016
+     │Food │  Mail  │ Wood  │ Tools │   train[2] → 1000 + (2 × 8) = 1016
      └────────┴────────┴────────┴────────┘   One calculation. Done.
 
 LINKED LIST — scattered. No formula can exist.
-addr 4820: [ Sunrise │ →7112 ]
-addr 7112: [ Neon    │ →2004 ]     Where's the 3rd song? At 2004.
-addr 2004: [ Drift   │ →None  ]    But nothing about "4820" and "3"
+addr 4820: [ Food │ →7112 ]
+addr 7112: [ Mail    │ →2004 ]     Where's the 3rd carriage? At 2004.
+addr 2004: [ Wood   │ →None  ]    But nothing about "4820" and "3"
                                    computes 2004. You must start at
                                    head and follow the arrows.
 ```
@@ -459,7 +459,7 @@ The array knows where element *k* is because of arithmetic. The linked list can 
 
 ## The five core operations, and the significance of ordering
 
-Every one of these is a feature you have used in a music player. For each, the sequence is the same:
+Each operation corresponds to inspecting, coupling or uncoupling carriages. For each, the sequence is the same:
 
 ```text
 1. The feature          <- what the user tapped
@@ -476,19 +476,19 @@ So the required order is called out explicitly each time — and three of the si
 
 #### 3.1 Traversal
 
-"Play the whole playlist" — and the two ways it goes wrong.
+"Inspect the whole train" — and the two ways it goes wrong.
 
 #### 3.2 Insert at head
 
-"Play Now" — two arrows, and a self-loop if you swap them.
+"Insert at head" — two arrows, and a self-loop if you swap them.
 
 #### 3.3 Insert at tail
 
-"Add to playlist" — and why the empty case is structurally different.
+"Append to train" — and why the empty case is structurally different.
 
 #### 3.4 Insert after a held node
 
-"Play Next" — the one genuinely O(1) insertion.
+"Insert after a known carriage" — the one genuinely O(1) insertion.
 
 #### 3.5 Remove
 
@@ -500,23 +500,23 @@ Runs, reports nothing, changes nothing — then crashes.
 
 ## Traversal, and two common errors
 
-The user hits play and lets the playlist run to the end. Four lines, and two of them are doing heavy lifting. Run the correct version, then switch the selector to each bug:
+A yard inspector starts at the first carriage and follows the couplings until reaching the end. Four lines, and two of them are doing heavy lifting. Run the correct version, then switch the selector to each bug:
 
 ### Detail 1: cur = self.head, never self.head = self.head.next
 
 It is tempting to walk head forward and skip the extra variable. Here is what that costs you:
 
 ```text
-Start:      head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+Start:      head ──▶ [Food] ──▶ [Mail] ──▶ [Wood] ──▶ None
 
 After head = head.next:
-                     [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+                     [Food] ──▶ [Mail] ──▶ [Wood] ──▶ None
             head ────────────────────▶ (here)
 
-            ↑ nothing points at Sunrise anymore. It's gone from the playlist.
+            ↑ nothing points at Food anymore. It's gone from the train.
 ```
 
-You have destroyed the playlist in order to play it. head is your *only* handle on the data — treat it as sacred and always walk with a separate variable.
+You have lost the head reference while inspecting the train. head is your *only* handle on the data — treat it as sacred and always walk with a separate variable.
 
 ### Detail 2: the condition is cur is not None, not cur.next is not None
 
@@ -547,30 +547,30 @@ def traverse(self):
 
 ## Insertion at the head: two writes, and their order
 
-The user long-presses a song and taps **Play Now**. It jumps to the front.
+A dispatcher couples a new carriage at the front of the train.
 
 ```text
-BEFORE:   head ──▶ [Neon] ──▶ [Drift] ──▶ None
+BEFORE:   head ──▶ [Mail] ──▶ [Wood] ──▶ None
 
-          [Not Like Us │ None]     <-- the song they picked, not attached yet
+          [Tools │ None]     <-- the carriage they picked, not attached yet
 
-AFTER:    head ──▶ [Not Like Us] ──▶ [Neon] ──▶ [Drift] ──▶ None
+AFTER:    head ──▶ [Tools] ──▶ [Mail] ──▶ [Wood] ──▶ None
                         ▲
                         the only two arrows that changed:
-                          (a) Not Like Us.next  now points at Neon
-                          (b) head              now points at Not Like Us
+                          (a) Tools.next  now points at Mail
+                          (b) head              now points at Tools
 ```
 
-Two arrows. Nothing else is touched — no shifting, no copying, whether it holds 3 songs or 10,000. **But the order matters enormously.**
+Two arrows. Nothing else is touched — no shifting, no copying, whether it holds 3 carriages or 10,000. **But the order matters enormously.**
 
-Run both orderings from the same starting playlist. The moment they diverge is the entire teaching point:
+Run both orderings from the same starting train. The moment they diverge is the entire teaching point:
 
-Why is this **O(1)**? Two assignments, whether the playlist has 10 songs or 10 million. **This is the operation that would have made the Module 1 drag instant.**
+Why is this **O(1)**? Two assignments, whether the train has 10 carriages or 10 million. **This is the operation that would have made the Module 1 drag instant.**
 
 ```python
 def insert_at_head(self, data):
     new_node = Node(data)
-    new_node.next = self.head    # 1. point into the existing playlist
+    new_node.next = self.head    # 1. point into the existing train
     self.head = new_node         # 2. now move head
 ```
 
@@ -578,21 +578,21 @@ def insert_at_head(self, data):
 
 ## Insertion at the tail, and the empty-list case
 
-The much more common tap. The song goes last — and there are two cases that modify **structurally different things**:
+To append a carriage at the rear, there are two cases that modify **structurally different things**:
 
 NORMAL CASE
-BEFORE:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ None
+BEFORE:   head ──▶ [Food] ──▶ [Mail] ──▶ None
 ▲
 walk here first, then attach
 
-AFTER:    head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Not Like Us] ──▶ None
+AFTER:    head ──▶ [Food] ──▶ [Mail] ──▶ [Tools] ──▶ None
 │
-└── one arrow changed: Neon.next
+└── one arrow changed: Mail.next
 
 EMPTY QUEUE
-BEFORE:   head ──▶ None            no song exists to attach to
+BEFORE:   head ──▶ None            no carriage exists to attach to
 
-AFTER:    head ──▶ [Not Like Us] ──▶ None
+AFTER:    head ──▶ [Tools] ──▶ None
 │
 └──
 
@@ -602,18 +602,18 @@ itself had to change, not any node's
 
 `.next`
 
-A node's field in one, the head variable in the other. That asymmetry is why the empty playlist needs its own branch — and it is a theme that returns for the rest of the lesson. Run both inputs:
+A node's field in one, the head variable in the other. That asymmetry is why the empty train needs its own branch — and it is a theme that returns for the rest of the lesson. Run both inputs:
 
 ```python
 def insert_at_tail(self, data):
     new_node = Node(data)
 
-    if self.head is None:            # empty playlist — special case
+    if self.head is None:            # empty train — special case
         self.head = new_node
         return
 
     cur = self.head
-    while cur.next is not None:      # stop AT the last song
+    while cur.next is not None:      # stop AT the last carriage
         cur = cur.next
     cur.next = new_node
 ```
@@ -622,33 +622,33 @@ def insert_at_tail(self, data):
 
 ## Insertion after a held node: the O(1) case
 
-The user taps **Play Next** on a song. It goes immediately after whatever is currently playing. This is the most interesting operation in the module, because of *what the player already has*: it is tracking the currently playing node. **It does not have to search for it.**
+A dispatcher inserts a new carriage immediately after a known carriage. The caller already holds a reference to that node. **It does not have to search for it.**
 
 ```text
-BEFORE:   ... ──▶ [Neon] ──▶ [Drift] ──▶ ...
+BEFORE:   ... ──▶ [Mail] ──▶ [Wood] ──▶ ...
                      ▲
                   now playing — the player already holds this reference
 
-          [Not Like Us │ None]
+          [Tools │ None]
 
-AFTER:    ... ──▶ [Neon] ──▶ [Not Like Us] ──▶ [Drift] ──▶ ...
+AFTER:    ... ──▶ [Mail] ──▶ [Tools] ──▶ [Wood] ──▶ ...
                      │             │
-                     │             └── (1) Not Like Us.next = node.next   claim the rest
-                     └───────────────── (2) node.next = Not Like Us       then relink
+                     │             └── (1) Tools.next = node.next   claim the rest
+                     └───────────────── (2) node.next = Tools       then relink
 ```
 
-Same lesson, third time: **grab the rest of the playlist before overwriting the link to it.** Do (2) first and node.next no longer points at Drift, so step (1) makes Not Like Us point at itself. Switch the selector and watch:
+Same lesson, third time: **grab the rest of the train before overwriting the link to it.** Do (2) first and node.next no longer points at Wood, so step (1) makes Tools point at itself. Switch the selector and watch:
 
-**The reason this is O(1) is sitting right there in the signature. Somebody handed us node. We did not search for it.** That is the "provided you are already standing there" clause from Module 1, made concrete: *Play Next is fast because the player already knows where it is.*
+**The reason this is O(1) is sitting right there in the signature. Somebody handed us node. We did not search for it.** That is the "provided you are already standing there" clause from Module 1, made concrete: *Insertion after a known carriage is fast because its reference is already available.*
 
-If the user instead searched a 10,000-song library and tapped Play Next, you would pay O(n) to find the node and O(1) to insert. Module 5 unpacks why that distinction matters so much.
+If the dispatcher instead searches an inventory of 10,000 linked carriages to find the insertion point, the search costs O(n) and the insertion costs O(1). Module 5 unpacks why that distinction matters so much.
 
 ```python
 def insert_after(self, node, data):
     if node is None:
         raise ValueError("node must not be None")
     new_node = Node(data)
-    new_node.next = node.next    # 1. claim the rest of the playlist
+    new_node.next = node.next    # 1. claim the rest of the train
     node.next = new_node         # 2. then relink the predecessor
 ```
 
@@ -656,26 +656,26 @@ def insert_after(self, node, data):
 
 ## Deletion by value, and the need for a predecessor
 
-The user swipes a song out of the playlist. Two phases: a **search** where two references walk together, one trailing the other, and an **unlink** where exactly one arrow changes.
+The dispatcher removes a carriage identified by its cargo label. Two phases: a **search** where two references walk together, one trailing the other, and an **unlink** where exactly one arrow changes.
 
 ```text
-PHASE 1 — the search, removing "Neon":
+PHASE 1 — the search, removing "Mail":
 
-step 1:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+step 1:   head ──▶ [Food] ──▶ [Mail] ──▶ [Wood] ──▶ None
                        ▲
-                      cur          prev = None → not Neon, keep walking
+                      cur          prev = None → not Mail, keep walking
 
-step 2:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+step 2:   head ──▶ [Food] ──▶ [Mail] ──▶ [Wood] ──▶ None
                        ▲            ▲
                      prev          cur        found it. Stop.
 
 PHASE 2 — the unlink:
 
-AFTER:    head ──▶ [Sunrise] ──────────────▶ [Drift] ──▶ None
+AFTER:    head ──▶ [Food] ──────────────▶ [Wood] ──▶ None
                        │
                        └── prev.next = cur.next
 
-                   [Neon] is now unreachable. Nothing points at it, so its
+                   [Mail] is now unreachable. Nothing points at it, so its
                    reference count drops to zero and Python reclaims it.
 ```
 
@@ -685,13 +685,13 @@ Run every one of the six cases through it — the selector is the point of this 
 
 To remove node X, you must edit the node **before** X — its next has to skip over X. But once your walker is standing on X, a singly linked list gives you no way back. So you drag a prev reference along behind you.
 
-That is an annoyance you will fix in Module 6 with doubly linked lists, where every node knows its own predecessor. It is also exactly why a music player that supports "remove from playlist" tends to use one.
+That is an annoyance you will fix in Module 6 with doubly linked lists, where every node knows its own predecessor. A doubly linked representation provides the predecessor reference needed for constant-time removal of a known node.
 
 ```python
 def delete(self, data):
     cur = self.head
 
-    if cur is not None and cur.data == data:    # removing the first song
+    if cur is not None and cur.data == data:    # removing the first carriage
         self.head = cur.next
         return True
 
@@ -700,7 +700,7 @@ def delete(self, data):
         prev = cur
         cur = cur.next
 
-    if cur is None:              # walked off the end — not in the playlist
+    if cur is None:              # walked off the end — not in the train
         return False
 
     prev.next = cur.next         # unlink
@@ -711,21 +711,21 @@ def delete(self, data):
 
 ## The five edge cases: empty, single, first, last, absent
 
-Any linked list function has the same five ways to go wrong. Here is how delete behaves on each — plus the ordinary middle-of-playlist case as a baseline — and *which line* handles it:
+Any linked list function has the same five ways to go wrong. Here is how delete behaves on each — plus the ordinary middle-of-train case as a baseline — and *which line* handles it:
 
 <table><tbody>
-    <tr><th>Case</th><th>Playlist</th><th>Result</th><th>What handles it</th></tr>
-    <tr><td><em>(baseline)</em> <strong>Middle song</strong></td><td>Sunrise → Neon → Drift, remove Neon</td><td>Sunrise → Drift</td><td>prev.next = cur.next</td></tr>
-    <tr><td><strong>Empty playlist</strong></td><td>empty, remove anything</td><td>returns False, no crash</td><td>cur is not None in the head check</td></tr>
-    <tr><td><strong>Single (only song)</strong></td><td>Sunrise, remove Sunrise</td><td>empty playlist</td><td>The head branch — self.head becomes None</td></tr>
-    <tr><td><strong>First song</strong></td><td>remove Sunrise</td><td>Neon → Drift</td><td>The if at the top</td></tr>
-    <tr><td><strong>Last song</strong></td><td>remove Drift</td><td>Sunrise → Neon</td><td>Same line as the baseline — cur.next is None, so prev.next becomes None</td></tr>
-    <tr><td><strong>Absent</strong></td><td>remove Not Like Us</td><td>unchanged, False</td><td>The if cur is None after the loop</td></tr>
+    <tr><th>Case</th><th>Train</th><th>Result</th><th>What handles it</th></tr>
+    <tr><td><em>(baseline)</em> <strong>Middle carriage</strong></td><td>Food → Mail → Wood, remove Mail</td><td>Food → Wood</td><td>prev.next = cur.next</td></tr>
+    <tr><td><strong>Empty train</strong></td><td>empty, remove anything</td><td>returns False, no crash</td><td>cur is not None in the head check</td></tr>
+    <tr><td><strong>Single (only carriage)</strong></td><td>Food, remove Food</td><td>empty train</td><td>The head branch — self.head becomes None</td></tr>
+    <tr><td><strong>First carriage</strong></td><td>remove Food</td><td>Mail → Wood</td><td>The if at the top</td></tr>
+    <tr><td><strong>Last carriage</strong></td><td>remove Wood</td><td>Food → Mail</td><td>Same line as the baseline — cur.next is None, so prev.next becomes None</td></tr>
+    <tr><td><strong>Absent</strong></td><td>remove Tools</td><td>unchanged, False</td><td>The if cur is None after the loop</td></tr>
   </tbody></table>
 
-Two things worth noticing. **The "last song" case needs no special handling** — cur.next is already None, so the assignment gives the playlist a new end. Code that works by accident still works, but knowing *why* stops you adding a defensive branch that does nothing.
+Two things worth noticing. **The "last carriage" case needs no special handling** — cur.next is already None, so the assignment gives the train a new end. Code that works by accident still works, but knowing *why* stops you adding a defensive branch that does nothing.
 
-**And the empty playlist is protected by an ordering choice, not a separate branch:**
+**And the empty train is protected by an ordering choice, not a separate branch:**
 
 **Remember this checklist:**
 
@@ -737,13 +737,13 @@ Every function in the rest of this lesson gets held up against it, and so should
 
 ## Defect analysis: assignment to a loop variable
 
-A real one. QA swipes a song out of the middle of the playlist: nothing happens, and there is no error in the log. QA swipes out the *last* song: crash.
+Suppose a test removes a middle carriage: nothing happens, and no error is reported. Removing the last carriage instead causes a crash.
 
 Run both cases and keep an eye on the write log in the pointer pane — it stays empty:
 
 **You modify a linked list by writing to a .next field. Never by reassigning your loop variable.**
 
-Recognise it? It is Module 2's y.data = "Neon" versus y = Node("Drift"). This is the single most common source of "my code runs but nothing happens," and when you see that symptom your first question is always: **which node's field did I actually write to?**
+Recognise it? It is Module 2's y.data = "Mail" versus y = Node("Wood"). This is the single most common source of "my code runs but nothing happens," and when you see that symptom your first question is always: **which node's field did I actually write to?**
 
 ```python
 def delete_broken(self, data):
@@ -809,7 +809,7 @@ Uncoupling car 1 is now the same operation as uncoupling car 2: reach for the th
 
 **After** — one code path:
 
-Shorter, no branch on the head, and it correctly handles removing the first song, the only song, or nothing at all — without any of those being written as separate cases.
+Shorter, no branch on the head, and it correctly handles removing the first carriage, the only carriage, or nothing at all — without any of those being written as separate cases.
 
 **The habit to build.** When a linked list problem might modify the head, start by writing dummy = Node(0) then dummy.next = head, and **return dummy.next at the end.** This one reflex eliminates most edge-case bugs in linked list problems. Do it *before* you think about the algorithm.
 
@@ -898,17 +898,17 @@ void delete(String data) {
 
 ## Removing all matching nodes, with and without a sentinel
 
-**The feature:** the user unfollows an artist, and every song by that artist should disappear from the playlist.
+**The scenario:** remove every carriage carrying Mail from the train, including consecutive matches at the head.
 
 ```text
-BEFORE:   head ──▶ [Neon] ──▶ [Drift] ──▶ [Neon] ──▶ [Ember] ──▶ [Neon] ──▶ None
+BEFORE:   head ──▶ [Mail] ──▶ [Wood] ──▶ [Mail] ──▶ [Steel] ──▶ [Mail] ──▶ None
                       ✗                      ✗                      ✗
-                    (all three are by the unfollowed artist)
+                    (all three carry Mail)
 
-AFTER:    head ──────────────▶ [Drift] ─────────────▶ [Ember] ─────────────▶ None
+AFTER:    head ──────────────▶ [Wood] ─────────────▶ [Steel] ─────────────▶ None
 ```
 
-Both selectors matter here. Set the playlist to **Neon · Neon · Neon** and switch between the two versions — **only one of them changes behaviour**:
+Both selectors matter here. Set the train to **Mail · Mail · Mail** and switch between the two versions — **only one of them changes behaviour**:
 
 ```python
 def remove_all(head, val):
@@ -929,17 +929,17 @@ def remove_all(head, val):
 
 ## Complexity of each operation
 
-You have seen five operations on a real playlist. Now put numbers on them. Answer each row **before** opening — and answer with a *reason*. Guessing "O(n)" is easy; the reason is what an interviewer is listening for.
+You have seen five operations on a real train. Now put numbers on them. Answer each row **before** opening — and answer with a *reason*. Guessing "O(n)" is easy; the reason is what an interviewer is listening for.
 
 <table><tbody>
     <tr><th>Operation</th><th>Complexity</th><th>Why?</th></tr>
-    <tr><td>Jump to song <em>k</em></td><td>?</td><td></td></tr>
-    <tr><td>Find a song by title</td><td>?</td><td></td></tr>
-    <tr><td>Play Now (insert at head)</td><td>?</td><td></td></tr>
-    <tr><td>Add to playlist (insert at tail, no tail pointer)</td><td>?</td><td></td></tr>
-    <tr><td>Play Next (insert after a held node)</td><td>?</td><td></td></tr>
-    <tr><td>Remove the first song</td><td>?</td><td></td></tr>
-    <tr><td>Remove a song you already hold a reference to</td><td>?</td><td></td></tr>
+    <tr><td>Jump to carriage <em>k</em></td><td>?</td><td></td></tr>
+    <tr><td>Find a carriage by cargo label</td><td>?</td><td></td></tr>
+    <tr><td>Insert at head (insert at head)</td><td>?</td><td></td></tr>
+    <tr><td>Append to train (insert at tail, no tail pointer)</td><td>?</td><td></td></tr>
+    <tr><td>Insert after a known carriage (insert after a held node)</td><td>?</td><td></td></tr>
+    <tr><td>Remove the first carriage</td><td>?</td><td></td></tr>
+    <tr><td>Remove a carriage you already hold a reference to</td><td>?</td><td></td></tr>
   </tbody></table>
 
 <CourseExercise exercise="linked-lists-21" />
@@ -966,12 +966,12 @@ The two  rows are the same fact wearing two hats: **a singly linked list can alw
 
 ## Examining the claim of O(1) insertion
 
-You will say that sentence in an interview. Then: *the user drops a song at **position 500** of a 1,000-song playlist. Array or linked list — which is faster?*
+You will say that sentence in an interview. Then: *the user drops a carriage at **position 500** of a 1,000-carriage train. Array or linked list — which is faster?*
 
 ```python
-def insert_in_array(playlist, position, song):
+def insert_in_array(train, position, carriage):
     i = position - 1          # address arithmetic — no walking
-    playlist.insert(i, song)     # …then shift everything after i
+    train.insert(i, carriage)     # …then shift everything after i
 
 def insert_in_list(head, position, new_node):
     cur = head
@@ -989,7 +989,7 @@ For a single value, an array slot holds one reference (~8 bytes). A linked list 
 
 Then there is cache behaviour, which matters more than most people expect. Arrays are contiguous, so fetching one element pulls its neighbours into cache for free. Linked list nodes are scattered — **each hop can stall the processor for hundreds of cycles.**
 
-This is why your music player almost certainly stores the *library* in an array and only uses linked structures for the *playlist*. **The library gets indexed and scrolled; the playlist gets reordered.**
+Choose an array for an inventory that needs frequent indexed access. Choose linked nodes when the dominant operation is relinking already-known nodes; finding those nodes may still require traversal.
 
 ### Selection criteria
 
@@ -1006,13 +1006,13 @@ Answer all five before opening anything. Three or fewer, and it is worth rereadi
 
 1. What is the difference between head and the first node?
 
-1. Your "play the playlist" function plays every song except the last. What is the bug?
+1. Your "inspect the train" function visits every carriage except the last. What is the bug?
 
-1. Why does "add to playlist" need a special case for an empty playlist?
+1. Why does "append to train" need a special case for an empty train?
 
-1. You hold a reference to a song in the middle of a *singly* linked playlist. Why can you not remove it in O(1)?
+1. You hold a reference to a carriage in the middle of a *singly* linked train. Why can you not remove it in O(1)?
 
-1. The playlist is sorted alphabetically. Why can you not binary search it?
+1. The train is sorted alphabetically. Why can you not binary search it?
 
 <CourseExercise exercise="linked-lists-25" />
 
@@ -1040,7 +1040,7 @@ the user is viewing [docs] and presses BACK
                         cur = cur.next          the beginning to find out what
                                                 came just before
 
-  O(1) against O(n), for one of the most-pressed buttons in the browser.
+  O(1) against O(n), in this simplified browser-history model.
 ```
 
 So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is the frustration Module 5 ended on: **removal with no search at all**. Select removal of the current page and watch the reference writes:
@@ -1075,7 +1075,7 @@ One variant worth being able to name. Instead of None, the last node points at t
      └──────────────────────────────────┘
 ```
 
-Used for **round-robin** turn-taking: whose turn is next in a game, which server gets the next request, which process the CPU schedules next. There is no end, so "next" always has an answer.
+Think of four players seated around a board game. After Ana, Ben, Cyd and Dev each take a turn, play returns to Ana. This is a **round-robin** schedule; the same pattern can model rotating work assignments. There is no end, so "next" always has an answer.
 
 The one thing to remember: **while cur is not None never terminates here.** There is no None. You stop when you arrive back where you started — using is (same object), not == (same value), because duplicate values would stop you early.
 
@@ -1085,7 +1085,7 @@ You will see a cycle drawn as an actual loop in 7.3, where the loop is a *bug* r
 
 ## In-place reversal of a linked list
 
-Everything so far has been one operation on one playlist. This module is different: each technique is a *pattern* you will recognise in problems you have not seen, and each comes with a worked example in a completely different domain — so you see the pattern, not the playlist.
+Everything so far has been one operation on one train. This module is different: each technique is a *pattern* you will recognise in problems you have not seen, and each comes with a worked example in a completely different domain — so you see the pattern, not the train.
 
 **The scenario.** A delivery driver has a route: depot → Elm → Oak. They have finished, and now need to retrace it back to the depot, stopping at each address again. Rather than build a second list, reverse the one you have.
 
@@ -1367,11 +1367,11 @@ def remove_duplicates(head):
 
 <table><tbody>
     <tr><th>Pattern</th><th>Reach for it when…</th><th>Seen here as</th><th>Classic problems</th></tr>
-    <tr><td><strong>Dummy head</strong></td><td>The head might change or be removed</td><td>Unfollow an artist · nth from end</td><td>Remove elements, merge, partition</td></tr>
+    <tr><td><strong>Dummy head</strong></td><td>The head might change or be removed</td><td>Remove all Mail carriages · nth from end</td><td>Remove elements, merge, partition</td></tr>
     <tr><td><strong>Fast/slow (2×)</strong></td><td>Middles, cycles, halves</td><td>Split a route · org chart cycle</td><td>Find middle, detect cycle, palindrome</td></tr>
     <tr><td><strong>Offset pointers</strong></td><td>"kth from the end"</td><td>Browser history</td><td>Remove nth from end, rotate</td></tr>
     <tr><td><strong>Save–flip–advance</strong></td><td>Reversing or reordering</td><td>Drive the route home</td><td>Reverse list, reverse sublist, reorder</td></tr>
-    <tr><td><strong>Trailing prev</strong></td><td>Removing in a singly linked list</td><td>Remove a song · dedupe readings</td><td>Delete by value, remove duplicates</td></tr>
+    <tr><td><strong>Trailing prev</strong></td><td>Removing in a singly linked list</td><td>Remove a carriage · dedupe readings</td><td>Delete by value, remove duplicates</td></tr>
   </tbody></table>
 
 Most linked list interview questions are one of these five, **or two of them composed** — which is exactly what Module 8 is.
@@ -1503,7 +1503,7 @@ And the structure itself is **one variable holding one arrow**. Everything else 
 
 #### O(1) only when you already hold the node in front of the change
 
-That is why Play Next is instant and "drop at position 500" is not — and why removal in a *singly* linked list is O(n) even when you hold the doomed node itself.
+That is why Insert after a known carriage is instant and "drop at position 500" is not — and why removal in a *singly* linked list is O(n) even when you hold the doomed node itself.
 
 3
 

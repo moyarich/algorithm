@@ -16,7 +16,7 @@ export function pointerFrames(mode:Mode,values:readonly string[],target:string,b
   if(mode==="merge"&&nodes.length===6){nodes[2].next=null;pointers.a=0;pointers.b=3;head=null;}
   record("Initial state");
   if(mode==="append"||mode==="insert-after"){
-    const id=create("Not Like Us");
+    const id=create("Tools");
     if(head===null)link(null,id);
     else {
       let cur=head;

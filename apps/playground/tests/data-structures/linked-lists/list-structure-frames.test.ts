@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import { reorderFrames, referenceFrames, navigationFrames } from "../../../src/components/LinkedListOperations/ListStructureFrames.js";
 import { inspectChain } from "../../../src/components/LinkedListOperations/ListModel.js";
-import { playlistValues, reorderCases } from "./fixtures.js";
+import { carriageValues, reorderCases } from "./fixtures.js";
 
 test.each(reorderCases)("move $from to $to agrees across representations",({from,to})=> {
-  const expected=[...playlistValues];const [held]=expected.splice(from,1);expected.splice(to,0,held);
-  const array=reorderFrames(playlistValues,from,to,false).at(-1)!;
-  const linked=reorderFrames(playlistValues,from,to,true).at(-1)!;
+  const expected=[...carriageValues];const [held]=expected.splice(from,1);expected.splice(to,0,held);
+  const array=reorderFrames(carriageValues,from,to,false).at(-1)!;
+  const linked=reorderFrames(carriageValues,from,to,true).at(-1)!;
   expect(array.slots).toEqual(expected);
   expect(inspectChain(linked.nodes,linked.refs.head).values).toEqual(expected);
   expect(linked.writes).toBe(3);
@@ -15,9 +15,9 @@ test("alias mutation differs from rebinding",()=> {
   const mutated=referenceFrames("alias",false).at(-1)!;
   const rebound=referenceFrames("alias",true).at(-1)!;
   expect(mutated.refs.x).toBe(mutated.refs.y);
-  expect(mutated.nodes[0].value).toBe("Neon");
+  expect(mutated.nodes[0].value).toBe("Mail");
   expect(rebound.refs.x).not.toBe(rebound.refs.y);
-  expect(rebound.nodes[0].value).toBe("Sunrise");
+  expect(rebound.nodes[0].value).toBe("Food");
 });
 test("doubly linked deletion reconnects both neighbors",()=> {
   const frame=navigationFrames("doubly","delete").at(-1)!;

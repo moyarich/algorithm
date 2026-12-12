@@ -6,6 +6,6 @@ export const middleCases = [
   { values: [1, 2, 3, 4], index: 2 },
 ];
 
-export const playlistValues = ["Sunrise","Neon","Drift","Ember"] as const;
+export const carriageValues = ["Food","Mail","Wood","Steel"] as const;
 export const palindromeCases = [{values:["a","b","a"],expected:true},{values:["a","b","b","a"],expected:true},{values:["a","b","c"],expected:false},{values:[],expected:true}];
 export const reorderCases = [{from:0,to:3},{from:3,to:0},{from:1,to:2},{from:2,to:1}];
