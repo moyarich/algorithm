@@ -3,17 +3,17 @@ import { motion, useReducedMotion } from "motion/react";
 import "@xyflow/react/dist/style.css";
 import "./TraceFlowDiagram.css";
 
-export type TraceFlowNode = Node<{ label: string; annotation?: string; active?: boolean; missing?: boolean }, "trace">;
+export type TraceFlowNode = Node<{ label: string; annotation?: string; active?: boolean; missing?: boolean; horizontal?: boolean }, "trace">;
 function TraceCard({ data }: NodeProps<TraceFlowNode>) {
   const reduced = useReducedMotion();
   return <div className="trace-flow-card">
-    <Handle type="target" position={Position.Top} isConnectable={false}/>
+    <Handle type="target" position={data.horizontal?Position.Left:Position.Top} isConnectable={false}/>
     <motion.div className="trace-flow-value" data-active={!!data.active} data-missing={!!data.missing}
       initial={false} animate={{scale:data.active&&!reduced?1.08:1}} transition={{duration:reduced?0:0.18}}>
       {data.label}
     </motion.div>
     {data.annotation && <small>{data.annotation}</small>}
-    <Handle type="source" position={Position.Bottom} isConnectable={false}/>
+    <Handle type="source" position={data.horizontal?Position.Right:Position.Bottom} isConnectable={false}/>
   </div>;
 }
 const nodeTypes = { trace: TraceCard };
