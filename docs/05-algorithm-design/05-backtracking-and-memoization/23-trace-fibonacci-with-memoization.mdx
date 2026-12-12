@@ -1,0 +1,154 @@
+---
+title: "Trace Fibonacci with memoization"
+---
+
+## Keep a notebook of solved answers
+
+Imagine a teacher answering repeated arithmetic questions and writing each answer on a board.
+
+With F(0)=0 and F(1)=1, computing F(4) gives 3. After F(2)=1 is stored, the next request for F(2) can read the cache instead of expanding another subtree.
+
+## Trace Fibonacci with memoization
+
+**Same question, reusable answers.** The outer function creates a fresh memo table, then calls `helper(n)`. The helper returns the same Fibonacci value as the uncached function. Its key is `k`, because the required answer depends only on that sequence position. The recurrence and left-before-right evaluation order are unchanged.
+
+**Follow the first miss.** The descent from six reaches `helper(2)` before any non-base result is known. That call needs one from `helper(1)` and zero from `helper(0)`. It combines them and stores `memo[2] = 1`. The entry appears after the addition, not when the call first begins.
+
+The waiting `helper(3)` then obtains its right result from `helper(1)`, adds `1 + 1`, and stores two. When `helper(4)` next requests `helper(2)`, the lookup finds one. That call returns the cached value immediately, so no new calls for one or zero are made beneath it.
+
+**Watch a hit return.** A hit is still a function invocation and still has an argument. What disappears is its recursive expansion. The caller receives a normal returned value and continues its own addition. The existing cache entry stays available after both the hit and its caller have returned.
+
+For `fib(6)`: **11 calls = 8 uncached evaluations + 3 hits.** The eight uncached evaluations include five non-base calculations and three base-case returns. The memo contains keys 2 through 6; the answer is 8.
+
+**Base cases are not stored here.** The helper returns from its base-case line before reaching the store line. Consequently `helper(1)` executes twice. This is correct and still takes constant work per base return. Storing bases would be another valid implementation, with different trace counts.
+
+Pause at the first hit and compare the active call stack with the memo table. The stack contains unfinished callers; the table contains completed answers. Then use the `n = 5` preset to verify that the same code returns five with nine calls and two hits. Compare these totals with the earlier uncached trace, while keeping the initial input the same.
+
+```python
+def fib(n):
+    memo = {}
+    def helper(k):
+        if k in memo:
+            return memo[k]
+        if k <= 1:
+            return k
+        left = helper(k - 1)
+        right = helper(k - 2)
+        result = left + right
+        memo[k] = result
+        return result
+    return helper(n)
+```
+
+```javascript
+function fib(n) {
+  const memo = new Map();
+  function helper(k) {
+    if (memo.has(k)) {
+      return memo.get(k);
+    }
+    if (k <= 1) {
+      return k;
+    }
+    const left = helper(k - 1);
+    const right = helper(k - 2);
+    const result = left + right;
+    memo.set(k, result);
+    return result;
+  }
+  return helper(n);
+}
+```
+
+```java
+import java.util.*;
+class Solution {
+  int fib(int n) {
+    Map<Integer, Integer> memo = new HashMap<>();
+    return helper(n, memo);
+  }
+  private int helper(int k, Map<Integer, Integer> memo) {
+    if (memo.containsKey(k)) {
+      return memo.get(k);
+    }
+    if (k <= 1) {
+      return k;
+    }
+    int left = helper(k - 1, memo);
+    int right = helper(k - 2, memo);
+    int result = left + right;
+    memo.put(k, result);
+    return result;
+  }
+}
+```
+
+O(n) time · O(n) memo and stack
+
+<MemoSimulator mode="fibonacci" />
+
+## Add the cache around a correct recurrence
+
+Start with a recursive function that gives correct answers on small examples. Add a lookup using the complete state, then store the result after evaluating the recurrence. Each recursive call must use this same cached helper.
+
+There are three responsibilities: recognize an existing answer, evaluate a missing answer using the original recurrence, and record the completed result. The lookup must happen before any expensive recursive expansion. Storing the answer only at the outermost call leaves all internal repeated work unchanged.
+
+```text
+memo = {}
+def solve(state):
+    if state in memo:
+        return memo[state]
+    if is_base(state):
+        return base_value(state)
+    result = evaluate_children(state)
+    memo[state] = result
+    return result
+```
+
+```text
+const memo = new Map();
+function solve(state) {
+  if (memo.has(state)) return memo.get(state);
+  if (isBase(state)) return baseValue(state);
+  const result = evaluateChildren(state);
+  memo.set(state, result);
+  return result;
+}
+```
+
+```text
+Map<State, Long> memo = new HashMap<>();
+long solve(State state) {
+    if (memo.containsKey(state)) return memo.get(state);
+    if (isBase(state)) return baseValue(state);
+    long result = evaluateChildren(state);
+    memo.put(state, result);
+    return result;
+}
+```
+
+This is a template: `evaluateChildren` represents the problem’s recurrence and calls `solve`. Cache keys must have value equality; use an immutable key type when the state has several fields.
+
+A base-case check can come before or after the lookup. Both are correct here. Base cases may also be stored, but the trace counts must match that choice.
+
+For Fibonacci, `evaluate_children(k)` means obtaining `solve(k − 1)` and `solve(k − 2)`, then adding them. Calling an uncached version for either child breaks the intended reuse even if the current helper stores its own result.
+
+Create the table once for an entire top-level problem. If every recursive call creates a new empty table, sibling branches cannot share completed answers. Conversely, when a new top-level problem uses different fixed input, create a fresh table or include that input in the keys.
+
+The template assumes dependencies make progress toward a base case. A memo table of completed answers does not resolve a call that depends on itself before its result exists.
+
+<MemoSimulator />
+
+
+## Check your understanding
+
+What is a cache hit?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A request for a state whose answer has already been stored.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/separate-the-goal-from-the-technique) · [Next page](/docs/algorithm-design/backtracking-and-memoization/analyze-states-and-transitions)

@@ -1,0 +1,120 @@
+---
+title: "Inserting sorted values produces a chain"
+---
+
+## Insertion order changes the shape
+
+Imagine placing numbered cards into a tree without rearranging existing cards. Start with 1, then insert 2, 3 and 4. Each new card is larger than everything already stored.
+
+The result is a rightward chain 1 → 2 → 3 → 4. Inserting 3, 1, 4, 2 instead produces a shorter tree. Both satisfy the BST rule.
+
+## Inserting sorted values produces a chain
+
+Insert the values 1, 3, 4, 6, 7 and 8 in that order. Every value is larger than everything already in the tree, so every insert goes right.
+
+The result has height n and search costs O(n), which is the same cost as a plain linked list holding the same values, with an extra unused pointer on every node.
+
+### Practical consequences
+
+- **Never bulk-load a BST from sorted data.** Shuffle first, insert the median first, or build from the middle outward recursively, which is LC 108.
+
+- **Sorted input is not rare.** Timestamps, auto-increment IDs, alphabetised imports and paginated API responses are all sorted. This failure happens in real systems, not just in exercises.
+
+- A balanced BST implementation — an AVL or red-black tree — rotates on insert specifically to prevent this.
+
+<BstSimulator mode="insert" initialExample={2} />
+
+## Inorder traversal gives sorted order
+
+You learned inorder traversal in Trees I: **left, node, right**. Run it on a binary search tree and something specific happens.
+
+### Why it works
+
+Inorder says: visit everything smaller than me, then me, then everything larger than me. That is the BST property read out loud. Apply it recursively at every node and the whole tree emerges in ascending order.
+
+This is the main tool for BST problems. Whenever you see one, the first question to ask is whether the sorted sequence makes it easy.
+
+<table><tbody>
+    <tr><th>Problem</th><th>Reduces to</th></tr>
+    <tr><td>Validate a BST · LC 98</td><td>Is the inorder sequence strictly increasing?</td></tr>
+    <tr><td>Kth smallest · LC 230</td><td>The kth element of the inorder sequence</td></tr>
+    <tr><td>Minimum and maximum</td><td>The first and last elements of the inorder sequence</td></tr>
+    <tr><td>Two nodes summing to a target · LC 653</td><td>Two-pointer scan of a sorted sequence</td></tr>
+    <tr><td>Minimum absolute difference · LC 783</td><td>The smallest gap between inorder neighbours</td></tr>
+    <tr><td>Convert a BST to a sorted list</td><td>The traversal itself</td></tr>
+    <tr><td>Mode, the most frequent value</td><td>The longest run of equal inorder neighbours</td></tr>
+    <tr><td>Closest value to a target</td><td>The descent, tracking the best value seen</td></tr>
+  </tbody></table>
+
+Seven of those eight are one traversal with a couple of lines added. The rest of this lecture builds three of them.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+</CodeTab>
+</CodeGroup>
+
+<BstSimulator mode="inorder" />
+
+## Inorder traversal, both versions
+
+Expected output on the reference tree: [1, 3, 4, 6, 7, 8, 10, 13, 14].
+
+The output pane is drawn as a number line. Each value drops into place to the right of the last, and no value ever needs to be moved or corrected. That is the guarantee the previous slide made, watched happening.
+
+### The recursive version
+
+The call-stack pane is the widget from Trees I, and each frame is labelled with which of its three phases it is in: going left, visiting self, going right. The visit happens between the two calls, which is the entire definition of inorder.
+
+### The iterative version
+
+Switch the **version** selector to iter. The call stack is replaced by an explicit stack that the code maintains itself. Two things to watch:
+
+- The inner while node: loop dives left, pushing 8, then 3, then 1. That path is the **left spine**, and its bottom node is the minimum of the whole tree.
+
+- The **first pop is always the smallest value**. Every later pop is the next value in sorted order, because a node is only popped once its entire left subtree has been emitted.
+
+The iterative version is required for the kth-smallest problem, because it is the only one that can stop cleanly part-way through. The recursive version needs a flag or an exception to do the same thing.
+
+<BstSimulator mode="inorder" />
+
+
+## Check your understanding
+
+Does a valid BST automatically stay balanced?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Balancing requires an additional strategy.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-cost-of-bst-operations) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/exercise-ten-questions-about-one-tree)

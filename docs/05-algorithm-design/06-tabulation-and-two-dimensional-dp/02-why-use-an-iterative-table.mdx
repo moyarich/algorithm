@@ -1,0 +1,76 @@
+---
+title: "Why Use an Iterative Table?"
+---
+
+## Use a worksheet instead of a chain of calls
+
+Imagine calculating tomorrow's schedule from today's completed schedule. Keep the earlier answers on paper so you do not have to ask another person to calculate them again.
+
+For Fibonacci, write 0 and 1, then add the last two entries to obtain 1, 2, 3, 5. The loop avoids recursive stack frames.
+
+## Why Use an Iterative Table?
+
+Memoization remains a useful technique. Tabulation provides another implementation choice, particularly when a recurrence creates a long chain of calls or when we want direct control over memory.
+
+<table><thead><tr><th>Consideration</th><th>Memoized recursion</th><th>Tabulation</th></tr></thead><tbody><tr><td>Call depth</td><td>A chain of n states may require O(n) stack frames.</td><td>Loops use no recursive call stack.</td></tr><tr><td>Overhead</td><td>Calls and cache checks add work. The cache can be a map or an array.</td><td>Array reads and loop updates often have smaller overhead.</td></tr><tr><td>Evaluation order</td><td>The traversal of recursive calls determines the order.</td><td>An explicit order makes it easier to see when old values can be discarded.</td></tr></tbody></table>
+
+For example, recursively requesting `ways(10000)` can exceed a language or runtime’s call-stack limit even with memoization. Caching avoids repeated work; it does not remove the depth of the first call chain.
+
+Choose the implementation from the state space and its dependencies. Neither approach is always faster.
+
+<CourseExercise exercise="dp-order" />
+
+## A Table of Answers
+
+A table entry stores the answer to one subproblem. For Climbing Stairs, `dp[i]` stores the number of ways to reach step `i` using moves of one or two steps.
+
+We already know `dp[0] = 1` and `dp[1] = 1`. Each later entry is the sum of the previous two. Compute an entry only after both values it reads are ready.
+
+The first two entries are known. Later entries are built from those values.
+
+The first two entries are known. Later entries are built from those values.
+
+### Practice
+
+Fill the next three entries using `dp[i] = dp[i − 1] + dp[i − 2]`.
+
+- dp[2]
+- dp[3]
+- dp[4]
+
+<details>
+<summary>Explanation</summary>
+
+The updates are `1 + 1 = 2`, `2 + 1 = 3`, then `3 + 2 = 5`. Each new answer becomes available for the next update.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-5" />
+
+## Build After the Prerequisites Are Ready
+
+Imagine calculating daily totals in a spreadsheet. A running total for Friday needs the total through Thursday plus Friday’s new value. Computing Friday before Thursday would read an unfinished result.
+
+This is the same ordering requirement in tabulation. The known starting total is a base case. Each formula describes a transition. The order of evaluation must respect the formulas’ dependencies.
+
+Arrows point from an available answer to an answer that uses it.
+
+Arrows point from an available answer to an answer that uses it.   
+
+“Bottom-up” means dependencies first. It does not always mean increasing indices. The state definition determines the direction.
+
+<TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Can bottom-up DP compute states that top-down DP never requests?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. A full table may include unnecessary states.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/dynamic-programming-ii) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/practical-uses-of-dynamic-programming)

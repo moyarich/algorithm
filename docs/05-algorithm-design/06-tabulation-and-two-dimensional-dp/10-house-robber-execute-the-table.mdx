@@ -1,0 +1,76 @@
+---
+title: "House Robber: Execute the Table"
+---
+
+## Fill a reward table one box at a time
+
+Imagine tracking the best reward after each new box becomes available. You do not need to remember which boxes were selected just to calculate the maximum total.
+
+For [2,7,9,3], begin with zero. The first prize gives 2, the second gives max(2,7)=7, the third gives max(7,2+9)=11, and the last gives max(11,7+3)=11.
+
+## House Robber: Execute the Table
+
+Trace the five-house input. The table index counts houses, while the highlighted input index is `i − 1`. Check that offset as each loop iteration begins.
+
+The code computes `skip` and `take` separately before storing their maximum. These two intermediate values explain why a table entry increases or stays the same.
+
+At `i = 4`, `skip = 11` and `take = 10`. The best total stays 11 because including the newest house would make the result worse.
+
+A table value describes the best total for an entire prefix. It does not mean the newest house must be included. The final answer is **12**.
+
+<TabulationSimulator mode="robber" />
+
+## Reconstruct Which Houses Were Chosen
+
+**Reconstruction**, or traceback, recovers an actual solution from a completed table. Start with `i = n` and compare `dp[i]` with `dp[i − 1]`.
+
+If they are equal, skipping the newest house gives an optimal result; move to `i − 1`. Otherwise, take house `i − 1` and move to `i − 2`. This tie rule recovers one optimal selection, even if several exist.
+
+Trace backward through the completed prefix table.
+
+Trace backward through the completed prefix table.
+
+### Practice
+
+Click the houses in the order traceback selects them, starting from i = 5. This is reverse chronological order, before reversing the result for display.
+
+- House 0
+- House 1
+- House 2
+- House 3
+- House 4
+
+<details>
+<summary>Explanation</summary>
+
+Select house 4 because 12 differs from 11; jump to i = 3. Select house 2 because 11 differs from 7; jump to i = 1. Select house 0. Reversing the collected indices gives `[0, 2, 4]`, worth 12.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-29" />
+
+## House Robber: Keep Two Prefix Totals
+
+The transition reads only two prefix totals. Before processing a house, `prev1` holds the best total before that house, and `prev2` holds the best total excluding its immediate predecessor.
+
+Initialize both to zero. For each value `x`, compute `curr = max(prev1, prev2 + x)`, then shift the saved values forward. This also handles an empty input: no iterations occur and the result remains zero.
+
+Follow the two alternatives at house 3: skip keeps 11; take gives 7 + 3 = 10. The compressed state makes the same choice as the full table.
+
+Time is **O(n)** and auxiliary space is **O(1)**. This version retains the optimal value. It discards the full table needed for the simple reconstruction method on the previous slide.
+
+<TabulationSimulator mode="robber" initialStrategy="rolling" />
+
+
+## Check your understanding
+
+Why might the total stay unchanged when a new positive prize arrives?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Taking that prize can force you to give up a more valuable adjacent selection.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/transition-skip-or-take-the-newest-house) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/check-the-table-to-input-index)

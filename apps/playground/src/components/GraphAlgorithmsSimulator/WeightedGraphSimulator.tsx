@@ -1,7 +1,5 @@
-import { DiagramNode } from "../TracePlayer/DiagramNode.js";
-import { DiagramArrow, DiagramEdge } from "../TracePlayer/DiagramEdge.js";
-import type { Point } from "../TracePlayer/DiagramEdgeGeometry.js";
-import { useId, useState } from "react";
+import { useState } from "react";
+import { GraphDiagram } from "../GraphRepresentationSimulator/GraphDiagram.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { HeapTree, HeapArray } from "../DataStructureSimulator/HeapViews.js";
@@ -24,13 +22,7 @@ function HeapView({heap}:{heap:Proposal[]}) {
 }
 
 function NetworkDiagram({network,frame}:{network:Network;frame:DistanceFrame}) {
-  const id=useId();
-  const points: Point[]=network.size===4?[[40,90],[150,35],[150,145],[275,90]]:Array.from({length:network.size},(_,i)=>[45+i*100,90]);
-  return <svg viewBox="0 0 320 180" role="img" aria-label="Directed weighted network" className="simulator-diagram simulator-diagram-compact">
-    <DiagramArrow id={id}/>
-    {network.edges.map((edge,i)=>{const [a,b,w]=edge;return <DiagramEdge key={i} from={points[a-1]} to={points[b-1]} radius={16} marker={id} active={frame.edge===edge} label={w}/>;})}
-    {points.map(([x,y],i)=><DiagramNode key={i} x={x} y={y} radius={16} label={i+1} active={frame.current?.[1]===i+1} visited={frame.settled.includes(i+1)}/>)}
-  </svg>;
+  return <GraphDiagram graph={{size:network.size,directed:true,edges:network.edges.map(([a,b,w])=>[a-1,b-1,w])}} weighted names={Array.from({length:network.size},(_,i)=>String(i+1))} active={frame.current?[frame.current[1]-1]:[]} visited={frame.settled.map(v=>v-1)} labels={Object.fromEntries(frame.distances.slice(1).map((distance,i)=>[i,Number.isFinite(distance)?"d="+distance:"d=∞"]))} path={frame.edge?[frame.edge[0]-1,frame.edge[1]-1]:[]}/>;
 }
 
 function Dijkstra() {

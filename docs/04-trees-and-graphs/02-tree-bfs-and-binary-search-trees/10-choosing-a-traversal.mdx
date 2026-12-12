@@ -1,0 +1,108 @@
+---
+title: "Choosing a traversal"
+---
+
+## Choose the traversal based on the question
+
+Imagine searching a building for its nearest exit, counting every room, or recording rooms after inspecting their contents.
+
+BFS finds the nearest exit in an equal-cost setting. DFS can count every room. Postorder DFS can process contents before their containing room.
+
+## Choosing a traversal
+
+Slide ⟦r:whereUsed⟧ listed where level order is used. Two of those uses generalise past trees, and they are worth naming now because they are the next module.
+
+1
+
+#### Shortest path on an unweighted graph
+
+BFS is the standard algorithm for it. A tree is a graph with no cycles, so tree BFS is the simplest case: the property that BFS reaches every node at its smallest possible depth *is* the shortest-path guarantee. Maze and word-ladder problems are this same queue with a visited set added.
+
+2
+
+#### Serialization
+
+The array format [3, 9, 20, null, null, 15, 7] that problem sets hand you **is** level order. It is the standard way to flatten a tree for transport and rebuild it later, because reading it back left to right reconstructs the tree one level at a time.
+
+### Matching signal words to a traversal
+
+<table><tbody>
+    <tr><th>Signal words in the problem</th><th>Reach for</th></tr>
+    <tr><td>"level", "each row", "top to bottom"</td><td>BFS with the level template</td></tr>
+    <tr><td>"minimum depth", "nearest", "first"</td><td>BFS with an early return</td></tr>
+    <tr><td>"right side view", "average of levels"</td><td>BFS with the level template</td></tr>
+    <tr><td>"path from root to leaf"</td><td>DFS</td></tr>
+    <tr><td>"maximum depth", "diameter", "balanced"</td><td>DFS</td></tr>
+    <tr><td>"does a subtree satisfy X"</td><td>DFS</td></tr>
+    <tr><td>A very wide tree and memory is a constraint</td><td>DFS</td></tr>
+    <tr><td>A very deep tree and stack overflow is a risk</td><td>BFS</td></tr>
+  </tbody></table>
+
+Some problems accept either; maximum depth is one. When both work, write the one you can get correct fastest, and state the trade-off.
+
+<CourseExercise exercise="tree-choice" />
+
+## Checkpoint: breadth-first search
+
+Answer each of these before opening it. If you cannot, the slide to revisit is named.
+
+### Practice before Lecture 2
+
+<table><tbody>
+    <tr><th>Problem</th><th>Focus</th></tr>
+    <tr><td>LC 102 Binary Tree Level Order Traversal</td><td>The level template</td></tr>
+    <tr><td>LC 199 Binary Tree Right Side View</td><td>The index inside the level</td></tr>
+    <tr><td>LC 111 Minimum Depth of Binary Tree</td><td>The early exit</td></tr>
+    <tr><td>LC 103 Binary Tree Zigzag Level Order</td><td>Reverse the list, not the traversal</td></tr>
+    <tr><td>LC 637 Average of Levels</td><td>Accumulator, and reusing level_size</td></tr>
+    <tr><td>LC 515 Find Largest Value in Each Tree Row</td><td>Accumulator</td></tr>
+    <tr><td>LC 107 Binary Tree Level Order Traversal II</td><td>Reverse once at the end</td></tr>
+  </tbody></table>
+
+<CourseExercise exercise="bfs-checkpoint" />
+
+## Adding an ordering rule to a binary tree
+
+Everything so far has treated a binary tree as a **shape**. Any value could sit at any node, so the only way to find something was to traverse, and search cost O(n).
+
+A **binary search tree** adds one rule about where values are allowed to live. That single rule turns search into O(h), which is O(log n) on a balanced tree.
+
+### The problem a BST solves
+
+You already know two ordered structures, and each is good at one thing and bad at the other.
+
+Every comparison at a node discards one entire subtree. On a balanced tree that halves the remaining candidates at each step, which is the same idea as binary search — now with cheap insertion as well.
+
+The catch is h. Slides ⟦r:bstH⟧ and ⟦r:balance⟧ cover what happens when h goes wrong, and it goes wrong more easily than you would expect.
+
+### What this lecture covers
+
+1. The BST property, stated precisely
+
+1. Search and insert
+
+1. Why inorder traversal is the key to almost every BST problem
+
+1. Validating a BST, two ways
+
+1. The kth smallest element
+
+1. The lowest common ancestor
+
+1. Why balance decides whether a BST is fast or useless
+
+<BstSimulator mode="search" />
+
+
+## Check your understanding
+
+Does BFS always require less memory than DFS?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. BFS memory depends on frontier width; recursive DFS memory depends on depth.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/zigzag-level-order) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-binary-search-tree-property)

@@ -1,0 +1,72 @@
+---
+title: "Initialize shortest-distance records"
+---
+
+## Keep a price tag for the best route found
+
+Imagine writing a travel time beside every town. Initially A is 0 minutes away and all other towns are unknown. Discovering a cheaper route replaces an older price tag.
+
+For A → B costing 7, A → C costing 2, C → B costing 1, initialize distances [0, ∞, ∞]. Expand A to obtain [0, 7, 2]; expand C next and improve B to 3. The heap can still contain the outdated entry for B at 7.
+
+## Initialize shortest-distance records
+
+Let `dist[v]` store the cheapest cost found so far from the source to vertex `v`. This is a **tentative distance**: a valid route cost that may improve as the algorithm discovers other routes. It becomes final only when the algorithm safely processes that vertex.
+
+Set the source distance to 0 because reaching the starting vertex requires no travel. Set every other distance to infinity, written `∞` or `INF`. Infinity means that no route has been found yet; it does not mean that the algorithm has already proved the vertex unreachable.
+
+Initialize the heap with `(0, source)`. A heap entry is a **proposal** to process one vertex at a particular distance. The distance table records the current best proposal. The heap can later contain both an old proposal and a better one for the same vertex, so the two structures need not contain identical information.
+
+| Record | Initial value | Meaning |
+| --- | --- | --- |
+| dist[1] | 0 | The source is already reached |
+| dist[2], dist[3], dist[4] | ∞ | No route found yet |
+| heap | [(0, 1)] | Process source 1 at distance 0 |
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Relax an edge to improve a distance
+
+**Relaxing an edge** means checking whether a route through the current vertex improves the best known cost to its neighbor. For an edge from `u` to `v`, compute `candidate = dist[u] + weight(u, v)`. The candidate includes the cost to reach `u` and the cost of the final edge.
+
+If `candidate &lt; dist[v]`, replace `dist[v]` with the candidate and push `(candidate, v)` into the heap. If the candidate is equal or larger, leave both structures unchanged. An equal-cost route does not improve the distance this algorithm is calculating.
+
+In the example, the direct edge first gives `dist[2] = 4`. After reaching vertex 3 at cost 1, inspect `3 → 2` with weight 2. Its candidate is `1 + 2 = 3`, so update vertex 2 from 4 to 3. Keep the old heap proposal `(4, 2)`; a later check will skip it.
+
+| Quantity | Value |
+| --- | --- |
+| Distance to current vertex 3 | 1 |
+| Weight of 3 → 2 | 2 |
+| Candidate for vertex 2 | 3 |
+| Previous best for vertex 2 | 4 |
+| Update | dist[2] = 3; push (3, 2) |
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## When a distance becomes final
+
+Remove the smallest entry from the heap. Before inspecting its outgoing edges, compare the popped distance with `dist[vertex]`. If they differ, the entry is **stale**: a cheaper proposal has already replaced it. Skip the entry. This avoids changing or deleting older entries inside the heap.
+
+If the popped distance still matches the table, it is the smallest current proposal. Under the nonnegative-weight restriction, this distance is final. Any route that could improve it would first have to reach an unfinished vertex at an even smaller cost. That smaller proposal would have been processed first. Adding more nonnegative edges cannot repair this contradiction.
+
+This is why Dijkstra must select the minimum current distance, rather than use discovery order or smallest vertex label. In the example, vertex 2 is finalized at distance 3. A later pop of `(4, 2)` is stale and performs no edge relaxations. The stored distance remains 3.
+
+| Popped entry | Current table value | Action |
+| --- | --- | --- |
+| (3, 2) | dist[2] = 3 | Current: relax outgoing edges |
+| (4, 2) | dist[2] = 3 | Stale: skip this proposal |
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+
+## Check your understanding
+
+What should happen to the outdated entry for B?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Skip it when popped, because it no longer equals the recorded best distance.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/dijkstra-requires-nonnegative-weights) · [Next page](/docs/trees-and-graphs/graph-algorithms/network-delay-time-the-required-result)

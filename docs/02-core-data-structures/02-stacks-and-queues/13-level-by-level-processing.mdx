@@ -1,0 +1,132 @@
+---
+title: "Level-by-level processing"
+---
+
+## Explore nearby places before distant ones
+
+Imagine spreading a message through a family tree. Tell the first person, then all their children, then all their grandchildren. A queue keeps the people who have been discovered but not yet processed.
+
+Let A have children B and C; B has child D, and C has child E. Start with `[A]`. Remove A and add B, C. Remove B and add D, then remove C and add E. The visit order is A, B, C, D, E.
+
+## Level-by-level processing
+
+Breadth-first search (BFS) walks a structure one level at a time, and it uses a queue to do so. **You have already written the depth-first half of this.** Simulator 7 walked a nested list with a stack and got 1 2 3 4 5 6: it dived into a sublist the moment it met one. Change pop() to popleft() and the same loop finishes each depth before going deeper.
+
+### The core loop
+
+**Dequeue an item; enqueue everything it leads to.** The queue preserves arrival order, so items come out in order of increasing distance from the start. **That is the BFS guarantee**, and the queue is the only mechanism that produces it.
+
+The queue does more than hold the items still to handle. **Its first-in, first-out (FIFO) ordering is what makes the walk breadth-first.** Replace the queue with a stack and the same eight lines perform depth-first search. Nothing else changes: not the loop, not the condition, not the work done per item.
+
+### The level-size snapshot
+
+The basic loop handles items in the right order, but it does not mark where one level ends and the next begins. One line fixes this: record the length of the queue before you process the level.
+
+### Why the snapshot is necessary
+
+**The queue grows during the inner loop.** Every item you handle adds what it leads to at the back. If the termination condition re-reads the current length, the limit increases each time the queue grows, and items from the next level join the current one. Every item is still handled in the right order, but the grouping is wrong.
+
+This is **the most common bug in level-order code**. Simulator 16 has a selector that runs it, so you can watch the groups come apart. In Python, for _ in range(n) prevents the bug, because range is evaluated once. In Java and JavaScript, for (int i = 0; i &lt; queue.size(); i++) re-reads the length on every iteration.
+
+```text
+   [1, [2, 3], [4, [5]], 6]      queue evolution ( | marks the boundary )
+    │   │       │       │
+    1   └─ 2 3  └─ 4 [5]│         [1, [2,3], [4,[5]], 6|]   depth 1, n = 4
+                     └─5│         [2, 3, 4, [5]|]           depth 2, n = 4
+                        6         [5|]                      depth 3, n = 1
+                                  []                        done
+
+   groups: [[1, 6], [2, 3, 4], [5]]
+
+   a plain value contributes itself to the group it is dequeued in.
+   a list contributes nothing, and puts its elements one depth down,
+   on the far side of the boundary.
+```
+
+### Problems that use this loop
+
+Grouping any nested structure by depth, the depth of a JSON document, shortest path on a grid, the number of moves in a puzzle, and **every shortest-path problem on an unweighted structure.** The loop stays the same. Only the work you do per level, and the definition of what an item leads to, change. Next week's trees and graphs supply new definitions and reuse this loop unaltered.
+
+```python
+while queue:
+    n = len(queue)              # ← snapshot the level boundary
+    for _ in range(n):          # ← one level per pass
+        item = queue.popleft()
+        # ... handle item ...
+        for nxt in leads_to(item):
+            queue.append(nxt)
+    # one level is now complete:
+    # increment depth or close a result row here
+```
+
+```javascript
+while (queue.length) {
+  const n = queue.length;          // ← snapshot the level boundary
+  for (let k = 0; k < n; k++) {    // ← one level per pass
+    const item = queue.shift();
+    // ... handle item ...
+    for (const nxt of leadsTo(item)) {
+      queue.push(nxt);
+    }
+  }
+  // one level is now complete:
+  // increment depth or close a result row here
+}
+```
+
+```java
+while (!queue.isEmpty()) {
+  int n = queue.size();            // ← snapshot the level boundary
+  for (int k = 0; k < n; k++) {    // ← one level per pass
+    Object item = queue.poll();
+    // ... handle item ...
+    for (Object nxt : leadsTo(item)) {
+      queue.offer(nxt);
+    }
+  }
+  // one level is now complete:
+  // increment depth or close a result row here
+}
+```
+
+<NestedTraversalSimulator mode="levels" />
+
+## Level order: the same nested list, walked with a queue
+
+This is **simulator 7 with one word changed**. The list is the same, the loop is the same, and pop() has become popleft(). The stack produced 1 2 3 4 5 6 in depth-first order. The queue produces [[1, 6], [2, 3, 4], [5]]: the values grouped by the depth they sit at. **The container chose the order, not the algorithm.**
+
+**The simulator records the number of original level items remaining.** The boundary is placed when n is recorded, and it is consumed as the inner loop runs. Watch the elements of [2, 3] land on the far side of it, and watch a dequeued list contribute *nothing* to the group being built: it is not a value, so it only forwards its elements.
+
+Then **enable the broken variant** and run the version that re-reads len(queue) inside the loop. It returns [[1,6], [2,3], [4], [], [5]] instead of [[1,6], [2,3,4], [5]] — five groups where there are three, one of them empty. It still handles every element exactly once and in the same order. **Only the grouping is wrong, so this bug can pass a casual test.**
+
+### Queue versus stack, on the same input
+
+**Both walks handle every element once, so the time cost is the same. The space cost differs.** The queue holds O(w) items, where w is the largest number of items at one depth. A recursive traversal or an explicit stack of iterator frames holds O(d), where d is the deepest nesting. The demonstrated explicit stack that pushes every sibling can instead hold O(n) pending items. **A wide, shallow structure is cheap for the stack and expensive for the queue. A deep, narrow one is the reverse.**
+
+Choose by the shape of the input, and by which order the question asks for. A flat list of a million values can require a million queue entries or pending explicit-stack items, but only a few recursive frames.
+
+### Four bugs
+
+- **Re-reading len(queue) inside the inner loop** instead of recording it once before the loop. The selector demonstrates this.
+
+- **Appending the container itself to the row.** A list is not a value at its own depth. Test the kind of the item before you record it, or the output holds sublists where it should hold numbers.
+
+- **Seeding the queue with the outer list rather than its elements** → the first pass reads one item, contributes no value, and produces an empty leading group. Both forms are defensible, but you have to decide which depth you are numbering from.
+
+- **Using list.pop(0) instead of deque.popleft()** → O(n²) total time, with no error message. This is the pop(0) trap from Module 8. It costs the most here, because the queue holds many items at once.
+
+<NestedTraversalSimulator mode="levels" />
+
+
+## Check your understanding
+
+Why does a queue visit C before D even though D was discovered while processing B?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>C was already waiting in the queue before D arrived.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/queues-for-streams-and-windows) · [Next page](/docs/core-data-structures/stacks-and-queues/bfs-beyond-nested-lists)

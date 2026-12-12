@@ -1,0 +1,64 @@
+---
+title: "Accessing an element by index"
+---
+
+## Start with the idea
+
+Think of numbered lockers. Knowing the locker number means you can go directly there, whether the hallway has 10 lockers or 1,000.
+
+Reading the first item of a nonempty list is like opening locker zero. Reading three known positions still takes a fixed number of visits.
+
+## Accessing an element by index
+No matter how large the input, the algorithm will always take the **same amount of time** to complete.
+The function below performs a fixed amount of work whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
+
+```python
+def get_first(my_list):
+    return my_list[0]
+```
+
+<GrowthSimulator kind="constant" />
+
+## Fixed constants are still O(1)
+Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered **O(1) constant time**.
+This function is **O(26)** — but since 26 is a constant that never changes regardless of input size, we simplify it to **O(1)**. Whether your program processes 1 user or 1 million users, this function will always take exactly the same 26 steps.
+
+```python
+def count_vowels_in_alphabet():
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    vowels = "aeiou"
+    count = 0
+    for letter in alphabet:  # always exactly 26 iterations
+        if letter in vowels:
+            count += 1
+    return count
+```
+
+<GrowthSimulator kind="alphabet" />
+
+## Touching a fixed number of elements
+The same holds even when a function *does* take input — as long as it only ever touches a **fixed number of elements**.
+Here numbers can hold 10 or 10 million values, but we only ever read the first 3. Try changing n to one million below — the operation counter still stops at 3.
+
+```python
+def sum_first_three(numbers):
+    # 'numbers' can hold 10 or 10 million values,
+    # but we only ever read the first 3
+    return numbers[0] + numbers[1] + numbers[2]
+```
+
+<GrowthSimulator kind="first-three" />
+
+
+## Check your understanding
+
+Does O(1) mean exactly one instruction?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It means the amount of work is bounded by a constant independent of input size.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/big-o-notation) · [Next page](/docs/foundations/big-o-notation/iterating-through-an-array)

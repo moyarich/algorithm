@@ -1,0 +1,88 @@
+---
+title: "Which Values Are Still Needed?"
+---
+
+## Keep only the answers you will use again
+
+Imagine filling the staircase worksheet on a tiny whiteboard that has room for two previous answers.
+
+Start with previous=1 and current=1. For each additional step, compute next=previous+current before moving the two variables forward. For four steps, the pairs become (1,2), (2,3), (3,5).
+
+## Which Values Are Still Needed?
+
+When computing `dp[5]`, only `dp[3]` and `dp[4]` are read. After that update, computing `dp[6]` needs only `dp[4]` and `dp[5]`. Earlier counts will not be used again.
+
+To compute dp[5], keep the highlighted counts 3 and 5. Earlier entries are no longer needed.
+
+To compute dp[5], keep the highlighted counts 3 and 5. Earlier entries are no longer needed.  
+
+**Space optimization** means retaining only the information needed by future computation. Replace the table with `prev2` and `prev1`. Before an update at index `i`, they represent `dp[i − 2]` and `dp[i − 1]`.
+
+Compute the new answer before discarding either old answer. The number of stored values becomes constant, while the number of recurrence updates stays the same.
+
+<TabulationSimulator mode="stairs" initialStrategy="rolling" />
+
+## Climbing Stairs: Execute Two Variables
+
+The recurrence is unchanged. The simulation now stores the previous two answers instead of the entire table. A temporary variable, `curr`, holds the new answer during the update.
+
+1 
+
+#### Read both old values
+
+Compute curr = prev1 + prev2.
+
+2 
+
+#### Move the older position forward
+
+Assign prev2 = prev1 while prev1 still holds its old value.
+
+3 
+
+#### Keep the new result
+
+Assign prev1 = curr. The next iteration now has the correct two inputs.
+
+Watch the meaning of each variable before and after the assignments. Time remains **O(n)**; auxiliary space becomes **O(1)**. For `n = 0` or `n = 1`, the loop is skipped and the result is 1.
+
+<TabulationSimulator mode="stairs" initialStrategy="rolling" />
+
+## Check: Do Not Overwrite an Input Too Soon
+
+Consider an incorrect update order. Start with `prev2 = 1` and `prev1 = 1`. Compute the sum, but then assign the new value to `prev1` before copying it to `prev2`.
+
+<table><thead><tr><th>Step</th><th>Assignment</th></tr></thead><tbody><tr><td>1</td><td>curr = prev1 + prev2</td></tr><tr><td>2 · incorrect order</td><td>prev1 = curr</td></tr><tr><td>3</td><td>prev2 = prev1</td></tr></tbody></table>
+
+Trace the assignments as separate operations. A variable read uses its current value, not the value it held at the start of the iteration.
+
+### Practice
+
+After the first faulty iteration, fill the two variables. Then compute curr at the start of the next iteration.
+
+- prev1 after the first iteration
+- prev2 after the first iteration
+- curr on the next iteration
+
+<details>
+<summary>Explanation</summary>
+
+Both variables become `2`, so the next sum is `4` instead of `3`. Copy the old prev1 to prev2 before overwriting prev1, or explicitly save the old value.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-21" />
+
+
+## Check your understanding
+
+Why compute next before replacing either old value?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Both old values are needed for the new answer.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/climbing-stairs-execute-the-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/house-robber-choose-nonadjacent-houses)

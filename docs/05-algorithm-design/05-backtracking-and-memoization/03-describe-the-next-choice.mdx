@@ -1,0 +1,94 @@
+---
+title: "Describe the next choice"
+---
+
+## Describe what remains to decide
+
+Imagine selecting snacks from three options. At each position, decide whether to take that snack or leave it.
+
+For cards A, B, C, after choosing A the state includes the chosen cards and the next undecided index, 1. Future decisions concern B and C.
+
+## Describe the next choice
+
+A recursive solution separates one decision from the remaining work. That remaining work must be another instance of a clearly defined problem. We should be able to describe it without assuming that the next call somehow knows which choices the caller intended.
+
+<table><thead><tr><th>Problem</th><th>One choice</th><th>What the next call solves</th></tr></thead><tbody><tr><td>Subsets of [1, 2, 3]</td><td>Include or exclude 1</td><td>Decide which of 2 and 3 to include.</td></tr><tr><td>Permutations of [1, 2, 3]</td><td>Place 2 first</td><td>Arrange 1 and 3 in the remaining positions.</td></tr><tr><td>Select values totaling 10</td><td>Choose an allowed value 4</td><td>Choose from the remaining allowed values to reach 6.</td></tr></tbody></table>
+
+The **partial solution** stores the decisions already made. We will call it `path`. A partial solution is not necessarily a complete answer: `[2]` could be a completed subset, but it is only the first position of a permutation of three values. The problem determines when to record it.
+
+### Describe what is allowed next
+
+For subset selection, moving to the next input position ensures we decide about each element once. For a permutation, the next call needs the unused elements, including elements that appeared earlier in the input. The remaining target alone is also insufficient for a sum problem if earlier choices restrict which values can still be used.
+
+For each choice, ask two questions: what information changes, and what becomes smaller or closer to completion? A useful recursive step both represents the right remaining problem and makes progress toward a stopping condition.
+
+A precise call description has the form: “Given these previous choices and these remaining options, this call explores every allowed way to finish.” The following slides make each part of that sentence explicit.
+
+<BacktrackingSimulator compare />
+
+## A decision tree
+
+A **decision tree** shows the states reached by different sequences of choices. Its root is the initial state. Each edge applies one decision, and each child is the resulting state. Here, the drawing describes calls that the search makes; it is not input data to traverse.
+
+For subsets of `[1, 2]`, first decide about 1 and then decide about 2. The parameter `i` identifies the next input position. At `i = 2`, both decisions have been made, so the current path is a complete subset. Taking neither value produces the empty subset, which is a valid answer.
+
+### Read call entry separately from return
+
+The activity asks for **entry order**: count a node when execution first enters its call. DFS follows the include branch until a terminal call finishes. It then returns to the nearest caller with another branch available. Returning to a caller does not enter that caller again, so do not select the same node a second time.
+
+Some calls display the same path but perform different remaining work. At `i = 0, path = []`, neither value has been considered. At `i = 1, path = []`, 1 has already been excluded and only 2 remains. The index is therefore part of the state even when it does not change the selected values.
+
+Before selecting each node, ask whether the current call still has an unvisited child. Finish all descendants of the include branch before entering the exclude branch. The order of recorded subsets includes terminal calls only; this exercise includes every call.
+
+### Practice
+
+Trace depth-first search. Select all seven calls in entry order, taking the include branch before the exclude branch.
+
+- i=1, path=[1]
+- i=2, path=[1,2]
+- i=2, path=[2]
+- i=0, path=[]
+- i=1, path=[]
+- i=2, path=[1]
+- i=2, path=[]
+
+<details>
+<summary>Explanation</summary>
+
+DFS finishes the entire take-1 branch before entering the skip-1 branch. Calls with the same path remain distinct when their indices differ.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-6" />
+
+## Read the parts of the search
+
+The diagram vocabulary describes code behavior. Use these terms to explain where choices occur, how much branching is possible, and why calls terminate. None of them requires us to create tree-node objects.
+
+<table><thead><tr><th>Term</th><th>Meaning in the search</th><th>Subset example</th></tr></thead><tbody><tr><td>Root</td><td>The initial recursive state.</td><td>i = 0, path = []</td></tr><tr><td>Node</td><td>One invocation with its current state.</td><td>i = 1, path = [1]</td></tr><tr><td>Edge</td><td>A choice followed by a recursive call.</td><td>Include the next item.</td></tr><tr><td>Branching factor</td><td>The number of child calls available.</td><td>Two: include and exclude.</td></tr><tr><td>Depth</td><td>The number of decisions from the root.</td><td>At most n decisions.</td></tr><tr><td>Leaf</td><td>A call with no child calls.</td><td>All n items have been considered.</td></tr></tbody></table>
+
+### Depth counts decisions, not selected values
+
+In the binary subset formulation, both include and exclude advance to the next index. A path can still be empty after several exclude decisions, even though the call is several levels deep. For two input values, the root is at depth zero, terminal calls are at depth two, and the deepest active stack contains three helper calls.
+
+The branching factor counts possible child calls from one state. Here every nonterminal state has two children. In permutations, the number decreases as values are used. This distinction matters when estimating the size of a search: a constant number of choices at every level is not a rule for all backtracking problems.
+
+A leaf is any call that makes no child calls. In this subset search, every leaf represents an answer. In a constrained search, a leaf can instead be a failure because no legal completion remains. Later, another subset formulation will record intermediate nodes as answers too.
+
+The simulator retains completed calls to show the execution history. The running algorithm keeps only the active call stack, shared working state, and recorded results. The number of nodes drawn is not its auxiliary memory usage.
+
+<BacktrackingSimulator />
+
+
+## Check your understanding
+
+What must a state describe?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Enough information to determine all legal remaining choices and the result required.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/practical-uses-of-backtracking) · [Next page](/docs/algorithm-design/backtracking-and-memoization/apply-the-dfs-pattern)

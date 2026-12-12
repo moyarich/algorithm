@@ -1,0 +1,67 @@
+---
+title: "BFS distances"
+---
+
+## Count the number of roads, not their drawing length
+
+Imagine sending a delivery from A to D, where every road takes one step. The roads are A—B, A—C, B—D and C—D.
+
+BFS records distance 0 for A, distance 1 for B and C, and distance 2 for D. Recording a parent when each vertex is first discovered lets us reconstruct a shortest route, such as A,B,D.
+
+## BFS distances
+
+**Goal.** From A:  &#123;A: 0, B: 1, C: 1, D: 2, E: 3&#125; . F and G do not appear, which means they are unreachable.
+
+This is the BFS from slide ⟦r:simBfs⟧ with  visited  replaced by  dist  and one extra assignment. A distance label appears on each vertex when it is discovered, and the parent table records the discovery edge.
+
+Switch the start to E in the toolbar. The expected result is  &#123;E: 0, D: 1, B: 2, C: 2, A: 3&#125; . Distance is symmetric in an undirected graph:  dist(A, E) = dist(E, A) = 3 .
+
+<GraphWalkSimulator mode="distance" />
+
+## Reconstructing the path
+
+Knowing that E is 3 edges from A is often not enough; the problem wants the route. Record, for each vertex, the vertex that discovered it. That is the  parent  map, and following it from the target back to the start gives a shortest path in reverse.
+
+**Goal.**  shortest_path(graph, "A", "E")  returns  [A, B, D, E] . With target G it returns  None .
+
+- **Early exit.** The  break  when the target is dequeued stops the search as soon as the answer is certain. Vertices still in the queue are never processed. On a big graph this can save most of the work.
+
+- **The start's parent is  None **. That is what ends the walk back.
+
+- **Reverse at the end.** The walk builds  [E, D, B, A] ; the caller wants it from the start.
+
+- **Unreachable target.** The queue empties without ever dequeuing the target, and  target not in parent  returns  None .
+
+A–C–D–E is also a shortest path. BFS returned A–B–D–E because B comes before C in A's list, so B discovered D first. Either is correct unless the problem specifies a tie-break.
+
+<GraphWalkSimulator mode="path" />
+
+## Shortest path in a maze
+
+Grids and BFS together. Cells are vertices, side-by-side open cells are joined by an edge, walls are cells that are skipped. The queue carries  (row, col, steps) , the third method from slide ⟦r:trackDistance⟧.
+
+**Goal.** From S at (0, 0) to E at (3, 4). Expected answer: **7** moves.
+
+Watch the colours. Each layer of the wave is one distance value, and the wave reaches E on layer 7. Cell (0, 1) is discovered at distance 1 and then leads nowhere, because (0, 2) is a wall; the wave finds its way down the left column instead.
+
+- Return as soon as E is **dequeued**. Its distance is then final. Returning when E is *enqueued* is also correct, and saves a few steps, because the enqueue is the moment of discovery.
+
+- Marking on enqueue prevents duplicate queue entries when several already-discovered cells lead to the same neighbor.
+
+- If the queue empties without reaching E, there is no path; return −1.
+
+<GridGraphSimulator mode="maze" />
+
+
+## Check your understanding
+
+Why is the first BFS discovery of D sufficient?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>With equal edge costs, vertices are discovered in increasing distance from the start.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/number-of-islands) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/predict-the-answer)

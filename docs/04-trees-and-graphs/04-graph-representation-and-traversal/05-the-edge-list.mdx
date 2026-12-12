@@ -1,0 +1,57 @@
+---
+title: "The edge list"
+---
+
+## Write the roads as pairs
+
+Imagine making a simple road inventory. Instead of drawing the map, write one pair of endpoints for every road.
+
+For roads A—B, A—C and B—D, the edge list is `[(A,B), (A,C), (B,D)]`. To find every neighbor of A using only this list, inspect every edge. Keep the vertex collection separately so isolated vertices are not lost.
+
+## The edge list
+
+The simplest representation is a list of pairs. Each pair names the two endpoints of one edge. Graph G has six edges, so its edge list has six entries. This is how graph data arrives in practice: as rows in a file, rows in a database table, or the input of a programming problem.
+
+The edge list is easy to produce and uses  O(E)  space, but it answers the neighbour question badly. To find the neighbours of D one must scan **every** edge and keep those that mention D, which is  O(E)  for a single vertex. A traversal that did this for each vertex it visited would take  O(V · E)  time.
+
+For this reason the edge list is almost never used directly. The first thing a graph program does with an edge list is convert it, in one pass, into the representation on the next slide.
+
+<GraphRepresentationSimulator mode="edge-list" />
+
+## The adjacency list
+
+An adjacency list stores, for each vertex, the list of that vertex's neighbours. In Python it is usually a dictionary whose keys are vertices and whose values are lists or sets; in JavaScript a  Map ; in Java a  Map&lt;String, List&lt;String&gt;&gt; . When the vertices are the integers 0 to n − 1, a list of lists is simpler and faster.
+
+<table>
+    <tr><th>Operation</th><th>Cost</th><th>Why</th></tr>
+    <tr><td>List all neighbours of u</td><td>O(deg(u))</td><td>Exactly the neighbours, nothing else</td></tr>
+    <tr><td>Is there an edge u–v?</td><td>O(deg(u))</td><td>Scan u's list · O(1) if the lists are sets</td></tr>
+    <tr><td>Add an edge</td><td>O(1)</td><td>Append to one or two lists</td></tr>
+    <tr><td>Space</td><td>O(V + E)</td><td>One key per vertex, one entry per edge end</td></tr>
+  </table>
+
+An undirected edge appears twice, once under each endpoint. The total number of entries is therefore  2|E| , which is 12 for Graph G. This is the representation on which depth-first search, breadth-first search and nearly every other algorithm in this course operate. The next two simulators show, first, how it is used, and then how it is built from an edge list.
+
+<GraphRepresentationSimulator mode="adjacency" />
+
+## Using an adjacency list
+
+**Goal.** Four everyday operations on the dictionary for Graph G: list the neighbours of D, test whether A–D is an edge, read the degree of D, and list all the vertices. Watch how many entries each operation reads.
+
+The neighbour loop reads exactly  deg(D) = 3  entries. The degree of a vertex is the length of its list. The membership test  "D" in graph["A"]  scans A's list, which costs  O(deg(A)) ; if the values were sets rather than lists the test would be  O(1) .
+
+<GraphRepresentationSimulator mode="query" />
+
+
+## Check your understanding
+
+Why cannot an edge list alone identify isolated vertices?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>They never appear as endpoints of any edge.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/connected-component) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/building-an-adjacency-list-from-an-edge-list)

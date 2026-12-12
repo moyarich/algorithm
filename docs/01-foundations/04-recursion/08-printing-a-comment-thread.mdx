@@ -1,0 +1,156 @@
+---
+title: "Printing a comment thread"
+---
+
+## Start with the idea
+
+Imagine an online conversation with replies, replies to those replies, and further replies. Each comment can be displayed using the same rule, regardless of its depth.
+
+Print a comment, then visit each of its replies using one additional level of indentation. When a comment has no replies, the loop over its replies does nothing.
+
+## Printing a comment thread
+
+The base case here has **no if statement at all**: a leaf's replies list is empty, so the for loop body never runs and the recursion stops on its own. This implicit form is common, so it is useful to recognize.
+
+**Cost.** O(number of comments) time, one print each. O(thread depth) space: a thread with 10,000 top-level replies and no nesting costs *two* frames, while a 40-deep exchange between two people costs 40. Only nesting occupies the stack.
+
+<RecursiveTreeSimulator mode="comments" />
+
+## The general recipe
+
+Every tree-shaped problem, whether printing a thread, summing directory sizes, searching the DOM or evaluating an AST, comes down to the same three steps:
+
+#### 1 · Do this node's work
+
+Whatever the task is for a single node in isolation: print it, count it, measure it or transform it.
+
+#### 2 · Recurse into each child
+
+Repeat the process for every child. The size of each child's subtree does not matter here; the leap of faith covers it.
+
+#### 3 · Combine, if you need a value
+
+If you need a total or a collected list rather than a side effect, combine the children's returned results before returning your own.
+
+Step 3 is easy to leave out when the task is only printing. Compare the two shapes:
+
+Same traversal, same base case, one extra line, and the cost is identical either way: one node per comment, height equal to the nesting. **Combining doesn't change the shape of the tree, so it doesn't change the complexity.**
+
+```python
+# side effect only: nothing to combine
+for reply in comment.replies:
+    print_thread(reply, depth + 1)
+
+# needs a value back, so combine the children's answers
+total = 1
+for reply in comment.replies:
+    total += count_thread(reply)
+return total
+```
+
+```javascript
+// side effect only: nothing to combine
+for (const reply of comment.replies) {
+  printThread(reply, depth + 1);
+}
+
+// needs a value back, so combine the children's answers
+let total = 1;
+for (const reply of comment.replies) {
+  total += countThread(reply);
+}
+return total;
+```
+
+```java
+// side effect only: nothing to combine
+for (Comment reply : comment.replies) {
+  printThread(reply, depth + 1);
+}
+
+// needs a value back, so combine the children's answers
+int total = 1;
+for (Comment reply : comment.replies) {
+  total += countThread(reply);
+}
+return total;
+```
+
+<RecursiveTreeSimulator mode="count-comments" />
+
+## Binary search: discarding half the problem
+
+Every recursion so far shrank the problem by *one*: one person, one element, one folder. Divide-and-conquer shrinks it by a **factor**, and that changes the arithmetic completely.
+
+Think of looking someone up in a printed index. You don't read from the top; you open to the middle, decide which half the name must be in, and **discard the other half entirely**. Then you do the same thing to what's left. Same question, half the data.
+
+**Cost, read off the tree.** Only one of the two branches is ever taken, so the execution tree is a *chain* again, but each link halves the input. Going 16 → 8 → 4 → 2 → 1 takes 4 steps, and "how many times can you halve n" is log₂ n. So O(log n) time, and O(log n) space for the chain of frames.
+
+For scale: a million sorted names is **20 comparisons**, and a billion is 30. This is also why the recursive version is easy to convert to a loop. The chain never needs to remember anything on the way back up, which makes it O(1) space as a while loop.
+
+<RecursionExamples mode="binary" />
+
+## What happens when a function calls itself twice
+
+Every example so far made exactly **one** recursive call per invocation, so every execution tree was a chain. Some problems branch into *multiple* calls, and the tree fans sideways. That changes the time cost substantially.
+
+### What the Fibonacci sequence is
+
+```text
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34, …
+        ↑  ↑  ↑
+        │  │  └── 1 + 2 = 3
+        │  └───── 1 + 1 = 2
+        └──────── given directly
+```
+
+The first two numbers are given (0 and 1); every one after that is the sum of the previous two. As a function fib(n) returning the n-th number, the definition is again already recursive:
+
+fib(n) = fib(n-1) + fib(n-2) fib(0) = 0 fib(1) = 1
+
+Note there are **two** base cases this time. Some problems need more than one stopping point; the requirement is only that every path down lands on *some* leaf.
+
+This is **correct**: it computes the right numbers. It is also unusable past about n = 35, and the execution tree shows why.
+
+```python
+def fib(n):
+    if n <= 1:                   # base cases: fib(0) = 0, fib(1) = 1
+        return n
+    return fib(n - 1) + fib(n - 2)   # TWO recursive calls, not one
+```
+
+```javascript
+function fib(n) {
+  if (n <= 1) {                  // base cases: fib(0) = 0, fib(1) = 1
+    return n;
+  }
+  return fib(n - 1) + fib(n - 2);   // TWO recursive calls, not one
+}
+```
+
+```java
+class Solution {
+  static long fib(int n) {
+    if (n <= 1) {                // base cases: fib(0) = 0, fib(1) = 1
+      return n;
+    }
+    return fib(n - 1) + fib(n - 2);   // TWO recursive calls, not one
+  }
+}
+```
+
+<RecursionSimulator mode="fibonacci" />
+
+
+## Check your understanding
+
+Why is recursion a natural fit for nested comments?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every reply can itself have replies, so the same procedure works at each level.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/every-person-in-the-company) · [Next page](/docs/foundations/recursion/two-children-per-node-and-the-tree-fans-out)

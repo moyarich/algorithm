@@ -1,0 +1,60 @@
+---
+title: "Weighted paths answer a different question"
+---
+
+## A shorter-looking road may cost more
+
+Imagine delivering a parcel from A to B. The direct road takes 9 minutes. A road from A to C takes 2 minutes, and C to B takes 3 minutes.
+
+BFS prefers the direct road because it is one edge. The fastest journey is A → C → B, which takes 5 minutes. A weighted algorithm compares total costs, not the number of roads.
+
+## Weighted paths answer a different question
+
+The first half used graph structure to detect cycles and arrange dependent tasks. This half asks three other questions: **What is the cheapest route? How long does spread take from several starting points? Which vertices are connected as new edges arrive?** Each question requires different information from the graph.
+
+Start with a network in which every directed edge has a transmission delay. A signal can reach the same server along several routes. We want the route with the smallest **total delay**: the sum of its edge weights. Counting edges is insufficient when their delays differ.
+
+You will use Dijkstra’s algorithm to compare route costs, multi-source BFS to model simultaneous spread, and Union-Find to maintain connected groups. For each method, identify the required result and the input restrictions before choosing a data structure.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Store a weight with each neighbor
+
+A weighted adjacency list stores a pair for each outgoing edge: `(neighbor, weight)`. The entry `(2, 4)` in `graph[1]` means that traveling from vertex 1 to vertex 2 costs 4. The first value identifies the destination; the second gives the cost.
+
+For an input edge `[u, v, weight]`, append `(v, weight)` to `graph[u]`. These inputs are directed, so this operation does not also add an edge from `v` to `u`. A vertex with no outgoing edges still has an empty list.
+
+Keep the pair order explicit. Later, the priority queue will store `(distance, vertex)`, with the priority first. An adjacency pair describes one edge; a queue pair proposes the cost of an entire route from the source. Those values serve different purposes.
+
+| Vertex | Outgoing (neighbor, weight) pairs |
+| --- | --- |
+| 1 | [(2, 4), (3, 1)] |
+| 2 | [(4, 1)] |
+| 3 | [(2, 2), (4, 5)] |
+| 4 | [] |
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Fewest edges versus minimum total cost
+
+Compare the routes from vertex 1 to vertex 4. The route `1 → 2 → 4` uses two edges and costs `4 + 1 = 5`. The route `1 → 3 → 2 → 4` uses three edges and costs `1 + 2 + 1 = 4`. More edges can produce a lower total cost.
+
+The ordinary BFS from Graphs I finds a path with the fewest edges. That also minimizes cost when every edge has the same positive cost. When costs differ, its first discovery of a vertex need not be the cheapest route to that vertex.
+
+Select the vertices of the minimum-cost route, starting at 1 and ending at 4. Follow the arrows and include every intermediate vertex. After checking your answer, compare both the edge count and the total cost. These are different measurements of the same route.
+
+<CourseExercise exercise="graphs-ii-33" />
+
+
+## Check your understanding
+
+When is ordinary BFS sufficient for shortest paths?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When every edge has the same positive cost, or when the objective is simply the fewest edges.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/course-schedule-ii-execute-kahn-s-algorithm) · [Next page](/docs/trees-and-graphs/graph-algorithms/dijkstra-requires-nonnegative-weights)

@@ -1,0 +1,61 @@
+---
+title: "A visited destination does not prove a directed cycle"
+---
+
+## Distinguish active work from finished work
+
+Imagine following a chain of task dependencies. Encountering a task currently waiting in your chain reveals a circular dependency. Encountering a task that is already finished does not.
+
+A → B, A → C, and B → C form no directed cycle. After finishing C through B, the later edge A → C reaches a completed vertex. Only an edge to a vertex still on the active DFS path establishes a directed cycle.
+
+## A visited destination does not prove a directed cycle
+
+Use the same directed graph and start DFS at 0. Consider neighbors in increasing order. DFS follows `0 → 1 → 3`. Vertex 3 has no outgoing edges, so its call returns; then the call for 1 returns. DFS resumes at 0 and next visits 2.
+
+At 2, the algorithm inspects `2 → 3`. Vertex 3 has already been visited, but this graph has no directed cycle. The two branches both lead to 3. There is no directed route from 3 back to 2.
+
+A visited set records only that a vertex was encountered. It does not tell us whether its DFS call is still unfinished. For directed cycle detection, that distinction is necessary. Reaching a vertex on the current unfinished DFS path proves a cycle. Reaching a vertex whose DFS call has completed does not.
+
+The undirected parent rule does not apply here. In a directed graph, an edge from a vertex to its DFS parent is a real directed edge; together with the discovery edge, it forms a two-edge cycle. We need states that describe the current DFS call path.
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## Three DFS states: UNSEEN, ACTIVE, DONE
+
+Assign each vertex one of three states. **UNSEEN** means no DFS call has begun for that vertex. **ACTIVE** means its call has begun but has not returned. **DONE** means all of its outgoing edges have been checked and its call has finished without finding a cycle.
+
+When DFS enters an unseen vertex, change its state to ACTIVE. Its call stays active while recursive calls explore its outgoing neighbors. Change it to DONE only after every neighbor has been processed successfully. The normal progression is `UNSEEN → ACTIVE → DONE`.
+
+Suppose the current vertex `u` has an edge to an ACTIVE vertex `v`. Active calls lie on the current recursive path. There is already a directed path from `v` down to `u`; the edge `u → v` completes a directed cycle. An ACTIVE self-edge also satisfies this rule.
+
+An edge to a DONE vertex is safe to skip because that vertex’s outgoing work has already been checked. An edge to an UNSEEN vertex needs a recursive call. These are execution states for the algorithm, not labels describing whether a course has actually been taken.
+
+| Destination state | Meaning during DFS | Action |
+| --- | --- | --- |
+| UNSEEN | Its DFS call has not started. | Recurse into it. |
+| ACTIVE | Its call is on the current unfinished path. | Report a directed cycle. |
+| DONE | Its outgoing work finished without a cycle. | Skip its completed work. |
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## Decide what an inspected edge means
+
+For each inspected edge, decide which action the three-state DFS should take. Use the destination’s current state, not whether the graph drawing makes an edge look as if it points backward.
+
+Choose **recurse** for an unseen destination, **report a cycle** for an active destination, or **skip completed work** for a done destination. Each situation below is an independent point in a DFS execution.
+
+<CourseExercise exercise="graphs-ii-15" />
+
+
+## Check your understanding
+
+What three states are useful for directed DFS?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Unvisited, currently exploring, and finished.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/a-disconnected-graph-can-contain-a-cycle) · [Next page](/docs/trees-and-graphs/graph-algorithms/course-schedule-can-every-course-be-completed)

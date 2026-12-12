@@ -1,0 +1,203 @@
+---
+title: "The two templates"
+---
+
+## Pass information down or collect it upward
+
+Imagine delivering instructions to each classroom versus collecting the number of students from each classroom. Instructions travel downward; counts return upward.
+
+For path sums, pass a remaining target down to each child. For subtree sizes, return each child's count upward. Some problems also record a separate best answer while returning a smaller local result.
+
+## The two templates
+
+### Bottom-up, which is postorder
+
+height **1 + max(l, r)**
+count **1 + l + r**
+sum **root.val + l + r**
+balance **−1 if either is −1**
+
+### Top-down, which is preorder
+
+The signature requires an additional parameter, which usually means defining a helper function. The outer function exists only to provide the caller with a simpler signature.
+
+**The parameter is a separate copy in each frame.** When a frame executes target -= root.val, it modifies only its own target. The caller's value is unchanged, so when the left branch fails and the right branch begins, the right branch receives the caller's original value. Backtracking therefore requires no additional code, provided the state is an immutable value such as an integer.
+
+There is one exception. If the state is a **mutable** object, such as a list being appended to, then every frame shares the same object and the undo operation must be written explicitly. That is the purpose of the pop on slide ⟦r:pathSum2⟧.
+
+```python
+def solve(root):
+    if not root:
+        return identity          # 0, -1 or True: the answer for an empty tree
+
+    left = solve(root.left)      # children first
+    right = solve(root.right)
+
+    return combine(left, right, root.val)   # ← the whole problem is this line
+```
+
+```javascript
+function solve(root) {
+  if (!root) return identity;    // 0, or -1, or true
+
+  const left = solve(root.left);  // children first
+  const right = solve(root.right);
+
+  return combine(left, right, root.val);   // ← the whole problem
+}
+```
+
+```java
+int solve(TreeNode root) {
+  if (root == null) return identity;   // 0, or -1
+
+  int left = solve(root.left);          // children first
+  int right = solve(root.right);
+
+  return combine(left, right, root.val);   // ← the whole problem
+}
+```
+
+```python
+def solve(root, target):
+    # the state is a PARAMETER, so every frame has its own copy
+    if not root:
+        return False
+    target -= root.val                       # this node acts first
+    if not root.left and not root.right:     # a leaf: the path is complete
+        return target == 0
+    return (solve(root.left, target)         # hand the rest down
+            or solve(root.right, target))
+```
+
+```javascript
+function solve(root, target) {
+  // the state is a PARAMETER, so every frame has its own copy
+  if (!root) return false;
+  target -= root.val;                        // this node acts first
+  if (!root.left && !root.right) {           // a leaf: path complete
+    return target === 0;
+  }
+  return solve(root.left, target)            // hand the rest down
+      || solve(root.right, target);
+}
+```
+
+```java
+boolean solve(TreeNode root, int target) {
+  // the state is a PARAMETER, so every frame has its own copy
+  if (root == null) return false;
+  target -= root.val;                        // this node acts first
+  if (root.left == null && root.right == null) {
+    return target == 0;                      // a leaf: path complete
+  }
+  return solve(root.left, target)            // hand the rest down
+      || solve(root.right, target);
+}
+```
+
+<TreeDfsSimulator mode="depth" />
+
+## Return one thing, track another
+
+In some problems the answer **cannot be returned by the recursion**, because the value a node requires from its children is not the value being computed. Three examples are listed below, two of which appear later in this lesson.
+
+<table><tbody>
+    <tr><th>Problem</th><th>What a node needs from its children</th><th>What the answer actually is</th></tr>
+    <tr><td><strong>Diameter</strong></td><td>the height of each child</td><td>the longest path in the tree, which need not pass through the current node</td></tr>
+    <tr><td><strong>Balanced</strong></td><td>the height of each child</td><td>a single boolean covering every node in the tree</td></tr>
+    <tr><td><strong>Maximum path sum</strong></td><td>the largest downward path sum from each child</td><td>the largest path sum in the tree, where the path may turn at a node</td></tr>
+  </tbody></table>
+
+A single function cannot return both values without returning a tuple, so the pattern is as follows.
+
+Three things to notice, because they are what make it work:
+
+- **best is not stored in any frame.** Frames are created and destroyed, while best persists. Every frame writes to the same variable, which is the required behavior when the answer may be located at any node.
+
+- **The traversal remains a standard postorder height function.** Removing the line that updates best leaves exactly the height function.
+
+- **The tree is traversed once.** The alternative, computing a height separately at every node, is the O(n²) version shown on slide ⟦r:balanced⟧.
+
+The alternative implementation returns (height, best_so_far) from every call and uses no external variable. It is equally correct, and it avoids the closure. Both versions of Balanced, using a sentinel and using a tuple, are shown on slide ⟦r:balanced⟧.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def solve(root):
+    best = 0                       # lives OUTSIDE the recursion
+
+    def height(node):
+        nonlocal best              # so the inner function can write to it
+        if not node:
+            return -1
+        left = height(node.left)
+        right = height(node.right)
+        best = max(best, candidate(left, right))   # track
+        return 1 + max(left, right)                # return
+
+    height(root)
+    return best
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function solve(root) {
+  let best = 0;                    // lives OUTSIDE the recursion
+
+  function height(node) {          // a closure: it can see best
+    if (!node) return -1;
+    const left = height(node.left);
+    const right = height(node.right);
+    best = Math.max(best, candidate(left, right));  // track
+    return 1 + Math.max(left, right);               // return
+  }
+
+  height(root);
+  return best;
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+class Solution {
+  int best = 0;                    // an instance field, not a local
+
+  int solve(TreeNode root) {
+    height(root);
+    return best;
+  }
+
+  int height(TreeNode node) {
+    if (node == null) return -1;
+    int left = height(node.left);
+    int right = height(node.right);
+    best = Math.max(best, candidate(left, right));  // track
+    return 1 + Math.max(left, right);               // return
+  }
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<TreeDfsSimulator mode="diameter" initialExample={6} />
+
+
+## Check your understanding
+
+Why might a tree-diameter function return height instead of diameter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Height is what the parent needs to combine branches, while a separate best diameter records the longest path found anywhere.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/choosing-the-base-case) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum)

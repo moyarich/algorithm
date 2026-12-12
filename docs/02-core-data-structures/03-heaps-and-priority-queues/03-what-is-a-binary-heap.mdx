@@ -1,0 +1,94 @@
+---
+title: "What is a binary heap?"
+---
+
+## A local rule with a global result
+
+Imagine a tournament of numbered cards arranged in a tree. Every parent in a min-heap has a number no larger than either child. Following any path from the top therefore never leads to a smaller number.
+
+```text
+        2
+      /   \
+     5     3
+    / \
+   9   7
+```
+
+The smallest number is 2, even though 5 is to the left of 3. The shape is complete: all levels are filled except possibly the last, which fills left to right.
+
+## What is a binary heap?
+
+A **binary heap** is a binary tree with two separate rules:
+
+1. **Shape:** the tree is complete. Fill each level from left to right before starting the next.
+1. **Order:** each parent has at least as much priority as its children.
+
+In a min-heap, smaller values have higher priority, so every parent is less than or equal to each child.
+
+min heap: [1, 3, 2, 7, 4, 5]
+
+The root is the minimum, although the rest of the values are not fully sorted.  
+
+The heap data structure is unrelated to the region of memory also called the heap.
+
+<HeapSimulator mode="build" />
+
+## Min-Heap vs Max-Heap
+
+### Min-heap · smallest at the root
+
+min heap: [1, 3, 2, 7, 4, 5]
+
+### Max-heap · largest at the root
+
+max heap: [9, 7, 8, 3, 6, 5]
+
+<table><thead><tr><th></th><th>Min-heap</th><th>Max-heap</th></tr></thead><tbody><tr><td>Order rule</td><td>parent ≤ each child</td><td>parent ≥ each child</td></tr><tr><td>Root</td><td>Minimum</td><td>Maximum</td></tr><tr><td>Repeated pop order</td><td>1, 2, 3, 4, 5, 7</td><td>9, 8, 7, 6, 5, 3</td></tr><tr><td>Example</td><td>Earliest deadline</td><td>Heaviest stone</td></tr></tbody></table>
+
+Both use the same shape. Reversing the priority comparison changes a min-heap into a max-heap.
+
+<HeapStructureSimulator mode="order" />
+
+## The Heap Property, Precisely
+
+For a min-heap, every parent p and child c satisfy **value(p) ≤ value(c)**. Following any path downward gives values in nondecreasing order: each next value is at least as large as the preceding one.
+
+There is **no required order between siblings**, between different branches, or across an entire level.
+
+min heap: [1, 10, 2, 11, 12, 3, 4]
+
+The highlighted path is 1 → 2 → 3. The value 10 may sit above 3 in another branch.  
+
+This is enough to guarantee that the root is a minimum. It does not tell us which branch contains an arbitrary value.
+
+<HeapStructureSimulator mode="property" />
+
+## Heap order is different from BST order
+
+### Binary search tree
+
+Level-order array: [5, 3, 8, 1, 4, 7, 9]
+
+### Min-heap
+
+min heap: [1, 3, 2, 5, 4, 8, 7]
+
+<table><thead><tr><th>Question</th><th>Balanced BST</th><th>Binary heap</th></tr></thead><tbody><tr><td>Ordering</td><td>Left subtree &lt; node &lt; right subtree, under the chosen duplicate policy</td><td>Parent ≤ children in a min-heap</td></tr><tr><td>Find an arbitrary value</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Find minimum</td><td>O(log n), without a cached minimum</td><td>O(1)</td></tr><tr><td>In-order traversal</td><td>Sorted</td><td>Does not produce sorted order</td></tr></tbody></table>
+
+A BST’s left/right ordering guides a search. A heap only guides us toward the highest-priority item at the root.
+
+<HeapStructureSimulator mode="bst" />
+
+
+## Check your understanding
+
+Does a min-heap guarantee that the left child is smaller than the right child?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Each parent must be no larger than its own children; siblings have no required order.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/the-priority-queue-interface) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/check-valid-min-heap)

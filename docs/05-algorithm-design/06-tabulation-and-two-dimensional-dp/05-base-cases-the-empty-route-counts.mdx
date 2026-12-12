@@ -1,0 +1,75 @@
+---
+title: "Base Cases: The Empty Route Counts"
+---
+
+## Count the completed empty route
+
+Imagine standing at the top of a staircase with zero steps left. There is exactly one way to finish: do nothing.
+
+The table starts with ways(0)=1 and ways(1)=1. Then ways(2)=2. If ways(0) were zero, the direct two-step route would incorrectly disappear.
+
+## Base Cases: The Empty Route Counts
+
+**dp[0] = 1**: there is one way to reach the ground without climbing, namely the empty sequence of moves. **dp[1] = 1**: the only way to reach step one is a single one-step move.
+
+Initialize the known entries before starting the recurrence at i = 2.
+
+Initialize the known entries before starting the recurrence at i = 2.  
+
+The empty route is necessary for the recurrence. The route consisting of one two-step move is formed from the empty route at step zero. Thus `dp[2] = 1 + 1 = 2`.
+
+Base cases come from the state definition and the valid range of the transition. There is no universal rule that their number equals the largest index offset.
+
+For `n = 0`, return `1` directly or initialize only entries that exist. A table of length one has no `dp[1]`.
+
+<TabulationSimulator mode="stairs" />
+
+## Order: Compute Dependencies First
+
+Each state uses the two smaller indices before it. Once the base cases are ready, compute `dp[2]`, then `dp[3]`, and continue toward `dp[n]`.
+
+A **dependency graph** has one node per state and an arrow from a prerequisite to a state that uses it. These arrows move toward larger indices, so they cannot form a cycle. A valid evaluation order is a topological order, as in Graphs II.
+
+### Practice
+
+The green base cases are already known. Click states 2 through 5 in a valid order. Each arrow points from a dependency to the state that reads it.
+
+- dp[2]
+- dp[3]
+- dp[4]
+- dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The order is `2, 3, 4, 5`. For example, state 4 must wait for states 2 and 3. Choosing a large state first would read an unfinished entry.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-14" />
+
+## The Complete Climbing Stairs Plan
+
+The original question asks for the number of ways to reach step `n`. Our state definition therefore tells us to return `dp[n]` after all of its dependencies have been computed.
+
+<table><thead><tr><th>Question</th><th>Climbing Stairs</th></tr></thead><tbody><tr><td>State</td><td>dp[i] counts routes to step i.</td></tr><tr><td>Transition</td><td>dp[i] = dp[i − 1] + dp[i − 2]</td></tr><tr><td>Base cases</td><td>dp[0] = 1; dp[1] = 1 when that entry exists.</td></tr><tr><td>Order</td><td>Increasing i, from 2 through n.</td></tr><tr><td>Answer</td><td>dp[n]</td></tr></tbody></table>
+
+For `n = 5`, four recurrence updates fill indices 2 through 5. Before running the simulation, predict which two entries are read when the current index is 4.
+
+The two reads are `dp[3]` and `dp[2]`. Their values must be complete before `dp[4]` is written.
+
+<TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Does zero remaining work always mean the answer is zero?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The base case depends on what is being measured.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/climbing-stairs-count-the-routes) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/climbing-stairs-execute-the-table)

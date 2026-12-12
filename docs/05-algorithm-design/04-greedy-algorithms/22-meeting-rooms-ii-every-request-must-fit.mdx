@@ -1,0 +1,114 @@
+---
+title: "Meeting Rooms II: every request must fit"
+---
+
+## Schedule every meeting instead of rejecting one
+
+Imagine a community center that must host every requested meeting. Overlapping meetings need different rooms. The goal is to minimize the number of rooms, not the number of accepted meetings.
+
+For [9,11), [10,12), [11,13), the first two meetings overlap, so two rooms are necessary. The third can reuse the first room. Two rooms are sufficient.
+
+## Meeting Rooms II: every request must fit
+
+Now **every meeting must take place**. Given half-open meeting intervals, find the minimum number of rooms needed. A room is available immediately when its meeting ends.
+
+[0, 30) needs one room. [5, 10) and [15, 20) can reuse a second room.
+
+[0, 30) needs one room. [5, 10) and [15, 20) can reuse a second room.   
+
+**Minimum rooms = maximum simultaneous meetings.** If k meetings are active at an instant, at least k rooms are necessary. We will show an assignment that reaches this lower bound.
+
+<table><thead><tr><th>Interval selection</th><th>Room allocation</th></tr></thead><tbody><tr><td>May discard requests</td><td>Must schedule every request</td></tr><tr><td>Usually sort by end</td><td>Process meetings by start</td></tr><tr><td>One end summarizes the retained schedule</td><td>Track the availability of all allocated rooms</td></tr></tbody></table>
+
+This is a resource-allocation problem, not a selection problem. Rejecting an overlapping meeting is not an allowed action.
+
+<IntervalSimulator mode="heap" initialExample={5} />
+
+## Count simultaneous meetings before allocating rooms
+
+Start with the six meetings we will use in both simulations: `[[1,5], [8,10], [2,6], [5,9], [3,4], [9,12]]`. Draw them against the same time axis.
+
+At time 3.5, A, B, and C are all in progress. Any valid assignment needs at least three rooms.
+
+At time 3.5, A, B, and C are all in progress. Any valid assignment needs at least three rooms.   
+
+<table><thead><tr><th>Time</th><th>Meetings active just after this time</th><th>Count</th></tr></thead><tbody><tr><td>1</td><td>A</td><td>1</td></tr><tr><td>2</td><td>A, B</td><td>2</td></tr><tr><td>3</td><td>A, B, C</td><td>3</td></tr><tr><td>4</td><td>A, B</td><td>2</td></tr><tr><td>5</td><td>B, D; A has ended</td><td>2</td></tr><tr><td>8</td><td>D, E</td><td>2</td></tr><tr><td>9</td><td>E, F; D has ended</td><td>2</td></tr></tbody></table>
+
+Three overlapping meetings cannot share fewer than three rooms. We can also achieve three: put A then D in one room, B then E in a second, and C then F in a third. This proves that three is the answer for this example.
+
+The **peak** is the largest active count observed at any time. We will now find this answer efficiently, first by assigning rooms and then by counting starts and ends.
+
+<IntervalSimulator mode="count" initialExample={5} />
+
+## A direct method: count at each meeting start
+
+The number of active meetings can increase only when a meeting starts. A direct algorithm checks each start time, counts all meetings active then, and keeps the largest count.
+
+For a meeting `[a,b)` to be active at time `t`, we need `a ≤ t &lt; b`. The strict comparison at the end excludes a meeting that has just finished.
+
+<table><thead><tr><th>At t = 5</th><th>Check</th><th>Active?</th></tr></thead><tbody><tr><td>A: [1,5)</td><td>1 ≤ 5, but 5 &lt; 5 is false</td><td>No</td></tr><tr><td>B: [2,6)</td><td>2 ≤ 5 &lt; 6</td><td>Yes</td></tr><tr><td>D: [5,9)</td><td>5 ≤ 5 &lt; 9</td><td>Yes</td></tr></tbody></table>
+
+With `n` start times and `n` intervals to check for each, this method takes **O(n²)** time and **O(1)** extra space. It repeatedly recounts many of the same meetings.
+
+We can reduce that repeated work by sorting. The next solution tracks when rooms become available, rather than recounting every meeting at every arrival.
+
+Inspect the direct implementation in the selected language  
+
+```text
+def min_meeting_rooms_brute(intervals):
+    best = 0
+    for start, _ in intervals:
+        active = 0
+        for a, b in intervals:
+            if a <= start < b:
+                active += 1
+        best = max(best, active)
+    return best
+```
+
+```text
+function minMeetingRoomsBrute(intervals) {
+  let best = 0;
+  for (const [start] of intervals) {
+    let active = 0;
+    for (const [a, b] of intervals) {
+      if (a <= start && start < b) active++;
+    }
+    best = Math.max(best, active);
+  }
+  return best;
+}
+```
+
+```text
+class Solution {
+  public int minMeetingRoomsBrute(int[][] intervals) {
+    int best = 0;
+    for (int[] meeting : intervals) {
+      int start = meeting[0];
+      int active = 0;
+      for (int[] other : intervals) {
+        if (other[0] <= start && start < other[1]) active++;
+      }
+      best = Math.max(best, active);
+    }
+    return best;
+  }
+}
+```
+
+<IntervalSimulator mode="count" initialExample={5} />
+
+
+## Check your understanding
+
+Why is earliest-finish interval selection not the full solution here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It would reject meetings, but the problem requires every meeting to be hosted.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/start-order-needs-a-replacement-rule) · [Next page](/docs/algorithm-design/greedy-algorithms/track-when-each-allocated-room-is-available)

@@ -1,0 +1,49 @@
+---
+title: "Iterating through an array"
+---
+
+## Start with the idea
+
+Imagine checking every ticket in a line. Twice as many tickets means twice as many checks.
+
+For 4 tickets, check 4; for 8, check 8. Checking only half gives 2 and 4 checks, which still double.
+
+## Iterating through an array
+Linear time is achieved when the running time of an algorithm **increases linearly with the length of the input**. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).
+The function below takes O(n) time (or "linear time") to complete, where n is the number of entries in the array: it will print **10 times if the array has 10 entries, and 100 times if it has 100**. Verify it with the n selector.
+
+```python
+def print_all_elements(my_list):
+    for element in my_list:
+        print(element)
+```
+
+<GrowthSimulator kind="linear" />
+
+## What if you only loop through half the list?
+Even if you loop through just part of the input — say, the first n/2 elements — it's **still considered O(n)**.
+**Why?** Because Big O ignores constant factors. In Big O notation, n/2 simplifies to n — and 3n, 5n, or 0.1n also simplify to n.
+Big O focuses on **growth rate**, not exact steps. Run the simulator at n = 6 and again at n = 20: the operation count is always half of n, so the time still grows *linearly* as the input gets bigger.
+
+```python
+def print_first_half(my_list):
+    half = len(my_list) // 2
+    for i in range(half):
+        print(my_list[i])
+```
+
+<GrowthSimulator kind="half" />
+
+
+## Check your understanding
+
+If you check every third item, what is the growth rate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>O(n), because the number of checks still grows proportionally to the input.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/accessing-an-element-by-index) · [Next page](/docs/foundations/big-o-notation/halve-the-problem-every-step)

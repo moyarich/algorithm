@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Sorting Algorithms: Worked example
+
+Take cards [4, 2, 3]. Keep 4 as your sorted hand. Insert 2 before 4. Then insert 3 between them. You have performed insertion sort by hand.
+
+## Worked example
+
+Insertion sort grows a sorted prefix one item at a time. Save the new value, shift larger values right, and insert it into the gap.
+
+<PythonTrace example="sorting-algorithms" />
+
+The prefixes evolve as `[4]`, `[2, 4]`, `[2, 2, 4]`, and `[1, 2, 2, 4]`. The second 2 stays after the first 2 because only larger values are shifted.
+
+---
+
+[Lesson overview](/docs/searching-and-sorting/sorting-algorithms) · [Previous page](/docs/searching-and-sorting/sorting-algorithms/understand-the-idea) · [Next page](/docs/searching-and-sorting/sorting-algorithms/practice)

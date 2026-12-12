@@ -1,0 +1,128 @@
+---
+title: "Queues for streams and windows"
+---
+
+## Keep just the recent measurements
+
+Imagine a weather station that reports the average of its latest three measurements. Each new measurement joins the back. When a fourth arrives, discard the oldest.
+
+For readings 4, 8, 6, 10, the first full average is (4 + 8 + 6) / 3 = 6. When 10 arrives, remove 4 and add 10 to the running total: 24 / 3 = 8. A time-based window works similarly but removes all readings older than the cutoff.
+
+## Queues for streams and windows
+
+One pattern covers two problems: a time-based window and a count-based window.
+
+### The pattern
+
+Data arrives one item at a time, without end. You must answer a question about a recent window of that data. Older items become irrelevant, and you discard them.
+
+A queue fits this pattern, because **items expire in arrival order.** For windows ordered by arrival time or count, the oldest item is the first to become irrelevant, so the item to remove is always at the front, and a queue removes the front item in O(1) time. With a stack, you would have to remove the new items first to reach the old ones.
+
+### Two kinds of window
+
+<table><tbody>
+    <tr><th></th><th>Time-based window</th><th>Count-based window</th></tr>
+    <tr><td><strong>Example</strong></td><td>Number of Recent Calls: every call in the last 3000 ms</td><td>Moving Average: the last k values</td></tr>
+    <tr><td><strong>Window size</strong></td><td>Varies: from 0 items to a million</td><td>Fixed at k</td></tr>
+    <tr><td><strong>Expiry test</strong></td><td>while q[0] &lt; t - 3000</td><td>if len(q) &gt; k</td></tr>
+    <tr><td><strong>Why while vs if</strong></td><td>One arrival can expire many old items at once</td><td>One arrival can displace only one item</td></tr>
+    <tr><td><strong>Cost</strong></td><td>O(1) amortized</td><td>O(1) worst case</td></tr>
+  </tbody></table>
+
+The choice between while and if depends on one question: can one arrival make more than one existing item irrelevant? For a time window, yes. One arrival after a long silence can expire the whole queue. For a count window, no. One new item can push out only one item. If you use the wrong test, the code is wrong, and ordinary test data will not show the error.
+
+### The running-sum optimization
+
+For Moving Average, do not add up the window again on every call. Add the arriving value and subtract the departing value:
+
+total += arriving
+total −= departing &nbsp; (in the same statement as the eviction)
+
+**O(1) instead of O(k):** the cost is the same whether k is 3 or 3 million. These two lines are the difference between an accepted answer and a correct but slow one.
+
+```text
+   TIME-BASED (last 3000 ms), now = 3002
+   ┌──────┬──────┬──────┬──────┐
+   │  1   │ 100  │ 3001 │ 3002 │   expire while front < 3002-3000 = 2
+   └──────┴──────┴──────┴──────┘
+      ✗ drop   ✓      ✓      ✓     → 3 live
+      (1 < 2)
+
+   COUNT-BASED (k = 3), incoming 9
+   ┌──────┬──────┬──────┐            ┌──────┬──────┬──────┐
+   │  4   │  6   │  2   │   + 9  →   │  6   │  2   │  9   │
+   └──────┴──────┴──────┘            └──────┴──────┴──────┘
+   sum = 12                          sum = 12 + 9 - 4 = 17
+                                     avg = 17 / 3 = 5.667
+                                     ↑ one add, one subtract. never re-summed.
+```
+
+Real systems use this pattern: **API rate limiting**, rolling p99 latency in a monitoring dashboard, moving averages in trading systems, DDoS detection, and any "requests in the last minute" metric.
+
+<QueuePatternSimulator mode="recent" />
+
+## Number of Recent Calls
+
+**The problem.** Implement ping(t), which records a call at time t and returns how many calls have happened in the inclusive range [t - 3000, t]. Calls arrive with strictly increasing timestamps.
+
+The simulator displays the inclusive window bounds and removes expired timestamps from the queue. Two frames to watch:
+
+- **At ping(3001):** the front of the queue is 1 and the cutoff is exactly 1. 1 &lt; 1 is false, so nothing expires. **This is why the comparison is &lt; and not &lt;=:** the window includes the moment exactly 3000 ms ago.
+
+- **The second input sequence** ends with a large jump in time, and one ping drains almost the entire queue. This is why the expiry uses a while loop.
+
+### The guarantee that makes this work
+
+**The problem guarantees that timestamps arrive in strictly increasing order.** That guarantee is why a queue works here: the oldest timestamp is always at the front. Without it, the timestamp to expire could be at any position, and a queue would not be enough.
+
+**In streaming problems, the ordering guarantee tells you which structure to use.** Look for it in the constraints.
+
+### Four bugs
+
+- **&lt;= instead of &lt;:** expires a call that is exactly 3000 ms old and is still inside the window.
+
+- **if instead of while:** only one old call expires per ping, so the count stays too high after a gap in traffic.
+
+- **Reading q[0] without checking emptiness.** This is safe here only because the code appends before it expires, so the queue always holds at least one item. If you swap those two lines, the read can fail.
+
+- **Recomputing the count by scanning** instead of returning len(q). The length of the queue is the answer, because the queue holds exactly the live calls and nothing else.
+
+<QueuePatternSimulator mode="recent" />
+
+## Moving Average from a Data Stream
+
+**The problem.** Given a window size k, implement next(val), which returns the average of the last k values. If fewer than k values have arrived, it returns the average of all of them.
+
+The simulator displays the queue, its capacity and each eviction. It also shows the running-sum arithmetic with the actual values at each step.
+
+### Two common mistakes
+
+1
+
+#### Dividing by size instead of len(q)
+
+On the first call the window holds one value, not k. If you divide by k, then next(1) with k=3 returns 0.333 instead of 1.0. **Divide by the current number of items in the queue.** Test the warm-up period first, before k values have arrived.
+
+2
+
+#### Re-summing the window every call
+
+Re-summing returns the correct answer, but each call takes O(k) time. With the running sum, each call takes O(1) time regardless of k. For a k of one million, that difference decides whether a rate limiter keeps up with its input.
+
+Two more mistakes: **evicting before appending**, an off-by-one error that keeps k−1 items instead of k, and **integer division truncating the average**. In Java, total / q.size() with both values as int gives 4 where the answer is 4.667.
+
+<QueuePatternSimulator mode="average" />
+
+
+## Check your understanding
+
+Why keep a running total instead of summing the entire window each time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Removing the outgoing value and adding the incoming value updates the sum in constant time.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement) · [Next page](/docs/core-data-structures/stacks-and-queues/level-by-level-processing)

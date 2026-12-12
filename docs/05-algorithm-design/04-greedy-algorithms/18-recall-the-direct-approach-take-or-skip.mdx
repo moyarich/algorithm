@@ -1,0 +1,89 @@
+---
+title: "Recall the direct approach: take or skip"
+---
+
+## Try taking and skipping before looking for a shortcut
+
+Imagine choosing activities from a timetable where you cannot attend overlapping events. For each activity, decide to attend it or skip it.
+
+For A: 1–4, B: 1–2, C: 2–3, D: 3–4, taking A blocks all three others. Skipping A allows B,C,D. Exhaustively testing choices works for small inputs but may explore exponentially many subsets.
+
+## Recall the direct approach: take or skip
+
+Sort by start and let `best(i, prev_end)` be the largest number we can still accept from position `i`, given that the previous accepted interval ends at `prev_end`. This is the include/exclude structure used in backtracking.
+
+1 
+
+#### Skip
+
+Evaluate `best(i + 1, prev_end)`.
+
+2 
+
+#### Take if compatible
+
+If `start[i] ≥ prev_end`, evaluate `1 + best(i + 1, end[i])`.
+
+3 
+
+#### Return the better result
+
+Take the maximum of the valid choices. At `i == n`, return 0.
+
+<table><thead><tr><th>For [1, 3), [2, 5), [4, 7)</th><th>Compatible result</th><th>Count</th></tr></thead><tbody><tr><td>Take the first interval</td><td>[1, 3), [4, 7)</td><td>2</td></tr><tr><td>Skip the first; take the second</td><td>[2, 5)</td><td>1</td></tr><tr><td>Skip the first two</td><td>[4, 7)</td><td>1</td></tr></tbody></table>
+
+Backtracking uses **O(2ⁿ)** time in the worst case and **O(n)** stack space. Memoizing `(i, prev_end)` yields at most O(n²) states because `prev_end` is an input endpoint or the initial sentinel.
+
+Greedy needs a stronger claim: one choice can replace every competing first choice without reducing the best possible answer.
+
+<IntervalSimulator mode="exhaustive" compare />
+
+## Starting first does not mean finishing first
+
+Accepting the first request to start is another possible rule. It also fails: an early start can have a late finish.
+
+A starts first, but accepting it excludes both B and C.
+
+A starts first, but accepting it excludes both B and C.  
+
+Earliest-start first accepts A and returns **1**. Accepting B and C returns **2**. The rule does not account for when the resource becomes available again.
+
+This does not mean start order is useless. It means that sorting by start and accepting every compatible request is the wrong selection rule.
+
+Later we will sort by start while replacing a previously chosen interval when a conflict has an earlier end. That replacement is essential.
+
+<IntervalSimulator mode="start" initialExample={2} compare />
+
+## The shortest request can block two others
+
+A short interval occupies little time. That does not mean accepting it leaves the largest number of other requests available.
+
+B has duration 3. A and C each have duration 4.
+
+B has duration 3. A and C each have duration 4.  
+
+The shortest-first rule accepts B. B overlaps both A and C, so it can accept only **1** interval. A and C are compatible with each other, so the optimum is **2**.
+
+Compare both choices   
+
+<table><thead><tr><th>Choice</th><th>Remaining compatible intervals</th><th>Total</th></tr></thead><tbody><tr><td>Accept B first</td><td>None</td><td>1</td></tr><tr><td>Accept A, then C</td><td>A ends at 5; C starts at 6</td><td>2</td></tr></tbody></table>
+
+Duration measures how long a request lasts. It does not describe which other requests it prevents us from accepting.
+
+One valid counterexample is enough to disprove a proposed greedy rule.
+
+<IntervalSimulator mode="duration" initialExample={3} compare />
+
+
+## Check your understanding
+
+Why is the decision to take or skip an activity not independent of the other choices?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Taking an activity can make overlapping activities unavailable.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/how-two-intervals-can-relate) · [Next page](/docs/algorithm-design/greedy-algorithms/counting-conflicts-is-not-enough)

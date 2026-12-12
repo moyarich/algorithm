@@ -1,0 +1,70 @@
+---
+title: "A repeatable top-down DP procedure"
+---
+
+## Turn an exhaustive question into a reusable answer
+
+Imagine planning a shopping trip with a limited budget. First write a question that can be answered using smaller versions of itself.
+
+For coin change, define best(r) as the fewest coins needed for remainder r. Specify the zero and impossible cases, list legal coin choices, compare their answers, and store each completed result.
+
+## A repeatable top-down DP procedure
+
+A reliable top-down DP solution begins with a clear recursive contract. Write a sentence of the form “`f(state)` returns …” that specifies the remaining input, legal choices, and result. Avoid describing only what the function does procedurally; its return value must be meaningful independently of the path that called it.
+
+<table><thead><tr><th>Step</th><th>What to produce</th></tr></thead><tbody><tr><td>1. Define the state</td><td>A precise return-value sentence and the changing parameters that determine it.</td></tr><tr><td>2. Derive the recurrence</td><td>Success and failure base cases, every legal next choice, and how child answers combine.</td></tr><tr><td>3. Verify the uncached recursion</td><td>A hand trace on tiny inputs, including an edge case and an impossible case when relevant.</td></tr><tr><td>4. Add memoization</td><td>A complete key, a presence check, and storage of the completed result.</td></tr><tr><td>5. Analyze the implementation</td><td>Reachable states, work per state, cache size, maximum stack depth, and result size.</td></tr></tbody></table>
+
+For the recurrence, ask why each branch is legal and why the branches cover all valid possibilities. If you are counting, also explain why distinct branches do not unintentionally count the same answer. If you are optimizing, include the current choice’s cost before comparing complete candidates.
+
+Before adding a cache, find two different histories that reach equivalent remaining work. This demonstrates what a cache hit will safely reuse. Then test whether changing any omitted parameter could change the result; if it can, revise the state or the key.
+
+Compare the memoized and uncached implementations on the same small inputs. Matching answers support that the cache preserved the recurrence’s behavior, though they do not replace a correctness argument. Count full recurrence evaluations to check that repeated states actually benefit from reuse.
+
+The steps are a development order, not a restriction on revision. An unexpected example may reveal a missing base case or state field. Fix that definition first, then update the recurrence and cache consistently. The exercise asks you to arrange the main steps in this order of dependence.
+
+### Practice
+
+Put the development steps in a useful order.
+
+- Bound states, work, cache, and stack
+- Add a complete cache key and store completed results
+- State precisely what the recursive function returns
+- Derive the base cases and the recurrence
+- Check the uncached recursion on small examples
+
+<details>
+<summary>Explanation</summary>
+
+Define the state meaning, derive a recurrence, verify it, then add caching and analyze the implementation. In practice, revisit earlier steps when a counterexample exposes a missing condition.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-77" />
+
+## Common memoization defects
+
+A memoization defect may change the answer, reduce the expected speedup, or keep memory alive unnecessarily. Diagnose the operation that fails rather than assuming one symptom proves one cause. If disabling the cache restores a correct answer, inspect the key, cache lifetime, stored values, and skipped side effects.
+
+<table><thead><tr><th>Defect</th><th>Why it matters</th><th>Repair</th></tr></thead><tbody><tr><td>Incomplete key or hidden changing input</td><td>Calls with different legal futures can share one answer.</td><td>Include every varying condition, or redesign the helper to return a history-independent result.</td></tr><tr><td>Storing a partial candidate</td><td>The stored value does not yet represent the full recurrence.</td><td>Store after all required child results have been combined.</td></tr><tr><td>Truthiness used as presence</td><td>A valid zero or false may be treated as missing and recomputed.</td><td>Test key presence independently of the stored value.</td></tr><tr><td>Unused marker is also a valid answer</td><td>Computed and uncomputed entries become indistinguishable.</td><td>Use a separate marker or map membership.</td></tr><tr><td>Failure mixed into arithmetic</td><td>1 + (−1) can make an impossible branch appear cheaper.</td><td>Use infinity or explicitly guard a failure marker.</td></tr><tr><td>Incorrect key representation</td><td>Mutable Python lists are unhashable; JavaScript array keys compare by identity.</td><td>Choose hashable or stable value-based keys appropriate to the language.</td></tr><tr><td>Shared cache across changing inputs</td><td>An earlier solve can supply an unrelated result.</td><td>Create a fresh cache per solve or identify the input in the key.</td></tr><tr><td>Cached mutable result changed later</td><td>The recorded answer changes after it was completed.</td><td>Use immutable results or copy deliberately.</td></tr><tr><td>Deep recursion</td><td>A dependency chain can exceed the available stack.</td><td>Bound the chain; an iterative evaluation is a later alternative.</td></tr></tbody></table>
+
+For example, a stored `0` is a legitimate House Robber result for an all-zero suffix. A truthiness lookup usually recomputes it; it does not by itself explain why every answer would become zero. Keep performance defects separate from incorrect-result defects.
+
+Caches also own references to their keys and results. A long-lived cache can retain large objects, including instances used as method keys, until entries are evicted or cleared. This is a lifetime issue; it does not automatically mean different instances share incorrect answers.
+
+Track calls, cache hits, stored states, and base returns separately. More calls than stored states is normal. To confirm reuse, check that the same completed key does not execute its full recurrence repeatedly.
+
+<MemoSimulator mode="cache-key" />
+
+
+## Check your understanding
+
+When should a memo entry be written?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>After the state has been correctly evaluated, unless a specific algorithm requires a separate in-progress marker.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/coin-change-does-work-for-each-denomination) · [Next page](/docs/algorithm-design/backtracking-and-memoization/limits-of-memoization)

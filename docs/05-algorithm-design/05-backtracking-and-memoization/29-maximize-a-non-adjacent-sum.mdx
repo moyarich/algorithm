@@ -1,0 +1,94 @@
+---
+title: "Maximize a non-adjacent sum"
+---
+
+## Collect the most rewards without choosing neighbors
+
+Imagine four prize boxes arranged in a row with values `[2, 7, 9, 3]`. Choosing a box prevents choosing either neighboring box.
+
+Choosing 2 and 9 collects 11. Choosing 7 and 3 collects 10. Choosing only the largest box collects 9. The best total is 11.
+
+## Maximize a non-adjacent sum
+
+In House Robber, each house has a nonnegative value. You may select houses provided that no two selected houses are adjacent. Return the maximum total value.
+
+**Adjacent** means consecutive array indices. The restriction concerns positions, not equal values: indices zero and two may both be selected, even if they hold the same number. Choosing no houses is permitted, so an empty suffix contributes zero rather than an error or an impossible marker.
+
+For `[2, 7, 9, 3, 1]`, selecting indices 0, 2, and 4 gives `12`. A selected index blocks its immediate neighbors, but it does not force every later choice to use the same parity.
+
+Two local rules fail on small examples. In `[2, 3, 2]`, choosing the largest value gives 3 instead of 4. In `[2, 1, 1, 2]`, either fixed parity gives 3, while choosing the two ends gives 4.
+
+The question asks for the maximum sum, so a recursive child can return an integer summarizing its best remaining selection. It does not need to return every subset. We will examine both possibilities at each available house: select it and give up the next one, or skip it and keep the next one available.
+
+Neither decision can be made from the current value alone. Selecting a house changes which later values can be combined with it; comparing the best complete candidate for each choice accounts for that effect. A **greedy rule** would commit using a local criterion without making this full comparison.
+
+In the exercise, first check that no selected indices differ by one, then add the selected values. Finding a legal sum is only the first requirement. The next slides explain how comparing both recursive choices establishes that no larger legal sum was missed.
+
+### Practice
+
+Select the non-adjacent houses with maximum total value. Click the value boxes.
+
+- Index 0: value 2
+- Index 1: value 7
+- Index 2: value 9
+- Index 3: value 3
+- Index 4: value 1
+
+<details>
+<summary>Explanation</summary>
+
+Indices 0, 2, and 4 are pairwise non-adjacent. Their total is 2 + 9 + 1 = 12.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-65" />
+
+## Model take and skip as separate choices
+
+At an available index `i`, taking the house earns `nums[i]` and continues at `i + 2`. Skipping it earns nothing now and continues at `i + 1`.
+
+The state `best_from(i)` promises that index `i` is available. The take transition enforces adjacency by jumping over the next house. The skip transition keeps all later possibilities open. Because both transitions preserve the availability promise, this formulation does not need a flag recording whether the previous house was taken.
+
+A child returns the best *additional* value from its suffix. It does not return the money collected before that call. This lets different earlier choices share the same suffix result.
+
+In the trace, the take branch runs before the skip branch. The diagram shows only the early calls needed for the first descent.
+
+For `[2, 7, 9, 3, 1]`, the first take-first descent visits indices `0, 2, 4, 6`. Index six is beyond the array, so that call returns zero. The index-four caller can then evaluate taking the last value as `1 + 0` and compare it with skipping. Passing the array end means there are no more houses, not that earlier selections were invalid.
+
+Execution order is different from decision quality. Exploring take first does not commit the algorithm to taking; the caller still evaluates skip and compares the two returned candidate totals. The selected optimum becomes known after those dependencies return.
+
+The diagram shows only the first few calls. Later branches can request an already-seen suffix, such as index two after skipping indices zero and one. Its best additional total is unchanged. That repeated future problem is what memoization can share across different earlier selections.
+
+### Practice
+
+Select calls in the first descent, from the root through the first base case. Follow take before skip.
+
+- i = 0
+- i = 2
+- i = 1
+- i = 4
+- i = 3
+- i = 6
+
+<details>
+<summary>Explanation</summary>
+
+Taking moves ahead by two: 0 → 2 → 4 → 6. Index 6 is past the five-house input, so it returns zero. The next call occurs after this branch returns.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-66" />
+
+
+## Check your understanding
+
+Why cannot you simply add every positive value?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Adjacent boxes cannot both be selected.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/trace-memoized-climbing-stairs) · [Next page](/docs/algorithm-design/backtracking-and-memoization/derive-the-house-robber-recurrence)

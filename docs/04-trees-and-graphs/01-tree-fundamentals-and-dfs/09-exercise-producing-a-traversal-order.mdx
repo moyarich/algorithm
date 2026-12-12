@@ -1,0 +1,102 @@
+---
+title: "Exercise: producing a traversal order"
+---
+
+## Predict the visit order before running code
+
+Draw a tree with root A, children B and C, and children D and E under B. Put a pencil mark next to each node when it is visited.
+
+Preorder visits A, B, D, E, C. Inorder visits D, B, E, A, C. Postorder visits D, E, B, C, A. Every order visits all five nodes exactly once.
+
+## Exercise: producing a traversal order
+
+Reading a traversal sequence is straightforward. Producing one from a diagram is the task that appears in interviews. This exercise requires you to produce the sequence without the answer visible.
+
+Select a traversal order, then click the nodes in the order that traversal visits them. There is no submit button. **Each selection is checked immediately.**
+
+- A correct selection is numbered and added to the sequence.
+
+- An incorrect selection is **rejected immediately**. The node is marked in red and the caption states why that node cannot be next, giving the rule rather than the answer. The sequence is unchanged, so it always contains a correct prefix. If the same position is attempted incorrectly twice, the caption states the correct node.
+
+- Selecting a node already in the sequence removes it and every node placed after it. **Undo one** removes the last selection. **Show the right order** displays the full numbered traversal over the tree.
+
+- When all nodes are placed, the caption states the property of the order that the sequence demonstrates, and the number of rejected selections.
+
+### Work through all nine combinations
+
+There are three orders and three trees. Two combinations are worth particular attention.
+
+- **Tree B in all three orders.** Preorder and inorder produce the same sequence, and postorder produces its reverse. When a tree has no left children, the left recursive call contributes nothing to the output.
+
+- **Tree C in inorder.** The sequence for the perfect tree is 4 2 5 1 6 3 7. This is the case in which the output order least resembles the diagram.
+
+<TreeLearningSimulator mode="traversal" />
+
+## The call stack during a traversal
+
+Every simulator in this lesson displays the call stack, because the stack is not visible in the source code. The table below traces the complete mechanism for a preorder traversal of a three-node tree.
+
+Four properties follow from this trace. Each one is used later in the lesson.
+
+1
+
+#### Stack depth is the current path length, not the node count
+
+At any point the stack holds exactly the nodes on the path from the root to the current node. Space is therefore **O(h)** rather than O(n). Tree C contains seven nodes and never exceeds three node frames.
+
+2
+
+#### Each frame has its own copy of every local
+
+Seven frames means seven separate root variables. This is why target -= root.val in Path Sum cannot modify the caller's value. It is the most important property of recursion to remember.
+
+3
+
+#### A frame remembers where to resume
+
+When pre(2) returns, pre(1) resumes at the next line, which is the call on the right child. The frame stores the information required to resume, which would otherwise have to be maintained manually.
+
+4
+
+#### Most calls do nothing
+
+Four of the seven calls receive None and return immediately. In every tree **most calls are base-case calls**: there are n + 1 of them, against n calls on real nodes.
+
+<TreeDfsSimulator mode="preorder" />
+
+## Simulator: identical code on two tree shapes
+
+This simulator measures the O(h) space claim. One preorder function is run on the perfect tree and then on the skewed tree. Use the selector to change trees and compare the **deepest stack** counter rather than the output.
+
+The counter reaches one more than the number of nodes on the path. This is correct: at the lowest point of a descent the stack holds every node on the path plus the frame for the None child that terminates it. Seven nodes and height 2 gives a maximum of 4 frames. Four nodes and height 3 gives a maximum of 5. Both cases are O(h), since an additive constant does not affect the complexity class.
+
+### Time and space complexity
+
+<table><tbody>
+    <tr><th></th><th>Time</th><th>Space</th></tr>
+    <tr><td>Any traversal, any shape</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>…if the tree is balanced</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>…if the tree is skewed</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+- **Time is O(n) in every case.** Every node is visited once and performs constant work. No algorithm in Trees I can do better than O(n), because the result depends on every node.
+
+- **Space is O(h), and h depends on the shape.** The call stack holds one frame per level on the current path. The value of h is ⌊log₂ n⌋ in the best case and n − 1 in the worst case.
+
+- **Output space is counted separately.** A traversal that returns a list of n values requires O(n) output space regardless of shape. State which measure you are using: auxiliary space is O(h), and total space including the output is O(n).
+
+<TreeDfsSimulator mode="preorder" initialExample={2} />
+
+
+## Check your understanding
+
+Which tree shape can produce a deeper recursive call stack: a five-node chain or a shallow five-node tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The chain, because more calls remain active along its longest path.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/inorder-left-node-right) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/iterative-depth-first-traversal-with-an-explicit-stack)

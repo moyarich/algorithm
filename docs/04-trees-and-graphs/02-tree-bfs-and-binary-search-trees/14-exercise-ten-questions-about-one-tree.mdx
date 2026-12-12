@@ -1,0 +1,167 @@
+---
+title: "Exercise: ten questions about one tree"
+---
+
+## Read a tree as a set of decisions
+
+Draw a tree with root 8, children 4 and 12, and leaves 2, 6, 10 and 14. Use it to answer search and traversal questions before running code.
+
+Searching for 6 follows 8 → 4 → 6. Inorder produces 2, 4, 6, 8, 10, 12, 14. Searching for 5 reaches a missing child under 6.
+
+## Exercise: ten questions about one tree
+
+Ten tasks on the reference BST, covering search paths, pruning, minimum and maximum, inorder order, kth smallest, lowest common ancestor and the bounds that validation depends on. The tree is clickable and each selection is checked as you make it.
+
+Some tasks are **ordered** — the sequence matters, and the panel says which position is wrong. Others are **set selections**, where only membership matters. The header of each task says which.
+
+### The three that are worth slowing down on
+
+- **Task 2**, the nodes eliminated by the first comparison. Getting this right is what makes the O(log n) claim concrete rather than memorised.
+
+- **Task 8**, LCA(3, 6). One target is an ancestor of the other, and the answer is one of the targets. This is the case people write special-case code for unnecessarily.
+
+- **Task 10**, which nodes have a finite lower bound. This is the bounds algorithm from the next two slides, asked before you have seen the code.
+
+<TreeOrderAssessment mode="bst" />
+
+## Validating a BST: a common incorrect solution
+
+**Problem.** Given the root of a binary tree, decide whether it is a valid binary search tree.
+
+Almost everyone writes this first, and it is worth understanding precisely why it fails.
+
+It checks each node against its two children, which does catch obvious violations. A tree with root 5 and right child 4 fails immediately, correctly.
+
+Now run it on the two trees from slide ⟦r:bstProp⟧. They have the same shape, and one value differs.
+
+<table><tbody>
+    <tr><th>Tree</th><th>Every comparison the buggy code makes</th><th>It returns</th><th>Correct answer</th></tr>
+    <tr><td>5 / (3, 7) with 7's children 6 and 8</td><td>3&lt;5 ✓ · 7&gt;5 ✓ · 6&lt;7 ✓ · 8&gt;7 ✓</td><td>True</td><td>valid</td></tr>
+    <tr><td>5 / (3, 7) with 7's children <strong>4</strong> and 8</td><td>3&lt;5 ✓ · 7&gt;5 ✓ · 4&lt;7 ✓ · 8&gt;7 ✓</td><td>True</td><td>INVALID</td></tr>
+  </tbody></table>
+
+The buggy code returns True for both. It never compares 4 with 5, because they are not parent and child. And **every comparison it does make is correct** — there is no arithmetic error to find. The problem is that the set of comparisons is incomplete.
+
+A local check between a parent and its two children is not enough. Every node inherits a constraint from **all** of its ancestors, and that constraint has to travel down the tree with the recursion.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def isValidBST(root):                                     # WRONG
+    if not root:
+        return True
+    if root.left and root.left.val >= root.val:
+        return False
+    if root.right and root.right.val <= root.val:
+        return False
+    return isValidBST(root.left) and isValidBST(root.right)
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function isValidBST(root) {                                // WRONG
+  if (!root) return true;
+  if (root.left  && root.left.val  >= root.val) return false;
+  if (root.right && root.right.val <= root.val) return false;
+  return isValidBST(root.left) && isValidBST(root.right);
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+boolean isValidBST(TreeNode root) {                        // WRONG
+  if (root == null) return true;
+  if (root.left  != null && root.left.val  >= root.val) return false;
+  if (root.right != null && root.right.val <= root.val) return false;
+  return isValidBST(root.left) && isValidBST(root.right);
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<BstSimulator mode="local" initialExample={1} />
+
+## Validation by bounds
+
+Give every node a **valid range** (low, high). The root may hold anything, so it starts with (-∞, +∞). Each step down tightens exactly one side of the range and inherits the other unchanged.
+
+going **left** from v: high becomes **v**, low inherited
+going **right** from v: low becomes **v**, high inherited
+
+Check each node against its own range. Node 7 must be in (6, 8) and it is; node 13 must be in (10, 14) and it is. In the invalid tree, node 4 must be in (5, 7), and 5 &lt; 4 is false.
+
+This is the top-down pattern from Trees I: information travels **down** the tree as a parameter, and a boolean travels back up. Contrast it with maximum depth, where information only travels up.
+
+A Java detail
+
+Java has no -∞ for int, so using Integer.MIN_VALUE as the initial low bound breaks on a tree whose root is Integer.MIN_VALUE. Use long bounds, or nullable Integer objects with null meaning unbounded. Interviewers do ask about this.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def isValidBST(root):
+    def validate(node, low, high):
+        if not node:
+            return True
+        if not (low < node.val < high):
+            return False
+        return (validate(node.left,  low, node.val) and
+                validate(node.right, node.val, high))
+    return validate(root, float('-inf'), float('inf'))
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function isValidBST(root) {
+  function validate(node, low, high) {
+    if (!node) return true;
+    if (!(low < node.val && node.val < high)) return false;
+    return validate(node.left,  low, node.val)
+        && validate(node.right, node.val, high);
+  }
+  return validate(root, -Infinity, Infinity);
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+boolean isValidBST(TreeNode root) {
+  return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+boolean validate(TreeNode node, long low, long high) {
+  if (node == null) return true;
+  if (!(low < node.val && node.val < high)) return false;
+  return validate(node.left,  low, node.val)
+      && validate(node.right, node.val, high);
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<BstSimulator mode="bounds" />
+
+
+## Check your understanding
+
+What is the smallest value in this tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>2, reached by following left children until none remains.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/inserting-sorted-values-produces-a-chain) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/validate-by-bounds-one-call-at-a-time)

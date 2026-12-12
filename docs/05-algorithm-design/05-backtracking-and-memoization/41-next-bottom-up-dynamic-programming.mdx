@@ -1,0 +1,63 @@
+---
+title: "Next: bottom-up dynamic programming"
+---
+
+## Build the same answers in the opposite order
+
+Imagine filling a staircase worksheet. Instead of asking recursively for the answer to four stairs, first answer zero stairs, then one, then two, then three, then four.
+
+The table becomes [1,1,2,3,5]. Each entry after the first two adds the previous two entries. Top-down memoization requests answers when needed; bottom-up tabulation computes them in dependency order. Both express the same recurrence.
+
+## Next: bottom-up dynamic programming
+
+This lesson used **top-down dynamic programming**: request the target state, recursively obtain the results it needs, and store completed answers for reuse. The call stack determines when each waiting state can continue. A correct state meaning and recurrence were the main design decisions.
+
+**Tabulation**, or bottom-up DP, uses an explicit table and an evaluation order in which each dependency is already available. It keeps the mathematical meaning of the states while changing how their computation is scheduled. That will be the focus of Dynamic Programming II.
+
+<table><thead><tr><th>Aspect</th><th>Top-down here</th><th>Bottom-up preview</th></tr></thead><tbody><tr><td>How evaluation starts</td><td>Request the target state</td><td>Initialize base values</td></tr><tr><td>How dependencies are scheduled</td><td>Recursive calls</td><td>An explicit valid iteration order</td></tr><tr><td>Recursive stack</td><td>May grow with the dependency chain</td><td>Not needed for an iterative table fill</td></tr><tr><td>States visited</td><td>Only requested states</td><td>The selected iteration range, often a full table</td></tr></tbody></table>
+
+For example, a memoized staircase call for remainder 5 requests smaller remainders. A table-based version can start with its base values and fill progressively larger remainders. Both evaluate the same relationship; their control flow and memory use differ. We will derive the ordering rather than assume that increasing indices always work.
+
+Next week will also cover two-dimensional states for grids and strings, knapsack variants, and recovering an actual solution from computed values. A recurrence that depends on only a few nearby states may permit discarding older values. Such a reduction needs a clear argument that those values will never be needed again.
+
+The useful connection to Graphs II is dependency order: a state must receive the values on which it depends before combining them. There is no need to turn these problems into a separate graph-traversal review. The recurrence already describes those dependencies.
+
+Prepare by implementing the core and reinforcement problems from this lecture and explaining their keys, base cases, and state counts. Bottom-up scheduling is easier to understand once each table entry can inherit a precise meaning from a recursive function you already understand.
+
+<MemoSimulator mode="stairs" />
+
+## Reference: state, recurrence, cache, cost
+
+Use this reference while deriving a top-down solution. First fix the input for one solve. Write exactly what the helper returns, identify all changing conditions that determine that value, and ensure each recursive transition makes progress toward a base case.
+
+<table><thead><tr><th>Goal</th><th>Combine child answers</th><th>Successful completion</th><th>Invalid completion</th></tr></thead><tbody><tr><td>Count completions</td><td>Sum</td><td>1</td><td>0</td></tr><tr><td>Minimum additional cost</td><td>Minimum, including current choice cost</td><td>0</td><td>∞ or safely handled failure</td></tr><tr><td>Maximum additional value</td><td>Maximum, including current choice value</td><td>0</td><td>−∞ if infeasible; do not confuse with choosing nothing</td></tr><tr><td>Feasibility</td><td>Logical OR across alternatives</td><td>True</td><td>False</td></tr></tbody></table>
+
+**Backtracking contract.** Before exploring a branch, record which shared structures it will change. Make the choice, recurse, then restore those structures to their entry values. If saving a mutable working path as an answer, copy it. Any pruning rule must prove that the removed branch cannot contribute a required result.
+
+**Memoization contract.** Test whether the complete key is present. On a hit, return the stored completed result. On a miss, apply the base cases or evaluate every required recurrence term, store the resulting answer, and return it. Zero, false, and failure can all be meaningful completed results.
+
+Stairs: `ways(r) = ways(r − 1) + ways(r − 2)`.
+House Robber: `best(i) = max(nums[i] + best(i + 2), best(i + 1))`.
+Minimum coins: `cost(r) = min(1 + cost(r − c))` over denominations.
+
+**Correctness checks.** Explain the meaning of each base value, why transitions preserve constraints, and why all legal first choices are covered. When summing, check that branches count distinct completions as intended. For minimum or maximum, include each choice’s own cost or value before comparing candidates.
+
+**Cost checks.** Sum the work over reachable states, including their transitions and any copying or string operations. Auxiliary space includes cached results and the maximum live stack; output storage is separate. A compact key does not guarantee few possible keys, and memoization does not eliminate deep call chains.
+
+**Debugging checks.** Trace a small case with the cache disabled and enabled. Inspect missing key fields, stale input, presence tests, failure arithmetic, premature storage, and cached mutable objects. A cache hit should reuse a result without skipping any required output effect. Fix the state definition before trying to repair symptoms with extra cache conditions.
+
+<CourseExercise exercise="memo-results" />
+
+
+## Check your understanding
+
+What must be true before calculating a bottom-up table entry?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>All smaller states on which that entry depends must already be available.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/practice-set-for-top-down-dp)

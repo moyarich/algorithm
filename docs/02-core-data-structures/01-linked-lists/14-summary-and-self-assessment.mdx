@@ -1,0 +1,167 @@
+---
+title: "Summary and self-assessment"
+---
+
+## Start with the idea
+
+Imagine debugging a treasure hunt that stopped working. Instead of rereading every instruction at once, start at the first clue and check whether each arrow leads to the intended next card.
+
+For a broken A → B → C chain, draw the expected arrows and the actual arrows after each assignment. Check whether a missing node, unintended loop, or incorrect head caused the difference.
+
+## Summary and self-assessment
+
+1
+
+#### A node is data plus a reference
+
+And the structure itself is **one variable holding one arrow**. Everything else is a method that walks those arrows or rewires them.
+
+2
+
+#### O(1) only when you already hold the node in front of the change
+
+That is why Play Next is instant and "drop at position 500" is not — and why removal in a *singly* linked list is O(n) even when you hold the doomed node itself.
+
+3
+
+#### Picture the before/after state, then settle the order of assignments
+
+Then read or write code. Not before.
+
+4
+
+#### Save before you overwrite
+
+The reversal bug is the archetype of every pointer bug you will ever write. You met it four times in this lesson on purpose.
+
+5
+
+#### Reach for the patterns before inventing anything
+
+Dummy head, fast/slow, offset pointers, save–flip–advance, trailing prev.
+
+### The three list variants
+
+| Variant | References | Termination |
+| --- | --- | --- |
+| Singly linked | next | Last next is null |
+| Doubly linked | prev and next | Head prev and tail next are null |
+| Circular | next (optionally prev) | Return to starting identity |
+
+### Self-assessment
+
+Be honest — this is for you, not a grade:
+
+- I can explain how a linked list stores data and why it differs from an array
+
+- I can trace the pointer state through an operation without running it
+
+- I can read traversal, insertion, removal and search code and say what each line does to the arrows
+
+- I can derive each operation's complexity *and say why*
+
+- I can choose array vs. linked list for a described workload, and name the trade
+
+- Given a new problem, I can spot which of the five patterns applies
+
+Any unchecked box tells you which module to revisit. Two or more unchecked around tracing and complexity — reread Modules 3 and 5, because the next module builds directly on them.
+
+<LinkedListAssessment mode="checklist" />
+
+## Debugging guide
+
+You did not write code in this lesson, but you will — in the assignments, in interviews, and on the job. Come back to this then. Linked list bugs are unusually diagnosable.
+
+<table><tbody>
+    <tr><th>Symptom</th><th>Almost certainly</th><th>How to fix</th></tr>
+    <tr><td>AttributeError: 'NoneType' object has no attribute 'data'</td><td>Walked off the end</td><td>Check the loop condition — should it be while cur or while cur and cur.next?</td></tr>
+    <tr><td><strong>Code runs, list unchanged</strong></td><td>You reassigned your loop variable instead of writing to a .next field</td><td>Ask: <em>which node's .next did I actually write to?</em> (3.6)</td></tr>
+    <tr><td>Reversal returns only one node</td><td>Did not save cur.next before overwriting it</td><td>Add nxt = cur.next as the loop's first line</td></tr>
+    <tr><td><strong>Infinite loop / hang</strong></td><td>Forgot to advance a pointer, created a self-loop, or the data has a cycle</td><td>Add a print inside the loop and watch the pattern</td></tr>
+    <tr><td>Last element skipped</td><td>Condition is while cur.next when it should be while cur</td><td>Swap it</td></tr>
+    <tr><td>Extra empty item at the front of the output</td><td>Returned dummy instead of dummy.next</td><td>Return dummy.next</td></tr>
+    <tr><td>Consecutive duplicates survive a removal</td><td>Advanced the pointer after unlinking</td><td>Only advance in the else branch</td></tr>
+    <tr><td>Works on 5 nodes, breaks on 1 or 0</td><td>Missing edge cases</td><td>Run the five-case checklist</td></tr>
+  </tbody></table>
+
+### Two diagnostic techniques
+
+**1. Step through it in a visualizer.** pythontutor.com renders heap objects and arrows as your code runs. For pointer bugs this beats reasoning, because you *see* the wrong arrow instead of deducing it.
+
+**2. Write a printer first, before anything else, and call it constantly:**
+
+The limit guard means this prints something useful even on a cyclic list instead of hanging — which, per the org chart in 7.3, is a real scenario.
+
+Note the final line tests cur, not limit. Testing limit == 0 looks equivalent and is not: a list of exactly 100 nodes exhausts the budget *and* terminates, so you would report a cycle that does not exist. Checking whether you actually ran out of list is the honest question.
+
+```python
+def show(head):
+    parts = []
+    cur = head
+    limit = 100                       # cycle protection
+    while cur is not None and limit > 0:
+        parts.append(str(cur.data))
+        cur = cur.next
+        limit -= 1
+    return " -> ".join(parts) + (" -> ..." if cur is not None else " -> None")
+```
+
+```javascript
+function show(head) {
+  const parts = [];
+  let cur = head, limit = 100;        // cycle protection
+  while (cur !== null && limit > 0) {
+    parts.push(String(cur.data));
+    cur = cur.next;
+    limit--;
+  }
+  return parts.join(" -> ") + (cur !== null ? " -> ..." : " -> null");
+}
+```
+
+```java
+static String show(Node head) {
+  StringBuilder sb = new StringBuilder();
+  Node cur = head; int limit = 100;   // cycle protection
+  while (cur != null && limit > 0) {
+    if (sb.length() > 0) sb.append(" -> ");
+    sb.append(cur.data);
+    cur = cur.next; limit--;
+  }
+  return sb + (cur != null ? " -> ..." : " -> null");
+}
+```
+
+## Glossary and cross-language notes
+
+<table><tbody>
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td><strong>Node</strong></td><td>One element: a value plus a reference to the next node</td></tr>
+    <tr><td>head</td><td>The variable referring to the first node. Not a node itself</td></tr>
+    <tr><td><strong>Tail</strong></td><td>The last node; its next is None</td></tr>
+    <tr><td><strong>None terminator</strong></td><td>How a singly linked list marks its end</td></tr>
+    <tr><td><strong>Traversal</strong></td><td>Walking node to node from the head</td></tr>
+    <tr><td><strong>Sentinel / dummy node</strong></td><td>A placeholder before the real head, so the head needs no special case</td></tr>
+    <tr><td><strong>Singly linked</strong></td><td>Each node references only the next</td></tr>
+    <tr><td><strong>Doubly linked</strong></td><td>Each node references both next and previous</td></tr>
+    <tr><td><strong>Circular</strong></td><td>The last node points back to the first; no None</td></tr>
+    <tr><td><strong>Fast/slow pointers</strong></td><td>Two walkers at different speeds — finds middles and cycles</td></tr>
+    <tr><td><strong>Floyd's cycle detection</strong></td><td>The fast/slow algorithm for finding a loop in O(1) space</td></tr>
+    <tr><td><strong>Stable merge</strong></td><td>A merge where equal elements keep their original relative order</td></tr>
+    <tr><td><strong>Cache locality</strong></td><td>Whether data accessed together sits together in memory. Arrays: good. Linked lists: poor</td></tr>
+    <tr><td><strong>Amortised O(1)</strong></td><td>Usually constant, occasionally expensive (e.g. array resizing), constant on average</td></tr>
+  </tbody></table>
+
+
+## Check your understanding
+
+What should you test besides a list with several nodes?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An empty list, a single node, changes at either end, duplicate values, and missing targets.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/composing-three-techniques-the-palindrome-check) · [Next page](/docs/core-data-structures/linked-lists/other-languages)

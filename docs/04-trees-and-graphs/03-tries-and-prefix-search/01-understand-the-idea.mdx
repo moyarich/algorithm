@@ -1,0 +1,19 @@
+---
+title: "Understand the idea"
+---
+
+# Tries and Prefix Search: Understand the idea
+
+Imagine a word game where paths of letters are shared. The words car and cat both begin with c and a, so you can follow the same path before choosing r or t. A trie stores shared beginnings once.
+
+A path can exist without being a complete word. The path ca exists after inserting car and cat, but only a special end marker tells us whether ca itself is a stored word.
+
+## Technical explanation
+
+A **trie** stores strings by sharing their prefixes. Each edge represents a character. A terminal marker tells you when a path also represents an entire inserted word.
+
+Insert `car`, `card`, and `cat`. Their paths share `c → a`. The nodes reached by `car`, `card`, and `cat` are terminal. The node for `ca` exists but is not terminal.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tries-and-prefix-search) · [Next page](/docs/trees-and-graphs/tries-and-prefix-search/worked-example)

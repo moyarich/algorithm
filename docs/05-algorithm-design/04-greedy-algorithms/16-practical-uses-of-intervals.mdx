@@ -1,0 +1,63 @@
+---
+title: "Practical uses of intervals"
+---
+
+## Draw reservations on a timeline
+
+Imagine a music room available throughout the day. Each reservation has a start and an end. Drawing reservations as bars makes conflicts visible before writing any code.
+
+For reservations A: 9–11, B: 10–12, C: 11–13, A and B overlap, but A and C can use the same room if the end time is available immediately. State the endpoint convention before comparing intervals.
+
+## Practical uses of intervals
+
+An interval can represent time, distance, or another ordered quantity. The important step is to identify the question being asked about those ranges.
+
+<table><thead><tr><th>Situation</th><th>Interval</th><th>Question and matching pattern</th></tr></thead><tbody><tr><td>Booking requests for one rental</td><td>[check-in, check-out)</td><td>Accept the most compatible stays: interval scheduling.</td></tr><tr><td>Talks assigned to one room</td><td>[start, end)</td><td>Cancel the fewest talks: Non-overlapping Intervals.</td></tr><tr><td>Office meetings or jobs on identical servers</td><td>[start, finish)</td><td>Allocate enough resources for peak demand: Meeting Rooms II.</td></tr><tr><td>Sensor inspection windows</td><td>[first valid time, last valid time]</td><td>Choose the fewest inspection instants that hit every window: point cover / Minimum Arrows.</td></tr><tr><td>Calendar busy blocks</td><td>[start, end)</td><td>Combine overlapping blocks, then find the gaps: merging.</td></tr></tbody></table>
+
+A single sensor check may satisfy every window containing that instant. A job needs a resource for its whole duration. These are different models even when the inputs look similar.
+
+Words such as *booking*, *range*, *window*, or *time slot* suggest drawing intervals on a line. They do not, by themselves, identify the right algorithm.
+
+## The goal determines what choices are allowed
+
+Before choosing a sorting rule, ask what the answer is supposed to represent. The phrase “these intervals overlap” does not tell us what to do about the overlap.
+
+<table><thead><tr><th>Goal</th><th>Allowed action</th><th>What the answer counts</th></tr></thead><tbody><tr><td>Select compatible requests</td><td>Accept or reject each request for one resource.</td><td>Requests accepted, or requests removed.</td></tr><tr><td>Accommodate every request</td><td>Assign every meeting to a room; add rooms when needed.</td><td>Rooms required at the busiest time.</td></tr><tr><td>Hit every interval with points</td><td>Choose positions; one position may belong to several intervals.</td><td>Positions chosen, such as arrow coordinates.</td></tr></tbody></table>
+
+For example, two simultaneous meetings can lead to three different tasks. We might cancel one, provide a second room, or choose a single instant that falls during both. The data is similar, but these actions solve different problems.
+
+State the objective in one sentence before proposing the greedy choice. A choice that is valid for one objective may be disallowed for another.
+
+The next question is whether a start or end belongs to the interval. That determines what happens when two ranges just touch.
+
+<CourseExercise exercise="greedy-objective" />
+
+## Define the endpoints first
+
+Store an interval as a pair `[start, end]`. The pair does not tell us whether the ending point is included; the problem statement does.
+
+These intervals touch at 3. Whether they overlap depends on the endpoint convention.
+
+These intervals touch at 3. Whether they overlap depends on the endpoint convention.   
+
+<table><thead><tr><th>Model</th><th>Meaning</th><th>Do these intervals overlap?</th></tr></thead><tbody><tr><td>Half-open: [start, end)</td><td>Includes the start, excludes the end.</td><td>No. A meeting ending at 3 frees its room for a meeting starting at 3.</td></tr><tr><td>Closed: [start, end]</td><td>Includes both endpoints.</td><td>Yes. The point 3 belongs to both balloons, so one arrow can hit both.</td></tr></tbody></table>
+
+Non-overlapping Intervals and Meeting Rooms II allow touching intervals. Minimum Arrows uses closed intervals. The examples in this lecture have `start &lt; end`, so half-open intervals are not empty.
+
+Write the endpoint convention before writing the overlap comparison. This determines whether equality belongs in the test.
+
+<IntervalSimulator mode="overlap" initialExample={9} />
+
+
+## Check your understanding
+
+Can two reservations share a room when one ends exactly as the other begins?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes under the usual half-open interval convention, assuming no turnaround time.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/choose-an-approach-from-the-required-answer) · [Next page](/docs/algorithm-design/greedy-algorithms/how-two-intervals-can-relate)

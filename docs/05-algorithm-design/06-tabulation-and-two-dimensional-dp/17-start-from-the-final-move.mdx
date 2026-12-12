@@ -1,0 +1,71 @@
+---
+title: "Start from the final move"
+---
+
+## Look at the last move
+
+Imagine walking across a tiled floor, moving only right or down. Every route into an interior tile must arrive from above or from the left.
+
+For a tile with two routes reaching its upper neighbor and three reaching its left neighbor, there are five routes into that tile. The two groups cannot overlap because their final moves differ.
+
+## Start from the final move
+
+To reach an interior cell `(r,c)`, the last move came from `(r−1,c)` or from `(r,c−1)`. Count the ways to reach each predecessor, then add them.
+
+`paths(r,c) = paths(r−1,c) + paths(r,c−1)`
+
+A recursive solution asks those two smaller questions. Different call branches can ask for the same cell, so a memoized version stores the answer under the pair `(r,c)`. For example, both predecessors of `(2,2)` depend on `(1,1)`.
+
+Two parent subproblems reuse the answer for (1,1).
+
+Two parent subproblems reuse the answer for (1,1).  
+
+Tabulation computes each cell once in an appropriate order. We will keep the same subproblem meaning as the recursive version.
+
+<MatrixSimulator mode="paths" />
+
+## State: paths that end at this cell
+
+`dp[r][c]` is the number of paths from `(0,0)` to `(r,c)`, using only right and down moves.
+
+There is one state per grid cell, so the table has `m × n` entries. The answer belongs at `dp[m−1][n−1]`, because that state describes paths ending at the destination.
+
+For three rows and four columns, the requested answer is dp[2][3].
+
+For three rows and four columns, the requested answer is dp[2][3].  
+
+Be precise about the direction in the definition. Our table counts ways **from the start to a cell**. A different valid definition could count ways from a cell to the destination, but its base case and dependency direction would change.
+
+Keep this state sentence visible as you derive the recurrence and boundary values. It prevents mixing two different meanings in one table.
+
+<MatrixSimulator mode="paths" />
+
+## Transition: add two disjoint groups
+
+Divide the paths that end at an interior cell into two groups: those whose last move was down, and those whose last move was right. A path belongs to exactly one group.
+
+`dp[r][c] = dp[r−1][c] + dp[r][c−1]`
+
+Four paths arrive from above; six arrive from the left. Together they give ten.
+
+Four paths arrive from above; six arrive from the left. Together they give ten.  
+
+The groups do not overlap because their final moves differ. Adding their sizes counts every valid path once. This is the same reasoning used for Climbing Stairs: add the ways to reach each position that could immediately precede the current one.
+
+The recurrence applies only when both neighbors exist. Row zero and column zero need separate base cases.
+
+<MatrixSimulator mode="paths" />
+
+
+## Check your understanding
+
+Why not include the diagonal neighbor?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A diagonal move is not permitted by the problem.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/reading-a-two-dimensional-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/boundaries-one-route-along-each-edge)

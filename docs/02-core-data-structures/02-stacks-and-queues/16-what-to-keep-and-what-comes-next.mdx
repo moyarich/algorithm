@@ -1,0 +1,91 @@
+---
+title: "What to keep, and what comes next"
+---
+
+## Explain it without looking at code
+
+Imagine teaching a friend how a stack and a queue work using five cards. Demonstrate both rules with the same cards and explain what changes when the removal rule changes.
+
+Add A, B, C. Remove twice, add D, then remove again. A stack returns C, B, D; a queue returns A, B, C. Draw the remaining collection after each action before checking a simulator.
+
+## What to keep, and what comes next
+
+### Learning objectives, both lectures
+
+- Explain LIFO and FIFO, and name the operations each structure does not support
+
+- Implement both on an array and on a linked list, and justify the choice
+
+- Recognize from a problem statement which structure it needs
+
+- Replace recursion with an application stack, and say why
+
+- Apply a monotonic stack and prove it is O(n)
+
+- Write BFS on a nested structure and on a grid, say what changes for a graph, and explain why it finds shortest paths
+
+### The summary
+
+A stack removes the item added most recently. A queue removes the item added earliest. Most problems in this lesson come down to deciding which of the two orders the question needs.
+
+One general design rule follows: **constrain the interface, and the performance guarantee follows.** Neither a stack nor a queue is fast because of a clever implementation. They are fast because they support only a few operations.
+
+### Three statements to remember
+
+1
+
+#### "Each element is pushed once and popped at most once, so it is O(n)."
+
+This is the amortized argument. It applies to the monotonic stack, the array resize, the two-stack queue, and window expiry.
+
+2
+
+#### "DFS is a stack; BFS is a queue. Shortest path on an unweighted structure means BFS."
+
+This is the most reliable rule for selecting a structure. It applies directly to trees and graphs next week.
+
+3
+
+#### "What should one entry hold?"
+
+Answer this question first on an unfamiliar problem. An entry can be a character, an index, a tuple, a saved computation, or a (row, col, distance) triple. Once the entry is defined, the loop is straightforward.
+
+### Practice, in recommended order
+
+1. **Valid Parentheses**: stack, easy. This is the template for pattern A; start here.
+
+1. **Implement Queue Using Stacks**: design, and the amortized argument.
+
+1. **Moving Average from Data Stream**: the count-based streaming window.
+
+1. **Number of Recent Calls**: the time-based window, with expiry.
+
+1. **Min Stack**: augmented design, and the &lt;= detail.
+
+1. **Daily Temperatures**: monotonic stack. The hardest of the six; do it last.
+
+**Stretch ladder**, if you finish early: Evaluate RPN → Decode String → Next Greater Element II → Flatten Nested List Iterator → Rotting Oranges → Sliding Window Maximum. The last one uses a monotonic *deque*: it combines the pattern from Lecture 1 with the expiry rule from Lecture 2.
+
+### Next week: trees and graphs
+
+You have already written BFS in this lesson. Next week adds the structures BFS runs on, and DFS. DFS is the stack from Lecture 1 applied to the same graphs. Six of the fourteen problem families on the taxonomy slide are BFS families, and they use the traversal loop from simulators 16 and 17.
+
+The same method applies next week: decide which end the problem uses, decide what one entry holds, handle the empty case, and count total operations rather than the worst case per iteration.
+
+one input · three access orders
+
+Click a shape to isolate it.
+
+
+## Check your understanding
+
+Which item remains in each collection after those actions?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A remains in the stack; D remains in the queue.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/types-of-stack-and-queue-interview-problems)

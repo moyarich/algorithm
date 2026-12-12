@@ -1,0 +1,59 @@
+---
+title: "Reading a two-dimensional table"
+---
+
+## Read each cell as a complete sentence
+
+Imagine a table of travel costs. A cell at row 2, column 3 means the best cost to reach that exact tile, not the cost of the tile itself.
+
+For a path-count table, dp[1][2] means the number of permitted routes from the start to row 1, column 2. For a minimum-cost table, the same coordinates describe a different quantity.
+
+## Reading a two-dimensional table
+
+The first index selects a **row**; the second selects a **column**. We write `dp[r][c]` for the entry at row `r`, column `c`. A **boundary** is an edge of the table where some neighbors do not exist.
+
+Above, left and diagonal states feed the current state
+
+These are neighboring table states. A recurrence decides which neighbors are needed.  
+
+The cell above is `dp[r−1][c]`. The left cell is `dp[r][c−1]`. The **diagonal** is the cell one row up and one column left: `dp[r−1][c−1]`. Not every algorithm uses all three.
+
+Each row must have independent storage. In Python, repeating the same inner list creates shared rows; updating one can change all of them. Allocate a new row for each row of the table.
+
+<MatrixSimulator mode="lcs" />
+
+## Where two-dimensional DP is useful
+
+Two-dimensional DP is useful when a decision depends on progress in two directions or two sequences. The examples below use related state definitions; their exact movement rules or scoring rules may differ from today’s exercises.
+
+<table><thead><tr><th>Application</th><th>Connection to the lesson</th></tr></thead><tbody><tr><td>Document and code comparison</td><td>Common subsequences model text retained in order between two versions.</td></tr><tr><td>Biological sequence comparison</td><td>Alignment tables compare progress through two sequences and assign scores to matches or changes.</td></tr><tr><td>Spelling correction and fuzzy matching</td><td>Edit-distance tables count the changes needed to turn one prefix into another.</td></tr><tr><td>Routing through a restricted cost map</td><td>Minimum-cost paths combine a cell’s cost with the best allowed predecessor.</td></tr><tr><td>Content-aware image resizing</td><td>Seam carving finds low-cost connected paths through pixel-energy values.</td></tr><tr><td>Capacity planning</td><td>Item and capacity states describe which choices are still possible.</td></tr></tbody></table>
+
+Our grid examples allow only right and down moves. A real routing problem with other moves needs a state model and algorithm suited to those rules.
+
+## Count paths across a grid
+
+A robot starts at the top-left cell of a grid with `m` rows and `n` columns. It may move only **right** or **down**. Count the distinct paths that reach the bottom-right cell. Assume both dimensions are positive and there are no obstacles.
+
+One route through a 3 × 4 grid. Other valid routes make their down moves earlier.
+
+One route through a 3 × 4 grid. Other valid routes make their down moves earlier.  
+
+A path is identified by its sequence of moves. In this grid every valid path uses three right moves and two down moves, but those moves can occur in different orders.
+
+We are **counting** valid paths. There are no costs to minimize, and different paths may share cells.
+
+<MatrixSimulator mode="paths" />
+
+
+## Check your understanding
+
+What must you know before interpreting a DP cell?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The precise state definition, including the meaning of both indices and the quantity stored.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/two-dimensional-dp-and-space-optimization) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/start-from-the-final-move)

@@ -1,0 +1,77 @@
+---
+title: "One array can represent parts of two rows"
+---
+
+## One array can hold yesterday and today
+
+Imagine replacing numbers on a whiteboard from left to right. Before replacing a column, its value is from the previous row; the column immediately to its left already contains the current row.
+
+Start with [1,1,1]. For the second grid row, leave column zero at 1, update column one to 1+1=2, then column two to 1+2=3. The array is now [1,2,3]. Repeat to obtain [1,3,6].
+
+## One array can represent parts of two rows
+
+Process one array from left to right. Entries already updated belong to the **current row**. Entries not yet updated still belong to the **previous row**.
+
+Before writing column `c`:
+`dp[c]` is the old upper value.
+`dp[c−1]` is the new left value.
+
+Therefore, Unique Paths can use `dp[c] = dp[c] + dp[c−1]`. Read both values first, then overwrite the current entry. The first column remains one for every row.
+
+### Practice
+
+While computing row 2 at column 2, the array is `[1,3,3,4]`. Select the two correct statements.
+
+- dp[2] = 3 is from previous row 1
+- dp[1] = 3 is from current row 2
+- dp[1] = 3 is still from previous row 1
+- dp[2] = 3 already stores the current result
+
+<details>
+<summary>Explanation</summary>
+
+The values happen to be equal, but their meanings differ. The update reads old up = 3 and new left = 3, then writes 6 at index 2.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-76" />
+
+## Execute Unique Paths with one array
+
+The single array begins as the top row: all ones. Each later row updates columns from left to right. The first entry stays one because the left boundary never changes.
+
+Watch the row tags as a cell is overwritten. They identify whether a number comes from the current or previous row, even when the numerical values are equal.
+
+The array after row 1 is `[1,2,3,4]`.
+After row 2 it is `[1,3,6,10]`.
+
+At each update, the old value at the current index supplies the upper neighbor and the new value just to its left supplies the left neighbor. This gives **O(mn) time** and **O(n) extra space**, without allocating a second row.
+
+<MatrixSimulator mode="paths" initialStrategy="array" />
+
+## Minimum Path Sum with one array
+
+The minimum-cost recurrence also needs the old upper value and the new left value, so one array works here too. The top row begins with cumulative input costs.
+
+There is one important boundary change: the first entry must be updated for each new row. It represents the total cost down the first column, not a constant count of one.
+
+Update the first entry: `dp[0] += grid[r][0]`
+Then each interior entry: `dp[c] = grid[r][c] + min(dp[c], dp[c−1])`
+
+The completed arrays are `[1,4,5]`, `[2,7,6]`, and `[6,8,7]`. Compare them with the full-table rows. Time is **O(mn)**; auxiliary space is **O(n)**, excluding the input grid.
+
+<MatrixSimulator mode="min-path" initialStrategy="array" />
+
+
+## Check your understanding
+
+Why is left-to-right order important for this path-count update?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The left neighbor must already contain the current row's answer.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/which-rows-will-later-states-still-need) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/lcs-also-needs-the-old-diagonal)
