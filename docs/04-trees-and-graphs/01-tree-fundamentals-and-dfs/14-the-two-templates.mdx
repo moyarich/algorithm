@@ -2,6 +2,12 @@
 title: "The two templates"
 ---
 
+## Pass information down or collect it upward
+
+Imagine delivering instructions to each classroom versus collecting the number of students from each classroom. Instructions travel downward; counts return upward.
+
+For path sums, pass a remaining target down to each child. For subtree sizes, return each child's count upward. Some problems also record a separate best answer while returning a smaller local result.
+
 ## The two templates
 
 ### Bottom-up, which is postorder
@@ -115,6 +121,9 @@ Three things to notice, because they are what make it work:
 
 The alternative implementation returns (height, best_so_far) from every call and uses no external variable. It is equally correct, and it avoids the closure. Both versions of Balanced, using a sentinel and using a tuple, are shown on slide ⟦r:balanced⟧.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def solve(root):
     best = 0                       # lives OUTSIDE the recursion
@@ -132,6 +141,9 @@ def solve(root):
     return best
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 function solve(root) {
   let best = 0;                    // lives OUTSIDE the recursion
@@ -148,6 +160,9 @@ function solve(root) {
   return best;
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 class Solution {
@@ -168,7 +183,20 @@ class Solution {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeDfsSimulator mode="diameter" initialExample={6} />
+
+
+## Check your understanding
+
+Why might a tree-diameter function return height instead of diameter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Height is what the parent needs to combine branches, while a separate best diameter records the longest path found anywhere.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Lecture 1 summary"
 ---
 
+## Turn visiting into calculating
+
+A traversal tells us which nodes we see. A computation tells us what answer to return after seeing them. Think of counting objects inside nested boxes instead of merely opening the boxes.
+
+For a root with two leaf children, count each child as one, then combine them with the root: 1 + 1 + 1 = 3. Decide what the smaller calls promise to return before implementing the parent.
+
 ## Lecture 1 summary
 
 ### Vocabulary
@@ -42,6 +48,9 @@ postorder4 5 2 6 3 1 &nbsp;·&nbsp; left → right → node &nbsp;·&nbsp; compu
 
 **The main result of Lecture 1:** a child reference is a complete tree, so the function being written already applies to it. The only work remaining at each node is the combine step.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def solve(root):
     if not root:                 # 1. BASE CASE: the answer for an empty tree
@@ -52,6 +61,9 @@ def solve(root):
 
     return combine(left, right, root.val)   # 3. COMBINE: the problem-specific step
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function solve(root) {
@@ -65,6 +77,9 @@ function solve(root) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 int solve(TreeNode root) {
   if (root == null) {            // 1. BASE CASE: the answer for an empty tree
@@ -76,6 +91,9 @@ int solve(TreeNode root) {
   return combine(left, right, root.val);   // 3. COMBINE: the problem-specific step
 }
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <CourseExercise exercise="trees-template" />
 
@@ -149,6 +167,16 @@ Its value, one level of depth, or one unit of a count. This becomes the combine 
 Note the phrase **"of this subtree"** in the first answer. Every recursive function in this lesson answers a question about the subtree it received, not about the original tree. Omitting that qualification produces a function that is correct only when called on the original root.
 
 <CourseExercise exercise="trees-template" />
+
+
+## Check your understanding
+
+What should a function that counts nodes return for an empty tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Zero.</p>
+</details>
 
 ---
 

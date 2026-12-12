@@ -2,6 +2,12 @@
 title: "Exercise: producing a traversal order"
 ---
 
+## Predict the visit order before running code
+
+Draw a tree with root A, children B and C, and children D and E under B. Put a pencil mark next to each node when it is visited.
+
+Preorder visits A, B, D, E, C. Inorder visits D, B, E, A, C. Postorder visits D, E, B, C, A. Every order visits all five nodes exactly once.
+
 ## Exercise: producing a traversal order
 
 Reading a traversal sequence is straightforward. Producing one from a diagram is the task that appears in interviews. This exercise requires you to produce the sequence without the answer visible.
@@ -80,6 +86,16 @@ The counter reaches one more than the number of nodes on the path. This is corre
 - **Output space is counted separately.** A traversal that returns a list of n values requires O(n) output space regardless of shape. State which measure you are using: auxiliary space is O(h), and total space including the output is O(n).
 
 <TreeDfsSimulator mode="preorder" initialExample={2} />
+
+
+## Check your understanding
+
+Which tree shape can produce a deeper recursive call stack: a five-node chain or a shallow five-node tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The chain, because more calls remain active along its longest path.</p>
+</details>
 
 ---
 

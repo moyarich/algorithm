@@ -2,6 +2,12 @@
 title: "Iterative depth-first traversal with an explicit stack"
 ---
 
+## Keep a pile of branches still to visit
+
+Imagine exploring folders without relying on another person to remember the unfinished folders. Write pending folders on cards and place them on a stack.
+
+For root A with children B and C, pop A, then push C followed by B. B is removed next. Maximum depth can also be calculated by carrying the depth alongside each pending node.
+
 ## Iterative depth-first traversal with an explicit stack
 
 This is preorder traversal without recursion. It uses one while loop and one list as a stack, and produces identical output. It applies the stack from the earlier module directly.
@@ -78,6 +84,9 @@ The following variants use the same function with a different combine step. Prod
     <tr><td>Minimum depth</td><td>0</td><td>not 1 + min(left, right). See slide ⟦r:baseCase⟧</td></tr>
   </tbody></table>
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def max_depth(root):
     if not root:
@@ -86,6 +95,9 @@ def max_depth(root):
     right = max_depth(root.right)
     return 1 + max(left, right)
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function maxDepth(root) {
@@ -96,6 +108,9 @@ function maxDepth(root) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 int maxDepth(TreeNode root) {
   if (root == null) return 0;
@@ -105,7 +120,20 @@ int maxDepth(TreeNode root) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeDfsSimulator mode="depth" />
+
+
+## Check your understanding
+
+Why push the right child first when you want left-first preorder?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The stack removes its most recently added item first.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Same Tree"
 ---
 
+## Compare two trees one pair at a time
+
+Imagine checking two identical shelving layouts. The matching shelves must contain the same labels and have the same arrangement of children. To invert a layout, swap the left and right branches at every shelf.
+
+A root 4 with left 2 and right 6 is not the same as a root 4 with left 6 and right 2. Inverting the first tree produces the second. Compare corresponding nodes, including missing nodes.
+
 ## Same Tree
 
 **Given the roots of two binary trees, return whether they are identical.** Two trees are identical if they have the same structure and the same values in the same positions.
@@ -39,6 +45,9 @@ The expression left_ok and right_ok **short-circuits**. If the left subtree retu
 
 A related problem is **Subtree of Another Tree**. Call is_same_tree(node, sub) at every node of the larger tree, which costs O(n·m). The solution consists of this function with a traversal around it.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def is_same_tree(p, q):
     if not p and not q:
@@ -51,6 +60,9 @@ def is_same_tree(p, q):
             and is_same_tree(p.right, q.right))
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 function isSameTree(p, q) {
   if (!p && !q) return true;
@@ -61,6 +73,9 @@ function isSameTree(p, q) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 boolean isSameTree(TreeNode p, TreeNode q) {
   if (p == null && q == null) return true;
@@ -70,6 +85,9 @@ boolean isSameTree(TreeNode p, TreeNode q) {
       && isSameTree(p.right, q.right);
 }
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <TreePathSimulator mode="same" />
 
@@ -93,6 +111,9 @@ writes **2n** reference assignments
 
 In 2015 the author of Homebrew reported that Google rejected him after asking him to invert a binary tree on a whiteboard, and the problem became a common example in discussions of interview practice. The relevant observation for this lesson is that the problem takes about ninety seconds to solve when the template is familiar, and cannot be started when it is not. That is what the question tests.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def invert_tree(root):
     if not root:
@@ -102,6 +123,9 @@ def invert_tree(root):
     invert_tree(root.right)
     return root
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function invertTree(root) {
@@ -115,6 +139,9 @@ function invertTree(root) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 TreeNode invertTree(TreeNode root) {
   if (root == null) return null;
@@ -127,7 +154,20 @@ TreeNode invertTree(TreeNode root) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeDfsSimulator mode="invert" />
+
+
+## Check your understanding
+
+Is matching the list of node values enough to establish that two trees are identical?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Their structure and corresponding positions must also match.</p>
+</details>
 
 ---
 
