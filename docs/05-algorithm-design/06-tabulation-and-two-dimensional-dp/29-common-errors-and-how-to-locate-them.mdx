@@ -2,6 +2,12 @@
 title: "Common errors and how to locate them"
 ---
 
+## Debug the meaning before debugging the loop
+
+Imagine a worksheet whose final answer is wrong. Check its labels, first entries, calculation rule and filling order before changing the implementation.
+
+For an empty 2-by-2 path grid, the table must be [[1,1],[1,2]]. If the answer is zero, inspect the initial boundaries. If the answer is three, inspect whether an extra move or predecessor was incorrectly included. Compare optimized versions against the complete table on small examples.
+
 ## Common errors and how to locate them
 
 When an answer is wrong, inspect the meaning of the state before changing the recurrence. Many DP bugs come from initialization or reading a value from the wrong stage of the computation.
@@ -57,6 +63,16 @@ For each problem, write the state, transition, base cases, iteration order, answ
 For extra practice, compress Edit Distance to one row and identify the value that must be preserved. For Coin Change II, explain what information the usual `O(amount)` array retains.
 
 <CourseExercise exercise="dp-practice" />
+
+
+## Check your understanding
+
+What is a useful way to verify a space-optimized solution?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Compare its outputs with the straightforward full-table implementation on small inputs and boundary cases.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "LCS also needs the old diagonal"
 ---
 
+## Save the diagonal before replacing it
+
+Imagine comparing two strings using one row of a worksheet. The next cell may need the old value diagonally above and left, even though that column has already been overwritten.
+
+Compare AB with AB. Before processing the second row, the array is [0,1,1]. At column one the new value is 1; save the old column-one value 1 before overwriting it. At column two, matching B with B gives saved diagonal 1 plus 1, so the answer is 2.
+
 ## LCS also needs the old diagonal
 
 LCS reads three possible neighbors. In a left-to-right update, the old upper value is still at `dp[j]`, and the new left value is at `dp[j−1]`. Those two reads are safe.
@@ -66,6 +72,16 @@ Assign `prev_diag = saved`. The old upper value becomes the next cell’s old di
 Time remains **O(mn)** and space becomes **O(n)**. To minimize array length, use the shorter string for columns. Rolling rows are another valid option; they keep the diagonal available in the previous-row array.
 
 <MatrixSimulator mode="lcs" initialStrategy="array" initialExample={1} />
+
+
+## Check your understanding
+
+Why save the old upper value after reading it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It becomes the old diagonal needed by the next column.</p>
+</details>
 
 ---
 

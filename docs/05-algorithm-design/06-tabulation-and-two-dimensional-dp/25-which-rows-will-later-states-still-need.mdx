@@ -2,6 +2,12 @@
 title: "Which rows will later states still need?"
 ---
 
+## Keep only rows that future answers still need
+
+Imagine completing a large worksheet with limited desk space. If the next row uses only the previous row and the current row, older sheets can be put away.
+
+For a three-column path table, the first row is [1,1,1], the second is [1,2,3], and the third is [1,3,6]. After completing the second row, the first row is no longer needed to compute the third.
+
 ## Which rows will later states still need?
 
 While computing a row in Unique Paths, we read the previous row for the value above and the current row for the value to the left. No transition reads an older row.
@@ -48,6 +54,16 @@ Expected completed rows:
 The final result remains ten. At most two rows are live: **O(n) auxiliary space** instead of `O(mn)`. We still evaluate all interior cells, so time remains **O(mn)**. Assignment of the completed array does not require copying every entry.
 
 <MatrixSimulator mode="paths" initialStrategy="rows" />
+
+
+## Check your understanding
+
+When would discarding older rows be inappropriate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When a later transition or required reconstruction still needs their values.</p>
+</details>
 
 ---
 
