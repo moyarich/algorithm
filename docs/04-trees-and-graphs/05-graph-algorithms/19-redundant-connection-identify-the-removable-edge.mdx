@@ -2,6 +2,12 @@
 title: "Redundant Connection: identify the removable edge"
 ---
 
+## Notice when a new connection is unnecessary
+
+Imagine connecting houses with roads, one at a time. If two houses already have a route between them, a new direct road creates a cycle in an undirected graph.
+
+Add A—B, then B—C. The representatives of A and C now match. When C—A arrives, it joins vertices already connected, so this is the redundant edge in this example.
+
 ## Redundant Connection: identify the removable edge
 
 The input is an undirected connected graph formed by taking a connected, acyclic graph and adding one extra edge between distinct vertices. The original connected, acyclic graph is called a tree in the problem statement. Here, that term is only an input guarantee: the resulting graph has exactly one cycle.
@@ -31,6 +37,16 @@ Click the edge that the algorithm returns. Test each edge at the moment it is pr
 The problem’s tie rule says the last qualifying edge in input order, not the last edge in the whole list. Removing `[1,5]` would isolate vertex 5. It is later in the list, but it is not a valid removal. After checking, trace the preexisting path between the endpoints of your chosen edge.
 
 <CourseExercise exercise="graphs-ii-57" />
+
+
+## Check your understanding
+
+Why check representatives before performing the union?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The comparison reveals whether the edge connects two different components or closes a cycle.</p>
+</details>
 
 ---
 

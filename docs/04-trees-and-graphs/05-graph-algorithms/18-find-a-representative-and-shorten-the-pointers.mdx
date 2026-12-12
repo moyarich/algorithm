@@ -2,6 +2,12 @@
 title: "Find a representative and shorten the pointers"
 ---
 
+## Give each group a representative
+
+Imagine clubs that merge whenever two members agree to combine their groups. Each club has a representative, and each member can follow a chain of pointers to find it.
+
+Initially A, B and C represent themselves. Union(A,B) makes one representative point to the other. Union(B,C) joins C to the same group. Path compression shortens the chain during find so later queries are faster.
+
 ## Find a representative and shorten the pointers
 
 `find(x)` follows parent pointers until it reaches a root. For the chain `4 → 3 → 1`, with `parent[1] = 1`, the representative of 4 is 1. Repeated queries would waste work if they always followed the full chain.
@@ -52,6 +58,16 @@ After checking, trace `find(4)` and identify the pointer that path halving would
 | 5 | 5 |
 
 <CourseExercise exercise="graphs-ii-54" />
+
+
+## Check your understanding
+
+How do you test whether two members belong to the same group?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Find both representatives and compare them.</p>
+</details>
 
 ---
 

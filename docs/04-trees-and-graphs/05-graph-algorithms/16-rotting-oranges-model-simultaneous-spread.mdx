@@ -2,6 +2,12 @@
 title: "Rotting Oranges: model simultaneous spread"
 ---
 
+## Start every spreading source together
+
+Imagine several wet tiles spreading water to neighboring dry tiles once per minute. All wet tiles spread simultaneously, so starting a separate search from each would repeat work.
+
+For a row `[2, 1, 1, 1, 2]`, both ends begin as sources. After one minute their immediate neighbors change to 2; after two minutes the center changes. Multi-source BFS starts with both source positions in one queue.
+
 ## Rotting Oranges: model simultaneous spread
 
 The input is a rectangular grid. A value of `0` is an empty cell, `1` is a fresh orange, and `2` is a rotten orange. During each minute, every rotten orange makes its fresh neighbors rotten. Neighbors share a side: up, down, left, or right. Diagonal contact does not count.
@@ -37,6 +43,16 @@ Click every cell in that minute-2 set. Do not include the initial sources or the
 The order of your clicks does not matter because cells in the same layer are reached at the same time. After checking, compare your selected set with the displayed time labels. A BFS implementation may enqueue that set in a particular order, but that order does not change the elapsed minute.
 
 <CourseExercise exercise="graphs-ii-48" />
+
+
+## Check your understanding
+
+Why enqueue every initial source before processing the first minute?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every source begins spreading at the same time.</p>
+</details>
 
 ---
 

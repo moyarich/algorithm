@@ -2,6 +2,12 @@
 title: "Union-Find costs and limits"
 ---
 
+## Choose the right tool for changing connectivity
+
+Imagine maintaining a list of clubs that can merge but never split. You need quick answers to whether two people belong to the same club, not the actual chain of friendships.
+
+Union by size or rank keeps representative trees shallow, and path compression shortens paths. Together they give nearly constant amortized operation cost. For an actual shortest route, use a graph search instead.
+
 ## Union-Find costs and limits
 
 With union by rank and path compression, a sequence of `m` operations after initializing `n` elements takes `O(n + m α(n))` time. The inverse Ackermann function `α(n)` grows extremely slowly, so this is close to constant time per operation in practice. Storage is `O(n)`.
@@ -45,6 +51,16 @@ For independent practice, implement Course Schedule, Course Schedule II, Network
 If an explanation is unclear, revisit the corresponding rule: active-path detection in slide 14, topological order in slide 20, remaining indegree in slide 26, relaxation in slide 38, time layers in slide 45, or representatives in slide 51. You should be able to justify both the algorithm’s result and its input restrictions.
 
 <CourseExercise exercise="graphs-ii-60" />
+
+
+## Check your understanding
+
+Can ordinary union-find reconstruct a shortest route between two members?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It records component membership, not the edges of a shortest path.</p>
+</details>
 
 ---
 

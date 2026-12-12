@@ -2,6 +2,12 @@
 title: "Handle spread boundaries explicitly"
 ---
 
+## Count minutes only when the spread advances
+
+Imagine a room of tiles, with walls that water cannot cross. A tile discovered this minute becomes a source for the next minute, not the current one.
+
+In `[2, 1, 0, 1]`, the second tile changes after one minute. The zero blocks the spread, so the final fresh tile remains unreachable. Keep a fresh-item counter and check it at the end.
+
 ## Handle spread boundaries explicitly
 
 If there are no fresh oranges at the start, return 0. The goal is already satisfied, even if there are also no rotten oranges. If fresh oranges exist but there is no initial source, the queue starts empty and the answer is `−1`.
@@ -46,6 +52,16 @@ The implementation stores a parent pointer for every vertex. Following pointers 
 | 5 | 4 | 4 |
 
 <GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
+
+
+## Check your understanding
+
+What should the answer be if there are no fresh items initially?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Zero minutes, because no spread is required.</p>
+</details>
 
 ---
 
