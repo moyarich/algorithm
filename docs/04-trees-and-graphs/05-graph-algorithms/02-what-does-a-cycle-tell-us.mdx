@@ -2,6 +2,12 @@
 title: "What does a cycle tell us?"
 ---
 
+## Recognize a loop of dependencies
+
+Imagine three people each waiting for another person to finish before starting. A waits for B, B waits for C, and C waits for A. Nobody can begin.
+
+For an undirected road network A—B—C—A, you can return to your starting town without reusing an edge. In a directed dependency network, the arrows must form a consistently directed loop.
+
 ## What does a cycle tell us?
 
 A cycle returns to its starting vertex through a sequence of edges. The meaning of that cycle depends on what the graph represents. We already know how a visited set prevents a traversal from running forever. Here the goal is different: determine whether a cycle exists and use that fact to answer a problem.
@@ -51,6 +57,16 @@ Here, visited means **discovered and added to the stack**, not fully processed. 
 | neighbor is visited and is not parent | Report a cycle. |
 
 <GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+
+## Check your understanding
+
+Does a cycle always mean a problem in a road network?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Road cycles can be useful; dependency cycles may prevent a valid ordering.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Detect cycles across the whole graph"
 ---
 
+## Remember how you arrived
+
+Imagine walking around an undirected network. Returning directly along the road you just took is normal. Finding a different road to an already visited town can reveal a cycle.
+
+For A—B—C, C can see B, its parent; that is not a cycle. Add C—A and now C sees an already visited vertex other than its parent. In a simple undirected graph this proves a cycle exists.
+
 ## Detect cycles across the whole graph
 
 Use one visited set for the entire graph. The outer loop considers every vertex as a possible start. If a vertex is unseen, mark it visited and begin a stack with `(start, -1)`. The parent value `-1` means that no vertex discovered this component’s starting vertex.
@@ -42,6 +48,16 @@ The simulation has processed vertex 0, which discovered 1 and 2. Both were marke
 Click the edge that makes the algorithm report a cycle when inspected from vertex 2. Use the visited set and parent value to explain your choice. The question concerns this exact point in the trace, so selecting any edge of the triangle is not enough.
 
 <CourseExercise exercise="graphs-ii-9" />
+
+
+## Check your understanding
+
+Why remember the parent in undirected DFS?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It prevents mistaking the same undirected edge back to the parent for a cycle.</p>
+</details>
 
 ---
 

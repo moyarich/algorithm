@@ -2,6 +2,12 @@
 title: "A disconnected graph can contain a cycle"
 ---
 
+## Inspect every separate network
+
+Imagine two islands. One has a straight road between two houses; the other has three houses connected in a triangle. Starting on the first island cannot reveal the second island's cycle.
+
+For A—B and C—D—E—C, DFS from A sees no cycle. Continue the outer loop over unvisited vertices and start again at C; that traversal finds the triangle.
+
 ## A disconnected graph can contain a cycle
 
 A search beginning at 0 in this graph processes only 0 and 1. Its stack then becomes empty. That component has no cycle, but the graph still contains `2–3–4–2` in another component. The outer loop must continue until it finds a cycle or finishes every component.
@@ -49,6 +55,16 @@ After constructing the arrows, check the shared requirement for course 3. Both c
 | [3, 2] | 2 must be completed before 3. |
 
 <CourseExercise exercise="graphs-ii-12" />
+
+
+## Check your understanding
+
+Why is a single DFS starting vertex not enough?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Disconnected components can contain cycles that are unreachable from that start.</p>
+</details>
 
 ---
 

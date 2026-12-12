@@ -2,6 +2,12 @@
 title: "Directed acyclic graphs"
 ---
 
+## Arrange tasks without circular waiting
+
+Imagine preparing breakfast: toast bread before adding jam; boil water before making tea. The two chains are independent and can be interleaved.
+
+Bread → Toast → Jam and Water → Tea form a directed acyclic graph (DAG). One valid order is Bread, Water, Toast, Tea, Jam. Another is Water, Tea, Bread, Toast, Jam.
+
 ## Directed acyclic graphs
 
 A **directed acyclic graph** is a directed graph with no directed cycles. It is usually abbreviated **DAG**. “Acyclic” means that following the arrows cannot return you to the starting vertex.
@@ -43,6 +49,16 @@ This exercise accepts every valid topological order of the graph. After 0, you m
 After selecting an order, use **Check answer**. If the order breaks a requirement, inspect the reported edge and move its prerequisite earlier. Include every vertex exactly once; selecting an allowed first task is only the first step.
 
 <CourseExercise exercise="graphs-ii-21" />
+
+
+## Check your understanding
+
+Must a DAG have exactly one valid order?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Independent tasks can often be arranged in several valid ways.</p>
+</details>
 
 ---
 

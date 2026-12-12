@@ -2,6 +2,12 @@
 title: "Recognize when topological sorting applies"
 ---
 
+## Find which tasks are ready
+
+Imagine building a toy: attach wheels after preparing the frame and wheels. A task becomes ready only when all its prerequisites are complete.
+
+Frame and Wheels each have zero incoming prerequisite edges. Build either first. Once both are finished, Attach becomes ready. This is the idea behind Kahn's topological sort.
+
 ## Recognize when topological sorting applies
 
 Look for tasks, items, or decisions linked by statements such as “must happen before,” “depends on,” or “requires.” If those requirements are directed edges and the requested output is a valid overall order, topological sorting is a likely fit.
@@ -54,6 +60,16 @@ Try the cyclic input as well. A partial finish list is not a valid answer if ano
 Stop at the source line that appends a vertex. Check that its outgoing work is complete, then follow the new entry in the finish list. Use Back to compare this event with the earlier call-entry event.
 
 <GraphAlgorithmsSimulator mode="dfs-topological" />
+
+
+## Check your understanding
+
+Can a topological ordering exist for a directed graph containing a cycle?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The cycle requires some task to come before itself.</p>
+</details>
 
 ---
 

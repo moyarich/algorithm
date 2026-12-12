@@ -2,6 +2,12 @@
 title: "Course Schedule: can every course be completed?"
 ---
 
+## Can everyone finish their courses?
+
+Imagine three classes: Drawing, Design, and Portfolio. Design requires Drawing, and Portfolio requires Design. The classes can be taken in that order.
+
+Use edges from prerequisite to dependent course. Drawing → Design → Portfolio is feasible. Adding Portfolio → Drawing makes a cycle, so no course in that cycle can be completed first.
+
 ## Course Schedule: can every course be completed?
 
 **Input:** `num_courses` gives courses labeled `0` through `num_courses−1`. Each pair `[course, prerequisite]` requires the prerequisite to be completed before that course. Courses with no listed requirements are still part of the input.
@@ -39,6 +45,16 @@ A self-loop, such as `4 → 4`, is also a directed cycle. It means a course requ
 With no prerequisite pairs, every course can be completed. Each vertex has an empty adjacency list and moves from UNSEEN to ACTIVE to DONE. The full algorithm takes O(V + E) time and O(V) additional state and call-stack space; graph storage takes O(V + E).
 
 <GraphAlgorithmsSimulator mode="directed-cycle" initialExample={2} />
+
+
+## Check your understanding
+
+What does a directed cycle mean in this prerequisite model?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>At least one course depends, directly or indirectly, on itself.</p>
+</details>
 
 ---
 
