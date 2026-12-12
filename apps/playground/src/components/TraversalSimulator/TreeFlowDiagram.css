@@ -4,3 +4,7 @@
 .tree-flow-value[data-active="true"] { background: #2563eb; color: white; border-color: #2563eb; }
 .tree-flow-return { font-size: 11px; color: CanvasText; }
 .tree-flow-node .react-flow__handle { opacity: 0; pointer-events: none; }
+
+.tree-flow-value[data-visited="true"]:not([data-active="true"]) { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+.tree-flow-value[data-rejected="true"] { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+.tree-flow-order { position: absolute; right: -8px; top: -5px; font-size: 11px; color: CanvasText; background: Canvas; border-radius: 4px; padding: 1px 3px; }
