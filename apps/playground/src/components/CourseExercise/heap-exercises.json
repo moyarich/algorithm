@@ -1,0 +1,265 @@
+{
+  "heap-7": {
+    "type": "classify",
+    "prompt": "Choose the implementation that matches the stated operation costs.",
+    "options": [
+      {
+        "id": "Unsorted array",
+        "label": "Unsorted array"
+      },
+      {
+        "id": "Descending sorted array",
+        "label": "Descending sorted array"
+      },
+      {
+        "id": "Binary heap",
+        "label": "Binary heap"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Amortized constant append, linear minimum lookup",
+        "answer": "Unsorted array"
+      },
+      {
+        "id": "1",
+        "label": "Linear insertion, constant removal from end",
+        "answer": "Descending sorted array"
+      },
+      {
+        "id": "2",
+        "label": "Logarithmic insertion and removal, constant peek",
+        "answer": "Binary heap"
+      }
+    ],
+    "explanation": "A heap balances update and extraction costs without maintaining a fully sorted sequence."
+  },
+  "heap-40": {
+    "type": "classify",
+    "prompt": "Match each defect to its correction.",
+    "options": [
+      {
+        "id": "Check empty first",
+        "label": "Check empty first"
+      },
+      {
+        "id": "Pop for ranked order",
+        "label": "Pop for ranked order"
+      },
+      {
+        "id": "Negate in and out",
+        "label": "Negate in and out"
+      },
+      {
+        "id": "Add a sequence tie-breaker",
+        "label": "Add a sequence tie-breaker"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Assume index 1 is second smallest",
+        "answer": "Pop for ranked order"
+      },
+      {
+        "id": "1",
+        "label": "Read root of empty heap",
+        "answer": "Check empty first"
+      },
+      {
+        "id": "2",
+        "label": "Return negative encoded max value",
+        "answer": "Negate in and out"
+      },
+      {
+        "id": "3",
+        "label": "Equal priorities with incomparable payloads",
+        "answer": "Add a sequence tie-breaker"
+      }
+    ],
+    "explanation": "The heap guarantees only parent-child order; handle empty input and define comparisons explicitly."
+  },
+  "heap-41": {
+    "type": "classify",
+    "prompt": "Choose a starting approach.",
+    "options": [
+      {
+        "id": "Linear scan",
+        "label": "Linear scan"
+      },
+      {
+        "id": "Sort",
+        "label": "Sort"
+      },
+      {
+        "id": "Heap",
+        "label": "Heap"
+      },
+      {
+        "id": "Bounded heap",
+        "label": "Bounded heap"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "One minimum on fixed data",
+        "answer": "Linear scan"
+      },
+      {
+        "id": "1",
+        "label": "All fixed values in order",
+        "answer": "Sort"
+      },
+      {
+        "id": "2",
+        "label": "Repeated minimum with changing candidates",
+        "answer": "Heap"
+      },
+      {
+        "id": "3",
+        "label": "Keep a small best-k subset of a long stream",
+        "answer": "Bounded heap"
+      }
+    ],
+    "explanation": "Match the data structure to the operations rather than a keyword."
+  },
+  "heap-60": {
+    "type": "classify",
+    "prompt": "Which root should represent the worst retained item?",
+    "options": [
+      {
+        "id": "Min-heap",
+        "label": "Min-heap"
+      },
+      {
+        "id": "Max-heap",
+        "label": "Max-heap"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Keep k largest values",
+        "answer": "Min-heap"
+      },
+      {
+        "id": "1",
+        "label": "Keep k smallest values",
+        "answer": "Max-heap"
+      },
+      {
+        "id": "2",
+        "label": "Keep k highest frequencies",
+        "answer": "Min-heap"
+      },
+      {
+        "id": "3",
+        "label": "Keep k closest distances",
+        "answer": "Max-heap"
+      }
+    ],
+    "explanation": "The root is the next candidate for eviction."
+  },
+  "heap-89": {
+    "type": "classify",
+    "prompt": "Select a structure for each workload.",
+    "options": [
+      {
+        "id": "FIFO queue",
+        "label": "FIFO queue"
+      },
+      {
+        "id": "Stack",
+        "label": "Stack"
+      },
+      {
+        "id": "Sort",
+        "label": "Sort"
+      },
+      {
+        "id": "Min-heap",
+        "label": "Min-heap"
+      },
+      {
+        "id": "Bounded max-heap",
+        "label": "Bounded max-heap"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Process arrivals in order",
+        "answer": "FIFO queue"
+      },
+      {
+        "id": "1",
+        "label": "Undo most recent action",
+        "answer": "Stack"
+      },
+      {
+        "id": "2",
+        "label": "Read all static values in order",
+        "answer": "Sort"
+      },
+      {
+        "id": "3",
+        "label": "Repeatedly select earliest changing deadline",
+        "answer": "Min-heap"
+      },
+      {
+        "id": "4",
+        "label": "Retain k smallest of an ongoing stream",
+        "answer": "Bounded max-heap"
+      }
+    ],
+    "explanation": "The operation order and whether the collection changes determine the appropriate structure."
+  },
+  "heap-92": {
+    "type": "classify",
+    "prompt": "Choose each binary heap complexity (ignoring occasional backing-array growth).",
+    "options": [
+      {
+        "id": "O(1)",
+        "label": "O(1)"
+      },
+      {
+        "id": "O(log n)",
+        "label": "O(log n)"
+      },
+      {
+        "id": "O(n)",
+        "label": "O(n)"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Peek",
+        "answer": "O(1)"
+      },
+      {
+        "id": "1",
+        "label": "Push",
+        "answer": "O(log n)"
+      },
+      {
+        "id": "2",
+        "label": "Pop",
+        "answer": "O(log n)"
+      },
+      {
+        "id": "3",
+        "label": "Bottom-up heapify",
+        "answer": "O(n)"
+      },
+      {
+        "id": "4",
+        "label": "Find arbitrary value without index map",
+        "answer": "O(n)"
+      }
+    ],
+    "explanation": "Only one path is repaired per insertion or extraction. Bottom-up construction has a linear total repair bound."
+  }
+}

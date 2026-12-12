@@ -1,0 +1,19 @@
+{
+  "name": "algorithm",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace apps/playground",
+    "build": "npm run build --workspace apps/playground",
+    "build:playground": "npm run build --workspace apps/playground",
+    "typecheck": "npm run typecheck --workspace apps/playground",
+    "test:watch": "npm run test:watch --workspace apps/playground"
+  }
+}

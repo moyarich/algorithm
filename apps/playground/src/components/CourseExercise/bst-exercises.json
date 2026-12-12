@@ -1,0 +1,133 @@
+{
+  "bfs-checkpoint": {
+    "type": "classify",
+    "prompt": "Match each problem to its traversal strategy.",
+    "options": [
+      {
+        "id": "Level-size snapshot",
+        "label": "Level-size snapshot"
+      },
+      {
+        "id": "Early leaf return",
+        "label": "Early leaf return"
+      },
+      {
+        "id": "Reverse odd levels",
+        "label": "Reverse odd levels"
+      },
+      {
+        "id": "DFS with subtree returns",
+        "label": "DFS with subtree returns"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Group nodes by depth",
+        "answer": "Level-size snapshot"
+      },
+      {
+        "id": "1",
+        "label": "Minimum depth",
+        "answer": "Early leaf return"
+      },
+      {
+        "id": "2",
+        "label": "Zigzag",
+        "answer": "Reverse odd levels"
+      },
+      {
+        "id": "3",
+        "label": "Diameter",
+        "answer": "DFS with subtree returns"
+      }
+    ],
+    "explanation": "BFS discovers nodes in increasing depth; DFS can compute subtree properties bottom-up."
+  },
+  "bst-checkpoint": {
+    "type": "classify",
+    "prompt": "Choose the correct algorithm.",
+    "options": [
+      {
+        "id": "Bounds validation",
+        "label": "Bounds validation"
+      },
+      {
+        "id": "Inorder early stop",
+        "label": "Inorder early stop"
+      },
+      {
+        "id": "Split-point descent",
+        "label": "Split-point descent"
+      },
+      {
+        "id": "Sorted insertion",
+        "label": "Sorted insertion"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Check ancestor constraints",
+        "answer": "Bounds validation"
+      },
+      {
+        "id": "1",
+        "label": "Find kth smallest",
+        "answer": "Inorder early stop"
+      },
+      {
+        "id": "2",
+        "label": "Find BST lowest common ancestor",
+        "answer": "Split-point descent"
+      },
+      {
+        "id": "3",
+        "label": "Produce a degenerate chain in a plain BST",
+        "answer": "Sorted insertion"
+      }
+    ],
+    "explanation": "BST ordering permits pruning, but a logarithmic height requires balance."
+  },
+  "tree-choice": {
+    "type": "classify",
+    "prompt": "Choose a starting strategy.",
+    "options": [
+      {
+        "id": "BFS",
+        "label": "BFS"
+      },
+      {
+        "id": "DFS",
+        "label": "DFS"
+      },
+      {
+        "id": "BST descent",
+        "label": "BST descent"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Nearest leaf",
+        "answer": "BFS"
+      },
+      {
+        "id": "1",
+        "label": "Root-to-leaf target sum",
+        "answer": "DFS"
+      },
+      {
+        "id": "2",
+        "label": "Find a key in a BST",
+        "answer": "BST descent"
+      },
+      {
+        "id": "3",
+        "label": "Average of each row",
+        "answer": "BFS"
+      }
+    ],
+    "explanation": "Choose a traversal based on the information needed, not just the data structure."
+  }
+}

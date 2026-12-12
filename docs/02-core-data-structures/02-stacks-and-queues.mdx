@@ -1,0 +1,1949 @@
+---
+title: "Stacks and Queues"
+description: "Process items in LIFO and FIFO order."
+---
+
+## Stacks &amp; Queues
+
+A **stack** and a **queue** are both linear collections. In both, you add and remove items only at the ends. A stack removes the item that was added most recently. This order is called last-in, first-out (LIFO). A queue removes the item that was added first. This order is called first-in, first-out (FIFO). This is the only difference between the two structures.
+
+```text
+   STACK · last in, first out            QUEUE · first in, first out
+
+        push ↓   ↑ pop
+       ┌─────────────┐                dequeue ←  ┌───┬───┬───┬───┐  ← enqueue
+       │      c      │ ← top          (oldest)   │ A │ B │ C │ D │   (newest)
+       ├─────────────┤                           └───┴───┴───┴───┘
+       │      b      │                             ▲           ▲
+       ├─────────────┤                           front        rear
+       │      a      │ ← bottom, unreachable
+       └─────────────┘                 one live end each way
+
+   same input a b c d  →  stack gives back  d c b a      (reversed)
+                          queue gives back  a b c d      (preserved)
+```
+
+Both structures have a small interface of about five operations. The important part is the cost trade-off. A linked list lets you insert or delete at any position, but a lookup by index takes O(n) time. A stack and a queue do not give access to the middle of the sequence. In return, every operation they support runs in O(1) time. One qualification applies: for an array-backed stack, push is O(1) amortized, because the array must be resized occasionally.
+
+Constrain the interface, and the performance guarantee follows. The same reasoning applies to an immutable value, a write-once log, and an append-only file. Each one gives up an operation and gains a guarantee in return.
+
+These two structures also connect three earlier topics. Recursion runs on a stack. Breadth-first search runs on a queue. Amortized analysis appears here four times, in four different forms.
+
+### How to use this lesson
+
+- Click the dashed simulator slot. The code, the live variables, and the diagram load into the panes on the right. The **Next** button beneath the diagram runs the code one line at a time, and you can also step backward to repeat a line.
+
+- Several simulators have a selector that runs a broken variant of the code: &lt; instead of &lt;=, or a re-read length instead of a snapshot. Run the broken variant and compare its output with the correct one.
+
+- Questions marked **** and **** hide their answers. Answer the question before you open the explanation.
+
+- The panes are draggable and collapsible. Every code panel can be shown in **Python, JavaScript or Java**. The structures are the same in all three languages, and only the method names change.
+
+### Learning objectives
+
+- Explain LIFO and FIFO, and name the five operations each structure supports and the operations it does not support
+
+- Implement a stack and a queue on both an array and a linked list, and justify the choice
+
+- Recognize from a problem statement alone whether it needs a stack, a queue, or neither, in under thirty seconds
+
+- Replace a recursive algorithm with an application stack, and explain why
+
+- Apply a monotonic stack, and explain why its nested loop is still O(n)
+
+- Write breadth-first search on a nested structure and on a grid, say what changes for a graph, and explain why it finds shortest paths
+
+## Where stacks and queues actually run
+
+Stacks and queues are not only interview topics. The table below lists places where production software depends on them.
+
+<table><tbody>
+    <tr><th>Where</th><th>What forms the structure</th><th>Which one, and why</th></tr>
+    <tr><td><strong>Every function call your program makes</strong></td>
+        <td>A frame holding arguments, locals, and the address to resume at</td>
+        <td>Stack: the most recent call must finish before the call that made it</td></tr>
+    <tr><td><strong>Ctrl+Z, and the browser back button</strong></td>
+        <td>An undo stack and a redo stack working against each other</td>
+        <td>Stack: you undo the <em>last</em> action, never the first</td></tr>
+    <tr><td><strong>Your IDE highlighting an unclosed brace</strong></td>
+        <td>Openers pushed as the file is parsed, popped when matched</td>
+        <td>Stack: nesting is last-in, first-out by definition</td></tr>
+    <tr><td><strong>A printer spool, or a support ticket queue</strong></td>
+        <td>Jobs in arrival order</td>
+        <td>Queue: fairness, so that no job is starved</td></tr>
+    <tr><td><strong>A web server under load</strong></td>
+        <td>Incoming requests waiting for a worker</td>
+        <td>Queue: a bounded one, so that overload sheds requests instead of exhausting memory</td></tr>
+    <tr><td><strong>Audio playback and network packets</strong></td>
+        <td>A fixed-size ring buffer of samples or frames</td>
+        <td>Queue: a circular one, because the memory budget must be known in advance</td></tr>
+    <tr><td><strong>Google Maps finding the fewest transfers</strong></td>
+        <td>The expanding frontier of a breadth-first search</td>
+        <td>Queue: BFS is built on a queue, and that is why the route is shortest</td></tr>
+    <tr><td><strong>An API rate limiter</strong></td>
+        <td>Timestamps of recent calls, with old ones expiring off the front</td>
+        <td>Queue: requests expire in the order they arrived</td></tr>
+  </tbody></table>
+
+The right-hand column shows a clear rule. **Work that must be undone, matched, or unwound needs a stack. Work that must be served fairly or explored outward needs a queue.**
+
+### The two questions this lesson keeps returning to
+
+Every problem in this lesson reduces to these two questions:
+
+1 · Does the problem care about the **most recent** thing, or the **earliest** thing?
+2 · What should **one entry** hold? A character? An index? A tuple? A whole partial result?
+
+The first question chooses the structure. The second question is the harder one, and it is where most of the design work happens.
+
+## Building on what you already know
+
+This lesson uses three earlier topics directly. Linked lists give you one of the two implementations. Recursion explains the call stack, which is itself a stack. Big-O analysis is the tool you use to compare the two implementations.
+
+1
+
+#### Linked lists are what these structures are built out of
+
+A stack is a linked list where you only touch the head. A queue is a linked list with a head pointer and a tail pointer. The two simulators that build them reuse the diagrams from the previous lesson with new names on the pointers, because only the names change. An array is the other implementation, and this lesson compares both.
+
+2
+
+#### Recursion runs on a stack
+
+The call stack that runs your recursive functions is the same structure Lecture 1 builds. This is why a recursive function uses O(depth) memory. It is also why you can rewrite any recursive algorithm with a stack that you allocate yourself. One simulator runs both versions side by side.
+
+3
+
+#### Big-O is how every design decision here gets justified
+
+This includes **amortized** analysis, which averages the cost of an operation over a long sequence of operations. It appears four times in this lesson: array resizing, monotonic-stack pops, two-stack queue transfers, and window expiry.
+
+### The through-line
+
+```text
+   LINKED LIST                 insert/delete anywhere       flexible, but you
+   ┌───┐→┌───┐→┌───┐→┌───┐     reach position k in O(n)     pay for generality
+   │ a │ │ b │ │ c │ │ d │     search O(n)                  on every lookup
+   └───┘ └───┘ └───┘ └───┘
+
+   STACK  = only ever touch one end            push / pop    O(1) always
+   QUEUE  = one end each way                   enq / deq     O(1) always
+                                               ↑ this is the trade-off
+```
+
+A general-purpose structure must support any request, and that support costs time on every operation. A stack does not support stack[47], so it does not pay that cost. The restricted interface is what makes the O(1) guarantee possible.
+
+### What Lecture 1 will cover
+
+- LIFO, the five operations, and the two error cases every implementation must decide on
+
+- A stack on a dynamic array and on a linked list, and when each one is the right choice
+
+- The four signals that a problem wants a stack
+
+- Using a stack to replace recursion, and the four-step recipe for doing it
+
+- The monotonic stack, and why its nested loop is not O(n²)
+
+## LIFO: last in, first out
+
+A stack is a pile. You add at the top and you remove from the top. The item removed is always the one added most recently. This order is called last-in, first-out (LIFO). The same order is sometimes written FILO, first-in, last-out: the first item added is the last one removed. LIFO and FILO name the same rule from opposite ends, and LIFO is the more common term. Every other property of a stack follows from this rule.
+
+Two different stacks appear in this lesson, and every diagram names which one it draws. An **application stack** is one your program creates and controls: a Python list, a Java ArrayDeque, or a chain of nodes. It is also called an explicit stack. The **call stack** belongs to the language runtime, which pushes a frame for every function call and pops it when the call returns. Both follow LIFO. Only the application stack is under your control, and only the call stack has a fixed depth limit.
+
+```text
+   Add three plates                 Remove one plate
+   ───────────────                  ────────────────
+        ┌───────┐                        ┌───────┐
+        │   3   │ ← last in              │   3   │ ──▶ out first
+        ├───────┤                        ├───────┤
+        │   2   │                        │   2   │ ← now the top
+        ├───────┤                        ├───────┤
+        │   1   │ ← first in             │   1   │
+        └───────┘                        └───────┘
+
+   You cannot reach plate 1 without removing 3 and 2 first.
+   Plate 1 is not slow to reach. It cannot be reached at all.
+```
+
+Three everyday examples of stacks:
+
+- **The browser back button.** It takes you to the page you were on *most recently*, not the first page of the session.
+
+- **Ctrl+Z.** Undo reverses your last action, not the first action of the session.
+
+- **A pile of plates.** The one washed last is the one used next, which is why the plate at the bottom of a well-used stack may never be used again.
+
+That last observation names a real property. **A stack can starve its oldest item indefinitely.** If items arrive faster than they are removed, the bottom of the stack is never reached. A queue cannot starve an item, and Lecture 2 uses that difference to choose between the two structures.
+
+### Why the restriction gives constant-time operations
+
+Only the top of the stack can change. Every operation therefore touches exactly one position, so every operation runs in O(1) time. The LIFO ordering follows from the same restriction.
+
+No search, shift, comparison, or rebalance is needed, and there is no case analysis. A stack has no slow path.
+
+The same pattern appears outside data structures. A const gives up reassignment and gains a value that cannot change. An append-only log gives up editing and gains a history that is safe to replicate. Each of these trades an operation for a guarantee.
+
+<SequenceSimulator mode="stack" />
+
+## The stack ADT, and what a stack looks like
+
+An **abstract data type** (ADT) specifies which operations a structure supports and what each operation does. It does not specify how the data is stored. A stack is an ADT. You can implement a stack with a resizable array or with a chain of nodes. Both are stacks, because both provide push, pop, and peek with the same behavior. Code that uses the stack does not need to know which implementation it has.
+
+<table><tbody>
+    <tr><th>Operation</th><th>What it does</th><th>Returns</th><th>Cost</th></tr>
+    <tr><td>push(x)</td><td>Add x to the top</td><td>—</td><td>O(1)</td></tr>
+    <tr><td>pop()</td><td>Remove the top item</td><td>The removed item</td><td>O(1)</td></tr>
+    <tr><td>peek() / top()</td><td>Look at the top without removing it</td><td>The top item</td><td>O(1)</td></tr>
+    <tr><td>is_empty()</td><td>—</td><td>A boolean</td><td>O(1)</td></tr>
+    <tr><td>size()</td><td>—</td><td>An integer</td><td>O(1)</td></tr>
+  </tbody></table>
+
+Note what the table does not list: **no indexing, no search, no insert-in-the-middle, no iteration.** These operations are absent by design. If a problem needs one of them, it is not a stack problem.
+
+### The anatomy, and the top pointer
+
+```text
+                push ↓        ↑ pop / peek
+              ┌───────────────────┐
+      top ──▶ │        'c'        │  index 2
+              ├───────────────────┤
+              │        'b'        │  index 1
+              ├───────────────────┤
+              │        'a'        │  index 0  ← bottom
+              └───────────────────┘
+                    size = 3
+
+      EMPTY STACK                    top = -1  (or None)
+              ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+      top ──▶   nothing here          is_empty() → True
+              └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘   pop()     → ERROR
+```
+
+Two points from that diagram:
+
+- **Only top moves.** A push does not touch 'a' or 'b', and neither does a pop. That is the mechanical reason every operation is constant time.
+
+- **The drawing direction is a convention.** Many textbooks draw stacks growing downward, and the x86 hardware stack also grows downward in memory. The behavior is identical either way.
+
+### The two error cases
+
+pop and peek on an empty stack are the only two error cases. Every implementation must choose one behavior: **raise an exception, or return a sentinel value.** Neither choice is always correct, and the three languages in this lesson choose differently. The next simulator reaches this case.
+
+<SequenceSimulator mode="stack" />
+
+## Push, pop, peek, and one pop too many
+
+The program below uses every operation in the stack interface. Two details matter:
+
+- At the peek, check the size counter. It does not change. **Peek reads; pop removes.**
+
+- At the final line, the stack is empty and the program pops anyway. Compare what the three languages do in this case.
+
+<SequenceSimulator mode="stack" />
+
+## O(1) operations, and the three ways they fail
+
+All five operations are O(1). For the linked-list implementation, that is O(1) worst case. For the array implementation, push is O(1) amortized, because a push must occasionally grow the array. The next two simulators show this difference.
+
+Space is O(n) for n items. The more useful question is usually the maximum depth the stack reaches. That depth is the extra space used by a stack-based algorithm.
+
+### Replacing a nested loop with a stack
+
+Take a problem whose obvious solution is a nested loop:
+
+<table><tbody>
+    <tr><th></th><th>Brute force</th><th>With a stack</th></tr>
+    <tr><td><strong>Shape</strong></td><td>For each element, scan forward until you find what you need</td><td>One pass; each element is pushed once and popped at most once</td></tr>
+    <tr><td><strong>Comparisons</strong></td><td>Up to n²/2</td><td>At most 2n</td></tr>
+    <tr><td><strong>Time</strong></td><td>O(n²)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+**An O(n) stack solution is often the same work as the O(n²) brute force, reorganized.** The stack stores the values that the inner loop would otherwise recompute on every pass. This pattern is called a monotonic stack, and a later module covers it.
+
+### The three failure modes
+
+1
+
+#### Underflow: pop or peek on an empty stack
+
+**This is the most common runtime error in stack problems.** The fix is one line: write if not stack: before every access. The order matters. In Valid Parentheses, the emptiness check must come before the comparison on the next line, or the comparison crashes.
+
+2
+
+#### Overflow: a bounded stack that fills
+
+This applies only when the capacity is fixed: embedded systems, or an array you chose not to resize. It is rare in interview code.
+
+3
+
+#### The call stack has a low fixed limit
+
+Python raises RecursionError at roughly 1,000 frames by default. Java throws StackOverflowError. JavaScript throws a RangeError. **A stack you allocate yourself lives on the heap and can hold millions of items.** This is the main reason to convert recursion to iteration, which Module 5 covers.
+
+```text
+   pop() on empty                  recursion 10,000 deep
+   ┌ ─ ─ ─ ─ ─ ┐                   ┌────────────────────┐
+     empty       ✗                 │ frame 998          │
+   └ ─ ─ ─ ─ ─ ┘                   │ frame 999          │
+   IndexError                      │ frame 1000    ✗    │  RecursionError
+   NoSuchElementException          └────────────────────┘
+   undefined  ← JavaScript, silently          the limit is the runtime's,
+                                              not your algorithm's
+```
+
+<StackPatternSimulator mode="array-stack" />
+
+## Two ways to build one
+
+A stack is an abstract data type (ADT), so it has more than one implementation. Two implementations are common: a dynamic array and a linked list.
+
+<table><tbody>
+    <tr><th></th><th>Dynamic array</th><th>Linked list</th></tr>
+    <tr><td>push</td><td>O(1) amortized</td><td>O(1) worst case</td></tr>
+    <tr><td>pop</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Memory per item</td><td>Just the value</td><td>Value + a pointer</td></tr>
+    <tr><td>Cache locality</td><td>Excellent: one contiguous run</td><td>Poor: nodes scattered</td></tr>
+    <tr><td>Growth cost</td><td>An occasional O(n) copy</td><td>Never copies</td></tr>
+    <tr><td>Unused memory</td><td>Up to half the array after a growth</td><td>None</td></tr>
+    <tr><td>Practical default</td><td><strong>✓ this one</strong></td><td>When worst-case latency matters</td></tr>
+  </tbody></table>
+
+**The array version is faster in almost all cases, and the reason is cache locality.** The CPU prefetches the next cache line, and a linked list defeats prefetching, because its nodes are not contiguous. The resize copy is O(n) but happens rarely. A cache miss is O(1) but happens on every access.
+
+The linked version is the better choice in two situations:
+
+- **No single operation can be slow.** Amortized O(1) means the average cost is constant, not that every call is constant. A real-time audio thread that must produce a sample every 22 microseconds cannot afford one push that copies a million elements, even if that push is rare.
+
+- **The size has no upper bound,** and a doubling array could exceed the memory available.
+
+**A short summary answer:** "I would use a dynamic array for cache locality and amortized O(1) push. I would switch to a linked list if worst-case push latency mattered, for example in real-time or hard-deadline code, because amortized O(1) still contains one slow call."
+
+The answer names the cost trade-off, and it separates amortized cost from worst-case cost.
+
+## A stack on a fixed-length array
+
+This code uses an explicit _resize instead of the built-in Python list, because a built-in list hides the doubling copy. The capacity slots are drawn as dashed cells for the same reason.
+
+The important frame is the fifth push. The array is full, so the code allocates a second block, copies four elements across one at a time, and drops the old block. All of this work happens inside a single push call.
+
+### Three common bugs in this class
+
+- **Off-by-one between size and the last index.** The write goes to data[size]. The read comes from data[size - 1]. Reversing the two either skips a slot or overwrites the top.
+
+- **Resizing after the write instead of before it.** The capacity check must run first. If the write runs first, every growth raises an index-out-of-bounds error.
+
+- **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
+
+<StackPatternSimulator mode="array-stack" />
+
+## The same stack on a linked list
+
+This is the diagram from the linked list lesson with one name changed: **the head of the list is the top of the stack.** Push inserts a node at the head. Pop advances the head to the next node.
+
+The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
+
+<StackPatternSimulator mode="linked-stack" />
+
+## The stack you already have
+
+Every major language ships a stack in its standard library. **In a timed interview, use the built-in one** and state why it is the right choice.
+
+<table><tbody>
+    <tr><th>Language</th><th>Use</th><th>Avoid, and why</th></tr>
+    <tr><td><strong>Python</strong></td><td>list</td>
+        <td>append() and pop() are both amortized O(1). <strong>Avoid pop(0)</strong>: it is O(n), and it is a queue operation.</td></tr>
+    <tr><td><strong>Python</strong></td><td>collections.deque</td>
+        <td>Also works and is O(1) at both ends, but list is the idiomatic stack and needs no import.</td></tr>
+    <tr><td><strong>Java</strong></td><td>ArrayDeque</td>
+        <td>Has push, pop, and peek. Avoid java.util.Stack: it is legacy, it is synchronized on every call, and it is backed by Vector.</td></tr>
+    <tr><td><strong>JavaScript</strong></td><td>Array</td>
+        <td>Use push() and pop(). Avoid shift(): it is O(n). Note that pop() on an empty array returns undefined instead of throwing an error.</td></tr>
+    <tr><td><strong>C++</strong></td><td>std::stack</td>
+        <td>Wraps std::deque by default. std::vector as the backing container is often faster.</td></tr>
+  </tbody></table>
+
+**A short summary answer:** "I will use a list as a stack. append and pop are both amortized O(1), because the array doubles."
+
+The second sentence states the reason for the choice.
+
+One warning about the Python entry. **list.pop(0) and list.pop() look almost identical, and their costs differ by a factor of n.** pop() removes the last element in constant time. pop(0) removes the first element and shifts every remaining element down one slot. In a loop, that one character turns an O(n) algorithm into an O(n²) algorithm. The output is still correct, so there is no warning. Lecture 2 covers this case again for BFS.
+
+## How to recognize a stack problem
+
+Four signals indicate that a problem needs a stack. You can apply them to a problem you have not seen before.
+
+1
+
+#### "Most recent"
+
+The problem asks about the last item you saw, not the first. Look for the words *most recent unmatched*, *innermost*, *nearest previous*, *the last one that…*. A stack gives access to the most recently added item in O(1) time.
+
+2
+
+#### Nesting
+
+Brackets, HTML tags, nested lists, directory paths, function calls, JSON. Each of these holds structure inside structure. Nesting is last-in, first-out (LIFO): the most recently opened item must close first, or the structure is invalid. A stack removes items in that same order.
+
+3
+
+#### Reversal or undo
+
+The output order is the reverse of the input order, or a step must be undone. If you push every item and then pop every item to get the answer, the problem is a reversal, and a stack is the correct structure.
+
+4
+
+#### Pairing and matching
+
+Every opener needs a closer, and you must store the openers until their partners arrive. The stack holds exactly the unmatched openers. Whether the stack is empty at the end is usually part of the answer.
+
+### Anti-signals: when it is probably not a stack
+
+- You need arbitrary indexing or search → **an array or a hash map.**
+
+- You need the *earliest* unprocessed item → **a queue** (Lecture 2).
+
+- You need the *smallest or largest* item repeatedly, in no particular arrival order → **a heap** (a later week). "Get the minimum" alone is not a stack signal. "Get the minimum, and the structure is otherwise a stack" is the Min Stack problem, which comes later in this lecture.
+
+### The phrase-to-structure table
+
+```text
+   The problem statement says…            Reach for
+   ────────────────────────────────       ──────────────────────
+   "matching" / "balanced" / "valid"   →  stack  (pairing)
+   "innermost" / "nested" / "decode"   →  stack  (nesting)
+   "next greater" / "previous smaller" →  MONOTONIC stack
+   "undo the last…"                    →  stack
+   "in reverse order"                  →  stack
+   "level by level" / "fewest steps"   →  queue  (Lecture 2)
+   "extreme within a sliding window"   →  monotonic DEQUE (Lecture 2)
+```
+
+## Pattern A: matching and nested structures
+
+Learn the *invariant* rather than the solution to one problem. With the invariant, the five problems on the next slide are variations of one algorithm. Without it, they are five separate solutions to memorize.
+
+### The algorithm shape
+
+Scan left to right.
+Opener → **push** it.
+Closer → the top of the stack must be its partner; **pop**.
+Mismatch, or a closer with an empty stack → **fail immediately**.
+End of input → the stack **must be empty**.
+
+### The invariant
+
+**The stack always holds exactly the openers that are still waiting for their partner, innermost on top.**
+
+Why is the innermost opener on top? Nesting is last-in, first-out. The most recently opened item must close first, or the structure is not valid. Therefore "most recently pushed" and "innermost unclosed" name the same item. A stack gives this property with no extra work.
+
+```text
+   Input:  (  [  {  }  ]  )
+           ▲              ▲
+   step 1  push (          stack: (
+   step 2  push [          stack: ( [
+   step 3  push {          stack: ( [ {          three openers waiting
+   step 4  } matches { →   pop     stack: ( [
+   step 5  ] matches [ →   pop     stack: (
+   step 6  ) matches ( →   pop     stack: (empty)   ✓ VALID
+```
+
+### Two failure modes to test
+
+Both cases are standard tests. The main path works without them, so they are easy to miss:
+
+- **A closer with nothing open.** The input ")" alone. If you read stack[-1] without a test for an empty stack, the code raises an error instead of returning an answer.
+
+- **Openers left over at the end.** The input "(((". The loop completes with no error, but the answer is still False. The final test for an empty stack is a required step of the algorithm.
+
+<StackPatternSimulator mode="parentheses" />
+
+## Valid Parentheses
+
+**The problem.** Given a string containing only ( ) &#123; &#125; [ ], return whether it is validly balanced *and* correctly nested.
+
+The simulator records every matched pair and highlights the current character. Run the balanced input and each failure case.
+
+### Why the dictionary maps closer → opener
+
+The direction is not arbitrary. Mapping *closer to opener* lets the single test ch not in pairs separate openers from closers, so there is no second collection to keep in sync. The other direction needs either two lookups or a separate set of openers. That adds state and gives no benefit.
+
+### Four bugs and what each one accepts
+
+<table><tbody>
+    <tr><th>The bug</th><th>What it wrongly accepts or does</th></tr>
+    <tr><td>Counting brackets instead of stacking them</td><td>Accepts ([)]: crossed pairs look balanced to a counter</td></tr>
+    <tr><td>Omitting the final len(stack) == 0</td><td>Accepts ((: the loop ended with no error, which looks like success</td></tr>
+    <tr><td>Reading stack[-1] before the empty guard</td><td>Raises IndexError on ")" instead of returning False</td></tr>
+    <tr><td>Comparing stack[-1] == ch rather than through pairs</td><td>Accepts nothing: an opener never equals a closer, so every input fails</td></tr>
+  </tbody></table>
+
+```python
+for ch in s:
+    if ch in '([{':          # explicitly an opener
+        stack.append(ch)
+    elif ch in pairs:        # explicitly a closer
+        ...                  # unchanged
+    # anything else: ignore it
+```
+
+```javascript
+for (const ch of s) {
+  if ('([{'.includes(ch)) {      // explicitly an opener
+    stack.push(ch);
+  } else if (ch in pairs) {      // explicitly a closer
+    // ... unchanged
+  }
+  // anything else: ignore it
+}
+```
+
+```java
+for (char ch : s.toCharArray()) {
+  if (ch == '(' || ch == '[' || ch == '{') {   // explicitly an opener
+    stack.push(ch);
+  } else if (pairs.containsKey(ch)) {          // explicitly a closer
+    // ... unchanged
+  }
+  // anything else: ignore it
+}
+```
+
+<StackPatternSimulator mode="parentheses" />
+
+## The nested-structure family
+
+Valid Parentheses is one member of a large family. All five problems below use the *same scan*. They differ in the answer to one question: **what should one stack entry hold?**
+
+1
+
+#### Minimum removals to make valid
+
+The scan is identical. Instead of failing on a mismatch, count it and continue. **One entry holds: a character.** The change is in the failure handling, not in the structure.
+
+2
+
+#### Decode String: "3[a2[c]]" → "accaccacc"
+
+At [ you push the repeat count and the string built so far. At ] you pop them and combine them. **One entry holds: a tuple of pending state.**
+
+3
+
+#### Simplify Path: "/a/./b/../c" → "/a/c"
+
+Split on /. A name pushes, .. pops, and . and empty segments are skipped. **The stack is the answer**: join it at the end. No separate output is needed.
+
+4
+
+#### Evaluate Reverse Polish Notation
+
+An operand pushes. An operator pops two entries and pushes the result. **One entry holds: a number, or a partial result.** The next simulator runs this problem.
+
+5
+
+#### Basic Calculator
+
+At ( push the running result and the current sign. At ) restore them and combine the sub-result. **One entry holds: a saved computation context.** This is the hardest version of the same idea.
+
+```text
+   Simplify Path:  /a/./b/../c
+   ─────────────────────────────────
+   "a"    push          stack: [a]
+   "."    skip          stack: [a]
+   "b"    push          stack: [a, b]
+   ".."   pop           stack: [a]
+   "c"    push          stack: [a, c]   →  "/" + join → "/a/c"
+
+   note: ".." on an EMPTY stack must be ignored, not an error.
+   "/../" is a legal path that resolves to "/"
+```
+
+**A stack element does not have to be one character.** It can be a tuple, an object, an index, a partial string, or a saved sign. Deciding what one entry holds is the design step for these problems. Once the entry is defined, the scan follows from it.
+
+## Evaluate Reverse Polish Notation
+
+**The problem.** Evaluate an expression written in postfix form: ["2","1","+","3","*"] means (2 + 1) * 3 and should give 9.
+
+Postfix puts the operator *after* its operands. This removes all parentheses and all precedence rules from the problem. One left-to-right scan remains. **Run the 3 4 - input**: that trace shows the operand-order bug described below.
+
+### The operand-order bug
+
+A stack returns the *most recent* item first. In "3 4 -" the tokens push 3 and then 4. The first pop therefore returns **4**, which was written on the right. The second pop returns 3, the left operand. So:
+
+b = pop()   ← the RIGHT operand
+a = pop()   ← the LEFT operand
+result = a **op** b
+
+Swap them and "3 4 -" gives 1 instead of −1. Addition and multiplication are commutative, so the bug does not show on them. Subtraction and division are not commutative. A test suite that uses only + therefore passes while the submission fails.
+
+### Two more errors in this problem
+
+- **Forgetting to convert the token to a number.** In Python, '2' + '1' is '21', not 3, and no error is raised. In JavaScript, '2' * '1' works on strings, so the bug appears only on addition.
+
+- **Integer division rounding direction.** LeetCode specifies truncation *toward zero*, so -7 / 2 is −3. The Python operator // rounds down instead, giving −4. Use int(a / b) in Python and plain / in Java. This is a difference between the languages.
+
+<StackPatternSimulator mode="rpn" />
+
+## Pattern B: stacks that carry extra state
+
+**The problem.** Support push, pop, top and get_min, all four in O(1) time. Scanning the stack for its minimum takes O(n) time. The goal is O(1).
+
+### Why a single min variable is not enough
+
+A single min variable works until the first pop. If the item removed was the minimum, you need the previous minimum. A single variable does not store it. Recovering it by scanning takes O(n) time.
+
+**The minimums form a sequence that unwinds in last-in, first-out (LIFO) order.** The most recent minimum is the first one to discard. A stack stores values in exactly that order, so keep the minimums in a second stack.
+
+### Two correct designs
+
+1
+
+#### Pair stack: each entry is (value, min_so_far)
+
+On push, store the value together with the smaller of the value and the minimum in the current top entry. get_min reads the second field of the top entry. **This design has no tie-handling to get wrong.** It costs one extra number per element. Give this design first in an interview.
+
+2
+
+#### Auxiliary min stack: a second stack that records only new minimums
+
+Push to the second stack only when the value is **less than or equal to** the current minimum. Pop from it only when the value leaving the main stack equals its top. The second stack is usually shorter than the main stack. It has one edge case, which the simulator below demonstrates.
+
+```text
+   push 5, 3, 7, 3
+
+   Design 1 · pairs                Design 2 · two stacks
+   ┌──────────────┐                 main        mins
+   │ (3, 3)  top  │                 ┌───┐      ┌───┐
+   │ (7, 3)       │                 │ 3 │      │ 3 │ ← pushed on the TIE
+   │ (3, 3)       │                 │ 7 │      │ 3 │
+   │ (5, 5)       │                 │ 3 │      │ 5 │
+   └──────────────┘                 │ 5 │      └───┘
+   get_min → read top's 2nd field   └───┘   get_min → read mins' top
+
+   mins is SHORTER than main, and that is expected:
+   it only records values that were ever a minimum.
+```
+
+<StackPatternSimulator mode="min-stack" />
+
+## Min Stack
+
+The simulator shows the main stack and minimum-history stack. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
+
+Then enable the broken strict comparison and run the same trace. Compare the step where get_min returns the wrong value.
+
+### Three bugs in this design
+
+- **&lt; instead of &lt;=**: shown above. Duplicated minimums are not recorded.
+
+- **Popping mins unconditionally on every pop.** This is the opposite error. It discards minimums that are still valid, so get_min again reports a value that is too large.
+
+- **Comparing by identity rather than by value.** In Java, Integer objects outside the cached −128…127 range are not interned, so val == mins.peek() can be false for two boxed 1000s. Use .equals(), or keep primitives. This bug passes small test inputs and fails on large ones.
+
+<StackPatternSimulator mode="min-stack" />
+
+## Pattern C: recursion is a stack
+
+Recursion is not a new technique here. Every recursive function already uses a stack.
+
+Every function call pushes a **frame** onto a stack that the runtime maintains. A frame holds the arguments, the local variables, and the return address, which is the point to resume at when the call finishes. Returning pops the frame and jumps back to that address. The structure is a stack because the call that started most recently must finish first.
+
+```text
+   factorial(4)                      THE CALL STACK  (drawn growing down)
+   ─────────────                     ┌────────────────────────────┐
+   returns 4 * factorial(3)          │ factorial(4)   n=4         │
+     returns 3 * factorial(2)        │ factorial(3)   n=3         │
+       returns 2 * factorial(1)      │ factorial(2)   n=2         │
+         returns 1  ◀── base case    │ factorial(1)   n=1   ◀──── │ top
+   ─────────────                     └────────────────────────────┘
+   unwind: 1 → 2 → 6 → 24            frames pop as values return
+
+   four frames are alive at once. This is the O(depth)
+   space cost of recursion.
+```
+
+### Three consequences
+
+1
+
+#### Why recursion uses O(depth) memory
+
+The memory used is the height of the call stack: n frames for factorial(n), and d frames for a structure nested d levels deep. The call stack is where recursion spends that memory.
+
+2
+
+#### Any recursive algorithm can be rewritten with an application stack, and vice versa
+
+The two forms are equivalent in power. The explicit version keeps in its own stack the data that the runtime keeps in the call stack. The recursive version is shorter and clearer. The iterative version avoids the recursion depth limit and lets you inspect the pending work.
+
+3
+
+#### Walking a nested structure always uses a stack
+
+Whenever you step into a part of a structure and still owe work to the part you came from, that debt is held in a stack. The recursive version keeps it on the call stack. The iterative version keeps it in a stack you allocate. On graphs and trees this walk has a name, **depth-first search**, and it arrives next week; the mechanism is the one on the next slide.
+
+### Why interviewers ask you to convert
+
+There are two reasons:
+
+- **The conversion shows that you understand the mechanism** and not only the pattern. To write the explicit version, you have to state what a single frame holds.
+
+- **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
+
+<NestedTraversalSimulator mode="flatten" />
+
+## Recursion and an application stack, stepped together
+
+The task is to **flatten a nested list**: turn [1, [2, 3], [4, [5]], 6] into [1, 2, 3, 4, 5, 6]. A nested list is a list whose elements may themselves be lists, which is the shape of every JSON document and every configuration file you have read. It needs a stack for the same reason recursion does: while you are inside a sublist, **the elements after it still have to be remembered**.
+
+Select the recursive or explicit-stack implementation and step through its pending state and output. Both produce the same flattened list.
+
+Four steps are worth examining:
+
+- **Pushing the elements in reverse.** The recursive version sets the order implicitly: its for loop walks the elements left to right. The iterative version must push them right to left to get the same result, because a stack reverses whatever it is given. The explicit-stack trace shows each push.
+
+- **The frame that does almost no work.** A recursive call on a plain value allocates a whole frame, tests one condition, appends one item, and returns. On the iterative side the same element costs one pop.
+
+- **The step where the two depth counters disagree.** Compare the entry counts at corresponding stages of the two traces. The frame keeps the position of its for loop in a single number. The application stack has to write out every element still waiting. **The two numbers are not measuring the same thing.**
+
+- **The return steps.** The runtime performs this unwinding for you, and the frames it holds until then are what it costs.
+
+<NestedTraversalSimulator mode="flatten" />
+
+## Recursion → iteration: the four-step procedure
+
+The conversion is a four-step procedure. Step 4 is the difficult one.
+
+1
+
+#### Identify the frame
+
+Decide **what one recursive call needs to know**. For the flattener in simulator 7, that is one element, or a list plus the index it has reached. For a grid search, it is a row, a column, and a distance. For backtracking, it is the partial solution and the index. **That tuple becomes one stack entry.**
+
+2
+
+#### Seed the stack with the initial call's arguments
+
+Push the arguments you would have passed to the outermost call. The stack now holds one entry.
+
+3
+
+#### Loop while the stack is non-empty: pop, do the pre-work, push what it leads to
+
+Push them **in the reverse of the order you want them handled**, because a stack is last-in, first-out. To handle the first element first, push the last element first. This is the step simulator 7 spends two frames on.
+
+4
+
+#### Handle the post-work: the hard case
+
+If the original function does work after its recursive calls, a plain pop-and-push loop cannot express it. By the time the elements are finished, the entry for the container is already gone from the stack. The fix is a **visited marker on each entry**: push the item twice, or push (item, done_flag) pairs. When you pop an entry that is already marked, do the post-work instead of the pre-work.
+
+Simulator 7 needed none of this, because flattening does all of its work on the way down: a popped entry is finished with. **Now ask for the brackets back.** Printing [1, [2, 3]] rather than 1 2 3 means emitting a closing bracket *after* a sublist's elements are done, and that is work on the way up. The entry for the sublist has to survive until then, and the marker is what records that it has already been popped once.
+
+### When to convert, and when not to
+
+<table><tbody>
+    <tr><th>Convert when…</th><th>Do not convert when…</th></tr>
+    <tr><td>The input depth could exceed the frame limit of the language: a deeply nested document, a long chain, a deep directory</td><td>The depth is bounded and small, and the recursive version reads like the definition</td></tr>
+    <tr><td>You need to pause, inspect, bound or serialize the pending work</td><td>Nothing needs to read the intermediate state</td></tr>
+    <tr><td>You are in a language without tail-call optimization and the recursion is deep</td><td>The recursion is shallow and readability matters more</td></tr>
+  </tbody></table>
+
+Readability is a real engineering constraint. "The depth is bounded at 20, so I would keep the recursive version" is a valid answer, and it is better than an application stack that the problem does not need.
+
+```python
+# flatten: all work on the way DOWN, so an entry is disposable
+stack = [root]
+while stack:
+    item = stack.pop()
+    if not isinstance(item, list):
+        emit(item)                       # pre-work
+    else:
+        for sub in reversed(item):
+            stack.append(sub)
+
+# print the brackets: a ']' is work on the way UP, so entries need a marker
+stack = [(root, False)]
+while stack:
+    item, done = stack.pop()
+    if done:
+        emit(']')                        # post-work: the list is finished
+    elif not isinstance(item, list):
+        emit(item)
+    else:
+        emit('[')                        # pre-work
+        stack.append((item, True))       # come back and close the bracket
+        for sub in reversed(item):
+            stack.append((sub, False))
+```
+
+```javascript
+// flatten: all work on the way DOWN, so an entry is disposable
+const stack = [root];
+while (stack.length) {
+  const item = stack.pop();
+  if (!Array.isArray(item)) {
+    emit(item);                          // pre-work
+  } else {
+    for (let k = item.length - 1; k >= 0; k--) stack.push(item[k]);
+  }
+}
+
+// print the brackets: a ']' is work on the way UP, so entries need a marker
+const stack2 = [[root, false]];
+while (stack2.length) {
+  const [item, done] = stack2.pop();
+  if (done) {
+    emit(']');                           // post-work: the list is finished
+  } else if (!Array.isArray(item)) {
+    emit(item);
+  } else {
+    emit('[');                           // pre-work
+    stack2.push([item, true]);           // come back and close the bracket
+    for (let k = item.length - 1; k >= 0; k--) stack2.push([item[k], false]);
+  }
+}
+```
+
+```java
+// flatten: all work on the way DOWN, so an entry is disposable
+Deque<Object> stack = new ArrayDeque<>();
+stack.push(root);
+while (!stack.isEmpty()) {
+  Object item = stack.pop();
+  if (!(item instanceof List)) {
+    emit(item);                          // pre-work
+  } else {
+    List<?> list = (List<?>) item;
+    for (int k = list.size() - 1; k >= 0; k--) stack.push(list.get(k));
+  }
+}
+
+// print the brackets: a ']' is work on the way UP, so entries need a marker
+Deque<Object[]> s2 = new ArrayDeque<>();
+s2.push(new Object[]{root, false});
+while (!s2.isEmpty()) {
+  Object[] e = s2.pop();
+  Object item = e[0];
+  boolean done = (boolean) e[1];
+  if (done) {
+    emit("]");                           // post-work: the list is finished
+  } else if (!(item instanceof List)) {
+    emit(item);
+  } else {
+    emit("[");                           // pre-work
+    s2.push(new Object[]{item, true});   // come back and close the bracket
+    List<?> list = (List<?>) item;
+    for (int k = list.size() - 1; k >= 0; k--) s2.push(new Object[]{list.get(k), false});
+  }
+}
+```
+
+## Pattern D: the monotonic stack
+
+A monotonic stack turns a family of O(n²) problems into O(n) problems. It is the highest-value stack pattern for interviews. Interviewers listen for the argument that explains why the algorithm is O(n).
+
+### The problem shape
+
+**"For each element, find the next (or previous) element that is greater (or smaller)."**
+
+The brute force is two nested loops: for each element, walk forward until you find one that qualifies. That runs in O(n²) time and repeats a large amount of work. The walk from index 5 re-examines almost every element that the walk from index 4 already examined.
+
+### The trick
+
+**Keep the stack sorted**, either always decreasing or always increasing. Before you push a new element, pop every entry that would violate that order. Each pop resolves the answer for one element. If the new element breaks the order for an entry on the stack, the new element is the answer for that entry.
+
+### The invariant
+
+**The stack holds exactly the elements that are still waiting for an answer, and they are in monotonic order.**
+
+The invariant for Pattern A was "the openers still waiting for a partner". It has the same form with a different noun. **In both patterns, the stack holds the unresolved items, and the LIFO order guarantees that the next element resolves the correct one.**
+
+### Why the algorithm is O(n)
+
+The code has a while loop inside a for loop, which looks like O(n²). The total cost is O(n).
+
+**Each element is pushed exactly once, and popped at most once.**
+So total pushes ≤ n and total pops ≤ n. **Total work ≤ 2n = O(n).**
+
+One outer iteration might trigger five pops. Those five elements are then gone and can never be popped again. **Count the total number of operations across the whole run, not the worst case of a single iteration.** This is the same amortized argument as the array resize in Module 3.
+
+### Store indices, not values
+
+If the answer involves a distance or a position, such as "how many days until" or "the width of the rectangle", a stored value does not carry the information you need. Store the index instead, and read the value with temps[stack[-1]]. The extra indexing is harder to read, but it is what makes these variants solvable.
+
+```text
+   temps = [73, 74, 75, 71, 69, 72, 76, 73]
+   goal: for each day, how many days until a warmer one?
+
+   the stack holds INDICES, and their temperatures decrease bottom→top
+
+   i=0  73          push 0             stack(idx): [0]        temps: [73]
+   i=1  74 > 73     pop 0 → ans[0]=1   stack: [1]             temps: [74]
+   i=2  75 > 74     pop 1 → ans[1]=1   stack: [2]             temps: [75]
+   i=3  71          push 3             stack: [2,3]           temps: [75,71]
+   i=4  69          push 4             stack: [2,3,4]         temps: [75,71,69]
+   i=5  72 > 69     pop 4 → ans[4]=1
+        72 > 71     pop 3 → ans[3]=2   stack: [2,5]           temps: [75,72]
+   i=6  76 > 72     pop 5 → ans[5]=1
+        76 > 75     pop 2 → ans[2]=4   stack: [6]             temps: [76]
+   i=7  73          push 7             stack: [6,7]           temps: [76,73]
+
+   leftover indices 6 and 7 never found a warmer day → they keep 0
+   answer: [1, 1, 4, 2, 1, 1, 0, 0]
+
+   total pops in this trace: six, not 8² = 64.
+```
+
+<StackPatternSimulator mode="temperatures" />
+
+## Daily Temperatures
+
+**The problem.** Given a list of daily temperatures, return for each day the number of days you must wait for a warmer one. If no warmer day comes, the answer is 0.
+
+Bar height is the temperature. The simulator highlights unresolved indices, records each resolved pair, and updates the answer array as warmer days arrive.
+
+**Run the other two inputs.** Strictly increasing: every day resolves the day before it immediately, and the stack never holds more than one entry. Strictly decreasing: no day resolves, the stack grows to the full length, and every answer stays 0. Both extremes still run in O(n) time.
+
+### Five bugs, each with a different wrong answer
+
+<table><tbody>
+    <tr><th>The bug</th><th>What goes wrong</th></tr>
+    <tr><td>Storing temperatures instead of indices</td><td>You cannot compute i - j, so the distance is lost</td></tr>
+    <tr><td>&lt;= instead of &lt; in the while condition</td><td>An equal temperature counts as "warmer". 70, 70 reports a wait of 1</td></tr>
+    <tr><td>if instead of while</td><td>Only one pending day resolves per step; every multi-pop step loses answers</td></tr>
+    <tr><td>Pushing i before the while loop instead of after</td><td>The element is compared against itself and immediately popped</td></tr>
+    <tr><td>Initializing ans with −1 when the problem says 0</td><td>Every unresolved day is wrong. This is the difference between this problem and Next Greater Element</td></tr>
+  </tbody></table>
+
+```python
+# previous greater: read the SURVIVOR, not the popped
+def previous_greater(nums):
+    ans = [-1] * len(nums)
+    stack = []                          # indices, values decreasing
+    for i, v in enumerate(nums):
+        while stack and nums[stack[-1]] <= v:
+            stack.pop()                 # popped, but NOT recorded
+        if stack:
+            ans[i] = i - stack[-1]      # the survivor IS the answer
+        stack.append(i)
+    return ans
+```
+
+```javascript
+// previous greater: read the SURVIVOR, not the popped
+function previousGreater(nums) {
+  const ans = new Array(nums.length).fill(-1);
+  const stack = [];                     // indices, values decreasing
+  for (let i = 0; i < nums.length; i++) {
+    while (stack.length && nums[stack[stack.length - 1]] <= nums[i]) {
+      stack.pop();                      // popped, but NOT recorded
+    }
+    if (stack.length) {
+      ans[i] = i - stack[stack.length - 1];   // the survivor IS the answer
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+```
+
+```java
+// previous greater: read the SURVIVOR, not the popped
+int[] previousGreater(int[] nums) {
+  int[] ans = new int[nums.length];
+  Arrays.fill(ans, -1);
+  Deque<Integer> stack = new ArrayDeque<>();   // indices, values decreasing
+  for (int i = 0; i < nums.length; i++) {
+    while (!stack.isEmpty() && nums[stack.peek()] <= nums[i]) {
+      stack.pop();                             // popped, but NOT recorded
+    }
+    if (!stack.isEmpty()) {
+      ans[i] = i - stack.peek();               // the survivor IS the answer
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+```
+
+<StackPatternSimulator mode="temperatures" />
+
+## The monotonic stack family
+
+Six problems in this family. For each one, ask the same question: **what does the stack hold?**
+
+1
+
+#### Next Greater Element I / II
+
+The canonical form. Version II adds a circular array. Handle it by **scanning the array twice** and recording answers only on the first pass. The idiom is for i in range(2 * n) with i % n indexing.
+
+2
+
+#### Daily Temperatures
+
+Next greater, where the answer is the distance rather than the value. This is the reason to store indices.
+
+3
+
+#### Stock Span
+
+Previous greater: the mirror of the canonical form. The loop is the same, but you read the answer off the surviving element instead of the popped element.
+
+4
+
+#### Largest Rectangle in Histogram: the hardest of the family
+
+An increasing stack. Each pop computes an area whose width comes from the new stack top, because that top is the nearest shorter bar to the left. The patterns from the other five problems are necessary here, but they are not sufficient.
+
+5
+
+#### Trapping Rain Water
+
+A decreasing stack, where each pop bounds a basin between two walls. There is also a two-pointer solution that uses O(1) space. Learn both solutions and the trade-off between them.
+
+6
+
+#### Remove K Digits · Remove Duplicate Letters
+
+Greedy monotonic construction. The shape is different here: **the stack is the output string.** Pop while the top is worse than the incoming character and you still have removals available. The answer is the content of the stack at the end.
+
+### Picking the variant: two questions, four answers
+
+```text
+   You want…            Scan direction     Pop while the stack top is…
+   ─────────────────    ───────────────    ───────────────────────────
+   next greater         left → right       SMALLER than current
+   next smaller         left → right       GREATER than current
+   previous greater     left → right       SMALLER  (read the SURVIVOR)
+   previous smaller     left → right       GREATER  (read the SURVIVOR)
+
+   "next X"     reads the answer off the element being POPPED
+   "previous X" reads it off the element still ON TOP afterwards
+                                     same loop: different read
+```
+
+All four variants scan left to right. The two choices are the pop condition and which element you read the answer from. **Confusing those two choices is the most common way to write a monotonic solution that is nearly correct.** To check, decide whether the answer belongs to the element you just popped or to the element now visible beneath it.
+
+## Lecture 1: what to keep
+
+### The objectives, revisited
+
+- Explain LIFO and the five operations, and name the two operations a stack does not support
+
+- Implement a stack on an array and on a linked list, and justify the choice with cache locality and worst-case latency
+
+- Recognize the four signals that a problem needs a stack, and the three anti-signals
+
+- Replace recursion with an application stack using the four-step recipe, and say why work on the way back up is harder
+
+- Apply a monotonic stack and prove it is O(n) with the total-operations argument
+
+### The cheat sheet
+
+**push / pop / peek / is_empty / size**: all O(1)
+array: O(1) **amortized** · linked: O(1) **worst case**
+space O(n): measure the **maximum depth**
+
+signal 1 · **most recent**
+signal 2 · **nesting**
+signal 3 · **reversal / undo**
+signal 4 · **pairing**
+
+pattern A · **matching**: the stack holds unmatched openers
+pattern B · **augmented state**: each entry carries derived data
+pattern C · **recursion replacement**: the stack holds pending work
+pattern D · **monotonic**: the stack holds sorted elements awaiting an answer
+
+### The five most common stack bugs
+
+1. **No empty check before peek or pop**: the check must come before the access
+
+1. **Forgetting the final emptiness check**: a loop that ends without an error is not the same as a correct result
+
+1. **&lt; versus &lt;=**: the choice depends on whether the problem says "strictly"
+
+1. **if instead of while**: when several entries resolve on one step, only a loop handles all of them
+
+1. **Storing values when you needed indices**: if the answer is a distance, store indices, because a value cannot give a distance
+
+### Practice, in this order
+
+1. **Valid Parentheses**: easy, and it is the pattern A template. Do this one first.
+
+1. **Min Stack**: a design problem. The &lt;= detail is the whole problem.
+
+1. **Daily Temperatures**: the monotonic pattern. This is the hardest of the three, so do it last.
+
+**Lecture 2** changes exactly one thing: items leave from the other end. Breadth-first search is one consequence of that change.
+
+## FIFO: first-in, first-out
+
+A queue differs from a stack in one way: **you remove items from the other end.** Breadth-first search is one consequence of that change.
+
+A queue is a line. You join at the rear and leave from the front. The item that was added first is removed first. This order is called first-in, first-out (FIFO), and sometimes LILO, last-in, last-out. The examples are as common as the stack examples: a checkout line, a printer spool, a support ticket backlog, requests waiting for a web-server worker, and processes waiting for a CPU.
+
+```text
+   dequeue ←  ┌─────┬─────┬─────┬─────┐  ← enqueue
+   (leaves)   │  A  │  B  │  C  │  D  │   (joins)
+              └─────┴─────┴─────┴─────┘
+              front                rear
+
+   STACK vs QUEUE: same input A, B, C, D
+   ───────────────────────────────────────
+   stack out:  D  C  B  A      reversed
+   queue out:  A  B  C  D      preserved
+```
+
+### The fairness guarantee
+
+FIFO order gives a queue a second property: **fairness**. No item can be starved.
+
+Every item that joins a queue reaches the front eventually, because every item ahead of it is removed. A stack gives no such guarantee. In the plate example, the plate at the bottom of the pile can stay unwashed. This is why a task scheduler uses a queue and not a stack. Under sustained load, a stack-based scheduler lets the oldest job wait forever while newly arrived work goes ahead of it.
+
+### The ADT
+
+<table><tbody>
+    <tr><th>Operation</th><th>What it does</th><th>Returns</th><th>Cost</th></tr>
+    <tr><td>enqueue(x) / offer</td><td>Add at the rear</td><td>—</td><td>O(1)</td></tr>
+    <tr><td>dequeue() / poll</td><td>Remove from the front</td><td>The removed item</td><td>O(1)</td></tr>
+    <tr><td>front() / peek</td><td>Look at the front without removing</td><td>The front item</td><td>O(1)</td></tr>
+    <tr><td>is_empty()</td><td>—</td><td>A boolean</td><td>O(1)</td></tr>
+    <tr><td>size()</td><td>—</td><td>An integer</td><td>O(1)</td></tr>
+  </tbody></table>
+
+**Three vocabularies, two operations.** enqueue/dequeue is the textbook naming, offer/poll is the Java naming, and append/popleft is the naming used by the Python deque. All three pairs name the same two operations.
+
+A queue is missing the same operations as a stack: there is no indexing and no search. You must also make the same underflow decision for an empty queue.
+
+### The two pointers
+
+```text
+   enqueue('E')                          dequeue() → 'A'
+   ─────────────                         ────────────────
+   ┌───┬───┬───┬───┬───┐                 ┌───┬───┬───┬───┐
+   │ A │ B │ C │ D │ E │                 │ B │ C │ D │ E │
+   └───┴───┴───┴───┴───┘                 └───┴───┴───┴───┘
+     ▲               ▲                     ▲           ▲
+   front           rear                  front       rear
+   (only rear moved)                     (only front moved)
+
+   EMPTY: front == rear  (or size == 0)   → dequeue() → ERROR
+   FULL in a naive ring:  front == rear   → ambiguous: see slide 28
+```
+
+A queue tracks two pointers instead of one. That is the only structural difference from a stack, and it causes every implementation problem that follows. When queue code is wrong, the fastest diagnostic question is: which pointer moved, and should it have moved?
+
+### What Lecture 2 will cover
+
+- FIFO and the core operations, and why the obvious array implementation is broken
+
+- The circular buffer, the linked queue, and the deque that subsumes both
+
+- Deciding between a stack and a queue from the problem statement alone
+
+- Building a queue out of two stacks, and explaining its amortized cost
+
+- Processing data level by level, and writing BFS on a nested structure and on a grid
+
+<SequenceSimulator mode="queue" />
+
+## Enqueue, dequeue, and peek: the same driver as a stack
+
+Compare this code with simulator 1, line by line. It is the same program: same structure, same order of operations, and the same deliberate underflow at the end. Only the end that items leave from has changed.
+
+Then **flip the selector to stack**. The same operation sequence runs against a stack. The output belt at the bottom of the diagram shows the two results side by side: one is the reverse of the other.
+
+A stack returns the item that was added most recently. A queue returns the item that was added first. For most problems, the task is to identify which of the two the question requires.
+
+Note one detail in the code above: the Python source imports collections.deque instead of using a list, and the JavaScript panel uses shift() with a warning attached. **The obvious array-based queue is broken.** The next slide explains why.
+
+<SequenceSimulator mode="queue" />
+
+## The obvious array queue is broken
+
+**This is one of the most common accidental complexity bugs in real production code.** It is hard to notice, because the output is still correct.
+
+### Attempt 1: a list, append to enqueue and pop(0) to dequeue
+
+This code is correct, and every test passes. However, pop(0) runs in **O(n)** time. Removing the first element of a contiguous array means shifting every remaining element one slot to the left. Contiguity is the reason array[5000] is a constant-time lookup, and a contiguous block cannot contain a hole.
+
+So draining a queue of n items costs O(n²) time. That is acceptable for ten items and far too slow for a hundred thousand. A breadth-first search (BFS) on a large grid works at that scale. The bug is hard to find there, because the algorithm still returns the correct answer.
+
+### Attempt 2: do not shift, and advance a front index instead
+
+Now dequeue runs in O(1) time. However, the abandoned slots at the front are never reused, so **the array grows without limit** even if the queue never holds more than three items. A long-running server queue that processes a million messages leaves a million unused slots behind it. This behavior is a memory leak.
+
+```text
+   ATTEMPT 1: pop(0) shifts everything, O(n) per dequeue
+   ┌───┬───┬───┬───┐        ┌───┬───┬───┐
+   │ A │ B │ C │ D │   →    │ B │ C │ D │     3 elements moved
+   └───┴───┴───┴───┘        └───┴───┴───┘     for one removal
+
+   ATTEMPT 2: advance front, O(1) but it leaks space
+   ┌───┬───┬───┬───┐
+   │ ▒ │ ▒ │ C │ D │        slots 0 and 1 are never reused
+   └───┴───┴───┴───┘
+             ▲
+           front            the array only ever grows →
+
+   both problems, one fix:  WRAP AROUND.
+```
+
+### Two method names, two very different costs
+
+**In Python, list.pop() and list.pop(0) differ by one character and by a factor of n.** pop() removes the last element in O(1) time. pop(0) removes the first element and shifts the rest, which takes O(n) time. In a BFS loop, that one character changes the total cost from O(n) to O(n²). The output stays correct, so there is no warning.
+
+JavaScript has the same problem with shift(), and Java with ArrayList.remove(0). The fix in all three languages is the same: **use a deque.**
+
+<QueuePatternSimulator mode="array-queue" />
+
+## The circular buffer
+
+Treat the array as a **ring**: after the last index, the next index is 0 again. This removes both problems from the previous slide. Nothing is shifted, and no slot is abandoned, because the indexes never run past the end.
+
+### The formula
+
+next = (current + 1) % capacity
+
+Apply the formula to front and to the position of the next write. That is all of the arithmetic. Index 6 in a 6-slot array does not exist, and 6 % 6 = 0, so **the modulo operator turns a line into a ring.**
+
+```text
+   capacity = 6, front = 4, size = 4      (the write position has wrapped)
+
+    index:   0     1     2     3     4     5
+          ┌─────┬─────┬─────┬─────┬─────┬─────┐
+          │  E  │  F  │  ·  │  ·  │  C  │  D  │
+          └─────┴─────┴─────┴─────┴─────┴─────┘
+             ▲     ▲                 ▲
+             │  next write          front
+             └──── logical order: C, D, E, F ────┘
+
+   enqueue slot   = (front + size) % 6 = (4 + 4) % 6 = 2
+   dequeue: front = (front + 1)    % 6 = 5,   size 4 → 3
+
+   on a flat row this looks like two pieces.
+   on a circle it is one unbroken arc.
+```
+
+### The empty-versus-full ambiguity, and three ways to fix it
+
+With only front and rear pointers, the condition front == rear is true when the queue is **empty** and also true when it is **full**. The pointers are identical in both states, so they cannot distinguish the two. There are three standard fixes:
+
+<table><tbody>
+    <tr><th>Fix</th><th>Cost</th><th>Verdict</th></tr>
+    <tr><td><strong>Keep an explicit size counter</strong></td><td>One integer</td><td>Recommended: simplest to reason about, and size() becomes O(1)</td></tr>
+    <tr><td><strong>Leave one slot permanently empty</strong></td><td>One wasted slot; full means (rear + 1) % cap == front</td><td>Workable: common in C, and one fewer field to keep in sync</td></tr>
+    <tr><td><strong>Keep a boolean is_full flag</strong></td><td>One byte, and a flag to maintain on both operations</td><td>Not recommended: more state to get wrong than the counter, for no gain</td></tr>
+  </tbody></table>
+
+The simulator uses the counter. It also computes the write position from (front + size) % cap instead of storing a separate rear, so only one pointer can be wrong instead of two.
+
+### Fixed capacity as a feature
+
+Fixed capacity looks like a limitation, but many real systems require it. **Ring buffers hold audio streams, network packet queues, log rotation, telemetry buffers and rate limiters, because their memory use is known in advance and cannot spike.** A queue that grows without bound under load can exhaust memory and stop the process. A bounded queue drops items instead, which is a defined behavior.
+
+One design question remains: **what should enqueue do when the buffer is full?** It can refuse the item and return false, overwrite the oldest item, or grow the array. Each of the three is correct for some systems, and the answer for an audio buffer is the opposite of the answer for a job queue.
+
+<QueuePatternSimulator mode="ring" />
+
+## The circular array queue
+
+The simulator draws the array twice and keeps both views in sync: **as a circle, and as the flat row that the code indexes.** The circle explains the modulo arithmetic, and the row explains the index values.
+
+The modulo readout below shows the arithmetic for the current operation with the real values substituted. Look closely at three frames:
+
+- **The write that wraps past the last index:** (2 + 4) % 6 = 0. On the flat row the data looks like two pieces. On the circle it is one arc.
+
+- **The frame where the buffer is full.** Here front and the write position are equal, as they were when the queue was empty. This frame is the reason for the size counter.
+
+- **The dequeue where front wraps** from index 5 to 0. Both positions move around the ring by the same rule.
+
+### Four common bugs
+
+- **Forgetting % capacity on one of the two pointers.** The code works until the first wrap, and then it corrupts data. There is no exception and no crash, only wrong values, so a test is unlikely to catch it.
+
+- **Using front == rear as the emptiness test with no size counter.** Empty and full become indistinguishable, and the queue reports one when it is the other.
+
+- **Off-by-one between (front + size) % cap and maintaining a separate rear that you advance before or after writing.** Both approaches work, but mixing them does not.
+
+- **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
+
+<QueuePatternSimulator mode="ring" />
+
+## The queue on a linked list
+
+This structure is simulator 3 with **one extra pointer**, and that pointer adds two edge cases. In both cases, one operation causes the damage and a later operation exposes it.
+
+- **Enqueue onto an empty queue** must move both pointers, because with one item the front and the rear are the same node. If the code skips this branch, self.tail.next dereferences None.
+
+- **Dequeue of the last item** leaves tail pointing at a node that has been removed. The queue reports empty, is_empty() returns True, and nothing crashes. The next enqueue then links a new node to the removed node, where no other node can reach it. Enable the broken variant to observe the dangling tail; disable it to compare the corrected trace.
+
+### Why the tail pointer matters
+
+Without the tail pointer, enqueue must walk from head to the end of the list on every call, which is **O(n) per enqueue**. A BFS built on that queue takes O(n²) time. This is the same quadratic cost as the pop(0) problem, from a different cause.
+
+Compare the two implementations:
+
+<table><tbody>
+    <tr><th></th><th>Circular array</th><th>Linked list</th></tr>
+    <tr><td>enqueue / dequeue</td><td>O(1) worst case</td><td>O(1) worst case</td></tr>
+    <tr><td>Capacity</td><td>Fixed at construction</td><td>Unbounded</td></tr>
+    <tr><td>Memory per item</td><td>Just the value</td><td>Value + a pointer</td></tr>
+    <tr><td>Cache locality</td><td>Excellent</td><td>Poor</td></tr>
+    <tr><td>Edge cases to get right</td><td>Wraparound, and empty-vs-full</td><td>Empty enqueue, and the dangling tail</td></tr>
+    <tr><td>Use it when</td><td>The memory budget must be fixed, or speed matters most</td><td>The maximum size is not known</td></tr>
+  </tbody></table>
+
+In a timed interview, use the deque from the standard library. Learn these two implementations so that you can describe what the deque does internally, which is the real question behind "implement a queue".
+
+<QueuePatternSimulator mode="linked-queue" />
+
+## The deque: operations at both ends
+
+A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. All four run in O(1) time.
+
+**A deque is a superset of the stack and the queue.** Use one end only, and it behaves as a stack. Use opposite ends, and it behaves as a queue. For this reason, collections.deque in Python and ArrayDeque in Java are the recommended implementation of both.
+
+```text
+   push_front ↓                              ↓ push_back
+              ┌─────┬─────┬─────┬─────┐
+   pop_front ↑│  B  │  C  │  D  │  E  │↑ pop_back
+              └─────┴─────┴─────┴─────┘
+
+   use only the right end     → STACK
+   push right, pop left       → QUEUE
+   use both, conditionally    → MONOTONIC DEQUE (sliding window maximum)
+```
+
+There are two implementations: a doubly linked list, the variant from the linked list lesson, or a circular array that manages both ends. Both give O(1) operations at both ends. The array version has better cache locality, for the reasons given earlier.
+
+### Where a deque is required
+
+In these four cases, a stack alone or a queue alone cannot do the job:
+
+1
+
+#### Sliding window maximum: the monotonic deque
+
+The two ends do two different jobs. Pop from the back to maintain the monotonic order, as in the monotonic stack from Lecture 1. Pop from the front to remove elements that have left the window. A stack cannot remove from the far end, and a queue cannot maintain the order. The algorithm is the monotonic stack pattern plus removal from the front.
+
+2
+
+#### Palindrome checking
+
+Compare and remove items from both ends at the same time. Each step needs one pop at each end.
+
+3
+
+#### Undo and redo in one structure · work-stealing schedulers
+
+In a work-stealing scheduler, the owning thread takes work from one end and other threads take work from the other end. This reduces contention, because the two ends rarely meet.
+
+4
+
+#### 0-1 BFS
+
+When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. Plain BFS then handles a weighted graph.
+
+<SequenceSimulator mode="deque" />
+
+## One structure, three behaviors
+
+The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
+
+<QueuePatternSimulator mode="deque" />
+
+## The queue you already have, and what a queue is not
+
+<table><tbody>
+    <tr><th>Language</th><th>Use</th><th>Avoid, and why</th></tr>
+    <tr><td><strong>Python</strong></td><td>collections.deque</td>
+        <td>append() and popleft(), both O(1). <strong>Never a list with pop(0)</strong>. That call is O(n), and it is the most common cause of accidental O(n²) BFS code</td></tr>
+    <tr><td><strong>Python</strong></td><td>queue.Queue</td>
+        <td>Thread-safe, with locking overhead on every call. Use it for concurrency only, never for algorithms</td></tr>
+    <tr><td><strong>Java</strong></td><td>ArrayDeque</td>
+        <td>offer() / poll(). LinkedList also implements Queue but has far worse locality</td></tr>
+    <tr><td><strong>JavaScript</strong></td><td>An array with two indices, or a deque library</td>
+        <td>push() plus shift() works, but shift() is O(n). Fine for small n. For large n, keep a head index and do not remove the element</td></tr>
+    <tr><td><strong>C++</strong></td><td>std::queue / std::deque</td><td>—</td></tr>
+  </tbody></table>
+
+**The line to say in an interview:** "I will use a deque, so that both ends are O(1)." That one sentence states the requirement and avoids the pop(0) problem.
+
+### Three things that are called queues and are not
+
+1
+
+#### A priority queue is not a queue
+
+A priority queue is a **heap**. It removes the highest-priority item, not the earliest item, and it ignores insertion order. Its operations are O(log n), not O(1). Use it when a problem says "smallest so far", "k largest", or "most urgent". It gives up the FIFO fairness guarantee, so a low-priority item can wait forever.
+
+2
+
+#### A monotonic deque is not a plain queue
+
+A monotonic deque keeps an ordering invariant on every insertion. It is used to find the maximum or minimum in a sliding window. It is the monotonic stack from Lecture 1, plus expiry from the front.
+
+3
+
+#### A message queue is a distributed system, not a data structure
+
+Kafka, SQS, and RabbitMQ take the name and the FIFO ordering, and then add durability, partitioning, at-least-once delivery, and consumer groups. The FIFO ordering carries over from this lesson. The O(1) cost analysis does not.
+
+### One line each
+
+**stack**: the most recent item
+**queue**: the earliest item
+**priority queue**: the most extreme item
+**monotonic deque**: the most extreme item within a window
+
+## Stack or queue? Deciding from the problem statement
+
+This slide is the Lecture 2 counterpart to the recognition slide in Module 4.
+
+<table><tbody>
+    <tr><th>The problem cares about…</th><th>Structure</th><th>Tell-tale phrasing</th></tr>
+    <tr><td>The <strong>most recent</strong> item</td><td>Stack</td><td>"innermost", "last", "undo", "matching", "nearest previous"</td></tr>
+    <tr><td>The <strong>earliest</strong> item</td><td>Queue</td><td>"in order", "level by level", "fewest steps", "in the order received"</td></tr>
+    <tr><td>Going <strong>deep</strong> first</td><td>Stack (or recursion)</td><td>"all paths", "explore fully", "any path", "does a path exist"</td></tr>
+    <tr><td>Going <strong>wide</strong> first</td><td>Queue</td><td>"shortest path", "minimum number of moves", "nearest", "fewest transfers"</td></tr>
+    <tr><td><strong>Reversing</strong></td><td>Stack</td><td>"reverse", "backwards", "in the opposite order"</td></tr>
+    <tr><td><strong>Preserving</strong> order</td><td>Queue</td><td>"streaming", "as they arrive", "the last k"</td></tr>
+  </tbody></table>
+
+### The rule
+
+**DFS uses a stack. BFS uses a queue.** If a problem asks for the shortest path, or for the minimum number of steps, on an unweighted structure, use BFS, and therefore a queue.
+
+This rule decides a large part of graph and grid problems. Module 10 explains the reasoning behind it. The word "unweighted" is important: if the edges have different costs, BFS is no longer correct, and you need the Dijkstra algorithm.
+
+```text
+   [1, [2, 3], [4, [5]], 6]        the list from simulators 7 and 16
+
+   DFS (a stack): 1 2 3 4 5 6      dives into a sublist on sight
+   BFS (a queue): 1 6 2 3 4 5      finishes a depth before going deeper
+                                   grouped: [[1,6], [2,3,4], [5]]
+
+   same list · same items · same O(n) time · ONE line different
+   the order the container hands items back answers different questions
+```
+
+Compare the two output lines. **The queue hands items back in order of increasing depth.** The stack does not: it reaches 5, nested three deep, before it reaches 6, which sits at depth 1, because it follows a sublist all the way down before it comes back. This is why only the queue version can answer "how far away is the nearest X", and why only it can group the values by depth.
+
+## Two stacks make a queue
+
+This is a common interview question. It is also the clearest example of amortized analysis in this lesson.
+
+**The puzzle.** Build first-in, first-out (FIFO) behavior when the only structure available is a last-in, first-out (LIFO) stack.
+
+### The key idea
+
+**Two reversals restore the original order.** One stack reversal gives LIFO order. Two reversals give FIFO order.
+
+### The design
+
+- in_stack receives every push. Nothing reads from it except a transfer.
+
+- out_stack serves every pop and peek.
+
+- When out_stack is empty and a pop arrives, **pour all of in_stack into out_stack**. This reverses the order and puts the oldest element on top.
+
+### The one rule that makes it correct
+
+**Only pour when out_stack is empty.**
+
+This rule is about correctness, not speed. If you pour early, new elements land on top of older elements that still wait in out_stack, and the next pop returns the newest element. That is LIFO order, not FIFO order. The if not out_stack guard is what keeps the order correct. The simulator below runs an operation sequence that reaches the state where the guard matters.
+
+```text
+   push 1, 2, 3                    then pop()  →  1
+   ──────────────                  ─────────────────────────────
+   in_stack   out_stack            POUR (out_stack was empty):
+   ┌───┐      ┌ ─ ┐                  pop 3 from in → push to out
+   │ 3 │        ·                     pop 2 from in → push to out
+   │ 2 │        ·                     pop 1 from in → push to out
+   │ 1 │        ·
+   └───┘      └ ─ ┘                in_stack   out_stack
+                                   ┌ ─ ┐      ┌───┐
+                                     ·        │ 1 │ ← top = the OLDEST  ✓
+                                     ·        │ 2 │
+                                     ·        │ 3 │
+                                   └ ─ ┘      └───┘
+                                   pop() → 1   correct FIFO
+```
+
+### Why it is amortized O(1)
+
+A single pop can be O(n): the pour in the diagram moves three elements. Now count the operations that one element goes through in its whole lifetime:
+
+pushed to **in** → popped from **in** → pushed to **out** → popped from **out**
+
+Each element takes part in four constant-time operations, and no more. So n pushes and n pops cost O(n) time together, and the average cost per operation is constant. This is the same argument used for the array resize and for the monotonic stack: count the total work across the whole run, not the worst case of one call.
+
+<QueuePatternSimulator mode="two-stacks" />
+
+## Implement Queue Using Stacks
+
+The operation sequence reaches one specific state: both stacks hold data at the same time. In that state, an implementation that always pours returns the wrong element, and the guard prevents the error.
+
+The pour is split into three frames, so that you can see each element move. The operation counter ends at four primitive stack operations per element in the correct trace, matching the amortized analysis above.
+
+### Four bugs
+
+- **Pouring on every pop, whatever the state of out_stack.** This breaks FIFO order as soon as a push occurs between two pops.
+
+- **Transferring in push instead of pop.** This version is correct, but push becomes O(n) and pop becomes O(1). Whether that is a problem depends on the stated constraints. It is a trade-off, not a bug.
+
+- **empty() checks only one stack.** It reports an empty queue while elements wait in the other stack.
+
+- **peek() does not call _transfer first.** It reads from an empty out_stack and crashes, although the queue still holds items.
+
+<QueuePatternSimulator mode="two-stacks" />
+
+## Queues for streams and windows
+
+One pattern covers two problems: a time-based window and a count-based window.
+
+### The pattern
+
+Data arrives one item at a time, without end. You must answer a question about a recent window of that data. Older items become irrelevant, and you discard them.
+
+A queue fits this pattern, because **items expire in arrival order.** The oldest item is always the first to become irrelevant, so the item to remove is always at the front, and a queue removes the front item in O(1) time. With a stack, you would have to remove the new items first to reach the old ones.
+
+### Two kinds of window
+
+<table><tbody>
+    <tr><th></th><th>Time-based window</th><th>Count-based window</th></tr>
+    <tr><td><strong>Example</strong></td><td>Number of Recent Calls: every call in the last 3000 ms</td><td>Moving Average: the last k values</td></tr>
+    <tr><td><strong>Window size</strong></td><td>Varies: from 0 items to a million</td><td>Fixed at k</td></tr>
+    <tr><td><strong>Expiry test</strong></td><td>while q[0] &lt; t - 3000</td><td>if len(q) &gt; k</td></tr>
+    <tr><td><strong>Why while vs if</strong></td><td>One arrival can expire many old items at once</td><td>One arrival can displace only one item</td></tr>
+    <tr><td><strong>Cost</strong></td><td>O(1) amortized</td><td>O(1) worst case</td></tr>
+  </tbody></table>
+
+The choice between while and if depends on one question: can one arrival make more than one existing item irrelevant? For a time window, yes. One arrival after a long silence can expire the whole queue. For a count window, no. One new item can push out only one item. If you use the wrong test, the code is wrong, and ordinary test data will not show the error.
+
+### The running-sum optimization
+
+For Moving Average, do not add up the window again on every call. Add the arriving value and subtract the departing value:
+
+total += arriving
+total −= departing &nbsp; (in the same statement as the eviction)
+
+**O(1) instead of O(k):** the cost is the same whether k is 3 or 3 million. These two lines are the difference between an accepted answer and a correct but slow one.
+
+```text
+   TIME-BASED (last 3000 ms), now = 3002
+   ┌──────┬──────┬──────┬──────┐
+   │  1   │ 100  │ 3001 │ 3002 │   expire while front < 3002-3000 = 2
+   └──────┴──────┴──────┴──────┘
+      ✗ drop   ✓      ✓      ✓     → 3 live
+      (1 < 2)
+
+   COUNT-BASED (k = 3), incoming 9
+   ┌──────┬──────┬──────┐            ┌──────┬──────┬──────┐
+   │  4   │  6   │  2   │   + 9  →   │  6   │  2   │  9   │
+   └──────┴──────┴──────┘            └──────┴──────┴──────┘
+   sum = 12                          sum = 12 + 9 - 4 = 17
+                                     avg = 17 / 3 = 5.667
+                                     ↑ one add, one subtract. never re-summed.
+```
+
+Real systems use this pattern: **API rate limiting**, rolling p99 latency in a monitoring dashboard, moving averages in trading systems, DDoS detection, and any "requests in the last minute" metric.
+
+<QueuePatternSimulator mode="recent" />
+
+## Number of Recent Calls
+
+**The problem.** Implement ping(t), which records a call at time t and returns how many calls have happened in the inclusive range [t - 3000, t]. Calls arrive with strictly increasing timestamps.
+
+The simulator displays the inclusive window bounds and removes expired timestamps from the queue. Two frames to watch:
+
+- **At ping(3001):** the front of the queue is 1 and the cutoff is exactly 1. 1 &lt; 1 is false, so nothing expires. **This is why the comparison is &lt; and not &lt;=:** the window includes the moment exactly 3000 ms ago.
+
+- **The second input sequence** ends with a large jump in time, and one ping drains almost the entire queue. This is why the expiry uses a while loop.
+
+### The guarantee that makes this work
+
+**The problem guarantees that timestamps arrive in strictly increasing order.** That guarantee is why a queue works here: the oldest timestamp is always at the front. Without it, the timestamp to expire could be at any position, and a queue would not be enough.
+
+**In streaming problems, the ordering guarantee tells you which structure to use.** Look for it in the constraints.
+
+### Four bugs
+
+- **&lt;= instead of &lt;:** expires a call that is exactly 3000 ms old and is still inside the window.
+
+- **if instead of while:** only one old call expires per ping, so the count stays too high after a gap in traffic.
+
+- **Reading q[0] without checking emptiness.** This is safe here only because the code appends before it expires, so the queue always holds at least one item. If you swap those two lines, the read can fail.
+
+- **Recomputing the count by scanning** instead of returning len(q). The length of the queue is the answer, because the queue holds exactly the live calls and nothing else.
+
+<QueuePatternSimulator mode="recent" />
+
+## Moving Average from a Data Stream
+
+**The problem.** Given a window size k, implement next(val), which returns the average of the last k values. If fewer than k values have arrived, it returns the average of all of them.
+
+The simulator displays the queue, its capacity and each eviction. It also shows the running-sum arithmetic with the actual values at each step.
+
+### Two common mistakes
+
+1
+
+#### Dividing by size instead of len(q)
+
+On the first call the window holds one value, not k. If you divide by k, then next(1) with k=3 returns 0.333 instead of 1.0. **Divide by the current number of items in the queue.** Test the warm-up period first, before k values have arrived.
+
+2
+
+#### Re-summing the window every call
+
+Re-summing returns the correct answer, but each call takes O(k) time. With the running sum, each call takes O(1) time regardless of k. For a k of one million, that difference decides whether a rate limiter keeps up with its input.
+
+Two more mistakes: **evicting before appending**, an off-by-one error that keeps k−1 items instead of k, and **integer division truncating the average**. In Java, total / q.size() with both values as int gives 4 where the answer is 4.667.
+
+<QueuePatternSimulator mode="average" />
+
+## Level-by-level processing
+
+Breadth-first search (BFS) walks a structure one level at a time, and it uses a queue to do so. **You have already written the depth-first half of this.** Simulator 7 walked a nested list with a stack and got 1 2 3 4 5 6: it dived into a sublist the moment it met one. Change pop() to popleft() and the same loop finishes each depth before going deeper.
+
+### The core loop
+
+**Dequeue an item; enqueue everything it leads to.** The queue preserves arrival order, so items come out in order of increasing distance from the start. **That is the BFS guarantee**, and the queue is the only mechanism that produces it.
+
+The queue does more than hold the items still to handle. **Its first-in, first-out (FIFO) ordering is what makes the walk breadth-first.** Replace the queue with a stack and the same eight lines perform depth-first search. Nothing else changes: not the loop, not the condition, not the work done per item.
+
+### The level-size snapshot
+
+The basic loop handles items in the right order, but it does not mark where one level ends and the next begins. One line fixes this: record the length of the queue before you process the level.
+
+### Why the snapshot is necessary
+
+**The queue grows during the inner loop.** Every item you handle adds what it leads to at the back. If the termination condition re-reads the current length, the limit increases each time the queue grows, and items from the next level join the current one. Every item is still handled in the right order, but the grouping is wrong.
+
+This is **the most common bug in level-order code**. Simulator 16 has a selector that runs it, so you can watch the groups come apart. In Python, for _ in range(n) prevents the bug, because range is evaluated once. In Java and JavaScript, for (int i = 0; i &lt; queue.size(); i++) re-reads the length on every iteration.
+
+```text
+   [1, [2, 3], [4, [5]], 6]      queue evolution ( | marks the boundary )
+    │   │       │       │
+    1   └─ 2 3  └─ 4 [5]│         [1, [2,3], [4,[5]], 6|]   depth 1, n = 4
+                     └─5│         [2, 3, 4, [5]|]           depth 2, n = 4
+                        6         [5|]                      depth 3, n = 1
+                                  []                        done
+
+   groups: [[1, 6], [2, 3, 4], [5]]
+
+   a plain value contributes itself to the group it is dequeued in.
+   a list contributes nothing, and puts its elements one depth down,
+   on the far side of the boundary.
+```
+
+### Problems that use this loop
+
+Grouping any nested structure by depth, the depth of a JSON document, shortest path on a grid, the number of moves in a puzzle, and **every shortest-path problem on an unweighted structure.** The loop stays the same. Only the work you do per level, and the definition of what an item leads to, change. Next week's trees and graphs supply new definitions and reuse this loop unaltered.
+
+```python
+while queue:
+    n = len(queue)              # ← snapshot the level boundary
+    for _ in range(n):          # ← one level per pass
+        item = queue.popleft()
+        # ... handle item ...
+        for nxt in leads_to(item):
+            queue.append(nxt)
+    # one level is now complete:
+    # increment depth or close a result row here
+```
+
+```javascript
+while (queue.length) {
+  const n = queue.length;          // ← snapshot the level boundary
+  for (let k = 0; k < n; k++) {    // ← one level per pass
+    const item = queue.shift();
+    // ... handle item ...
+    for (const nxt of leadsTo(item)) {
+      queue.push(nxt);
+    }
+  }
+  // one level is now complete:
+  // increment depth or close a result row here
+}
+```
+
+```java
+while (!queue.isEmpty()) {
+  int n = queue.size();            // ← snapshot the level boundary
+  for (int k = 0; k < n; k++) {    // ← one level per pass
+    Object item = queue.poll();
+    // ... handle item ...
+    for (Object nxt : leadsTo(item)) {
+      queue.offer(nxt);
+    }
+  }
+  // one level is now complete:
+  // increment depth or close a result row here
+}
+```
+
+<NestedTraversalSimulator mode="levels" />
+
+## Level order: the same nested list, walked with a queue
+
+This is **simulator 7 with one word changed**. The list is the same, the loop is the same, and pop() has become popleft(). The stack produced 1 2 3 4 5 6 in depth-first order. The queue produces [[1, 6], [2, 3, 4], [5]]: the values grouped by the depth they sit at. **The container chose the order, not the algorithm.**
+
+**The simulator records the number of original level items remaining.** The boundary is placed when n is recorded, and it is consumed as the inner loop runs. Watch the elements of [2, 3] land on the far side of it, and watch a dequeued list contribute *nothing* to the group being built: it is not a value, so it only forwards its elements.
+
+Then **enable the broken variant** and run the version that re-reads len(queue) inside the loop. It returns [[1,6], [2,3], [4], [], [5]] instead of [[1,6], [2,3,4], [5]] — five groups where there are three, one of them empty. It still handles every element exactly once and in the same order. **Only the grouping is wrong, so this bug can pass a casual test.**
+
+### Queue versus stack, on the same input
+
+**Both walks handle every element once, so the time cost is the same. The space cost differs.** The queue holds O(w) items, where w is the largest number of items at one depth. A recursive traversal or an explicit stack of iterator frames holds O(d), where d is the deepest nesting. The demonstrated explicit stack that pushes every sibling can instead hold O(n) pending items. **A wide, shallow structure is cheap for the stack and expensive for the queue. A deep, narrow one is the reverse.**
+
+Choose by the shape of the input, and by which order the question asks for. A flat list of a million values can require a million queue entries or pending explicit-stack items, but only a few recursive frames.
+
+### Four bugs
+
+- **Re-reading len(queue) inside the inner loop** instead of recording it once before the loop. The selector demonstrates this.
+
+- **Appending the container itself to the row.** A list is not a value at its own depth. Test the kind of the item before you record it, or the output holds sublists where it should hold numbers.
+
+- **Seeding the queue with the outer list rather than its elements** → the first pass reads one item, contributes no value, and produces an empty leading group. Both forms are defensible, but you have to decide which depth you are numbering from.
+
+- **Using list.pop(0) instead of deque.popleft()** → O(n²) total time, with no error message. This is the pop(0) trap from Module 8. It costs the most here, because the queue holds many items at once.
+
+<NestedTraversalSimulator mode="levels" />
+
+## BFS beyond nested lists
+
+The loop is the same. One thing changes: **the definition of a neighbor.**
+
+<table><tbody>
+    <tr><th>Substrate</th><th>Neighbors are…</th><th>Needs a visited set?</th></tr>
+    <tr><td><strong>A nested list</strong> ← simulator 16</td><td>the elements of the item, when the item is a list</td><td>No: nesting cannot loop back on itself, so nothing is reached twice</td></tr>
+    <tr><td><strong>A grid</strong> ← simulator 17</td><td>The 4 (or 8) adjacent cells, bounds-checked</td><td>Yes</td></tr>
+    <tr><td><strong>A graph</strong></td><td>adjacency[node]</td><td>Yes</td></tr>
+    <tr><td><strong>A tree</strong> ← next week</td><td>node.left, node.right</td><td>No: a tree has no cycles either</td></tr>
+  </tbody></table>
+
+### The one new requirement
+
+A nested list and a tree both branch outward and never rejoin, so an item can be reached exactly one way. Grids and graphs are different: a cell can be reached from several directions. Without a visited set, BFS re-enqueues the same nodes forever and never terminates.
+
+**Mark nodes visited at enqueue time, not at dequeue time.** If you wait until dequeue, several neighbors can enqueue the same cell before it is processed. The answer stays correct, but the queue holds duplicate copies of many nodes. On a large grid, that can exhaust memory.
+
+### Why BFS finds shortest paths
+
+The reason has three steps:
+
+Nodes are dequeued in **non-decreasing order of distance** from the source.
+So the **first time** you reach a node, you have reached it by a shortest route.
+Therefore you may **return immediately** on finding the target.
+
+The invariant is that the queue holds only nodes at distance d and distance d+1, never d+2. Each level is drained before the next one begins, so the distances come out in sorted order.
+
+**This holds only when every edge has the same cost.** Weighted graphs break the invariant, because a two-hop path can be cheaper than a one-hop path. Weighted graphs need Dijkstra, which uses a priority queue instead of a queue. If the edges of a problem have different weights, BFS returns the wrong answer.
+
+### Multi-source BFS
+
+**Put every starting point in the queue before the loop begins**, each at distance 0. Each level then holds the distance from the nearest source. This one change solves rotting oranges, nearest exit, and distance to the closest 0 with the same loop.
+
+```text
+   GRID BFS from S, four-directional      distances fill in level order
+   ┌───┬───┬───┬───┐                     ┌───┬───┬───┬───┐
+   │ S │ . │ . │ . │                     │ 0 │ 1 │ 2 │ 3 │
+   ├───┼───┼───┼───┤                     ├───┼───┼───┼───┤
+   │ . │ ▓ │ ▓ │ . │        →            │ 1 │ ▓ │ ▓ │ 4 │
+   ├───┼───┼───┼───┤                     ├───┼───┼───┼───┤
+   │ . │ . │ . │ E │                     │ 2 │ 3 │ 4 │ 5 │
+   └───┴───┴───┴───┘                     └───┴───┴───┴───┘
+   ▓ = wall                              shortest S→E = 5 moves
+
+   DIRS = [(0,1), (1,0), (0,-1), (-1,0)]   ← the standard idiom
+
+   note the cells at distance 3: they form a diagonal front.
+   that ring is the queue contents at that moment.
+```
+
+### Problem families
+
+Shortest path in a binary matrix, number of islands, rotting oranges, walls and gates, 01 matrix, word ladder, open the lock, bipartite checking, and topological sort with the Kahn algorithm, where the queue holds the nodes whose in-degree has dropped to zero. **Each of these is this loop with a different neighbor function.**
+
+## Grid BFS: shortest path
+
+The distance labels fill outward, and the frontier forms a ring. At any moment, every cell in the queue is at the same distance from the start, or at most one more. This is why the first arrival at the goal gives the shortest path.
+
+Each direction probe gets a separate frame, including its rejection reason: off the board, a wall, or already visited. Then **switch the selector to walled** to watch the queue drain without reaching the goal.
+
+### Four bugs
+
+- **Marking visited on dequeue rather than enqueue** → the same cell enters the queue several times. The answer is still correct, but the queue grows much larger and the code fails on large grids.
+
+- **Missing bounds checks** → an index error, or silent row wraparound if the grid is stored as a flat array. The wraparound case is worse: the code does not crash, and the answer is wrong.
+
+- **Mutating the grid to mark visited** when the caller still needs the original grid. This is a trade-off, not always a bug. Overwriting cells removes the need for a separate visited set, which saves memory. It is wrong only when other code owns the grid.
+
+- **Returning 0 rather than −1 when the goal is unreachable.** 0 is a valid distance: it is the answer when the start cell is the goal. The two cases must return different values.
+
+<NestedTraversalSimulator mode="grid" />
+
+## Types of stack and queue interview problems
+
+Fourteen families: seven for stacks and seven for queues. Each family is defined by what the structure holds, so that column is the fastest way to recognize the shape of a new problem.
+
+### Stack families
+
+<table><tbody>
+    <tr><th>Family</th><th>Problems</th><th>What the stack holds</th></tr>
+    <tr><td><strong>1 · Validation &amp; pairing</strong></td><td>Valid Parentheses · Valid Parenthesis String · Minimum Add to Make Valid</td><td>unmatched openers</td></tr>
+    <tr><td><strong>2 · Nested parsing &amp; expressions</strong></td><td>Decode String · Simplify Path · Evaluate RPN · Basic Calculator</td><td>pending context</td></tr>
+    <tr><td><strong>3 · Augmented-state design</strong></td><td>Min Stack · Max Stack · stack with O(1) middle</td><td>value + derived data</td></tr>
+    <tr><td><strong>4 · Recursion replacement</strong></td><td>Iterative traversals · iterative flood fill · explicit backtracking</td><td>pending work items</td></tr>
+    <tr><td><strong>5 · Monotonic stack</strong></td><td>Next Greater Element · Daily Temperatures · Largest Rectangle · Trapping Rain Water · Stock Span</td><td>elements awaiting an answer, sorted</td></tr>
+    <tr><td><strong>6 · Greedy string construction</strong></td><td>Remove K Digits · Remove Duplicate Letters · Backspace String Compare</td><td>the output itself</td></tr>
+    <tr><td><strong>7 · Design &amp; systems</strong></td><td>Undo/redo · browser history · nested iterators</td><td>multiple coordinated stacks</td></tr>
+  </tbody></table>
+
+### Queue families
+
+<table><tbody>
+    <tr><th>Family</th><th>Problems</th><th>What the queue holds</th></tr>
+    <tr><td><strong>1 · Implementation &amp; design</strong></td><td>Implement Queue Using Stacks · Design Circular Queue · Design Hit Counter</td><td>the elements themselves</td></tr>
+    <tr><td><strong>2 · Streaming windows</strong></td><td>Moving Average · Number of Recent Calls · rate limiters</td><td>the live window</td></tr>
+    <tr><td><strong>3 · BFS on trees</strong> ← next week</td><td>Level order · zigzag · right-side view · minimum depth · level averages</td><td>the current frontier</td></tr>
+    <tr><td><strong>4 · BFS on grids</strong> ← next week</td><td>Shortest path in binary matrix · number of islands · rotting oranges · walls and gates · 01 matrix</td><td>the frontier · multi-source variants live here</td></tr>
+    <tr><td><strong>5 · BFS on graphs</strong></td><td>Word Ladder · Open the Lock · unweighted shortest path · bipartite check</td><td>the frontier</td></tr>
+    <tr><td><strong>6 · Topological sort (Kahn's)</strong></td><td>Course Schedule · Alien Dictionary</td><td>nodes with in-degree 0</td></tr>
+    <tr><td><strong>7 · Monotonic deque</strong></td><td>Sliding Window Maximum · shortest subarray with sum ≥ k</td><td>candidates, sorted, both ends live</td></tr>
+  </tbody></table>
+
+### The recognition flowchart
+
+```text
+   Does the problem involve nesting or matching?            → stack (pairing)
+   Does it need the most recent / nearest previous item?    → stack
+   Does it ask for next/previous greater or smaller?        → MONOTONIC stack
+   Is the recursive solution too deep, or does it need
+       inspecting, pausing or bounding?                    → application stack
+   Does it need a recent window of a stream?                → queue
+   Does it need level-by-level output, or fewest steps?     → BFS (queue)
+   Does it need an extreme WITHIN a sliding window?         → monotonic deque
+   Does it need the most extreme item overall, repeatedly?  → heap (a later week)
+```
+
+**Six of the fourteen families above are BFS families.** The tree and graph lessons next week apply this queue to new definitions of the word neighbor. The traversal loop in simulators 16 and 17 is the same loop those lessons use.
+
+## Complexity and pitfalls: one page for the week
+
+<table><tbody>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th><th>Notes</th></tr>
+    <tr><td><strong>Stack (array)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)&#42;</td><td>O(1)</td><td>O(n)</td><td>&#42;amortized: the doubling copy</td></tr>
+    <tr><td><strong>Stack (linked)</strong></td><td>O(1) top only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>worst case, plus one pointer per node</td></tr>
+    <tr><td><strong>Queue (circular array)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(capacity)</td><td>fixed capacity, chosen in advance</td></tr>
+    <tr><td><strong>Queue (linked)</strong></td><td>O(1) front only</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>needs both a head and a tail pointer</td></tr>
+    <tr><td><strong>Deque</strong></td><td>O(1) both ends</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>the default choice for both</td></tr>
+    <tr><td><strong>Queue via 2 stacks</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(1)&#42;</td><td>O(n)</td><td>&#42;amortized: 4 moves per element</td></tr>
+    <tr><td><strong>Naive list queue</strong></td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>pop(0): never do this</td></tr>
+    <tr><td><strong>BFS (level order)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(max width)</td><td>time O(n) · DFS is O(depth) space</td></tr>
+    <tr><td><strong>BFS (grid)</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>O(r × c)</td><td>time O(r × c)</td></tr>
+  </tbody></table>
+
+### The ten pitfalls of the week
+
+1. **No empty check before peek / pop / front**: the check must come before the access
+
+1. **Forgetting the final "the stack must be empty" validation**: a loop that finishes without an error does not mean the input is valid
+
+1. **&lt; versus &lt;=** in monotonic conditions and window-expiry tests: the word "strictly" in the problem statement decides which one you need
+
+1. **if instead of while** when several items can resolve or expire at once
+
+1. **Storing values when the problem needs indices**: if the answer is a distance between positions, a stored value cannot give it
+
+1. **list.pop(0) in Python**: it makes the loop O(n²), and BFS is the most common place this appears
+
+1. **Pouring in_stack → out_stack when out_stack is not empty**: this rule sets the output order, so it is correctness, not optimization
+
+1. **Reading len(queue) inside the level loop** instead of saving the level size before the loop starts
+
+1. **Marking BFS nodes visited on dequeue rather than enqueue**: the answer is still correct, but the queue grows much larger and large inputs fail
+
+1. **Missing the size counter in a circular buffer**: empty and full cannot be told apart
+
+### Amortized analysis: the recurring theme
+
+**Amortized analysis appeared four times this week:** the array resize (module 3), monotonic stack pops (module 6), two-stack queue transfers (module 9), and time-window expiry (module 9).
+
+All four use the same argument: **a while loop inside a for loop is not automatically O(n²).** Count the total number of operations across the whole run, not the worst case of a single iteration.
+
+To make this argument for a specific algorithm, name the elements that can be popped at most once, then count the total pops.
+
+## What to keep, and what comes next
+
+### Learning objectives, both lectures
+
+- Explain LIFO and FIFO, and name the operations each structure does not support
+
+- Implement both on an array and on a linked list, and justify the choice
+
+- Recognize from a problem statement which structure it needs
+
+- Replace recursion with an application stack, and say why
+
+- Apply a monotonic stack and prove it is O(n)
+
+- Write BFS on a nested structure and on a grid, say what changes for a graph, and explain why it finds shortest paths
+
+### The summary
+
+A stack removes the item added most recently. A queue removes the item added earliest. Most problems in this lesson come down to deciding which of the two orders the question needs.
+
+One general design rule follows: **constrain the interface, and the performance guarantee follows.** Neither a stack nor a queue is fast because of a clever implementation. They are fast because they support only a few operations.
+
+### Three statements to remember
+
+1
+
+#### "Each element is pushed once and popped at most once, so it is O(n)."
+
+This is the amortized argument. It applies to the monotonic stack, the array resize, the two-stack queue, and window expiry.
+
+2
+
+#### "DFS is a stack; BFS is a queue. Shortest path on an unweighted structure means BFS."
+
+This is the most reliable rule for selecting a structure. It applies directly to trees and graphs next week.
+
+3
+
+#### "What should one entry hold?"
+
+Answer this question first on an unfamiliar problem. An entry can be a character, an index, a tuple, a saved computation, or a (row, col, distance) triple. Once the entry is defined, the loop is straightforward.
+
+### Practice, in recommended order
+
+1. **Valid Parentheses**: stack, easy. This is the template for pattern A; start here.
+
+1. **Implement Queue Using Stacks**: design, and the amortized argument.
+
+1. **Moving Average from Data Stream**: the count-based streaming window.
+
+1. **Number of Recent Calls**: the time-based window, with expiry.
+
+1. **Min Stack**: augmented design, and the &lt;= detail.
+
+1. **Daily Temperatures**: monotonic stack. The hardest of the six; do it last.
+
+**Stretch ladder**, if you finish early: Evaluate RPN → Decode String → Next Greater Element II → Flatten Nested List Iterator → Rotting Oranges → Sliding Window Maximum. The last one uses a monotonic *deque*: it combines the pattern from Lecture 1 with the expiry rule from Lecture 2.
+
+### Next week: trees and graphs
+
+You have already written BFS in this lesson. Next week adds the structures BFS runs on, and DFS. DFS is the stack from Lecture 1 applied to the same graphs. Six of the fourteen problem families on the taxonomy slide are BFS families, and they use the traversal loop from simulators 16 and 17.
+
+The same method applies next week: decide which end the problem uses, decide what one entry holds, handle the empty case, and count total operations rather than the worst case per iteration.
+
+one input · three access orders
+
+Click a shape to isolate it.
+

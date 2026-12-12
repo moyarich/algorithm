@@ -1,0 +1,446 @@
+{
+  "graphs-ii-9": {
+    "type": "set",
+    "prompt": "Which edge closes the cycle from vertex 2? (Visited: 0, 1, 2; parent: 0.)",
+    "options": [
+      {
+        "id": "2–0",
+        "label": "2–0"
+      },
+      {
+        "id": "2–1",
+        "label": "2–1"
+      },
+      {
+        "id": "2–3",
+        "label": "2–3"
+      }
+    ],
+    "expected": [
+      "2–1"
+    ],
+    "explanation": "Vertex 1 is visited and is not the parent. Edge 2–1 closes the triangle."
+  },
+  "graphs-ii-12": {
+    "type": "classify",
+    "prompt": "Choose the directed edge for each prerequisite pair.",
+    "options": [
+      {
+        "id": "0 → 1",
+        "label": "0 → 1"
+      },
+      {
+        "id": "0 → 2",
+        "label": "0 → 2"
+      },
+      {
+        "id": "1 → 3",
+        "label": "1 → 3"
+      },
+      {
+        "id": "2 → 3",
+        "label": "2 → 3"
+      },
+      {
+        "id": "1 → 0",
+        "label": "1 → 0"
+      },
+      {
+        "id": "2 → 0",
+        "label": "2 → 0"
+      },
+      {
+        "id": "3 → 1",
+        "label": "3 → 1"
+      },
+      {
+        "id": "3 → 2",
+        "label": "3 → 2"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "[1,0]",
+        "answer": "0 → 1"
+      },
+      {
+        "id": "1",
+        "label": "[2,0]",
+        "answer": "0 → 2"
+      },
+      {
+        "id": "2",
+        "label": "[3,1]",
+        "answer": "1 → 3"
+      },
+      {
+        "id": "3",
+        "label": "[3,2]",
+        "answer": "2 → 3"
+      }
+    ],
+    "explanation": "The prerequisite is the source and the dependent is the destination."
+  },
+  "graphs-ii-15": {
+    "type": "classify",
+    "prompt": "Choose the DFS action for each destination state.",
+    "options": [
+      {
+        "id": "Recurse",
+        "label": "Recurse"
+      },
+      {
+        "id": "Report a cycle",
+        "label": "Report a cycle"
+      },
+      {
+        "id": "Skip completed work",
+        "label": "Skip completed work"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "UNSEEN",
+        "answer": "Recurse"
+      },
+      {
+        "id": "1",
+        "label": "ACTIVE",
+        "answer": "Report a cycle"
+      },
+      {
+        "id": "2",
+        "label": "DONE",
+        "answer": "Skip completed work"
+      }
+    ],
+    "explanation": "Only an ACTIVE destination closes a directed cycle."
+  },
+  "graphs-ii-21": {
+    "type": "topological",
+    "prompt": "Order every vertex. Edges: 0 → 1, 0 → 2, 1 → 3, 2 → 3.",
+    "options": [
+      {
+        "id": "0",
+        "label": "0"
+      },
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      }
+    ],
+    "precedence": [
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "2"
+      ],
+      [
+        "1",
+        "3"
+      ],
+      [
+        "2",
+        "3"
+      ]
+    ],
+    "explanation": "Either 0,1,2,3 or 0,2,1,3 satisfies all four prerequisites."
+  },
+  "graphs-ii-25": {
+    "type": "sequence",
+    "prompt": "Select vertices in DFS finish order for edges 0 → 1, 0 → 2, 1 → 3, 2 → 3. Visit neighbors in increasing order.",
+    "options": [
+      {
+        "id": "0",
+        "label": "0"
+      },
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      }
+    ],
+    "expected": [
+      "3",
+      "1",
+      "2",
+      "0"
+    ],
+    "explanation": "Finish 3, then 1, then 2, then 0. Reversing gives 0,2,1,3."
+  },
+  "graphs-ii-33": {
+    "type": "sequence",
+    "prompt": "Select the cheapest directed route from 1 to 4.",
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      }
+    ],
+    "expected": [
+      "1",
+      "3",
+      "2",
+      "4"
+    ],
+    "explanation": "The three-edge route costs 1 + 2 + 1 = 4, compared with 5 for the two-edge route."
+  },
+  "graphs-ii-42": {
+    "type": "sequence",
+    "prompt": "Select proposals in their removal order.",
+    "options": [
+      {
+        "id": "(4, 4)",
+        "label": "(4, 4)"
+      },
+      {
+        "id": "(6, 4)",
+        "label": "(6, 4)"
+      },
+      {
+        "id": "(4, 2)",
+        "label": "(4, 2)"
+      }
+    ],
+    "expected": [
+      "(4, 2)",
+      "(4, 4)",
+      "(6, 4)"
+    ],
+    "explanation": "The first and third proposals are stale. Only (4,4) matches the current distance table.",
+    "fields": [
+      {
+        "id": "a",
+        "label": "(4,2): current or stale?",
+        "answer": "stale"
+      },
+      {
+        "id": "b",
+        "label": "(4,4): current or stale?",
+        "answer": "current"
+      },
+      {
+        "id": "c",
+        "label": "(6,4): current or stale?",
+        "answer": "stale"
+      }
+    ]
+  },
+  "graphs-ii-48": {
+    "type": "set",
+    "prompt": "Select all fresh cells first reached at minute 2.",
+    "options": [
+      {
+        "id": "(0,0)",
+        "label": "(0,0)"
+      },
+      {
+        "id": "(0,1)",
+        "label": "(0,1)"
+      },
+      {
+        "id": "(0,2)",
+        "label": "(0,2)"
+      },
+      {
+        "id": "(1,0)",
+        "label": "(1,0)"
+      },
+      {
+        "id": "(1,1)",
+        "label": "(1,1)"
+      },
+      {
+        "id": "(1,3)",
+        "label": "(1,3)"
+      },
+      {
+        "id": "(2,1)",
+        "label": "(2,1)"
+      },
+      {
+        "id": "(2,2)",
+        "label": "(2,2)"
+      },
+      {
+        "id": "(2,3)",
+        "label": "(2,3)"
+      }
+    ],
+    "expected": [
+      "(0,2)",
+      "(1,1)",
+      "(2,1)"
+    ],
+    "explanation": "Each selected cell is two side moves from the closest source.",
+    "grid": [
+      [
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        2
+      ]
+    ]
+  },
+  "graphs-ii-54": {
+    "type": "set",
+    "prompt": "Select every vertex sharing the representative of vertex 4. Parent pointers: 1→1, 2→1, 3→1, 4→3, 5→5.",
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "expected": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "explanation": "Vertices 1–4 reach root 1. Path halving changes parent[4] from 3 to 1."
+  },
+  "graphs-ii-57": {
+    "type": "set",
+    "prompt": "Which input edge is rejected by Union-Find?",
+    "options": [
+      {
+        "id": "[1,2]",
+        "label": "[1,2]"
+      },
+      {
+        "id": "[3,4]",
+        "label": "[3,4]"
+      },
+      {
+        "id": "[1,3]",
+        "label": "[1,3]"
+      },
+      {
+        "id": "[2,4]",
+        "label": "[2,4]"
+      },
+      {
+        "id": "[1,5]",
+        "label": "[1,5]"
+      }
+    ],
+    "expected": [
+      "[2,4]"
+    ],
+    "explanation": "The first three edges already connect 2 and 4. The fourth closes the cycle."
+  },
+  "graphs-ii-60": {
+    "type": "classify",
+    "prompt": "Match the required result to the algorithm.",
+    "options": [
+      {
+        "id": "Three-state DFS",
+        "label": "Three-state DFS"
+      },
+      {
+        "id": "Topological sort",
+        "label": "Topological sort"
+      },
+      {
+        "id": "Dijkstra",
+        "label": "Dijkstra"
+      },
+      {
+        "id": "Multi-source BFS",
+        "label": "Multi-source BFS"
+      },
+      {
+        "id": "Union-Find",
+        "label": "Union-Find"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Can all prerequisites be satisfied?",
+        "answer": "Three-state DFS"
+      },
+      {
+        "id": "1",
+        "label": "Return a prerequisite order",
+        "answer": "Topological sort"
+      },
+      {
+        "id": "2",
+        "label": "Minimum nonnegative travel cost",
+        "answer": "Dijkstra"
+      },
+      {
+        "id": "3",
+        "label": "Simultaneous equal-rate spread",
+        "answer": "Multi-source BFS"
+      },
+      {
+        "id": "4",
+        "label": "Detect a redundant undirected edge",
+        "answer": "Union-Find"
+      }
+    ],
+    "explanation": "Choose according to the requested result, direction, weights, and starting conditions."
+  }
+}

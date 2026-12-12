@@ -1,0 +1,83 @@
+export type Mode = "array-stack" | "linked-stack" | "parentheses" | "rpn" | "min-stack" | "temperatures";
+export type Frame = { note: string; stack: string[]; auxiliary: string[]; input: string[]; cursor: number; output: string; capacity?: number; writes: number };
+export function stackPatternFrames(mode:Mode,input:readonly string[],broken=false):Frame[]{
+  const stack:string[]=[], auxiliary:string[]=[],frames:Frame[]=[];
+  let cursor=-1,output="",writes=0,capacity=4;
+  const record=(note:string)=>frames.push({note,stack:[...stack],auxiliary:[...auxiliary],input:[...input],cursor,output,writes,...(mode==="array-stack"?{capacity}:{})});
+  record("Initialize empty stack");
+  if(mode==="array-stack"||mode==="linked-stack"){
+    const objects:{id:number;value:string;next:number|null}[]=[];
+    let top:number|null=null;
+    for(cursor=0;cursor<input.length;cursor++){
+      const token=input[cursor];
+      if(token==="pop"){
+        if(!stack.length){record("Underflow: nothing to pop");continue;}
+        output=stack.pop()!;
+        if(mode==="linked-stack"){top=objects[top!].next;writes++;auxiliary.splice(0,auxiliary.length,...objects.map(o=>"#"+o.id+" "+o.value+" → "+(o.next??"null")));record("Set top to "+(top??"null"));}
+        else{writes++;record("Remove last occupied slot");}
+      }else{
+        if(mode==="array-stack"&&stack.length===capacity){
+          capacity*=2;auxiliary.length=0;record("Allocate new block with capacity "+capacity);
+          for(const item of stack){auxiliary.push(item);writes++;record("Copy "+item+" into new block");}
+          auxiliary.length=0;record("Replace old backing array");
+        }
+        if(mode==="linked-stack"){
+          const id=objects.length;objects.push({id,value:token,next:null});
+          auxiliary.push("#"+id+" "+token+" → null");record("Allocate node #"+id);
+          objects[id].next=top;auxiliary[id]="#"+id+" "+token+" → "+(top??"null");writes++;record("new.next = top");
+          top=id;stack.push(token);writes++;record("top = new node #"+id);
+        }else{stack.push(token);writes++;record("Write at size, then increment size");}
+      }
+    }
+  }else if(mode==="parentheses"){
+    const pairs:Record<string,string>={")":"(","]":"[","}":"{"};
+    for(cursor=0;cursor<input.length;cursor++){
+      const ch=input[cursor];
+      if(!Object.prototype.hasOwnProperty.call(pairs,ch)){stack.push(ch);record("Push unmatched opener "+ch);}
+      else if(stack.at(-1)!==pairs[ch]){output="false";record("Mismatch or empty stack");return frames;}
+      else{const opener=stack.pop();auxiliary.push(opener+" "+ch);record("Match and pop "+opener);}
+    }
+    output=String(stack.length===0);record(stack.length?"Unmatched openers remain":"Every opener matched");return frames;
+  }else if(mode==="rpn"){
+    for(cursor=0;cursor<input.length;cursor++){
+      const token=input[cursor];
+      if(!["+","-","*","/"].includes(token)){stack.push(token);record("Push operand "+token);continue;}
+      const right=Number(stack.pop());record("Pop right operand: "+right);
+      const left=Number(stack.pop());record("Pop left operand: "+left);
+      const a=broken?right:left,b=broken?left:right;
+      const value=token==="+"?a+b:token==="-"?a-b:token==="*"?a*b:Math.trunc(a/b);
+      stack.push(String(value));record(a+" "+token+" "+b+" = "+value);
+    }
+    output=stack.at(-1)??"";record("Return top of stack");return frames;
+  }else if(mode==="min-stack"){
+    for(cursor=0;cursor<input.length;cursor++){
+      const token=input[cursor];
+      if(token==="pop"){
+        const removed=stack.pop();
+        if(removed!==undefined&&removed===auxiliary.at(-1))auxiliary.pop();
+        record("Pop "+removed);
+      }else if(token==="min"){output=auxiliary.at(-1)??"Empty";record("Minimum: "+output);}
+      else{
+        stack.push(token);
+        const min=auxiliary.at(-1);
+        if(min===undefined||(broken?Number(token)<Number(min):Number(token)<=Number(min)))auxiliary.push(token);
+        record("Push "+token+"; update minimum history");
+      }
+    }
+  }else{
+    const answers=input.map(()=>0);
+    output=answers.join(", ");
+    for(cursor=0;cursor<input.length;cursor++){
+      while(stack.length&&Number(input[Number(stack.at(-1))])<Number(input[cursor])){
+        const previous=Number(stack.pop());
+        answers[previous]=cursor-previous;
+        output=answers.join(", ");auxiliary.push(previous+" → "+cursor);
+        record("Resolve day "+previous+": wait "+answers[previous]);
+      }
+      stack.push(String(cursor));output=answers.join(", ");record("Push unresolved day "+cursor);
+    }
+    record("Unresolved days keep answer zero");return frames;
+  }
+  record("Finished");return frames;
+}
+

@@ -1,0 +1,1753 @@
+---
+title: "Tree BFS and Binary Search Trees"
+description: "Traverse by level and use a search tree\u2019s ordering."
+---
+
+## Trees II
+
+Trees I covered structure and depth-first traversal. Every algorithm there was recursive, followed one branch to a leaf before backtracking, and used O(h) space on the call stack. This lesson covers the two topics that complete the subject.
+
+1
+
+#### Breadth-first search
+
+Walk a tree one level at a time using a queue. This answers questions about **rows** of a tree rather than paths through it: print each level, find the shallowest leaf, read the tree from the side.
+
+2
+
+#### Binary search trees
+
+Add a single rule about where values are allowed to live. Search drops from O(n) to O(h), and inorder traversal produces sorted output, which reduces about a dozen problems to one traversal.
+
+Both halves reuse what you already have. BFS is the same loop as iterative DFS with a queue in place of the stack. The BST material is the recursion from Trees I with one invariant added.
+
+### Prerequisites
+
+Recursion, Big-O notation, linked lists, stacks and queues, and Trees I. In particular you should already be able to write a recursive traversal and say what one call returns.
+
+### Learning objectives
+
+- Write a BFS traversal with a queue from memory
+
+- Group a traversal into levels using the level-size snapshot, and explain why the snapshot is taken before the inner loop
+
+- Solve side-view, minimum-depth and zigzag problems as edits to one template
+
+- State the binary search tree property in terms of subtrees rather than children
+
+- Search, insert into and validate a BST, and find the kth smallest node and the lowest common ancestor
+
+- Explain why tree height decides BST performance, and why O(h) is not automatically O(log n)
+
+### How to use this lesson
+
+- Each interactive simulator is embedded directly in the lesson. Use **Step**, **Back**, and **Reset** to explore the trace.
+
+- Most simulators have inline selectors. Use it to run the same code on a different tree, a different target value, or a different k.
+
+- Two slides are **trainers**. The tree is clickable, you select nodes in order, and each selection is checked as you make it. A wrong selection is rejected and the reason is stated.
+
+- Interactive checkpoints include answer feedback.
+
+- Code examples are provided in Python, JavaScript and Java where available.
+
+Lecture 1 is thirteen slides on breadth-first search and the problems it solves. Lecture 2 is the binary search tree. The two are independent: BFS does not require an ordering, and the BST material does not require a queue.
+
+## How BFS and BSTs are used in the real world
+
+Both halves of this lesson are in production code you use every day. The two are worth introducing together because they answer different kinds of question, and recognising which kind you have been asked is most of the work in a tree problem.
+
+BFS answers **"what is near?"**
+a BST answers **"where does this value belong?"**
+
+### Breadth-first search
+
+BFS is the right tool whenever **distance from the starting point is part of the question**, or whenever a whole level has to be finished before the next one can be processed.
+
+<table><tbody>
+    <tr><th>Where</th><th>What the levels are</th><th>Why level order matters</th></tr>
+    <tr><td><strong>File systems</strong></td><td>Directory depth below a starting folder</td><td>Searching folders level by level puts shallow results first, which is what a user browsing a directory wants. It also makes a depth limit trivial: stop when the level counter passes the limit, as find -maxdepth 2 does.</td></tr>
+    <tr><td><strong>Organization hierarchies</strong></td><td>Management levels</td><td>Processing employees one management level at a time answers "who reports to the CEO within two levels" without walking down entire branches you do not need.</td></tr>
+    <tr><td><strong>Website DOM trees</strong></td><td>Element nesting depth</td><td>Finding page elements level by level. Layout in particular <em>must</em> go in level order, because a child's box depends on the box its parent was given.</td></tr>
+    <tr><td><strong>Game and decision trees</strong></td><td>Moves ahead</td><td>Exploring all possible actions at one depth before moving deeper. An engine with a fixed time budget needs the best answer available at a bounded depth, which is a level constraint rather than a path constraint.</td></tr>
+  </tbody></table>
+
+The thread running through all four is that a **level** is the unit of work. Depth-first search would produce the same set of nodes in an order that interleaves the levels, which is the subject of the next slide.
+
+### Binary search trees
+
+A BST is the right tool whenever you need data kept **in sorted order** while it is still being modified. A sorted array gives fast lookup but slow insertion; a linked list gives the reverse. A BST gives both, and it also answers questions a hash map cannot answer at all, such as "what is the next value above this one".
+
+<table><tbody>
+    <tr><th>Where</th><th>What is stored</th><th>What the ordering buys</th></tr>
+    <tr><td><strong>Trading engines</strong></td><td>Resting orders, keyed by price</td><td>Maintaining orders sorted by price so the highest bid and the lowest ask are found immediately. Both are single walks down one side of the tree, and orders arrive and cancel constantly, so the structure has to stay sorted under heavy modification.</td></tr>
+    <tr><td><strong>Ordered maps and sets</strong></td><td>Keys, with values attached</td><td>Maintaining sorted data with efficient insertion, deletion and lookup. std::map and std::set in C++ and TreeMap in Java are all balanced binary search trees.</td></tr>
+    <tr><td><strong>Database indexes</strong></td><td>Column values, pointing at rows</td><td>Locating records and performing range queries efficiently. WHERE id = 5 is one descent; WHERE id BETWEEN 5 AND 50 is one descent followed by an in-order walk, which a hash index cannot do.</td></tr>
+    <tr><td><strong>Scheduling systems</strong></td><td>Events, keyed by time</td><td>Organizing events by time and finding the next event, which is the smallest key above now. Timers are inserted and cancelled continuously, so a sorted array would spend all its time shifting elements.</td></tr>
+    <tr><td><strong>Memory management</strong></td><td>Free blocks, keyed by address or size</td><td>Tracking available memory blocks. Keying by size answers "the smallest block that still fits"; keying by address lets an allocator find and merge neighbouring free blocks.</td></tr>
+  </tbody></table>
+
+Notice how many of these are the same two questions in different clothing: **find the smallest or largest**, and **find everything in a range**. Both are consequences of one fact about binary search trees that Lecture 2 builds almost everything on.
+
+### One caveat about balance
+
+Every BST figure quoted above assumes the tree is **balanced**. A plain binary search tree given data in sorted order degenerates into a linked list, and every operation degrades to O(n). Order data, timestamps and auto-increment IDs are all sorted, so this is a real failure mode rather than a theoretical one.
+
+That is why the production systems in the table use self-balancing variants — red-black trees, AVL trees, B-trees — rather than the plain BST you will write this week. Slides ⟦r:sortedInput⟧ and ⟦r:balance⟧ cover the failure, and slide ⟦r:selfBal⟧ names the fixes.
+
+The examples in this lesson use small trees of integers, because the algorithms depend on the shape of the tree and not on the data stored in it. In production a node may hold an order, a directory entry, a DOM element or a database page. The algorithms are identical.
+
+## Why DFS does not produce level order
+
+In Trees I every traversal was depth-first. The three orders differed only in where the visit happened relative to the two recursive calls.
+
+This lecture solves a different kind of problem: **print each level of the tree on its own line**. For the tree below the required answer is [[1], [2, 3], [4, 5, 6], [7]].
+
+Run preorder DFS on that tree and record which level each value came from.
+
+All seven values are produced, but not grouped by level. The output order is 1, 2, 4, 7, 5, 3, 6, and the levels those come from are 0, 1, 2, 3, 2, 1, 2. Level 3 is reached before level 1 has finished.
+
+This happens because DFS follows one branch to its end before backtracking. It has no reason to finish a level, because a level is not something it tracks.
+
+### Two ways to fix it
+
+1. **Pass the depth down as a parameter** and append each value to result[depth]. Values still arrive out of order, but each one knows which list it belongs in. This works, and slide ⟦r:dfsLevels⟧ builds it.
+
+1. **Use a traversal that finishes each level before starting the next.** That traversal is breadth-first search, and it is the subject of the next four slides.
+
+The second is the standard approach, because a problem stated in terms of levels is easier to solve with a traversal that produces levels.
+
+```python
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+```javascript
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+```java
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+<TreeBfsSimulator mode="dfs-levels" initialExample={1} />
+
+## Breadth-first search visits by distance
+
+Breadth-first search visits nodes in order of **distance from the root**. It reaches everything one step away, then everything two steps away, then three. Within a level it goes left to right.
+
+One property follows directly, and it is the reason BFS exists as a separate tool:
+
+**BFS reaches every node at the smallest possible depth first.**
+
+That is what makes BFS the right answer for minimum-depth problems and for shortest-path problems on unweighted graphs. Depth-first search has no such guarantee: the first leaf DFS finds may be the deepest one in the tree.
+
+### DFS and BFS compared
+
+Take the same tree and stop each search after it has processed three nodes. The set of nodes still under consideration — the **frontier** — has a different shape in each case.
+
+<table><tbody>
+    <tr><th></th><th>Depth-first</th><th>Breadth-first</th></tr>
+    <tr><td><strong>Data structure</strong></td><td>Stack, or the call stack</td><td>Queue</td></tr>
+    <tr><td><strong>Explores</strong></td><td>Deepest discovered node first</td><td>Nearest discovered node first</td></tr>
+    <tr><td><strong>Extra space</strong></td><td>O(h)</td><td>O(w)</td></tr>
+    <tr><td><strong>Natural for</strong></td><td>Paths, subtree answers, depth, symmetry</td><td>Levels, minimum depth, nearest</td></tr>
+    <tr><td><strong>Recursion friendly</strong></td><td>Yes</td><td>No — use an explicit queue</td></tr>
+  </tbody></table>
+
+Here h is the height of the tree and w is the maximum number of nodes on any one level. These two quantities move in opposite directions, which slide ⟦r:bfsCost⟧ makes precise.
+
+<TreeBfsSimulator initialExample={3} />
+
+## Using a queue to traverse level by level
+
+You already know queues from the stacks and queues module. A queue is **first in, first out**: the oldest item leaves next.
+
+The body of a tree or graph search is the same four steps regardless of which order it produces:
+
+Swap the structure and you swap the traversal. Nothing else changes.
+
+### Why a queue produces level order
+
+Suppose every node on level k is in the queue and nothing else is. Processing them appends their children, which are exactly the nodes on level k+1, to the **back**. Because the queue is FIFO, none of those children can leave until every node on level k has left.
+
+So if the queue starts holding exactly one level, it continues to hold exactly one level at the top of every iteration. That invariant is what the next two slides depend on.
+
+### Tracing the queue by hand
+
+The tree from the previous slide, one dequeue at a time.
+
+<table><tbody>
+    <tr><th>Step</th><th>Dequeue</th><th>Enqueue</th><th>Queue afterwards</th><th>Output</th></tr>
+    <tr><td>0</td><td>—</td><td>1</td><td>[1]</td><td>[]</td></tr>
+    <tr><td>1</td><td>1</td><td>2, 3</td><td>[2, 3]</td><td>[1]</td></tr>
+    <tr><td>2</td><td>2</td><td>4, 5</td><td>[3, 4, 5]</td><td>[1, 2]</td></tr>
+    <tr><td>3</td><td>3</td><td>6</td><td>[4, 5, 6]</td><td>[1, 2, 3]</td></tr>
+    <tr><td>4</td><td>4</td><td>7</td><td>[5, 6, 7]</td><td>[1, 2, 3, 4]</td></tr>
+    <tr><td>5</td><td>5</td><td>—</td><td>[6, 7]</td><td>[1, 2, 3, 4, 5]</td></tr>
+    <tr><td>6</td><td>6</td><td>—</td><td>[7]</td><td>[1, 2, 3, 4, 5, 6]</td></tr>
+    <tr><td>7</td><td>7</td><td>—</td><td>[]</td><td>[1, 2, 3, 4, 5, 6, 7]</td></tr>
+  </tbody></table>
+
+Two things to notice. Every node is enqueued once and dequeued once, which gives the O(n) time bound. And the queue never held more than three nodes, which is the widest level of this tree.
+
+Implementation warning
+
+In Python use collections.deque and popleft(). Using a list and list.pop(0) shifts every remaining element on each call, which costs O(n) and turns an O(n) traversal into O(n²). In Java use ArrayDeque. In JavaScript an array with shift() has the same problem in principle, though engines optimise small cases.
+
+```python
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+```javascript
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+```java
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+<TreeBfsSimulator initialExample={3} />
+
+## Breadth-first traversal, one line at a time
+
+**Goal.** Produce one flat list of values in level order. The expected output for the seven-node tree is [1, 2, 3, 4, 5, 6, 7].
+
+There is no recursion in this function, so the pane that held the call stack in Trees I holds the queue instead. The queue *is* the state of the traversal: at any moment it contains exactly the nodes that have been discovered but not yet processed.
+
+Three counters run under the queue. The one that matters is **largest**: it records the high-water mark of the queue, and it will stop at 3 on the default tree, which is the size of the widest level. Run the same code on the perfect tree and it stops at 4.
+
+Note what the guard if node.left: is doing. Without it, None enters the queue, and the next node.val raises an error. Either guard before appending, or check if node: immediately after the popleft. Pick one and stay consistent.
+
+<TreeBfsSimulator initialExample={3} />
+
+## The time and space cost of BFS
+
+### Time is O(n)
+
+Each node is enqueued once and dequeued once. Each dequeue performs a constant amount of work: append one value, test two children. So the total is n times a constant.
+
+### Space is O(w)
+
+Where w is the maximum number of nodes on any single level. The output list is also O(n), but that is required output rather than working memory. When an interviewer asks about the space complexity of BFS, they mean the queue.
+
+time **O(n)** always
+space **O(w)**, w = maximum width
+recursive DFS space **O(h)**, h = height
+
+### Comparing width and height
+
+The worst case for BFS is the best case for DFS, and the reverse. Both cases are worth stating in an interview, because the choice of traversal depends on which one you expect.
+
+In a perfect binary tree the bottom level holds about half of all the nodes, so BFS on a perfect tree costs O(n) space. On a long thin tree, recursive DFS costs O(n) stack depth and can overflow, while BFS holds one node at a time.
+
+Rule of thumb
+
+Choose the traversal that matches the **question**, not the shape. Then mention the space trade-off. The exception is when you know the input shape is extreme: a very deep tree is a reason to prefer BFS purely to avoid stack overflow, and a very wide tree is a reason to prefer DFS.
+
+<TreeBfsSimulator initialExample={3} />
+
+## Grouping the traversal into levels
+
+The traversal on the previous slides produces [1, 2, 3, 4, 5, 6, 7]. Most problems need [[1], [2, 3], [4, 5, 6], [7]]. The queue does not tell you where one level ends, so you need one more piece of information.
+
+That information comes from the invariant established two slides ago:
+
+At the top of the outer loop, before anything is dequeued, **the queue holds exactly one full level and nothing else**.
+
+So record the size of the queue at that moment, then process exactly that many nodes. Anything enqueued during those iterations lands behind them and is not counted.
+
+Every remaining problem in Lecture 1 is this template with a different line inside or after the inner loop, so it is worth learning in this exact form.
+
+### One outer iteration is exactly one level
+
+```python
+while queue:
+    level_size = len(queue)          # snapshot the boundary
+    level = []
+    for _ in range(level_size):      # process exactly one level
+        node = queue.popleft()
+        level.append(node.val)
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    result.append(level)             # commit the level
+```
+
+```javascript
+while (queue.length) {
+  const levelSize = queue.length;    // snapshot the boundary
+  const level = [];
+  for (let i = 0; i < levelSize; i++) {   // exactly one level
+    const node = queue.shift();
+    level.push(node.val);
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  result.push(level);                // commit the level
+}
+```
+
+```java
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();      // snapshot the boundary
+  List<Integer> level = new ArrayList<>();
+  for (int i = 0; i < levelSize; i++) {   // exactly one level
+    TreeNode node = queue.poll();
+    level.add(node.val);
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  result.add(level);                 // commit the level
+}
+```
+
+<TreeBfsSimulator />
+
+## Binary Tree Level Order Traversal
+
+**Problem.** Given the root of a binary tree, return the values of its nodes level by level, from left to right. For the tree [3, 9, 20, null, null, 15, 7] the answer is [[3], [9, 20], [15, 7]].
+
+This is the anchor simulator of the lecture. Everything after it is a small edit to this code, so it is worth stepping through completely before moving on.
+
+### What to watch for
+
+- The queue is drawn as **two zones**. The solid zone holds the nodes level_size still counts. The dashed zone holds children enqueued during the inner loop. The divider between them is the snapshot made visible.
+
+- At **line 10** the snapshot is taken and displayed as a large number. Hold on that step: the claim being made is that the queue contains exactly one level at this instant, and the drawing shows it.
+
+- At **line 22** the level is committed and the divider slides left. The dashed zone becomes the solid zone, because the next level is now the current level.
+
+- The tree pane draws a faint band behind each level and lights the band being processed, so you can match the queue contents against a row of the tree.
+
+<TreeBfsSimulator />
+
+## Four bugs that break level order
+
+Each of these is common, and each produces output that looks nearly right, which is what makes them worth memorising.
+
+1
+
+#### Reading the queue length inside the loop
+
+In Python, for i in range(len(queue)) happens to work, because range is evaluated once. The equivalent while loop does not: while len(queue) &gt; 0 as the inner loop keeps consuming children as they arrive and merges every level into one. Take the snapshot into a named variable. It is clearer and it survives translation to other languages.
+
+2
+
+#### Resetting the level bucket in the wrong place
+
+level = [] belongs at the top of each outer iteration. Above the while loop it is created once, and every level appends into the same list.
+
+3
+
+#### Enqueuing None
+
+queue.append(node.left) with no guard puts None in the queue, and the next node.val fails. Guard with if node.left: before appending, or test if node: immediately after the popleft. Both are correct; mixing them is how the guard gets forgotten.
+
+4
+
+#### Forgetting the empty-root guard
+
+deque([None]) is a queue with one item in it, so while queue: is true and the loop runs. The first popleft returns None and the code crashes. The if not root: return [] at the top is not decoration.
+
+<TreeBfsSimulator />
+
+## Level order using DFS instead of a queue
+
+Level order does not require a queue. Carry the depth as a parameter and index into the result list. The first node to reach a given depth opens a bucket; every later node at that depth appends to it.
+
+Nodes arrive out of level order, but each one knows which bucket it belongs in. And because preorder always descends left before right, values land inside each bucket in correct left-to-right order without any extra work.
+
+<table><tbody>
+    <tr><th></th><th>BFS version</th><th>DFS version</th></tr>
+    <tr><td><strong>Extra space</strong></td><td>O(w)</td><td>O(h)</td></tr>
+    <tr><td><strong>Can exit early</strong></td><td>Yes, on shallow answers</td><td>No, it must finish</td></tr>
+    <tr><td><strong>Reads more naturally</strong></td><td>Usually</td><td>When a recursive helper already exists</td></tr>
+  </tbody></table>
+
+**Prefer DFS here** when the tree is very wide, or when you already have a recursive helper and adding one parameter is less work than writing a new loop. **Prefer BFS** when you can stop early, which is the minimum-depth case on slide ⟦r:minDepth⟧.
+
+```python
+def dfs(node, depth):
+    if not node:
+        return
+    if depth == len(result):     # first node at this depth
+        result.append([])        # open a bucket
+    result[depth].append(node.val)
+    dfs(node.left,  depth + 1)
+    dfs(node.right, depth + 1)
+```
+
+```javascript
+function dfs(node, depth) {
+  if (!node) return;
+  if (depth === result.length)   // first node at this depth
+    result.push([]);             // open a bucket
+  result[depth].push(node.val);
+  dfs(node.left,  depth + 1);
+  dfs(node.right, depth + 1);
+}
+```
+
+```java
+void dfs(TreeNode node, int depth) {
+  if (node == null) return;
+  if (depth == result.size())    // first node at this depth
+    result.add(new ArrayList<>());
+  result.get(depth).add(node.val);
+  dfs(node.left,  depth + 1);
+  dfs(node.right, depth + 1);
+}
+```
+
+<TreeBfsSimulator mode="dfs-levels" />
+
+## Level order with DFS and a depth parameter
+
+The same problem and the same expected output, [[3], [9, 20], [15, 7]], with the queue replaced by the call stack.
+
+The inline call-stack display uses the same tree model as Trees I. Each frame shows the depth it was called with, which is the only extra state this solution carries.
+
+The step to watch is the one where **node 20 is visited**. It is the third node visited in this example; its children are added to the depth-2 bucket. The badge on each node is its visit order, and by the end the badges are plainly not in level order — yet every bucket is correct.
+
+<TreeBfsSimulator mode="dfs-levels" />
+
+## Adapting the template to other problems
+
+Almost every level problem is the LC 102 template with a different line in one of three positions.
+
+<table><tbody>
+    <tr><th>Problem</th><th>What changes</th></tr>
+    <tr><td>Level order · LC 102</td><td>A: level = [] · B: level.append(val) · C: result.append(level)</td></tr>
+    <tr><td>Right side view · LC 199</td><td>B: if i == level_size - 1: result.append(val)</td></tr>
+    <tr><td>Left side view</td><td>B: if i == 0: result.append(val)</td></tr>
+    <tr><td>Largest value per level · LC 515</td><td>A: best = -inf · B: best = max(best, val) · C: append best</td></tr>
+    <tr><td>Average of levels · LC 637</td><td>A: total = 0 · B: total += val · C: append total / level_size</td></tr>
+    <tr><td>Level sums</td><td>A: total = 0 · B: total += val · C: append total</td></tr>
+    <tr><td>Maximum depth</td><td>Count the outer iterations. Nothing else.</td></tr>
+    <tr><td>Minimum depth · LC 111</td><td>B: if leaf: return depth</td></tr>
+    <tr><td>Zigzag · LC 103</td><td>C: reverse level on odd levels</td></tr>
+    <tr><td>Bottom-up level order · LC 107</td><td>C: append as usual, then return result[::-1]</td></tr>
+    <tr><td>Count nodes per level</td><td>C: result.append(level_size)</td></tr>
+  </tbody></table>
+
+Learn the template once and most of these become a two-line edit. One detail matters: write for i in range(level_size) rather than for _ in range(level_size) whenever position within the level might be relevant. The side-view problems on the next two slides need that index.
+
+```python
+while queue:
+    level_size = len(queue)
+    # A: set up a per-level accumulator
+    for i in range(level_size):
+        node = queue.popleft()
+        # B: per-node work · both i and level_size are available here
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    # C: commit the level result
+```
+
+```javascript
+while (queue.length) {
+  const levelSize = queue.length;
+  // A: set up a per-level accumulator
+  for (let i = 0; i < levelSize; i++) {
+    const node = queue.shift();
+    // B: per-node work · both i and levelSize are available here
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  // C: commit the level result
+}
+```
+
+```java
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();
+  // A: set up a per-level accumulator
+  for (int i = 0; i < levelSize; i++) {
+    TreeNode node = queue.poll();
+    // B: per-node work · both i and levelSize are available here
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  // C: commit the level result
+}
+```
+
+<TreeBfsSimulator variants />
+
+## Right side view
+
+**Problem.** Imagine standing to the right of the tree and looking at it. Return the values you can see, ordered top to bottom.
+
+The distinction in that figure is the whole problem. Node 7 is a **left** child, and its parent node 4 is also a left child. Neither has a right child anywhere in its ancestry. But 7 is the only node on level 3, so it is the last node on its level, and it is visible.
+
+Following node.right from the root gives [1, 3, 6], which is wrong. Taking the last node of each level gives [1, 3, 6, 7], which is right.
+
+With the level template this is one condition inside the inner loop: keep the node where i == level_size - 1.
+
+<TreeBfsSimulator mode="right" initialExample={1} />
+
+## Right side view, one line at a time
+
+Expected output on the seven-node tree: [1, 3, 6, 7].
+
+The trace records each level and highlights the selected side-view nodes. A node that passes keeps a ring for the rest of the run, so at the end the answer chain is visible at a glance.
+
+The step worth pausing on is **level 3**, which contains only node 7. There i = 0 and level_size - 1 = 0, so the test passes even though 7 is a left child.
+
+### The one-line edit
+
+Switch the **view** selector in the toolbar to left. The only change is i == level_size - 1 becoming i == 0, and the answer becomes [1, 2, 4, 7]. Run both. One line of code, a different problem.
+
+<TreeBfsSimulator mode="right" initialExample={1} variants />
+
+## Four more variants of the template
+
+Each of these is the same template. Only the marked positions change.
+
+### Largest value in each level · LC 515
+
+### Average of levels · LC 637
+
+Notice that level_size is exactly the count you need for the average, so no separate counter is required.
+
+### Bottom-up level order · LC 107
+
+A common inefficiency
+
+Do not write result.insert(0, level) inside the loop. Each insertion at index 0 shifts everything already there, so you pay O(h · w) for no reason. Build top-down and reverse once at the end.
+
+### Maximum depth
+
+Count the outer iterations. No accumulator and no per-node work at all. This is a useful thing to know because it means a single BFS can return the level groups and the height together.
+
+```python
+level_max = float('-inf')              # A
+...
+level_max = max(level_max, node.val)   # B
+...
+result.append(level_max)               # C
+```
+
+```javascript
+let levelMax = -Infinity;                    // A
+...
+levelMax = Math.max(levelMax, node.val);     // B
+...
+result.push(levelMax);                       // C
+```
+
+```java
+int levelMax = Integer.MIN_VALUE;            // A
+...
+levelMax = Math.max(levelMax, node.val);     // B
+...
+result.add(levelMax);                        // C
+```
+
+```python
+total = 0                              # A
+...
+total += node.val                      # B
+...
+result.append(total / level_size)      # C — reuse the snapshot
+```
+
+```javascript
+let total = 0;                               // A
+...
+total += node.val;                           // B
+...
+result.push(total / levelSize);              // C — reuse the snapshot
+```
+
+```java
+double total = 0;                            // A
+...
+total += node.val;                           // B
+...
+result.add(total / levelSize);               // C — reuse the snapshot
+```
+
+```python
+result.append(level)     # build top-down as usual
+...
+return result[::-1]      # then reverse once: O(n)
+```
+
+```javascript
+result.push(level);      // build top-down as usual
+...
+return result.reverse(); // then reverse once: O(n)
+```
+
+```java
+result.add(level);       // build top-down as usual
+...
+Collections.reverse(result);
+return result;           // one reversal: O(n)
+```
+
+<TreeBfsSimulator mode="largest" variants />
+
+## Exercise: produce the traversal order
+
+The inline tree diagram is clickable. Select nodes in the order the question asks for. **Each click is checked the moment you make it**, so the recorded answer is always a correct prefix, and a rejected click is never added.
+
+When a click is rejected the panel says which position is wrong and why, in terms of the definition rather than in terms of the answer. Click an already-selected node to rewind to it. **Show the right order** reveals the full sequence with numbered nodes.
+
+### Work through all four questions
+
+- **Level order** on the perfect tree first, then on the unbalanced tree. The second is the one where the level bands matter.
+
+- **Right side view** on the seven-node tree. Level 3 is the interesting case.
+
+- **Left side view** on the same tree, immediately afterwards. Compare the two answers.
+
+- **Zigzag order** last. The common mistake is clicking in traversal order rather than committed order on the odd levels.
+
+The task selector changes the expected traversal and feedback rule.
+
+<TreeOrderAssessment mode="bfs" />
+
+## Minimum depth and the early exit
+
+**Problem.** Return the number of nodes on the shortest path from the root down to the nearest **leaf**. A leaf is a node with no children at all.
+
+Maximum depth requires the whole tree. There is no way to know the deepest leaf without examining every node. Minimum depth is different, and the reason is the property from slide ⟦r:bfsIdea⟧: BFS reaches nodes in order of increasing depth.
+
+Therefore the **first leaf BFS dequeues is the shallowest leaf**. The moment you dequeue a node with no children you are finished. Return the current level number and stop.
+
+The worst case for BFS is still O(n). On a perfect tree every leaf sits on the bottom level, so BFS dequeues all n nodes before it meets one. But on unbalanced trees the saving is large, and it costs nothing to obtain.
+
+<table><tbody>
+    <tr><th>Approach</th><th>Best case</th><th>Worst case</th></tr>
+    <tr><td>BFS with an early return</td><td>Stops at the first leaf</td><td>O(n)</td></tr>
+    <tr><td>DFS</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+Use BFS, and be able to say why: it has the same worst case as DFS and a better average case, because the first leaf it reaches is guaranteed to be the shallowest.
+
+<TreeBfsSimulator mode="minimum" initialExample={2} />
+
+## Minimum depth, step by step
+
+Expected output on the five-node tree: 2, by the path 1 → 3.
+
+The trace separately counts discovered and processed nodes. That is deliberately not the same as processing it, and the difference is worth being precise about.
+
+On the default tree, BFS dequeues three nodes and returns. Node 4 was **enqueued** by node 2 and then abandoned — it was discovered but never dequeued, so its children were never examined. Node 5 was never reached at all. Both are inside the box at the moment of return, because neither was ever processed, but only one of them was ever looked at.
+
+That distinction is what the saving actually consists of. Discovering a node costs one pointer test and one append. Processing it is what costs you its whole subtree.
+
+The leaf test on line 15 is shown with both child slots written out, because the case that catches people is node 2: it has one child, so it is **not** a leaf, and BFS must keep going. That distinction is the whole of the next slide.
+
+### Run it both ways
+
+Switch the **method** selector to dfs and step through the recursive version on the same tree. The answer is identical — 2 — and the node count is not: DFS visits all five. Then switch the **tree** selector to the perfect tree and run BFS again. There the early exit saves almost nothing, because every leaf sits on the bottom level, so BFS has to dequeue everything above them first.
+
+<TreeBfsSimulator mode="minimum" initialExample={2} />
+
+## A common bug in the DFS solution
+
+If you solve minimum depth with DFS, this is the version almost everyone writes first, because it mirrors the correct maxDepth solution exactly.
+
+Test it on the tree 1 with children 2 and 3, where 2 has a single left child 4. The correct answer is 2, by the path 1 → 3.
+
+- minDepth(2) = 1 + min(minDepth(4), minDepth(None)) = 1 + min(1, 0) = 1
+
+- minDepth(3) = 1
+
+- minDepth(1) = 1 + min(1, 1) = 2
+
+That happens to be correct. Now delete node 3, leaving the chain 1 → left 2 → left 4. The correct answer is 3.
+
+- minDepth(None) = 0
+
+- minDepth(1) = 1 + min(minDepth(2), 0) = 1 + 0 = 1
+
+The function returns **1**, which would mean the root itself is a leaf. It is not.
+
+### Why it breaks
+
+None is not a leaf. A missing child returns 0, and min takes that 0 as if it were a path to a leaf. The empty side wins every comparison.
+
+maxDepth never had this problem, because max ignores the 0 from the empty side. The asymmetry between min and max here is why minimum depth is a harder problem than it looks.
+
+### Handling the one-child case
+
+The BFS solution never needs any of this, because its leaf test asks the right question directly: are *both* children absent?
+
+```python
+def minDepth(root):                                   # WRONG
+    if not root:
+        return 0
+    return 1 + min(minDepth(root.left), minDepth(root.right))
+```
+
+```javascript
+function minDepth(root) {                              // WRONG
+  if (!root) return 0;
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```java
+int minDepth(TreeNode root) {                          // WRONG
+  if (root == null) return 0;
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```python
+def minDepth(root):
+    if not root:
+        return 0
+    if not root.left:                  # only a right subtree exists
+        return 1 + minDepth(root.right)
+    if not root.right:                 # only a left subtree exists
+        return 1 + minDepth(root.left)
+    return 1 + min(minDepth(root.left), minDepth(root.right))
+```
+
+```javascript
+function minDepth(root) {
+  if (!root) return 0;
+  if (!root.left)  return 1 + minDepth(root.right);   // only a right subtree
+  if (!root.right) return 1 + minDepth(root.left);    // only a left subtree
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```java
+int minDepth(TreeNode root) {
+  if (root == null) return 0;
+  if (root.left == null)  return 1 + minDepth(root.right);
+  if (root.right == null) return 1 + minDepth(root.left);
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+<TreeStructureExamples mode="minimum-depth" />
+
+## Zigzag level order
+
+**Problem.** Return level order, but alternate direction each level. Level 0 goes left to right, level 1 right to left, level 2 left to right, and so on. For the tree [3, 9, 20, null, null, 15, 7] the answer is [[3], [20, 9], [15, 7]].
+
+### Do not change the traversal
+
+One approach is to enqueue children right-then-left on alternating levels. Do not do this. It works, but it doubles the number of places an error can occur and makes the code harder to explain.
+
+Instead keep the standard left-to-right BFS untouched and reverse the collected list on odd levels. The queue logic is identical to LC 102, and there is exactly one new line.
+
+The boolean flag reads better than the counter and modulo, and it means you never have to remember whether levels are numbered from 0 or from 1.
+
+```python
+if level_number % 2 == 1:
+    level.reverse()
+
+# or, more readably, with a flag flipped once per level:
+if not left_to_right:
+    level.reverse()
+left_to_right = not left_to_right
+```
+
+```javascript
+if (levelNumber % 2 === 1)
+  level.reverse();
+
+// or, more readably, with a flag flipped once per level:
+if (!leftToRight) level.reverse();
+leftToRight = !leftToRight;
+```
+
+```java
+if (levelNumber % 2 == 1)
+  Collections.reverse(level);
+
+// or, more readably, with a flag flipped once per level:
+if (!leftToRight) Collections.reverse(level);
+leftToRight = !leftToRight;
+```
+
+<TreeBfsSimulator mode="zigzag" />
+
+## Zigzag level order, one line at a time
+
+The **Collected** row is the raw left-to-right traversal order; the committed levels show the result after any reversal. On even levels the two rows are identical. On odd levels they differ, and the arrow above them shows the direction the level is being committed in.
+
+The thing to take away is that the **collected** row is always in plain left-to-right order, on every level, without exception. The traversal never changes direction.
+
+<TreeBfsSimulator mode="zigzag" />
+
+## Zigzag without reversing
+
+You can also build each level in a deque and append to whichever end you need, which avoids the extra pass.
+
+<table><tbody>
+    <tr><th>Approach</th><th>Cost per level</th><th>Reads as</th></tr>
+    <tr><td>Collect, then reverse()</td><td>O(k)</td><td>Simple and obvious</td></tr>
+    <tr><td>appendleft on a deque</td><td>No extra pass</td><td>Slightly harder to read</td></tr>
+  </tbody></table>
+
+Both are O(n) overall, and neither is meaningfully faster in practice, because reverse is a tight in-place operation on contiguous memory. Note also that the JavaScript unshift version is not actually free: it shifts the array on every call.
+
+Interview advice
+
+Write the reverse version first. It is easier to explain and easier to get right under pressure. Mention the deque version as an optimisation if you are asked. Starting with the shorter version is how off-by-one errors get introduced into a problem that was already solved.
+
+```python
+from collections import deque
+
+level = deque()
+...
+    if left_to_right:
+        level.append(node.val)        # add to the back
+    else:
+        level.appendleft(node.val)    # add to the front
+...
+result.append(list(level))
+```
+
+```javascript
+const level = [];
+...
+if (leftToRight) level.push(node.val);      // add to the back
+else             level.unshift(node.val);   // add to the front
+...
+result.push(level);
+```
+
+```java
+Deque<Integer> level = new ArrayDeque<>();
+...
+if (leftToRight) level.addLast(node.val);   // add to the back
+else             level.addFirst(node.val);  // add to the front
+...
+result.add(new ArrayList<>(level));
+```
+
+<TreeBfsSimulator mode="zigzag" />
+
+## Choosing a traversal
+
+Slide ⟦r:whereUsed⟧ listed where level order is used. Two of those uses generalise past trees, and they are worth naming now because they are the next module.
+
+1
+
+#### Shortest path on an unweighted graph
+
+BFS is the standard algorithm for it. A tree is a graph with no cycles, so tree BFS is the simplest case: the property that BFS reaches every node at its smallest possible depth *is* the shortest-path guarantee. Maze and word-ladder problems are this same queue with a visited set added.
+
+2
+
+#### Serialization
+
+The array format [3, 9, 20, null, null, 15, 7] that problem sets hand you **is** level order. It is the standard way to flatten a tree for transport and rebuild it later, because reading it back left to right reconstructs the tree one level at a time.
+
+### Matching signal words to a traversal
+
+<table><tbody>
+    <tr><th>Signal words in the problem</th><th>Reach for</th></tr>
+    <tr><td>"level", "each row", "top to bottom"</td><td>BFS with the level template</td></tr>
+    <tr><td>"minimum depth", "nearest", "first"</td><td>BFS with an early return</td></tr>
+    <tr><td>"right side view", "average of levels"</td><td>BFS with the level template</td></tr>
+    <tr><td>"path from root to leaf"</td><td>DFS</td></tr>
+    <tr><td>"maximum depth", "diameter", "balanced"</td><td>DFS</td></tr>
+    <tr><td>"does a subtree satisfy X"</td><td>DFS</td></tr>
+    <tr><td>A very wide tree and memory is a constraint</td><td>DFS</td></tr>
+    <tr><td>A very deep tree and stack overflow is a risk</td><td>BFS</td></tr>
+  </tbody></table>
+
+Some problems accept either; maximum depth is one. When both work, write the one you can get correct fastest, and state the trade-off.
+
+<CourseExercise exercise="tree-choice" />
+
+## Checkpoint: breadth-first search
+
+Answer each of these before opening it. If you cannot, the slide to revisit is named.
+
+### Practice before Lecture 2
+
+<table><tbody>
+    <tr><th>Problem</th><th>Focus</th></tr>
+    <tr><td>LC 102 Binary Tree Level Order Traversal</td><td>The level template</td></tr>
+    <tr><td>LC 199 Binary Tree Right Side View</td><td>The index inside the level</td></tr>
+    <tr><td>LC 111 Minimum Depth of Binary Tree</td><td>The early exit</td></tr>
+    <tr><td>LC 103 Binary Tree Zigzag Level Order</td><td>Reverse the list, not the traversal</td></tr>
+    <tr><td>LC 637 Average of Levels</td><td>Accumulator, and reusing level_size</td></tr>
+    <tr><td>LC 515 Find Largest Value in Each Tree Row</td><td>Accumulator</td></tr>
+    <tr><td>LC 107 Binary Tree Level Order Traversal II</td><td>Reverse once at the end</td></tr>
+  </tbody></table>
+
+<CourseExercise exercise="bfs-checkpoint" />
+
+## Adding an ordering rule to a binary tree
+
+Everything so far has treated a binary tree as a **shape**. Any value could sit at any node, so the only way to find something was to traverse, and search cost O(n).
+
+A **binary search tree** adds one rule about where values are allowed to live. That single rule turns search into O(h), which is O(log n) on a balanced tree.
+
+### The problem a BST solves
+
+You already know two ordered structures, and each is good at one thing and bad at the other.
+
+Every comparison at a node discards one entire subtree. On a balanced tree that halves the remaining candidates at each step, which is the same idea as binary search — now with cheap insertion as well.
+
+The catch is h. Slides ⟦r:bstH⟧ and ⟦r:balance⟧ cover what happens when h goes wrong, and it goes wrong more easily than you would expect.
+
+### What this lecture covers
+
+1. The BST property, stated precisely
+
+1. Search and insert
+
+1. Why inorder traversal is the key to almost every BST problem
+
+1. Validating a BST, two ways
+
+1. The kth smallest element
+
+1. The lowest common ancestor
+
+1. Why balance decides whether a BST is fast or useless
+
+<BstSimulator mode="search" />
+
+## The binary search tree property
+
+For **every** node n in the tree:
+
+1. All values in the **left subtree** of n are **less than** n.val.
+
+1. All values in the **right subtree** of n are **greater than** n.val.
+
+1. Both subtrees are themselves valid binary search trees.
+
+Three points cause most of the bugs in BST code.
+
+1
+
+#### It is about whole subtrees, not just children
+
+A node three levels down on the left must still be smaller than the root. This is the single most common misunderstanding, and the rest of this slide plus slides ⟦r:validWrong⟧ and ⟦r:bounds⟧ are built around it.
+
+2
+
+#### The condition is strict
+
+No duplicates in the standard definition. Real implementations pick a convention — put equal values to the right, or store a count on the node. Ask about duplicates in an interview rather than assuming.
+
+3
+
+#### The property is recursive
+
+Which is why recursion is the natural tool here, and why a correct base case matters as much as it did in Trees I.
+
+### Comparing a valid and an invalid tree
+
+In both trees below, every parent-child pair on its own is correct.
+
+In the second tree, node 4 sits in the right subtree of 5, so it must be greater than 5. Its parent 7 is perfectly happy with it, because 4 &lt; 7. The constraint that 4 violates was set two levels above it.
+
+A node is not constrained by its parent. It is constrained by **every ancestor above it**. Hold on to that — it becomes the validation algorithm.
+
+<BstSimulator mode="bounds" />
+
+## Searching a binary search tree
+
+Lecture 2 uses one tree throughout, so that you build a single mental model rather than six. It holds nine values with height 4.
+
+The search procedure is the whole reason the structure exists. At each node, compare the target with the value stored there and go left or right accordingly. You never backtrack and you never compare against the same node twice.
+
+<table><tbody>
+    <tr><th>Searching for 7</th><th>Searching for 5</th></tr>
+    <tr><td>at 8: 7 &lt; 8 → left</td><td>at 8: 5 &lt; 8 → left</td></tr>
+    <tr><td>at 3: 7 &gt; 3 → right</td><td>at 3: 5 &gt; 3 → right</td></tr>
+    <tr><td>at 6: 7 &gt; 6 → right</td><td>at 6: 5 &lt; 6 → left</td></tr>
+    <tr><td>at 7: found</td><td>at 4: 5 &gt; 4 → right, which is None</td></tr>
+  </tbody></table>
+
+Each search examined **four nodes**: three comparisons redirected it downward, and the fourth either matched or ran off the bottom. The path is a single straight line from the root, so the work is bounded by the height of the tree rather than by the number of nodes in it.
+
+Notice where the failed search ends: at the empty slot below node 4. That is exactly where the value 5 would go if you inserted it, which is the whole of the insert algorithm on slide ⟦r:bstInsert⟧.
+
+<BstSimulator mode="search" />
+
+## Search, one comparison at a time
+
+Two versions are worth knowing. Learn the **iterative** one: it uses O(1) space, and it maps directly onto insert, delete and lowest common ancestor.
+
+The **eliminated** counter is the point of this simulator. Each comparison fades an entire subtree, and the running total tells you how much of the tree you have ruled out without looking at it. Searching for 7 examines four nodes and eliminates five, and none of those five is ever compared against anything.
+
+Run target = 8 as well. The root matches immediately, so one node is examined and nothing is eliminated — the best case is O(1), not O(log n), and it is worth knowing that the bound is an upper bound.
+
+Run at least one target that is present and one that is not. On a miss, the loop ends when node becomes None, and the simulator draws the empty slot where the value would have been.
+
+The recursion here is **tail recursion**: nothing happens after the recursive call returns. That is exactly the case a loop replaces with no loss, which is why the iterative version is preferred.
+
+```python
+# the recursive version · same logic, O(h) stack space
+def searchBST(root, target):
+    if not root or root.val == target:
+        return root
+    if target < root.val:
+        return searchBST(root.left, target)
+    return searchBST(root.right, target)
+```
+
+```javascript
+// the recursive version · same logic, O(h) stack space
+function searchBST(root, target) {
+  if (!root || root.val === target) return root;
+  if (target < root.val) return searchBST(root.left, target);
+  return searchBST(root.right, target);
+}
+```
+
+```java
+// the recursive version · same logic, O(h) stack space
+TreeNode searchBST(TreeNode root, int target) {
+  if (root == null || root.val == target) return root;
+  if (target < root.val) return searchBST(root.left, target);
+  return searchBST(root.right, target);
+}
+```
+
+<BstSimulator mode="search" />
+
+## The cost of BST operations
+
+Every one of these operations on a BST costs O(h):
+
+search **O(h)**insert **O(h)**
+delete **O(h)**find min **O(h)**
+find max **O(h)**predecessor **O(h)**
+successor **O(h)**
+
+The minimum is found by following left until it is None, and the maximum by following right. Neither requires a traversal.
+
+O(h) is **not** the same as O(log n). It is O(log n) only when the tree is balanced.
+
+At one million nodes the difference is 20 steps against a million. This is why production systems never use a plain BST: they use a self-balancing variant, which slide ⟦r:selfBal⟧ names.
+
+Interview phrasing
+
+Say O(h) first, then explain when h is log n. Saying O(log n) without the balance caveat is exactly the answer interviewers probe, because it suggests you have memorised the result rather than understood it.
+
+<BstSimulator mode="search" />
+
+## Inserting into a binary search tree
+
+Insert reuses the search you have just written. Search for the value; it is not there, so you fall off the bottom of the tree; attach the new node exactly where you fell off.
+
+Two facts are worth stating explicitly, because both have consequences.
+
+1
+
+#### A plain BST insert always creates a leaf
+
+It never restructures the tree and never moves an existing node. That is what makes it O(h) with O(1) extra space.
+
+2
+
+#### Therefore insertion order decides the shape
+
+The same set of values can build a well-balanced tree or a straight line, depending only on the order they arrive in. Slide ⟦r:sortedInput⟧ is about this.
+
+<BstSimulator mode="insert" />
+
+## Insert, and building a tree from a list of values
+
+The **run** selector offers three things.
+
+- insert 5 — the single insert, line by line. The trace records each comparison, followed reference, and newly attached leaf.
+
+- build 8,3,10,1,6,14,4,7,13 — the nine values of the reference tree, inserted into an empty tree in an order that produces a well-shaped result.
+
+- build 1,3,4,6,7,8,10,13,14 — **the same nine values, sorted**. Watch the height readout.
+
+Run the two build sequences one after the other and compare the final height and search cost figures. Same nine values, same nine nodes, heights of 4 and 9.
+
+The recursive version is shorter, and the reassignment root.left = insertIntoBST(root.left, val) is what makes it work: on the way back up, every node re-attaches the subtree the call returned. On all but one of those nodes the subtree is unchanged, so the assignment is a no-op.
+
+```python
+# the recursive version · shorter, O(h) stack
+def insertIntoBST(root, val):
+    if not root:
+        return TreeNode(val)
+    if val < root.val:
+        root.left = insertIntoBST(root.left, val)
+    else:
+        root.right = insertIntoBST(root.right, val)
+    return root
+```
+
+```javascript
+// the recursive version · shorter, O(h) stack
+function insertIntoBST(root, val) {
+  if (!root) return new TreeNode(val);
+  if (val < root.val) root.left  = insertIntoBST(root.left, val);
+  else                root.right = insertIntoBST(root.right, val);
+  return root;
+}
+```
+
+```java
+// the recursive version · shorter, O(h) stack
+TreeNode insertIntoBST(TreeNode root, int val) {
+  if (root == null) return new TreeNode(val);
+  if (val < root.val) root.left  = insertIntoBST(root.left, val);
+  else                root.right = insertIntoBST(root.right, val);
+  return root;
+}
+```
+
+<BstSimulator mode="insert" />
+
+## Inserting sorted values produces a chain
+
+Insert the values 1, 3, 4, 6, 7 and 8 in that order. Every value is larger than everything already in the tree, so every insert goes right.
+
+The result has height n and search costs O(n), which is the same cost as a plain linked list holding the same values, with an extra unused pointer on every node.
+
+### Practical consequences
+
+- **Never bulk-load a BST from sorted data.** Shuffle first, insert the median first, or build from the middle outward recursively, which is LC 108.
+
+- **Sorted input is not rare.** Timestamps, auto-increment IDs, alphabetised imports and paginated API responses are all sorted. This failure happens in real systems, not just in exercises.
+
+- A balanced BST implementation — an AVL or red-black tree — rotates on insert specifically to prevent this.
+
+<BstSimulator mode="insert" initialExample={2} />
+
+## Inorder traversal gives sorted order
+
+You learned inorder traversal in Trees I: **left, node, right**. Run it on a binary search tree and something specific happens.
+
+### Why it works
+
+Inorder says: visit everything smaller than me, then me, then everything larger than me. That is the BST property read out loud. Apply it recursively at every node and the whole tree emerges in ascending order.
+
+This is the main tool for BST problems. Whenever you see one, the first question to ask is whether the sorted sequence makes it easy.
+
+<table><tbody>
+    <tr><th>Problem</th><th>Reduces to</th></tr>
+    <tr><td>Validate a BST · LC 98</td><td>Is the inorder sequence strictly increasing?</td></tr>
+    <tr><td>Kth smallest · LC 230</td><td>The kth element of the inorder sequence</td></tr>
+    <tr><td>Minimum and maximum</td><td>The first and last elements of the inorder sequence</td></tr>
+    <tr><td>Two nodes summing to a target · LC 653</td><td>Two-pointer scan of a sorted sequence</td></tr>
+    <tr><td>Minimum absolute difference · LC 783</td><td>The smallest gap between inorder neighbours</td></tr>
+    <tr><td>Convert a BST to a sorted list</td><td>The traversal itself</td></tr>
+    <tr><td>Mode, the most frequent value</td><td>The longest run of equal inorder neighbours</td></tr>
+    <tr><td>Closest value to a target</td><td>The descent, tracking the best value seen</td></tr>
+  </tbody></table>
+
+Seven of those eight are one traversal with a couple of lines added. The rest of this lecture builds three of them.
+
+```python
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+```javascript
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+```java
+At node 8:  [ everything in the left subtree ]  8  [ everything in the right subtree ]
+                     all < 8                              all > 8
+                        |                                     |
+                     recurse                               recurse
+```
+
+<BstSimulator mode="inorder" />
+
+## Inorder traversal, both versions
+
+Expected output on the reference tree: [1, 3, 4, 6, 7, 8, 10, 13, 14].
+
+The output pane is drawn as a number line. Each value drops into place to the right of the last, and no value ever needs to be moved or corrected. That is the guarantee the previous slide made, watched happening.
+
+### The recursive version
+
+The call-stack pane is the widget from Trees I, and each frame is labelled with which of its three phases it is in: going left, visiting self, going right. The visit happens between the two calls, which is the entire definition of inorder.
+
+### The iterative version
+
+Switch the **version** selector to iter. The call stack is replaced by an explicit stack that the code maintains itself. Two things to watch:
+
+- The inner while node: loop dives left, pushing 8, then 3, then 1. That path is the **left spine**, and its bottom node is the minimum of the whole tree.
+
+- The **first pop is always the smallest value**. Every later pop is the next value in sorted order, because a node is only popped once its entire left subtree has been emitted.
+
+The iterative version is required for the kth-smallest problem, because it is the only one that can stop cleanly part-way through. The recursive version needs a flag or an exception to do the same thing.
+
+<BstSimulator mode="inorder" />
+
+## Exercise: ten questions about one tree
+
+Ten tasks on the reference BST, covering search paths, pruning, minimum and maximum, inorder order, kth smallest, lowest common ancestor and the bounds that validation depends on. The tree is clickable and each selection is checked as you make it.
+
+Some tasks are **ordered** — the sequence matters, and the panel says which position is wrong. Others are **set selections**, where only membership matters. The header of each task says which.
+
+### The three that are worth slowing down on
+
+- **Task 2**, the nodes eliminated by the first comparison. Getting this right is what makes the O(log n) claim concrete rather than memorised.
+
+- **Task 8**, LCA(3, 6). One target is an ancestor of the other, and the answer is one of the targets. This is the case people write special-case code for unnecessarily.
+
+- **Task 10**, which nodes have a finite lower bound. This is the bounds algorithm from the next two slides, asked before you have seen the code.
+
+<TreeOrderAssessment mode="bst" />
+
+## Validating a BST: a common incorrect solution
+
+**Problem.** Given the root of a binary tree, decide whether it is a valid binary search tree.
+
+Almost everyone writes this first, and it is worth understanding precisely why it fails.
+
+It checks each node against its two children, which does catch obvious violations. A tree with root 5 and right child 4 fails immediately, correctly.
+
+Now run it on the two trees from slide ⟦r:bstProp⟧. They have the same shape, and one value differs.
+
+<table><tbody>
+    <tr><th>Tree</th><th>Every comparison the buggy code makes</th><th>It returns</th><th>Correct answer</th></tr>
+    <tr><td>5 / (3, 7) with 7's children 6 and 8</td><td>3&lt;5 ✓ · 7&gt;5 ✓ · 6&lt;7 ✓ · 8&gt;7 ✓</td><td>True</td><td>valid</td></tr>
+    <tr><td>5 / (3, 7) with 7's children <strong>4</strong> and 8</td><td>3&lt;5 ✓ · 7&gt;5 ✓ · 4&lt;7 ✓ · 8&gt;7 ✓</td><td>True</td><td>INVALID</td></tr>
+  </tbody></table>
+
+The buggy code returns True for both. It never compares 4 with 5, because they are not parent and child. And **every comparison it does make is correct** — there is no arithmetic error to find. The problem is that the set of comparisons is incomplete.
+
+A local check between a parent and its two children is not enough. Every node inherits a constraint from **all** of its ancestors, and that constraint has to travel down the tree with the recursion.
+
+```python
+def isValidBST(root):                                     # WRONG
+    if not root:
+        return True
+    if root.left and root.left.val >= root.val:
+        return False
+    if root.right and root.right.val <= root.val:
+        return False
+    return isValidBST(root.left) and isValidBST(root.right)
+```
+
+```javascript
+function isValidBST(root) {                                // WRONG
+  if (!root) return true;
+  if (root.left  && root.left.val  >= root.val) return false;
+  if (root.right && root.right.val <= root.val) return false;
+  return isValidBST(root.left) && isValidBST(root.right);
+}
+```
+
+```java
+boolean isValidBST(TreeNode root) {                        // WRONG
+  if (root == null) return true;
+  if (root.left  != null && root.left.val  >= root.val) return false;
+  if (root.right != null && root.right.val <= root.val) return false;
+  return isValidBST(root.left) && isValidBST(root.right);
+}
+```
+
+<BstSimulator mode="local" initialExample={1} />
+
+## Validation by bounds
+
+Give every node a **valid range** (low, high). The root may hold anything, so it starts with (-∞, +∞). Each step down tightens exactly one side of the range and inherits the other unchanged.
+
+going **left** from v: high becomes **v**, low inherited
+going **right** from v: low becomes **v**, high inherited
+
+Check each node against its own range. Node 7 must be in (6, 8) and it is; node 13 must be in (10, 14) and it is. In the invalid tree, node 4 must be in (5, 7), and 5 &lt; 4 is false.
+
+This is the top-down pattern from Trees I: information travels **down** the tree as a parameter, and a boolean travels back up. Contrast it with maximum depth, where information only travels up.
+
+A Java detail
+
+Java has no -∞ for int, so using Integer.MIN_VALUE as the initial low bound breaks on a tree whose root is Integer.MIN_VALUE. Use long bounds, or nullable Integer objects with null meaning unbounded. Interviewers do ask about this.
+
+```python
+def isValidBST(root):
+    def validate(node, low, high):
+        if not node:
+            return True
+        if not (low < node.val < high):
+            return False
+        return (validate(node.left,  low, node.val) and
+                validate(node.right, node.val, high))
+    return validate(root, float('-inf'), float('inf'))
+```
+
+```javascript
+function isValidBST(root) {
+  function validate(node, low, high) {
+    if (!node) return true;
+    if (!(low < node.val && node.val < high)) return false;
+    return validate(node.left,  low, node.val)
+        && validate(node.right, node.val, high);
+  }
+  return validate(root, -Infinity, Infinity);
+}
+```
+
+```java
+boolean isValidBST(TreeNode root) {
+  return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+boolean validate(TreeNode node, long low, long high) {
+  if (node == null) return true;
+  if (!(low < node.val && node.val < high)) return false;
+  return validate(node.left,  low, node.val)
+      && validate(node.right, node.val, high);
+}
+```
+
+<BstSimulator mode="bounds" />
+
+## Validate by bounds, one call at a time
+
+Each node's permitted range appears in the range table at the moment its call is made, so you watch the constraints propagate downward rather than seeing them all at once. The current range check is shown with actual values.
+
+### Run both
+
+- run A is the reference tree. Every node sits inside the range it was given, all nine calls succeed, and the result is True.
+
+- run B is the invalid tree. Node 4 turns red, and the banner names the ancestor that set the bound it violated. Then watch the False travel back up: left_ok and right_ok short-circuits, so validate(node.right, …) is never called and the remaining nodes are never visited.
+
+The short-circuit is worth noticing. It is not an optimisation you have to add — Python, JavaScript and Java all evaluate and lazily, so writing the natural expression already gives you the early exit.
+
+<BstSimulator mode="bounds" />
+
+## Validation by inorder
+
+There is a second solution, and it comes straight from slide ⟦r:inorderKey⟧.
+
+A binary tree is a valid BST **if and only if** its inorder traversal is strictly increasing.
+
+So walk the tree inorder and compare each value with the previous one. The whole sequence never needs to be stored — only the last value seen.
+
+On the reference tree the sequence is 1, 3, 4, 6, 7, 8, 10, 13, 14, and every step increases, so the answer is True.
+
+On the invalid tree, build the sequence carefully. At node 5 the order is: left subtree of 5, then 5, then right subtree of 5.
+
+Note the order: **5 comes before 4** in the sequence, even though 4 sits two levels lower in the drawing. The inorder sequence, not the picture, is what exposes the violation.
+
+<table><tbody>
+    <tr><th></th><th>Bounds</th><th>Inorder</th></tr>
+    <tr><td><strong>Extra state</strong></td><td>low and high per call</td><td>One prev variable</td></tr>
+    <tr><td><strong>Fails fast</strong></td><td>Yes</td><td>Yes</td></tr>
+    <tr><td><strong>Time / space</strong></td><td>O(n) / O(h)</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Generalises to</strong></td><td>Any range-constrained tree problem</td><td>Any sorted-sequence problem</td></tr>
+  </tbody></table>
+
+Know both. Bounds is the more common interview answer and generalises further; inorder is shorter and leads directly into the kth-smallest problem two slides from now.
+
+```python
+inorder of the invalid tree:   3   5   4   7   8
+                                   <   >=
+                                       ^
+                              5 then 4 DECREASES  ->  return False
+```
+
+```javascript
+inorder of the invalid tree:   3   5   4   7   8
+                                   <   >=
+                                       ^
+                              5 then 4 DECREASES  ->  return false
+```
+
+```java
+inorder of the invalid tree:   3   5   4   7   8
+                                   <   >=
+                                       ^
+                              5 then 4 DECREASES  ->  return false
+```
+
+<BstSimulator mode="validate-inorder" />
+
+## Validate by inorder, one pop at a time
+
+The popped sequence grows one value at a time. The trace compares each value with its predecessor and highlights the violating node.
+
+On run B the strip shows 3, then 5, then 4 arrives, and the badge between 5 and 4 turns red. The traversal stops after three pops out of five nodes: once the sequence has stopped increasing there is nothing left to check.
+
+The stack pane is the same explicit stack as the inorder simulator. The only new code is the four lines between the pop and the descent to the right child.
+
+<BstSimulator mode="validate-inorder" />
+
+## The kth smallest element
+
+**Problem.** Given the root of a BST and an integer k, return the kth smallest value, counting from 1.
+
+Slide ⟦r:inorderKey⟧ already solved this. Inorder gives sorted order, so the answer is the kth value of the inorder sequence.
+
+### Option 1: collect the whole sequence
+
+Collect the full inorder list and return list[k-1]. Correct, and it always costs O(n) time and O(n) space regardless of k.
+
+### Option 2: stop after k pops
+
+Use the **iterative** inorder from slide ⟦r:simInorder⟧ and stop as soon as you have popped k values. The rest of the tree is never touched.
+
+Two different things are being skipped here, and they are worth separating. **Four** of the nine nodes are never touched. Nodes 8 and 6 are pushed on the way down, because you cannot reach the minimum without passing through them, but they are never popped and their values are never emitted. Only the four in the right-hand region are genuinely untouched.
+
+The h in O(h + k) is the dive down the left spine to reach the minimum, and it happens once. The k is the number of pops. When k = n this degrades to O(n), which is the upper bound.
+
+This is why the iterative traversal was worth learning. The recursive version cannot pause cleanly without a flag or an exception.
+
+```python
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 == k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+```javascript
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 === k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+```java
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 == k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+<BstSimulator mode="kth" />
+
+## Kth smallest, step by step
+
+The trace displays the popped values, count / k, and separate counts for nodes never pushed and nodes pushed but not popped.
+
+### Change k and run it again
+
+This is the point of the simulator. At k = 1 the traversal dives down the left spine, pops once and returns: three nodes touched out of nine. At k = 9 the whole tree is walked. Watching the visited region grow with k makes O(h + k) concrete in a way the formula does not.
+
+<BstSimulator mode="kth" />
+
+## Optimising for repeated kth-smallest queries
+
+This is the standard LC 230 follow-up, and interviewers ask it often.
+
+The BST is modified frequently — inserts and deletes — and you must find the kth smallest many times. How do you optimise?
+
+O(h + k) per query is fine for one query. It is poor for thousands, and k can be as large as n.
+
+### Augment each node with a subtree count
+
+Store on each node the number of nodes in its own subtree, including itself.
+
+Now find the kth smallest by walking down, exactly like a binary search:
+
+<table><tbody>
+    <tr><th>Approach</th><th>Query</th><th>Insert / delete</th><th>Extra space</th></tr>
+    <tr><td>Inorder with an early stop</td><td>O(h + k)</td><td>O(h)</td><td>O(h)</td></tr>
+    <tr><td>Augmented subtree counts</td><td>O(h)</td><td>O(h)</td><td>O(n) for the fields</td></tr>
+  </tbody></table>
+
+Maintaining the counts is cheap: an insert or a delete only changes the counts along one root-to-node path, which is O(h) updates.
+
+This structure is called an **order-statistic tree**. It is used in databases and in leaderboard systems, where "what is the 500th highest score" is a constant query.
+
+```python
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k == L + 1    ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+```javascript
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k === L + 1   ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+```java
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k == L + 1    ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+<BstSimulator mode="rank" />
+
+## Lowest common ancestor
+
+**Definition.** The lowest common ancestor of nodes p and q is the deepest node that has both p and q as descendants. **A node counts as a descendant of itself**, which matters more than it sounds like it should.
+
+For a **general binary tree** this needs a full DFS, because you have no ordering information and may have to search everywhere. That is LC 236, and it costs O(n).
+
+For a **BST** you can do much better: the values tell you which way to go, so no searching is required at all.
+
+### Find the split point
+
+Start at the root and compare **both** targets with the current node.
+
+**Why the split point is the answer.** If p and q go to different sides of a node, then no node below it can contain both of them — one target is on each side. And if the current node equals p or q, that node is an ancestor of itself and nothing deeper can contain both.
+
+<table><tbody>
+    <tr><th>Query on the reference tree</th><th>Answer</th><th>Why</th></tr>
+    <tr><td>LCA(1, 6)</td><td>3</td><td>Both go left from 8; at 3 they split</td></tr>
+    <tr><td>LCA(1, 14)</td><td>8</td><td>They split immediately at the root</td></tr>
+    <tr><td>LCA(3, 6)</td><td>3</td><td>3 is one of the targets, and a node is its own descendant</td></tr>
+    <tr><td>LCA(4, 7)</td><td>6</td><td>Both go left from 8, right from 3, then split at 6</td></tr>
+    <tr><td>LCA(13, 14)</td><td>14</td><td>14 is one of the targets</td></tr>
+  </tbody></table>
+
+One node per level, no backtracking, no recursion needed: **O(h) time and O(1) space.**
+
+<BstSimulator mode="lca" />
+
+## Lowest common ancestor, one comparison at a time
+
+The selected targets remain visible and each comparison is reported with actual values, because the algorithm is entirely the question *do the two comparisons agree?* When they agree, the walk continues; when they disagree, the current node is the answer.
+
+The highlighted nodes show the single descent path, without visiting discarded subtrees.
+
+### Run all five cases
+
+That is the important one. When node.val == p.val, *neither* the "both smaller" nor the "both larger" branch is taken, because 3 &lt; 3 and 3 &gt; 3 are both false. Control falls through to else and the node is returned. **The definition "a node is its own descendant" is handled with no special-case code at all.**
+
+<BstSimulator mode="lca" />
+
+## Balance and its effect on cost
+
+**Definition.** A binary tree is height-balanced when, for every node, the heights of its two subtrees differ by at most 1. You proved this in Trees I with LC 110.
+
+For a BST, balance is what makes the structure worth using. Without it, every cost figure quoted in this lecture degrades to O(n).
+
+### Bounds on height
+
+best case **h = floor(log₂ n) + 1**
+random insertion order **expected h = Θ(log n)**
+worst case **h = n**
+
+Random insertion order gives expected logarithmic height, but does not guarantee balance. Sorted insertion order gives n. Real data is often already sorted, so production systems do not depend on the input order being favourable.
+
+### Comparison with other structures
+
+<table><tbody>
+    <tr><th>Operation</th><th>Balanced BST</th><th>Degenerate BST</th><th>Sorted array</th><th>Linked list</th></tr>
+    <tr><td>Search</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(1) *</td></tr>
+    <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(1) *</td></tr>
+    <tr><td>Minimum / maximum</td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(1) / O(n)</td></tr>
+    <tr><td>Ordered listing</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+* given a pointer to the node.
+
+Read the degenerate column against the linked-list column. It is worse or equal on every row, and it uses more memory per element. **A BST with no balance guarantee can be worse than the simple structure it was meant to beat.**
+
+<BstSimulator mode="insert" initialExample={1} />
+
+## Self-balancing trees, and where BSTs are used
+
+The fix is to rebalance during insert and delete. You do not implement these here, but you should know the names and what each guarantees.
+
+<table><tbody>
+    <tr><th>Structure</th><th>Guarantee</th><th>Typical use</th></tr>
+    <tr><td><strong>AVL tree</strong></td><td>Strictly balanced, height about 1.44 log n</td><td>Read-heavy workloads</td></tr>
+    <tr><td><strong>Red-black tree</strong></td><td>Height at most 2 log n, cheaper rebalancing</td><td>Language standard libraries</td></tr>
+    <tr><td><strong>B-tree / B+ tree</strong></td><td>Many keys per node, so the tree is very shallow</td><td>Database and filesystem indexes</td></tr>
+    <tr><td><strong>Treap / skip list</strong></td><td>Balanced with high probability</td><td>Concurrent structures</td></tr>
+  </tbody></table>
+
+Balanced search trees guarantee logarithmic height; randomized structures generally provide expected logarithmic operation costs rather than a deterministic worst-case guarantee.
+
+### Where these are used
+
+- **Database indexes.** CREATE INDEX in PostgreSQL, MySQL or SQLite builds a B+ tree. It is why WHERE id = 5 is instant and WHERE id BETWEEN 5 AND 50 is efficient — a range query is an inorder walk across the leaves.
+
+- **std::map and std::set in C++, TreeMap in Java.** Red-black trees. They keep keys sorted, which a hash map cannot do.
+
+- **Filesystems.** ext4, NTFS and Btrfs use B-trees for directory indexes.
+
+- **Key-value stores.** LSM trees in RocksDB and Cassandra use in-memory sorted structures before flushing to disk.
+
+### Choosing between a hash map and a BST
+
+<table><tbody>
+    <tr><th>What you need</th><th>Use</th></tr>
+    <tr><td>Exact lookup only, order does not matter</td><td>Hash map · O(1) average</td></tr>
+    <tr><td>Sorted order, range queries, min or max, "next larger key", ordered iteration</td><td>Balanced BST · O(log n)</td></tr>
+  </tbody></table>
+
+A hash map is faster for point lookups but cannot answer "give me every key between 100 and 200, in order". A balanced BST can, at the cost of a slower lookup.
+
+### Deletion, in brief
+
+Deletion is not in this week's problem set, but you should recognise the three cases.
+
+**Why the inorder successor works in case 3.** It is the next value in sorted order, so putting it in the deleted node's place leaves the inorder sequence sorted with exactly one value removed. And the successor is the leftmost node of the right subtree, so it has no left child, which is why deleting it always falls into case 1 or case 2.
+
+<BstSimulator mode="delete" />
+
+## Reference summary
+
+### The BFS template
+
+### The BST descent template
+
+### Which tool each question needs
+
+<table><tbody>
+    <tr><th>The question asks about</th><th>Use</th></tr>
+    <tr><td>Levels, rows, side views, averages per level</td><td>BFS + level template</td></tr>
+    <tr><td>Minimum depth, nearest, shallowest</td><td>BFS + early return</td></tr>
+    <tr><td>Zigzag</td><td>BFS + reverse the odd levels</td></tr>
+    <tr><td>Sorted order, kth smallest, min or max, closest value</td><td>BST inorder</td></tr>
+    <tr><td>Validate a BST</td><td>Bounds (low, high), or inorder with prev</td></tr>
+    <tr><td>LCA in a BST</td><td>Walk down to the split point</td></tr>
+    <tr><td>LCA in a general tree</td><td>DFS, postorder · LC 236</td></tr>
+    <tr><td>Paths, depth, diameter, symmetry</td><td>DFS · Trees I</td></tr>
+  </tbody></table>
+
+### Complexity
+
+<table><tbody>
+    <tr><th>Operation</th><th>Time</th><th>Space</th></tr>
+    <tr><td>BFS traversal</td><td>O(n)</td><td>O(w)</td></tr>
+    <tr><td>DFS traversal</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>BST search / insert / delete</td><td>O(h)</td><td>O(1) iterative</td></tr>
+    <tr><td>BST inorder</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>Validate a BST</td><td>O(n)</td><td>O(h)</td></tr>
+    <tr><td>Kth smallest, with the early stop</td><td>O(h + k)</td><td>O(h)</td></tr>
+    <tr><td>LCA in a BST</td><td>O(h)</td><td>O(1)</td></tr>
+  </tbody></table>
+
+h = log n when balanced and h = n when degenerate. Always state it that way.
+
+### Five common mistakes
+
+1. list.pop(0) is O(n). Use deque.popleft().
+
+1. Minimum depth with a bare min() breaks on one-child nodes. None is not a leaf.
+
+1. Right side view means the last node per level, not the right-child chain.
+
+1. BST validation cannot be done with parent-child comparisons alone.
+
+1. Sorted insertion order turns a BST into a linked list.
+
+```python
+from collections import deque
+
+queue = deque([root])
+while queue:
+    level_size = len(queue)          # snapshot the level boundary
+    for i in range(level_size):      # keep i for position-based problems
+        node = queue.popleft()
+        # per-node work here
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    # per-level work here
+```
+
+```javascript
+const queue = [root];
+while (queue.length) {
+  const levelSize = queue.length;    // snapshot the level boundary
+  for (let i = 0; i < levelSize; i++) {  // keep i for position problems
+    const node = queue.shift();
+    // per-node work here
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  // per-level work here
+}
+```
+
+```java
+Deque<TreeNode> queue = new ArrayDeque<>();
+queue.add(root);
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();      // snapshot the level boundary
+  for (int i = 0; i < levelSize; i++) {  // keep i for position problems
+    TreeNode node = queue.poll();
+    // per-node work here
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  // per-level work here
+}
+```
+
+```python
+node = root
+while node:
+    if   target == node.val: ...          # found
+    elif target <  node.val: node = node.left
+    else:                    node = node.right
+```
+
+```javascript
+let node = root;
+while (node) {
+  if      (target === node.val) { /* found */ }
+  else if (target <   node.val) node = node.left;
+  else                          node = node.right;
+}
+```
+
+```java
+TreeNode node = root;
+while (node != null) {
+  if      (target == node.val) { /* found */ }
+  else if (target <  node.val) node = node.left;
+  else                         node = node.right;
+}
+```
+
+<CourseExercise exercise="tree-choice" />
+
+## Checkpoint: binary search trees
+
+<CourseExercise exercise="bst-checkpoint" />

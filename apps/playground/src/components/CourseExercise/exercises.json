@@ -1,0 +1,2345 @@
+{
+  "heaps-priority-queues-8": {
+    "type": "set",
+    "prompt": "Which structure gives O(log n) insertion and removal of the minimum, plus O(1) peek?",
+    "options": [
+      {
+        "id": "A",
+        "label": "Unsorted array"
+      },
+      {
+        "id": "B",
+        "label": "Sorted array"
+      },
+      {
+        "id": "C",
+        "label": "Binary heap"
+      },
+      {
+        "id": "D",
+        "label": "Sorted linked list"
+      }
+    ],
+    "expected": [
+      "C"
+    ],
+    "explanation": "A binary heap balances update costs. An unsorted array needs a scan to find the minimum; sorted arrays and linked lists need linear work to insert in the correct place.",
+    "diagram": ""
+  },
+  "heaps-priority-queues-13": {
+    "type": "set",
+    "prompt": "Which trees obey the min-heap order rule? Select all valid choices. Duplicates are allowed.",
+    "options": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      },
+      {
+        "id": "C",
+        "label": "C"
+      },
+      {
+        "id": "D",
+        "label": "D"
+      }
+    ],
+    "expected": [
+      "A",
+      "C",
+      "D"
+    ],
+    "explanation": "A, C, and D have every parent ≤ each child. B fails twice: 5 > 4 and 6 > 3. Equal parent and child values are valid.",
+    "diagram": "<div class=\"inline-figures\"><figure><h3>A</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 228\" role=\"img\" aria-label=\"min heap: [2, 4, 3]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">2</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">4</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">3</text></svg></figure></figure><figure><h3>B</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 307\" role=\"img\" aria-label=\"min heap: [5, 6, 4, 3]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"87.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">5</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">6</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">4</text><rect x=\"64.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"87.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">3</text></svg></figure></figure><figure><h3>C</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 307\" role=\"img\" aria-label=\"min heap: [1, 1, 1, 2]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"87.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">1</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">1</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">1</text><rect x=\"64.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"87.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">2</text></svg></figure></figure><figure><h3>D</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 307\" role=\"img\" aria-label=\"min heap: [3, 3, 8, 9]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"87.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">3</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">3</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">8</text><rect x=\"64.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"87.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">9</text></svg></figure></figure></div>"
+  },
+  "heaps-priority-queues-16": {
+    "type": "set",
+    "prompt": "Which trees are complete? Select all that apply.",
+    "options": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      },
+      {
+        "id": "C",
+        "label": "C"
+      }
+    ],
+    "expected": [
+      "A",
+      "C"
+    ],
+    "explanation": "A and C fill the last level from the left. B leaves the leftmost last-level positions empty.",
+    "diagram": "<div class=\"inline-figures\"><figure><h3>A</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 307\" role=\"img\" aria-label=\"min heap: [&#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"87.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"350.0\" y=\"75\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[0]</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"175.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[1]</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"525.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[2]</text><rect x=\"64.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"87.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"87.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[3]</text></svg></figure></figure><figure><h3>B</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 307\" role=\"img\" aria-label=\"min heap: [&#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, None, None, &#x27;•&#x27;, &#x27;•&#x27;]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"525.0\" y1=\"137\" x2=\"437.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"525.0\" y1=\"137\" x2=\"612.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"350.0\" y=\"75\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[0]</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"175.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[1]</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"525.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[2]</text><rect x=\"414.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"437.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"437.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[5]</text><rect x=\"589.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"612.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"612.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[6]</text></svg></figure></figure><figure><h3>C</h3><figure class=\"heap-figure\"><svg viewBox=\"0 0 700 228\" role=\"img\" aria-label=\"min heap: [&#x27;•&#x27;, &#x27;•&#x27;]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"350.0\" y=\"75\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[0]</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">•</text><text x=\"175.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[1]</text></svg></figure></figure></div>"
+  },
+  "heaps-priority-queues-19": {
+    "type": "inputs",
+    "prompt": "For [2, 5, 3, 9, 6, 4, 8, 10], enter indices as comma-separated values.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "Children of index 1",
+        "answer": "3,4",
+        "aliases": [
+          "3 and 4"
+        ]
+      },
+      {
+        "id": "1",
+        "label": "Parent of index 7",
+        "answer": "3",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "Right child of index 3 exists?",
+        "answer": "no",
+        "aliases": [
+          "false"
+        ]
+      },
+      {
+        "id": "3",
+        "label": "Leaf indices",
+        "answer": "4,5,6,7",
+        "aliases": []
+      }
+    ],
+    "explanation": "Children of index 1 are 3 and 4. Parent of 7 is 3. The proposed right child of 3 is 8, outside the array. Leaves start at floor(8/2) = 4.",
+    "diagram": "<figure class=\"heap-figure\"><svg viewBox=\"0 0 700 386\" role=\"img\" aria-label=\"min heap: [2, 5, 3, 9, 6, 4, 8, 10]\"><line x1=\"350.0\" y1=\"58\" x2=\"175.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"350.0\" y1=\"58\" x2=\"525.0\" y2=\"93\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"87.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"175.0\" y1=\"137\" x2=\"262.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"525.0\" y1=\"137\" x2=\"437.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"525.0\" y1=\"137\" x2=\"612.5\" y2=\"172\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><line x1=\"87.5\" y1=\"216\" x2=\"43.75\" y2=\"251\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><rect x=\"327.0\" y=\"13\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\"/><text x=\"350.0\" y=\"42\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">2</text><text x=\"350.0\" y=\"75\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[0]</text><rect x=\"152.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"175.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">5</text><text x=\"175.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[1]</text><rect x=\"502.0\" y=\"92\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"525.0\" y=\"121\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">3</text><text x=\"525.0\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[2]</text><rect x=\"64.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"87.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">9</text><text x=\"87.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[3]</text><rect x=\"239.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"262.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">6</text><text x=\"262.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[4]</text><rect x=\"414.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"437.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">4</text><text x=\"437.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[5]</text><rect x=\"589.5\" y=\"171\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"612.5\" y=\"200\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">8</text><text x=\"612.5\" y=\"233\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[6]</text><rect x=\"20.75\" y=\"250\" width=\"46\" height=\"46\" rx=\"23\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\"/><text x=\"43.75\" y=\"279\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-size=\"17\" font-family=\"var(--mono)\">10</text><text x=\"43.75\" y=\"312\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-size=\"10\" font-family=\"var(--mono)\">[7]</text></svg></figure>"
+  },
+  "heaps-priority-queues-30": {
+    "type": "classify",
+    "prompt": "Choose the total worst-case bound.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "n separate pushes",
+        "answer": "nlogn",
+        "aliases": []
+      },
+      {
+        "id": "1",
+        "label": "One bottom-up heapify on n values",
+        "answer": "n",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "n peeks without removals",
+        "answer": "n",
+        "aliases": []
+      },
+      {
+        "id": "3",
+        "label": "Pop all n values",
+        "answer": "nlogn",
+        "aliases": []
+      }
+    ],
+    "explanation": "Heapify is linear because most nodes are near the leaves. Repeated pops return values in priority order and cost O(n log n) in total.",
+    "diagram": "",
+    "options": [
+      {
+        "id": "one",
+        "label": "O(1)"
+      },
+      {
+        "id": "logn",
+        "label": "O(log n)"
+      },
+      {
+        "id": "n",
+        "label": "O(n)"
+      },
+      {
+        "id": "nlogn",
+        "label": "O(n log n)"
+      }
+    ]
+  },
+  "heaps-priority-queues-39": {
+    "type": "classify",
+    "prompt": "Choose the result of each comparison.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "First from (-80,Zoe), (-95,Max), (-95,Amy), (-60,Bo)",
+        "answer": "amy",
+        "aliases": []
+      },
+      {
+        "id": "1",
+        "label": "Primary ordering",
+        "answer": "score",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "Risk in Java comparator (a,b) -> b-a",
+        "answer": "overflow",
+        "aliases": []
+      }
+    ],
+    "explanation": "−95 is the smallest stored priority. Amy precedes Max alphabetically. Java integer subtraction can overflow; Integer.compare(b,a) avoids that error.",
+    "diagram": "",
+    "options": [
+      {
+        "id": "amy",
+        "label": "(-95, Amy)"
+      },
+      {
+        "id": "max",
+        "label": "(-95, Max)"
+      },
+      {
+        "id": "score",
+        "label": "Highest score first, then name A–Z"
+      },
+      {
+        "id": "name",
+        "label": "Alphabetical name first"
+      },
+      {
+        "id": "overflow",
+        "label": "Integer overflow"
+      },
+      {
+        "id": "none",
+        "label": "No risk"
+      }
+    ]
+  },
+  "heaps-priority-queues-54": {
+    "type": "inputs",
+    "prompt": "Check the main ideas before continuing.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "Does [4,9,6,12,10,8] satisfy min-heap order?",
+        "answer": "yes",
+        "aliases": [
+          "true"
+        ]
+      },
+      {
+        "id": "1",
+        "label": "Array after pop (comma-separated)",
+        "answer": "6,9,8,12,10",
+        "aliases": [
+          "[6,9,8,12,10]"
+        ]
+      },
+      {
+        "id": "2",
+        "label": "Heap for the 3 smallest values: min or max?",
+        "answer": "max",
+        "aliases": [
+          "max-heap"
+        ]
+      },
+      {
+        "id": "3",
+        "label": "Does ordinary heap iteration give sorted order?",
+        "answer": "no",
+        "aliases": [
+          "false"
+        ]
+      }
+    ],
+    "explanation": "Move 8 to the root, then swap it with 6. A bounded max-heap evicts the largest retained value when keeping the smallest three. Only repeated removal guarantees priority order.",
+    "diagram": ""
+  },
+  "heaps-priority-queues-61": {
+    "type": "classify",
+    "prompt": "Choose the heap for a bounded size-k solution.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "Five cheapest flights",
+        "answer": "max",
+        "aliases": []
+      },
+      {
+        "id": "1",
+        "label": "k highest scores",
+        "answer": "min",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "kth smallest number",
+        "answer": "max",
+        "aliases": []
+      },
+      {
+        "id": "3",
+        "label": "k most frequent words, ignoring tie rules",
+        "answer": "min",
+        "aliases": []
+      },
+      {
+        "id": "4",
+        "label": "Ten slowest API requests",
+        "answer": "min",
+        "aliases": []
+      }
+    ],
+    "explanation": "Keep the worst retained item at the root: highest price for cheap flights, lowest score for high scores, largest value for small values, and lowest frequency or latency for the last two cases.",
+    "diagram": "",
+    "options": [
+      {
+        "id": "min",
+        "label": "Min-heap"
+      },
+      {
+        "id": "max",
+        "label": "Max-heap"
+      }
+    ]
+  },
+  "heaps-priority-queues-64": {
+    "type": "classify",
+    "prompt": "Choose the most precise answer.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "Top 3 from n values",
+        "answer": "linear",
+        "aliases": []
+      },
+      {
+        "id": "1",
+        "label": "Heap storage for top k",
+        "answer": "k",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "k = n/2: time class",
+        "answer": "nlogn",
+        "aliases": []
+      },
+      {
+        "id": "3",
+        "label": "Does nlargest always use a heap?",
+        "answer": "no",
+        "aliases": []
+      }
+    ],
+    "explanation": "For fixed k, heap operations are constant-size work. When k scales with n, log k is Θ(log n). Library selection helpers may special-case k=1 and large k.",
+    "diagram": "",
+    "options": [
+      {
+        "id": "linear",
+        "label": "O(n) for fixed k"
+      },
+      {
+        "id": "k",
+        "label": "O(k)"
+      },
+      {
+        "id": "nlogn",
+        "label": "O(n log n)"
+      },
+      {
+        "id": "yes",
+        "label": "Yes"
+      },
+      {
+        "id": "no",
+        "label": "No: scan / heap / sort cases"
+      }
+    ]
+  },
+  "heaps-priority-queues-88": {
+    "type": "set",
+    "prompt": "Which scenarios strongly favor a heap? Select all that apply.",
+    "options": [
+      {
+        "id": "A",
+        "label": "Print all 50 fixed exam scores in order"
+      },
+      {
+        "id": "B",
+        "label": "Track the 10 slowest requests as they arrive"
+      },
+      {
+        "id": "C",
+        "label": "Repeatedly combine the two shortest ropes"
+      },
+      {
+        "id": "D",
+        "label": "Find three largest values in an array of eight"
+      },
+      {
+        "id": "E",
+        "label": "Merge 1,000 sorted log files"
+      }
+    ],
+    "expected": [
+      "B",
+      "C",
+      "E"
+    ],
+    "explanation": "B is a numeric stream, C creates new candidates, and E needs a changing frontier. Sorting is a simple choice for A and D. For a one-time median of a fixed array, sorting is also simple; selection algorithms are another option.",
+    "diagram": ""
+  },
+  "heaps-priority-queues-94": {
+    "type": "classify",
+    "prompt": "Match each statement with the correct principle.",
+    "fields": [
+      {
+        "id": "0",
+        "label": "Keep the 100 smallest stream values",
+        "answer": "max",
+        "aliases": []
+      },
+      {
+        "id": "1",
+        "label": "Priority field for Top K Frequent",
+        "answer": "freq",
+        "aliases": []
+      },
+      {
+        "id": "2",
+        "label": "Maximum frontier entries for k sorted lists",
+        "answer": "k",
+        "aliases": []
+      },
+      {
+        "id": "3",
+        "label": "Merge N nodes from k lists (ignoring head-scan setup)",
+        "answer": "merge",
+        "aliases": []
+      },
+      {
+        "id": "4",
+        "label": "Popped distance exceeds the current distance",
+        "answer": "stale",
+        "aliases": []
+      },
+      {
+        "id": "5",
+        "label": "Meeting Rooms: what does its heap track?",
+        "answer": "rooms",
+        "aliases": []
+      },
+      {
+        "id": "6",
+        "label": "k = n: asymptotically faster than sorting?",
+        "answer": "no",
+        "aliases": []
+      }
+    ],
+    "explanation": "A bounded heap exposes the eviction candidate. A merge heap exposes the next unread candidate. Stale Dijkstra entries are skipped. In the single-reuse room algorithm, the heap tracks allocated room availability, not current occupancy.",
+    "diagram": "",
+    "options": [
+      {
+        "id": "max",
+        "label": "Max-heap of size 100"
+      },
+      {
+        "id": "freq",
+        "label": "Frequency before value"
+      },
+      {
+        "id": "k",
+        "label": "At most k entries"
+      },
+      {
+        "id": "merge",
+        "label": "O(N log(k+1))"
+      },
+      {
+        "id": "stale",
+        "label": "Skip the obsolete entry"
+      },
+      {
+        "id": "rooms",
+        "label": "Latest availability per allocated room"
+      },
+      {
+        "id": "no",
+        "label": "No, both are O(n log n)"
+      }
+    ]
+  },
+  "greedy-algorithms-41": {
+    "type": "inputs",
+    "prompt": "Compare the two assignments, then explain what the example tells you.",
+    "fields": [
+      {
+        "id": "largest",
+        "label": "Children satisfied by largest-cookie-first",
+        "answer": "1"
+      },
+      {
+        "id": "best",
+        "label": "Maximum children that can be satisfied",
+        "answer": "2"
+      },
+      {
+        "id": "all",
+        "label": "Does this disprove every possible greedy rule? (yes/no)",
+        "answer": "no",
+        "aliases": [
+          "false"
+        ]
+      }
+    ],
+    "explanation": "Largest-cookie-first satisfies only one child. Smallest-sufficient-cookie-first satisfies both. The counterexample rejects the proposed largest-cookie rule, not the whole greedy approach."
+  },
+  "greedy-algorithms-43": {
+    "type": "classify",
+    "prompt": "Choose the approach most directly supported by the reasoning covered so far. Other approaches may also solve some of these problems.",
+    "options": [
+      {
+        "id": "greedy",
+        "label": "Greedy"
+      },
+      {
+        "id": "dp",
+        "label": "Dynamic programming"
+      },
+      {
+        "id": "backtracking",
+        "label": "Backtracking"
+      }
+    ],
+    "fields": [
+      {
+        "id": "jump",
+        "label": "Decide whether maximum-length jumps can reach the last index.",
+        "answer": "greedy"
+      },
+      {
+        "id": "stairs",
+        "label": "Count ways to climb stairs with one- or two-step moves.",
+        "answer": "dp"
+      },
+      {
+        "id": "subsets",
+        "label": "List every subset whose sum equals a target.",
+        "answer": "backtracking"
+      },
+      {
+        "id": "coins",
+        "label": "Find the minimum coin count for arbitrary denominations.",
+        "answer": "dp"
+      }
+    ],
+    "explanation": "Jump Game has a safe reachability summary. Climbing Stairs and arbitrary Coin Change use answers to smaller subproblems. Backtracking can enumerate every subset, preserving all valid results rather than only one choice."
+  },
+  "greedy-algorithms-77": {
+    "type": "inputs",
+    "prompt": "Complete all six fields.",
+    "fields": [
+      {
+        "id": "half",
+        "label": "Do [5, 8) and [8, 10) overlap?",
+        "answer": "no",
+        "aliases": [
+          "false"
+        ]
+      },
+      {
+        "id": "closed",
+        "label": "Do closed [5, 8] and [8, 10] overlap?",
+        "answer": "yes",
+        "aliases": [
+          "true"
+        ]
+      },
+      {
+        "id": "contained",
+        "label": "Do [1, 10) and [3, 4) overlap?",
+        "answer": "yes",
+        "aliases": [
+          "true"
+        ]
+      },
+      {
+        "id": "merge",
+        "label": "Standard merge sweep: sort by…",
+        "answer": "start"
+      },
+      {
+        "id": "talks",
+        "label": "Earliest-finish talk selection: sort by…",
+        "answer": "end"
+      },
+      {
+        "id": "rooms",
+        "label": "Allocate rooms as meetings arrive: sort by…",
+        "answer": "start"
+      }
+    ],
+    "explanation": "Half-open intervals can touch without overlapping; closed intervals share their touching point. Containment is overlap. Start order supports merging and resource allocation. End order supports the earliest-finish selection rule."
+  },
+  "greedy-algorithms-80": {
+    "type": "inputs",
+    "prompt": "Enter true/false or an integer as appropriate.",
+    "fields": [
+      {
+        "id": "jump_one",
+        "label": "canJump([0])",
+        "answer": "true",
+        "aliases": [
+          "yes"
+        ]
+      },
+      {
+        "id": "jump_fail",
+        "label": "canJump([0, 1])",
+        "answer": "false",
+        "aliases": [
+          "no"
+        ]
+      },
+      {
+        "id": "gas",
+        "label": "Gas [2,3,4], cost [3,4,3]: start index?",
+        "answer": "-1"
+      },
+      {
+        "id": "remove",
+        "label": "Remove overlaps: [[1,100],[11,22],[1,11],[2,12]]",
+        "answer": "2"
+      },
+      {
+        "id": "rooms",
+        "label": "Meeting rooms: [[7,10],[2,4]]",
+        "answer": "1"
+      },
+      {
+        "id": "arrows",
+        "label": "Arrows: [[1,2],[3,4],[5,6],[7,8]]",
+        "answer": "4"
+      },
+      {
+        "id": "rule",
+        "label": "Which selection rule is provably optimal: shortest / earliest start / fewest conflicts / earliest end?",
+        "answer": "earliest end",
+        "aliases": [
+          "end",
+          "earliest finish"
+        ]
+      }
+    ],
+    "explanation": "[0] already reaches its final index; [0,1] cannot reach index 1. Gas totals 9 while cost totals 10, so no start succeeds. End-sorted removal keeps [1,11] and [11,22], removing two. The two meetings share one room. Four disjoint balloons require four arrows. Earliest end is the safe selection rule."
+  },
+  "dynamic-programming-i-6": {
+    "type": "sequence",
+    "prompt": "Trace depth-first search. Select all seven calls in entry order, taking the include branch before the exclude branch.",
+    "options": [
+      {
+        "id": "t",
+        "label": "i=1, path=[1]"
+      },
+      {
+        "id": "tt",
+        "label": "i=2, path=[1,2]"
+      },
+      {
+        "id": "st",
+        "label": "i=2, path=[2]"
+      },
+      {
+        "id": "r",
+        "label": "i=0, path=[]"
+      },
+      {
+        "id": "s",
+        "label": "i=1, path=[]"
+      },
+      {
+        "id": "ts",
+        "label": "i=2, path=[1]"
+      },
+      {
+        "id": "ss",
+        "label": "i=2, path=[]"
+      }
+    ],
+    "expected": [
+      "r",
+      "t",
+      "tt",
+      "ts",
+      "s",
+      "st",
+      "ss"
+    ],
+    "explanation": "DFS finishes the entire take-1 branch before entering the skip-1 branch. Calls with the same path remain distinct when their indices differ.",
+    "diagram": "<figure class=\"inline-figure\"><svg viewBox=\"0 0 720 265\" role=\"img\" aria-label=\"Decision tree for subsets of [1, 2]. Terminal nodes have i = 2.\" data-lesson-style=\"s1\"><path d=\"M355,60 L175,98\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"273.0\" y=\"79.0\" fill=\"var(--muted)\" font-size=\"11\">take 1</text><path d=\"M355,60 L535,98\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"453.0\" y=\"79.0\" fill=\"var(--muted)\" font-size=\"11\">skip 1</text><path d=\"M175,142 L90,193\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"140.5\" y=\"167.5\" fill=\"var(--muted)\" font-size=\"11\">take 2</text><path d=\"M175,142 L265,193\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"228.0\" y=\"167.5\" fill=\"var(--muted)\" font-size=\"11\">skip 2</text><path d=\"M535,142 L445,193\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"498.0\" y=\"167.5\" fill=\"var(--muted)\" font-size=\"11\">take 2</text><path d=\"M535,142 L620,193\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"585.5\" y=\"167.5\" fill=\"var(--muted)\" font-size=\"11\">skip 2</text><g data-pick=\"r\" tabindex=\"0\" role=\"button\" aria-label=\"i=0 · []\"><rect x=\"317.0\" y=\"16\" width=\"76\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"355\" y=\"42.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">i=0 · []</text></g><g data-pick=\"t\" tabindex=\"0\" role=\"button\" aria-label=\"i=1 · [1]\"><rect x=\"133.5\" y=\"98\" width=\"83\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"175\" y=\"124.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">i=1 · [1]</text></g><g data-pick=\"s\" tabindex=\"0\" role=\"button\" aria-label=\"i=1 · []\"><rect x=\"497.0\" y=\"98\" width=\"76\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"535\" y=\"124.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">i=1 · []</text></g><g data-pick=\"tt\" tabindex=\"0\" role=\"button\" aria-label=\"[1, 2]\"><rect x=\"52.5\" y=\"193\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"90\" y=\"219.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">[1, 2]</text></g><g data-pick=\"ts\" tabindex=\"0\" role=\"button\" aria-label=\"[1]\"><rect x=\"227.5\" y=\"193\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"265\" y=\"219.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">[1]</text></g><g data-pick=\"st\" tabindex=\"0\" role=\"button\" aria-label=\"[2]\"><rect x=\"407.5\" y=\"193\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"445\" y=\"219.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">[2]</text></g><g data-pick=\"ss\" tabindex=\"0\" role=\"button\" aria-label=\"[]\"><rect x=\"582.5\" y=\"193\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"620\" y=\"219.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">[]</text></g></svg><figcaption class=\"hint\">Decision tree for subsets of [1, 2]. Terminal nodes have i = 2.</figcaption></figure>"
+  },
+  "dynamic-programming-i-10": {
+    "type": "classify",
+    "prompt": "Classify these target-sum states. Assume each item may be used once and every item price is positive.",
+    "options": [
+      {
+        "id": "success",
+        "label": "Complete answer"
+      },
+      {
+        "id": "invalid",
+        "label": "Constraint already violated"
+      },
+      {
+        "id": "empty",
+        "label": "No choices left"
+      }
+    ],
+    "fields": [
+      {
+        "id": "a",
+        "label": "remaining = 0",
+        "answer": "success"
+      },
+      {
+        "id": "b",
+        "label": "remaining = −3",
+        "answer": "invalid"
+      },
+      {
+        "id": "c",
+        "label": "remaining = 5 and index = input length",
+        "answer": "empty"
+      }
+    ],
+    "explanation": "Zero means the selected prices exactly meet the target. A negative value cannot recover with positive prices. An exhausted input with a positive remainder cannot complete the bundle."
+  },
+  "dynamic-programming-i-12": {
+    "type": "sequence",
+    "prompt": "The shared path is [1, 2]. Arrange the next four actions to record [1,2] and then [1] in the take/skip search.",
+    "options": [
+      {
+        "id": "pop2",
+        "label": "Remove 2; path becomes [1]"
+      },
+      {
+        "id": "copy1",
+        "label": "Record a copy: [1]"
+      },
+      {
+        "id": "copy12",
+        "label": "Record a copy: [1,2]"
+      },
+      {
+        "id": "skip2",
+        "label": "Explore the branch that skips 2"
+      }
+    ],
+    "expected": [
+      "copy12",
+      "pop2",
+      "skip2",
+      "copy1"
+    ],
+    "explanation": "Save the first answer before mutating the path. Undoing 2 restores the parent state, so the skip-2 branch records [1] independently."
+  },
+  "dynamic-programming-i-15": {
+    "type": "sequence",
+    "prompt": "Select all eight subsets in the order the include-first DFS records them for [1,2,3].",
+    "options": [
+      {
+        "id": "b",
+        "label": "[1,2]"
+      },
+      {
+        "id": "d",
+        "label": "[1]"
+      },
+      {
+        "id": "f",
+        "label": "[2]"
+      },
+      {
+        "id": "h",
+        "label": "[]"
+      },
+      {
+        "id": "a",
+        "label": "[1,2,3]"
+      },
+      {
+        "id": "c",
+        "label": "[1,3]"
+      },
+      {
+        "id": "e",
+        "label": "[2,3]"
+      },
+      {
+        "id": "g",
+        "label": "[3]"
+      }
+    ],
+    "expected": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h"
+    ],
+    "explanation": "The first four answers include 1; the next four exclude 1. Within each group, DFS makes the same include-first decisions for 2 and 3."
+  },
+  "dynamic-programming-i-16": {
+    "type": "inputs",
+    "prompt": "For n = 4, calculate these exact counts.",
+    "fields": [
+      {
+        "id": "leaves",
+        "label": "Number of subsets",
+        "answer": "16"
+      },
+      {
+        "id": "calls",
+        "label": "Calls in the full include/exclude tree",
+        "answer": "31"
+      },
+      {
+        "id": "values",
+        "label": "Total values copied across all subsets",
+        "answer": "32"
+      }
+    ],
+    "explanation": "There are 2⁴ = 16 subsets and 2⁵ − 1 = 31 calls. Each of the four values appears in eight subsets, for 4 × 8 = 32 stored values."
+  },
+  "dynamic-programming-i-19": {
+    "type": "inputs",
+    "prompt": "For input [1,2,3], answer for the start-index formulation.",
+    "fields": [
+      {
+        "id": "calls",
+        "label": "Number of calls",
+        "answer": "8"
+      },
+      {
+        "id": "children",
+        "label": "Child calls when start = 3",
+        "answer": "0"
+      }
+    ],
+    "explanation": "Every one of the eight subsets is one call. At start = 3 there are no allowed indices, so the loop executes zero times."
+  },
+  "dynamic-programming-i-20": {
+    "type": "set",
+    "prompt": "The input is [1,2,3,4] and path is [3,1]. Select every value that may be chosen next.",
+    "options": [
+      {
+        "id": "a",
+        "label": "1"
+      },
+      {
+        "id": "b",
+        "label": "2"
+      },
+      {
+        "id": "c",
+        "label": "3"
+      },
+      {
+        "id": "d",
+        "label": "4"
+      }
+    ],
+    "expected": [
+      "b",
+      "d"
+    ],
+    "explanation": "The used positions contain 3 and 1. Both 2 and 4 remain available; their position relative to the previous choice does not restrict them."
+  },
+  "dynamic-programming-i-23": {
+    "type": "inputs",
+    "prompt": "For four distinct values, calculate the output size.",
+    "fields": [
+      {
+        "id": "answers",
+        "label": "Number of permutations",
+        "answer": "24"
+      },
+      {
+        "id": "values",
+        "label": "Total values stored in those permutations",
+        "answer": "96"
+      }
+    ],
+    "explanation": "There are 4! = 24 arrangements. Each stores four values, so the returned output contains 96 values."
+  },
+  "dynamic-programming-i-28": {
+    "type": "set",
+    "prompt": "Candidates are sorted: [2,3,6,7], and remaining = 5. Select every candidate ruled out by the sorted bound.",
+    "options": [
+      {
+        "id": "a",
+        "label": "2"
+      },
+      {
+        "id": "b",
+        "label": "3"
+      },
+      {
+        "id": "c",
+        "label": "6"
+      },
+      {
+        "id": "d",
+        "label": "7"
+      }
+    ],
+    "expected": [
+      "c",
+      "d"
+    ],
+    "explanation": "Both 6 and 7 exceed 5. Because the values are sorted, finding 6 is enough to break the loop; 7 does not need a separate recursive test."
+  },
+  "dynamic-programming-i-30": {
+    "type": "sequence",
+    "prompt": "Select the calls along the successful [2,2,3] branch, from initial call to completed answer.",
+    "options": [
+      {
+        "id": "b",
+        "label": "(start=0, remaining=5)"
+      },
+      {
+        "id": "d",
+        "label": "(start=1, remaining=0)"
+      },
+      {
+        "id": "a",
+        "label": "(start=0, remaining=7)"
+      },
+      {
+        "id": "c",
+        "label": "(start=0, remaining=3)"
+      }
+    ],
+    "expected": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "explanation": "Selecting 2 keeps start at its index 0. Selecting 3 changes start to 1. The remainder drops by the chosen value on each edge.",
+    "diagram": "<figure class=\"inline-figure\"><svg viewBox=\"0 0 720 330\" role=\"img\" aria-label=\"A successful branch selects 2, then 2, then 3.\" data-lesson-style=\"s1\"><path d=\"M95,67 L265,103\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"188.0\" y=\"85.0\" fill=\"var(--muted)\" font-size=\"11\">choose 2</text><path d=\"M265,147 L435,183\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"358.0\" y=\"165.0\" fill=\"var(--muted)\" font-size=\"11\">choose 2</text><path d=\"M435,227 L605,263\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"528.0\" y=\"245.0\" fill=\"var(--muted)\" font-size=\"11\">choose 3</text><g data-pick=\"a\" tabindex=\"0\" role=\"button\" aria-label=\"remaining 7\"><rect x=\"46.5\" y=\"23\" width=\"97\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"95\" y=\"49.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">remaining 7</text></g><g data-pick=\"b\" tabindex=\"0\" role=\"button\" aria-label=\"remaining 5\"><rect x=\"216.5\" y=\"103\" width=\"97\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"265\" y=\"129.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">remaining 5</text></g><g data-pick=\"c\" tabindex=\"0\" role=\"button\" aria-label=\"remaining 3\"><rect x=\"386.5\" y=\"183\" width=\"97\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"435\" y=\"209.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">remaining 3</text></g><g data-pick=\"d\" tabindex=\"0\" role=\"button\" aria-label=\"remaining 0\"><rect x=\"556.5\" y=\"263\" width=\"97\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"605\" y=\"289.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">remaining 0</text></g></svg><figcaption class=\"hint\">A successful branch selects 2, then 2, then 3.</figcaption></figure>"
+  },
+  "dynamic-programming-i-33": {
+    "type": "classify",
+    "prompt": "For sorted [1a,1b,2], decide whether the equal-value check skips 1b. The letters label input positions, not different values.",
+    "options": [
+      {
+        "id": "allow",
+        "label": "Allow"
+      },
+      {
+        "id": "skip",
+        "label": "Skip"
+      }
+    ],
+    "fields": [
+      {
+        "id": "root",
+        "label": "At the root: start = 0, i = 1",
+        "answer": "skip"
+      },
+      {
+        "id": "child",
+        "label": "After choosing 1a: start = 1, i = 1",
+        "answer": "allow"
+      }
+    ],
+    "explanation": "At the root, 1b duplicates the sibling choice of 1a. In the child, i equals start, so 1b is allowed and can form [1,1]."
+  },
+  "dynamic-programming-i-34": {
+    "type": "classify",
+    "prompt": "Choose the availability rule for each problem.",
+    "options": [
+      {
+        "id": "next",
+        "label": "Start at i + 1"
+      },
+      {
+        "id": "used",
+        "label": "Scan all indices with used flags"
+      },
+      {
+        "id": "same",
+        "label": "Start at i"
+      },
+      {
+        "id": "dedupe",
+        "label": "Start at i + 1; sort and skip equal siblings"
+      }
+    ],
+    "fields": [
+      {
+        "id": "subsets",
+        "label": "All subsets of distinct values",
+        "answer": "next"
+      },
+      {
+        "id": "permutations",
+        "label": "All permutations of distinct values",
+        "answer": "used"
+      },
+      {
+        "id": "reuse",
+        "label": "Sum combinations with unlimited reuse",
+        "answer": "same"
+      },
+      {
+        "id": "duplicates",
+        "label": "Sum combinations with duplicate values and no position reuse",
+        "answer": "dedupe"
+      }
+    ],
+    "explanation": "Subsets advance past the chosen position. Permutations may return to earlier unused positions. Unlimited reuse keeps i eligible. Duplicate-valued inputs additionally need sibling deduplication."
+  },
+  "dynamic-programming-i-37": {
+    "type": "inputs",
+    "prompt": "A complete binary decision tree has depth 4, with the root at depth 0.",
+    "fields": [
+      {
+        "id": "leaves",
+        "label": "Number of leaves",
+        "answer": "16"
+      },
+      {
+        "id": "nodes",
+        "label": "Total nodes, including root",
+        "answer": "31"
+      }
+    ],
+    "explanation": "Level j has 2ʲ nodes. The leaves number 2⁴ = 16; all levels together contain 1 + 2 + 4 + 8 + 16 = 31 nodes."
+  },
+  "dynamic-programming-i-39": {
+    "type": "sequence",
+    "prompt": "Order the actions for one permutation choice exactly as they appear in the permutation simulator.",
+    "options": [
+      {
+        "id": "append",
+        "label": "Append nums[i] to path"
+      },
+      {
+        "id": "pop",
+        "label": "Remove the last path value"
+      },
+      {
+        "id": "mark",
+        "label": "Mark position i as used"
+      },
+      {
+        "id": "recurse",
+        "label": "Explore the remaining positions"
+      },
+      {
+        "id": "clear",
+        "label": "Clear the used flag for i"
+      }
+    ],
+    "expected": [
+      "mark",
+      "append",
+      "recurse",
+      "pop",
+      "clear"
+    ],
+    "explanation": "The choice changes availability and path. The recursive call explores with both changes in place; both are restored before the next sibling. This order matches the simulator."
+  },
+  "dynamic-programming-i-44": {
+    "type": "set",
+    "prompt": "In the displayed part of the tree, select every call whose remaining-stairs value also appears in another displayed call. Select both occurrences of each repeated value.",
+    "options": [
+      {
+        "id": "a",
+        "label": "Root: 5 left"
+      },
+      {
+        "id": "b",
+        "label": "Left: 4 left"
+      },
+      {
+        "id": "c",
+        "label": "Right: 3 left"
+      },
+      {
+        "id": "d",
+        "label": "Left → left: 3 left"
+      },
+      {
+        "id": "e",
+        "label": "Left → right: 2 left"
+      },
+      {
+        "id": "f",
+        "label": "Right → left: 2 left"
+      },
+      {
+        "id": "g",
+        "label": "Right → right: 1 left"
+      }
+    ],
+    "expected": [
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "The two calls for 3 stairs share one answer, and the two calls for 2 stairs share another. The paths used to reach them differ, but each call has the same allowed future moves. This is overlapping subproblem structure.",
+    "diagram": "<figure class=\"inline-figure\"><svg viewBox=\"0 0 720 255\" role=\"img\" aria-label=\"First three levels of the stair-counting recursion. The labels are the number of stairs still to climb.\" data-lesson-style=\"s1\"><path d=\"M355,57 L175,93\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"273.0\" y=\"75.0\" fill=\"var(--muted)\" font-size=\"11\">take 1</text><path d=\"M355,57 L535,93\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"453.0\" y=\"75.0\" fill=\"var(--muted)\" font-size=\"11\">take 2</text><path d=\"M175,137 L85,183\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"138.0\" y=\"160.0\" fill=\"var(--muted)\" font-size=\"11\">take 1</text><path d=\"M175,137 L265,183\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"228.0\" y=\"160.0\" fill=\"var(--muted)\" font-size=\"11\">take 2</text><path d=\"M535,137 L445,183\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"498.0\" y=\"160.0\" fill=\"var(--muted)\" font-size=\"11\">take 1</text><path d=\"M535,137 L625,183\" fill=\"none\" stroke=\"var(--border2)\" stroke-width=\"2\"/><text x=\"588.0\" y=\"160.0\" fill=\"var(--muted)\" font-size=\"11\">take 2</text><g data-pick=\"a\" tabindex=\"0\" role=\"button\" aria-label=\"5 left\"><rect x=\"317.5\" y=\"13\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"355\" y=\"39.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">5 left</text></g><g data-pick=\"b\" tabindex=\"0\" role=\"button\" aria-label=\"4 left\"><rect x=\"137.5\" y=\"93\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"175\" y=\"119.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">4 left</text></g><g data-pick=\"c\" tabindex=\"0\" role=\"button\" aria-label=\"3 left\"><rect x=\"497.5\" y=\"93\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"535\" y=\"119.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">3 left</text></g><g data-pick=\"d\" tabindex=\"0\" role=\"button\" aria-label=\"3 left\"><rect x=\"47.5\" y=\"183\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"85\" y=\"209.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">3 left</text></g><g data-pick=\"e\" tabindex=\"0\" role=\"button\" aria-label=\"2 left\"><rect x=\"227.5\" y=\"183\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"265\" y=\"209.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">2 left</text></g><g data-pick=\"f\" tabindex=\"0\" role=\"button\" aria-label=\"2 left\"><rect x=\"407.5\" y=\"183\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"445\" y=\"209.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">2 left</text></g><g data-pick=\"g\" tabindex=\"0\" role=\"button\" aria-label=\"1 left\"><rect x=\"587.5\" y=\"183\" width=\"75\" height=\"44\" rx=\"9\" fill=\"var(--panel)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"625\" y=\"209.0\" text-anchor=\"middle\" fill=\"var(--text)\" pointer-events=\"none\">1 left</text></g></svg><figcaption class=\"hint\">First three levels of the stair-counting recursion. The labels are the number of stairs still to climb.</figcaption></figure>"
+  },
+  "dynamic-programming-i-47": {
+    "type": "set",
+    "prompt": "Select both occurrences of the repeated non-base subproblem. Base cases are excluded.",
+    "options": [
+      {
+        "id": "a",
+        "label": "Root: fib(4)"
+      },
+      {
+        "id": "b",
+        "label": "Left: fib(3)"
+      },
+      {
+        "id": "c",
+        "label": "Right: fib(2)"
+      },
+      {
+        "id": "d",
+        "label": "Left / left: fib(2)"
+      },
+      {
+        "id": "e",
+        "label": "Left / right: fib(1)"
+      },
+      {
+        "id": "f",
+        "label": "Right / left: fib(1)"
+      },
+      {
+        "id": "g",
+        "label": "Right / right: fib(0)"
+      }
+    ],
+    "expected": [
+      "c",
+      "d"
+    ],
+    "explanation": "The right child and the left grandchild both request fib(2). The two fib(1) nodes also repeat, but they are base cases and do no recursive expansion.",
+    "diagram": "<svg class=\"inline-diagram\" viewBox=\"0 0 720 250\" role=\"img\" aria-label=\"Two levels of fib(4); the two fib(2) calls are the repeated non-base subproblem.\" data-lesson-style=\"s2\"><path d=\"M360,73 L210,86\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M360,73 L535,86\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M210,148 L115,171\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M210,148 L300,171\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M535,148 L465,171\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M535,148 L630,171\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><g data-pick=\"a\" tabindex=\"0\" role=\"button\" aria-label=\"fib(4) root\" data-lesson-style=\"s3\"><rect x=\"307\" y=\"11\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"360\" y=\"35\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(4)</text><text x=\"360\" y=\"67\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">root</text></g><g data-pick=\"b\" tabindex=\"0\" role=\"button\" aria-label=\"fib(3) left\" data-lesson-style=\"s3\"><rect x=\"157\" y=\"86\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"210\" y=\"110\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(3)</text><text x=\"210\" y=\"142\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">left</text></g><g data-pick=\"c\" tabindex=\"0\" role=\"button\" aria-label=\"fib(2) right\" data-lesson-style=\"s3\"><rect x=\"482\" y=\"86\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"535\" y=\"110\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(2)</text><text x=\"535\" y=\"142\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">right</text></g><g data-pick=\"d\" tabindex=\"0\" role=\"button\" aria-label=\"fib(2) left / left\" data-lesson-style=\"s3\"><rect x=\"62\" y=\"171\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"115\" y=\"195\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(2)</text><text x=\"115\" y=\"227\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">left / left</text></g><g data-pick=\"e\" tabindex=\"0\" role=\"button\" aria-label=\"fib(1) left / right\" data-lesson-style=\"s3\"><rect x=\"247\" y=\"171\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"300\" y=\"195\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(1)</text><text x=\"300\" y=\"227\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">left / right</text></g><g data-pick=\"f\" tabindex=\"0\" role=\"button\" aria-label=\"fib(1) right / left\" data-lesson-style=\"s3\"><rect x=\"412\" y=\"171\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"465\" y=\"195\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(1)</text><text x=\"465\" y=\"227\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">right / left</text></g><g data-pick=\"g\" tabindex=\"0\" role=\"button\" aria-label=\"fib(0) right / right\" data-lesson-style=\"s3\"><rect x=\"577\" y=\"171\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"630\" y=\"195\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">fib(0)</text><text x=\"630\" y=\"227\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">right / right</text></g></svg>"
+  },
+  "dynamic-programming-i-52": {
+    "type": "sequence",
+    "prompt": "A non-base state is missing from the cache. Put its execution phases in order.",
+    "options": [
+      {
+        "id": "return",
+        "label": "Return the completed result"
+      },
+      {
+        "id": "store",
+        "label": "Store the completed result"
+      },
+      {
+        "id": "lookup",
+        "label": "Check whether the key is present"
+      },
+      {
+        "id": "compute",
+        "label": "Evaluate and combine the child results"
+      }
+    ],
+    "expected": [
+      "lookup",
+      "compute",
+      "store",
+      "return"
+    ],
+    "explanation": "A miss leads to computation, then storage, then return. A hit returns the stored answer after the lookup and skips the other phases."
+  },
+  "dynamic-programming-i-57": {
+    "type": "classify",
+    "prompt": "For best_from(i), with a fresh cache for each fixed input, classify these possible key fields.",
+    "fields": [
+      {
+        "id": "i",
+        "label": "Current suffix index i",
+        "answer": "needed"
+      },
+      {
+        "id": "nums",
+        "label": "The fixed array, repeated in every key",
+        "answer": "unneeded"
+      },
+      {
+        "id": "past",
+        "label": "Money collected before this suffix",
+        "answer": "unneeded"
+      },
+      {
+        "id": "calls",
+        "label": "How many calls have already run",
+        "answer": "unneeded"
+      }
+    ],
+    "options": [
+      {
+        "id": "needed",
+        "label": "Needed"
+      },
+      {
+        "id": "unneeded",
+        "label": "Not needed here"
+      }
+    ],
+    "explanation": "The function returns the best additional money in an available suffix. Earlier earnings are added by callers and do not change that suffix result. This answer depends on the stated function meaning."
+  },
+  "dynamic-programming-i-59": {
+    "type": "inputs",
+    "prompt": "Fill the two correct results, then name the missing key field. Use previous_taken for the flag.",
+    "fields": [
+      {
+        "id": "free",
+        "label": "helper(2, false)",
+        "answer": "10"
+      },
+      {
+        "id": "blocked",
+        "label": "helper(2, true)",
+        "answer": "3"
+      },
+      {
+        "id": "key",
+        "label": "Missing field beside i",
+        "answer": "previous_taken",
+        "aliases": [
+          "previousTaken",
+          "prev_robbed",
+          "previous taken"
+        ]
+      }
+    ],
+    "explanation": "The same index does not mean the same available choices in this formulation. The complete key is (i, previous_taken). A cache must preserve this distinction."
+  },
+  "dynamic-programming-i-60": {
+    "type": "classify",
+    "prompt": "Which entries have already been computed? The unused marker is the word empty.",
+    "fields": [
+      {
+        "id": "a",
+        "label": "memo[0] = 0",
+        "answer": "yes"
+      },
+      {
+        "id": "b",
+        "label": "memo[1] = empty",
+        "answer": "no"
+      },
+      {
+        "id": "c",
+        "label": "memo[2] = false",
+        "answer": "yes"
+      },
+      {
+        "id": "d",
+        "label": "memo[3] = 7",
+        "answer": "yes"
+      }
+    ],
+    "options": [
+      {
+        "id": "yes",
+        "label": "Computed"
+      },
+      {
+        "id": "no",
+        "label": "Not computed"
+      }
+    ],
+    "explanation": "Presence is separate from the stored value. Both zero and false are completed answers."
+  },
+  "dynamic-programming-i-62": {
+    "type": "inputs",
+    "prompt": "Complete the values required to solve four stairs.",
+    "fields": [
+      {
+        "id": "zero",
+        "label": "ways(0)",
+        "answer": "1"
+      },
+      {
+        "id": "two",
+        "label": "ways(2)",
+        "answer": "2"
+      },
+      {
+        "id": "three",
+        "label": "ways(3)",
+        "answer": "3"
+      },
+      {
+        "id": "four",
+        "label": "ways(4)",
+        "answer": "5"
+      }
+    ],
+    "explanation": "ways(0) = 1 counts stopping. Then ways(1) = 1, ways(2) = 2, ways(3) = 2 + 1 = 3, and ways(4) = 3 + 2 = 5."
+  },
+  "dynamic-programming-i-64": {
+    "type": "inputs",
+    "prompt": "Allowed moves are {1, 3, 5}. Count the ways to climb four stairs; then convert remaining distance to a position.",
+    "fields": [
+      {
+        "id": "ways",
+        "label": "Number of sequences for n = 4",
+        "answer": "3"
+      },
+      {
+        "id": "position",
+        "label": "Position when n = 8 and remaining = 3",
+        "answer": "5"
+      }
+    ],
+    "explanation": "The sequences are [1,1,1,1], [1,3], and [3,1]. Position is n − remaining, so 8 − 3 = 5."
+  },
+  "dynamic-programming-i-65": {
+    "type": "set",
+    "prompt": "Select the non-adjacent houses with maximum total value. Click the value boxes.",
+    "options": [
+      {
+        "id": "0",
+        "label": "Index 0: value 2"
+      },
+      {
+        "id": "1",
+        "label": "Index 1: value 7"
+      },
+      {
+        "id": "2",
+        "label": "Index 2: value 9"
+      },
+      {
+        "id": "3",
+        "label": "Index 3: value 3"
+      },
+      {
+        "id": "4",
+        "label": "Index 4: value 1"
+      }
+    ],
+    "expected": [
+      "0",
+      "2",
+      "4"
+    ],
+    "explanation": "Indices 0, 2, and 4 are pairwise non-adjacent. Their total is 2 + 9 + 1 = 12.",
+    "diagram": "<svg class=\"inline-diagram\" viewBox=\"0 0 720 115\" role=\"img\" aria-label=\"Five houses with values 2, 7, 9, 3, 1, indexed zero through four.\" data-lesson-style=\"s2\"><g data-pick=\"0\" tabindex=\"0\" role=\"button\" aria-label=\"2 index 0\" data-lesson-style=\"s3\"><rect x=\"27\" y=\"36\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"80\" y=\"60\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">2</text><text x=\"80\" y=\"92\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">index 0</text></g><g data-pick=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"7 index 1\" data-lesson-style=\"s3\"><rect x=\"162\" y=\"36\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"215\" y=\"60\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">7</text><text x=\"215\" y=\"92\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">index 1</text></g><g data-pick=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"9 index 2\" data-lesson-style=\"s3\"><rect x=\"297\" y=\"36\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"350\" y=\"60\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">9</text><text x=\"350\" y=\"92\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">index 2</text></g><g data-pick=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"3 index 3\" data-lesson-style=\"s3\"><rect x=\"432\" y=\"36\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"485\" y=\"60\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">3</text><text x=\"485\" y=\"92\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">index 3</text></g><g data-pick=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"1 index 4\" data-lesson-style=\"s3\"><rect x=\"567\" y=\"36\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"620\" y=\"60\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">1</text><text x=\"620\" y=\"92\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">index 4</text></g></svg>"
+  },
+  "dynamic-programming-i-66": {
+    "type": "sequence",
+    "prompt": "Select calls in the first descent, from the root through the first base case. Follow take before skip.",
+    "options": [
+      {
+        "id": "i0",
+        "label": "i = 0"
+      },
+      {
+        "id": "i2",
+        "label": "i = 2"
+      },
+      {
+        "id": "i1",
+        "label": "i = 1"
+      },
+      {
+        "id": "i4",
+        "label": "i = 4"
+      },
+      {
+        "id": "i3",
+        "label": "i = 3"
+      },
+      {
+        "id": "i6",
+        "label": "i = 6"
+      }
+    ],
+    "expected": [
+      "i0",
+      "i2",
+      "i4",
+      "i6"
+    ],
+    "explanation": "Taking moves ahead by two: 0 → 2 → 4 → 6. Index 6 is past the five-house input, so it returns zero. The next call occurs after this branch returns.",
+    "diagram": "<svg class=\"inline-diagram\" viewBox=\"0 0 720 300\" role=\"img\" aria-label=\"First take-first descent in House Robber: index 0, index 2, index 4, then base case at index 6.\" data-lesson-style=\"s2\"><path d=\"M360,49 L205,81\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"291.5\" y=\"62.0\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">take 2</text><path d=\"M360,49 L550,81\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"464.0\" y=\"62.0\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">skip</text><path d=\"M205,119 L110,156\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"166.5\" y=\"134.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">take 9</text><path d=\"M205,119 L325,156\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"274.0\" y=\"134.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">skip</text><path d=\"M110,194 L110,231\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"119.0\" y=\"209.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">take 1</text><g data-pick=\"i0\" tabindex=\"0\" role=\"button\" aria-label=\"i = 0 \" data-lesson-style=\"s3\"><rect x=\"307\" y=\"11\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"360\" y=\"35\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 0</text></g><g data-pick=\"i2\" tabindex=\"0\" role=\"button\" aria-label=\"i = 2 \" data-lesson-style=\"s3\"><rect x=\"152\" y=\"81\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"205\" y=\"105\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 2</text></g><g data-pick=\"i1\" tabindex=\"0\" role=\"button\" aria-label=\"i = 1 \" data-lesson-style=\"s3\"><rect x=\"497\" y=\"81\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"550\" y=\"105\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 1</text></g><g data-pick=\"i4\" tabindex=\"0\" role=\"button\" aria-label=\"i = 4 \" data-lesson-style=\"s3\"><rect x=\"57\" y=\"156\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"110\" y=\"180\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 4</text></g><g data-pick=\"i3\" tabindex=\"0\" role=\"button\" aria-label=\"i = 3 \" data-lesson-style=\"s3\"><rect x=\"272\" y=\"156\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"325\" y=\"180\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 3</text></g><g data-pick=\"i6\" tabindex=\"0\" role=\"button\" aria-label=\"i = 6 base case\" data-lesson-style=\"s3\"><rect x=\"57\" y=\"231\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"110\" y=\"255\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">i = 6</text><text x=\"110\" y=\"287\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">base case</text></g></svg>"
+  },
+  "dynamic-programming-i-67": {
+    "type": "inputs",
+    "prompt": "Evaluate the recurrence at index 2. You already know best_from(4) = 1 and best_from(3) = 3.",
+    "fields": [
+      {
+        "id": "take",
+        "label": "Take candidate: nums[2] + best_from(4)",
+        "answer": "10"
+      },
+      {
+        "id": "skip",
+        "label": "Skip candidate: best_from(3)",
+        "answer": "3"
+      },
+      {
+        "id": "best",
+        "label": "Value to store at key 2",
+        "answer": "10"
+      }
+    ],
+    "explanation": "The take candidate is 9 + 1 = 10. The skip candidate is 3. Store max(10, 3) = 10; this is a suffix value, not the total including earlier houses."
+  },
+  "dynamic-programming-i-69": {
+    "type": "inputs",
+    "prompt": "For circular houses [2, 3, 2], evaluate the two allowed linear ranges.",
+    "fields": [
+      {
+        "id": "left",
+        "label": "Best value in indices 0 through 1",
+        "answer": "3"
+      },
+      {
+        "id": "right",
+        "label": "Best value in indices 1 through 2",
+        "answer": "3"
+      },
+      {
+        "id": "all",
+        "label": "Circular answer",
+        "answer": "3"
+      }
+    ],
+    "explanation": "Both linear ranges have best value 3. The endpoint houses are adjacent in the circle, so selecting both 2s is invalid."
+  },
+  "dynamic-programming-i-71": {
+    "type": "inputs",
+    "prompt": "Use denominations [1, 5, 6, 9] for amount 11. Compare largest-first with the optimum.",
+    "fields": [
+      {
+        "id": "greedy",
+        "label": "Number of coins chosen by largest-first",
+        "answer": "3"
+      },
+      {
+        "id": "optimal",
+        "label": "Minimum possible number of coins",
+        "answer": "2"
+      },
+      {
+        "id": "first",
+        "label": "Smaller coin in an optimal pair",
+        "answer": "5"
+      }
+    ],
+    "explanation": "Largest-first gives 9 + 1 + 1, or 3 coins. The pair 5 + 6 uses 2 coins. No denomination equals 11, so one coin is impossible and 2 is optimal."
+  },
+  "dynamic-programming-i-73": {
+    "type": "set",
+    "prompt": "Select every displayed call that can reuse the result stored at key 2.",
+    "options": [
+      {
+        "id": "r6",
+        "label": "Root remainder 6"
+      },
+      {
+        "id": "r5",
+        "label": "Remainder 5 after coin 1"
+      },
+      {
+        "id": "r3",
+        "label": "Remainder 3 after coin 3"
+      },
+      {
+        "id": "r2a",
+        "label": "Remainder 2 after [4]"
+      },
+      {
+        "id": "r2b",
+        "label": "Remainder 2 after [1, 3]"
+      },
+      {
+        "id": "r2c",
+        "label": "Remainder 2 after [3, 1]"
+      }
+    ],
+    "expected": [
+      "r2a",
+      "r2b",
+      "r2c"
+    ],
+    "explanation": "All three remainder-2 calls need the same minimum additional count: 2. Their earlier coin counts are outside this function’s return value.",
+    "diagram": "<svg class=\"inline-diagram\" viewBox=\"0 0 720 260\" role=\"img\" aria-label=\"Partial recursive tree for Coin Change showing three requests for the same remainder two.\" data-lesson-style=\"s2\"><path d=\"M360,49 L160,86\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"269.0\" y=\"64.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">−1</text><path d=\"M360,49 L390,86\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"384.0\" y=\"64.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">−3</text><path d=\"M360,49 L610,86\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"494.0\" y=\"64.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">−4</text><path d=\"M160,148 L150,181\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"164.0\" y=\"161.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">−3</text><path d=\"M390,148 L390,181\" stroke=\"var(--border2)\" stroke-width=\"2\" fill=\"none\"/><text x=\"399.0\" y=\"161.5\" fill=\"var(--muted)\" font-size=\"12\" font-family=\"var(--mono)\">−1</text><g data-pick=\"r6\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 6 \" data-lesson-style=\"s3\"><rect x=\"307\" y=\"11\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"360\" y=\"35\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 6</text></g><g data-pick=\"r5\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 5 after coin 1\" data-lesson-style=\"s3\"><rect x=\"107\" y=\"86\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"160\" y=\"110\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 5</text><text x=\"160\" y=\"142\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">after coin 1</text></g><g data-pick=\"r3\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 3 after coin 3\" data-lesson-style=\"s3\"><rect x=\"337\" y=\"86\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"390\" y=\"110\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 3</text><text x=\"390\" y=\"142\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">after coin 3</text></g><g data-pick=\"r2a\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 2 after coin 4\" data-lesson-style=\"s3\"><rect x=\"557\" y=\"86\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"610\" y=\"110\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 2</text><text x=\"610\" y=\"142\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">after coin 4</text></g><g data-pick=\"r2b\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 2 then coin 3\" data-lesson-style=\"s3\"><rect x=\"97\" y=\"181\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"150\" y=\"205\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 2</text><text x=\"150\" y=\"237\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">then coin 3</text></g><g data-pick=\"r2c\" tabindex=\"0\" role=\"button\" aria-label=\"rem = 2 then coin 1\" data-lesson-style=\"s3\"><rect x=\"337\" y=\"181\" width=\"106\" height=\"38\" rx=\"10\" fill=\"var(--panel2)\" stroke=\"var(--cn)\" stroke-width=\"1.6\"/><text x=\"390\" y=\"205\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"14\" font-family=\"var(--mono)\">rem = 2</text><text x=\"390\" y=\"237\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"11\" font-family=\"var(--sans)\">then coin 1</text></g></svg>"
+  },
+  "dynamic-programming-i-75": {
+    "type": "inputs",
+    "prompt": "For amount A = 12 with four denominations, give worst-case bounds for the positive stored states and coin trials.",
+    "fields": [
+      {
+        "id": "states",
+        "label": "Maximum positive states stored",
+        "answer": "12"
+      },
+      {
+        "id": "trials",
+        "label": "Maximum coin trials across those states",
+        "answer": "48"
+      }
+    ],
+    "explanation": "There are at most 12 positive remainders. Each tries four coins, giving at most 12 × 4 = 48 trials. Some inputs reach fewer states. Base and overshoot calls do constant work per trial."
+  },
+  "dynamic-programming-i-76": {
+    "type": "classify",
+    "prompt": "Assign each path to its combination. Paths in the same group must be counted once for Coin Change II.",
+    "fields": [
+      {
+        "id": "a",
+        "label": "1 + 1 + 1",
+        "answer": "ones"
+      },
+      {
+        "id": "b",
+        "label": "1 + 2",
+        "answer": "pair"
+      },
+      {
+        "id": "c",
+        "label": "2 + 1",
+        "answer": "pair"
+      }
+    ],
+    "options": [
+      {
+        "id": "ones",
+        "label": "Three ones"
+      },
+      {
+        "id": "pair",
+        "label": "One one and one two"
+      }
+    ],
+    "explanation": "There are three ordered sequences but two combinations. A fixed denomination order avoids counting both [1,2] and [2,1]."
+  },
+  "dynamic-programming-i-77": {
+    "type": "sequence",
+    "prompt": "Put the development steps in a useful order.",
+    "options": [
+      {
+        "id": "analyze",
+        "label": "Bound states, work, cache, and stack"
+      },
+      {
+        "id": "cache",
+        "label": "Add a complete cache key and store completed results"
+      },
+      {
+        "id": "meaning",
+        "label": "State precisely what the recursive function returns"
+      },
+      {
+        "id": "choices",
+        "label": "Derive the base cases and the recurrence"
+      },
+      {
+        "id": "verify",
+        "label": "Check the uncached recursion on small examples"
+      }
+    ],
+    "expected": [
+      "meaning",
+      "choices",
+      "verify",
+      "cache",
+      "analyze"
+    ],
+    "explanation": "Define the state meaning, derive a recurrence, verify it, then add caching and analyze the implementation. In practice, revisit earlier steps when a counterexample exposes a missing condition."
+  },
+  "dynamic-programming-i-83": {
+    "type": "inputs",
+    "prompt": "Enter comma-separated key fields, in the order named in the case. Parentheses are optional.",
+    "fields": [
+      {
+        "id": "grid",
+        "label": "Grid key",
+        "answer": "row,col",
+        "aliases": [
+          "(row,col)",
+          "row, col",
+          "(row, col)",
+          "r,c",
+          "(r,c)"
+        ]
+      },
+      {
+        "id": "palindrome",
+        "label": "Subsequence interval key",
+        "answer": "i,j",
+        "aliases": [
+          "(i,j)",
+          "i, j",
+          "(i, j)"
+        ]
+      },
+      {
+        "id": "stocks",
+        "label": "Stock key",
+        "answer": "i,holding,transactions_left",
+        "aliases": [
+          "(i,holding,transactions_left)",
+          "i, holding, transactions_left",
+          "(i, holding, transactions_left)",
+          "i,holding,k",
+          "(i,holding,k)"
+        ]
+      },
+      {
+        "id": "subset",
+        "label": "Subset Sum key",
+        "answer": "i,rem",
+        "aliases": [
+          "(i,rem)",
+          "i, rem",
+          "(i, rem)"
+        ]
+      },
+      {
+        "id": "word",
+        "label": "Word segmentation key",
+        "answer": "i",
+        "aliases": [
+          "(i)"
+        ]
+      }
+    ],
+    "explanation": "The keys are (row, col), (i, j), (i, holding, transactions_left), (i, rem), and i. Holding changes which stock actions are legal; the transaction budget changes how many future sales remain. A key identifies the remaining problem; transitions and string-processing costs determine the remaining runtime factors."
+  },
+  "dynamic-programming-i-84": {
+    "type": "classify",
+    "prompt": "Assign the repair that directly addresses each defect.",
+    "fields": [
+      {
+        "id": "a",
+        "label": "A: a cached zero is ignored",
+        "answer": "presence"
+      },
+      {
+        "id": "b",
+        "label": "B: subset-sum states share an index but have different remainders",
+        "answer": "complete"
+      },
+      {
+        "id": "c",
+        "label": "C: failure −1 enters a minimum as 1 + (−1)",
+        "answer": "infinity"
+      }
+    ],
+    "options": [
+      {
+        "id": "presence",
+        "label": "Test key presence"
+      },
+      {
+        "id": "complete",
+        "label": "Use key (i, rem)"
+      },
+      {
+        "id": "infinity",
+        "label": "Use a safely handled impossible value"
+      }
+    ],
+    "explanation": "A needs a presence check independent of value. B needs both changing parameters. C needs a failure representation that cannot look cheaper than a real solution; translate failure to −1 only at the outer interface."
+  },
+  "dynamic-programming-ii-5": {
+    "type": "inputs",
+    "prompt": "<p>Fill the next three entries using <code>dp[i] = dp[i − 1] + dp[i − 2]</code>.</p>",
+    "fields": [
+      {
+        "id": "dp2",
+        "label": "dp[2]",
+        "answer": "2"
+      },
+      {
+        "id": "dp3",
+        "label": "dp[3]",
+        "answer": "3"
+      },
+      {
+        "id": "dp4",
+        "label": "dp[4]",
+        "answer": "5"
+      }
+    ],
+    "explanation": "<p>The updates are <code>1 + 1 = 2</code>, <code>2 + 1 = 3</code>, then <code>3 + 2 = 5</code>. Each new answer becomes available for the next update.</p>"
+  },
+  "dynamic-programming-ii-14": {
+    "type": "sequence",
+    "prompt": "<p>The green base cases are already known. Click states 2 through 5 in a valid order. Each arrow points from a dependency to the state that reads it.</p>",
+    "options": [
+      {
+        "id": "2",
+        "label": "dp[2]"
+      },
+      {
+        "id": "3",
+        "label": "dp[3]"
+      },
+      {
+        "id": "4",
+        "label": "dp[4]"
+      },
+      {
+        "id": "5",
+        "label": "dp[5]"
+      }
+    ],
+    "expected": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "diagram": "<svg viewBox=\"0 0 720 177\" role=\"img\" aria-label=\"Dynamic programming diagram\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"p1-arr-6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"var(--lesson-color-traversal)\"/></marker></defs><path d=\"M85.0,104 Q195.0,15 305.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M195.0,104 Q250.0,70 305.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M195.0,104 Q305.0,15 415.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M305.0,104 Q360.0,70 415.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M305.0,104 Q415.0,15 525.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M415.0,104 Q470.0,70 525.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M415.0,104 Q525.0,15 635.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><path d=\"M525.0,104 Q580.0,70 635.0,104\" fill=\"none\" stroke=\"var(--lesson-color-traversal)\" stroke-width=\"2\" marker-end=\"url(#p1-arr-6)\"/><rect x=\"49.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--lesson-color-success) 76%, var(--mf-text, #e0e7ff))\" stroke-width=\"1.8\"/><text x=\"85.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">0</text><rect x=\"159.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--lesson-color-success) 76%, var(--mf-text, #e0e7ff))\" stroke-width=\"1.8\"/><text x=\"195.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">1</text><g data-pick=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Choose dp[2]\"><rect x=\"269.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-selection)\" stroke-width=\"1.8\"/><text x=\"305.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">2</text></g><g data-pick=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"Choose dp[3]\"><rect x=\"379.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-selection)\" stroke-width=\"1.8\"/><text x=\"415.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">3</text></g><g data-pick=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"Choose dp[4]\"><rect x=\"489.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-selection)\" stroke-width=\"1.8\"/><text x=\"525.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">4</text></g><g data-pick=\"5\" tabindex=\"0\" role=\"button\" aria-label=\"Choose dp[5]\"><rect x=\"599.0\" y=\"104\" width=\"72\" height=\"48\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"var(--lesson-color-selection)\" stroke-width=\"1.8\"/><text x=\"635.0\" y=\"133.95\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"17\">5</text></g></svg>",
+    "explanation": "<p>The order is <code>2, 3, 4, 5</code>. For example, state 4 must wait for states 2 and 3. Choosing a large state first would read an unfinished entry.</p>"
+  },
+  "dynamic-programming-ii-17": {
+    "type": "sequence",
+    "prompt": "<p>Assume base cases 0 and 1 return immediately and the left recursive call is evaluated first. Choose the order in which these non-base states first finish.</p>",
+    "options": [
+      {
+        "id": "5",
+        "label": "ways(5)"
+      },
+      {
+        "id": "3",
+        "label": "ways(3)"
+      },
+      {
+        "id": "2",
+        "label": "ways(2)"
+      },
+      {
+        "id": "4",
+        "label": "ways(4)"
+      }
+    ],
+    "expected": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "explanation": "<p><code>ways(2)</code> returns 2, then <code>ways(3)</code> returns 3, <code>ways(4)</code> returns 5, and <code>ways(5)</code> returns 8. Later requests for an already cached state reuse its answer. Other problems or call orders can have different valid completion orders.</p>"
+  },
+  "dynamic-programming-ii-21": {
+    "type": "inputs",
+    "prompt": "<p>After the first faulty iteration, fill the two variables. Then compute curr at the start of the next iteration.</p>",
+    "fields": [
+      {
+        "id": "prev1",
+        "label": "prev1 after the first iteration",
+        "answer": "2"
+      },
+      {
+        "id": "prev2",
+        "label": "prev2 after the first iteration",
+        "answer": "2"
+      },
+      {
+        "id": "curr",
+        "label": "curr on the next iteration",
+        "answer": "4"
+      }
+    ],
+    "explanation": "<p>Both variables become <code>2</code>, so the next sum is <code>4</code> instead of <code>3</code>. Copy the old prev1 to prev2 before overwriting prev1, or explicitly save the old value.</p>"
+  },
+  "dynamic-programming-ii-27": {
+    "type": "inputs",
+    "prompt": "<p>Enter the best total after each prefix. An entry may stay unchanged when skipping the newest house is better.</p>",
+    "fields": [
+      {
+        "id": "dp2",
+        "label": "dp[2]",
+        "answer": "7"
+      },
+      {
+        "id": "dp3",
+        "label": "dp[3]",
+        "answer": "11"
+      },
+      {
+        "id": "dp4",
+        "label": "dp[4]",
+        "answer": "11"
+      },
+      {
+        "id": "dp5",
+        "label": "dp[5]",
+        "answer": "12"
+      }
+    ],
+    "explanation": "<p>The table is <code>[0, 2, 7, 11, 11, 12]</code>. At i = 4, taking house 3 gives 7 + 3 = 10, so keep 11. At i = 5, taking house 4 gives 11 + 1 = 12.</p>"
+  },
+  "dynamic-programming-ii-29": {
+    "type": "sequence",
+    "prompt": "<p>Click the houses in the order traceback selects them, starting from i = 5. This is reverse chronological order, before reversing the result for display.</p>",
+    "options": [
+      {
+        "id": "0",
+        "label": "House 0"
+      },
+      {
+        "id": "1",
+        "label": "House 1"
+      },
+      {
+        "id": "2",
+        "label": "House 2"
+      },
+      {
+        "id": "3",
+        "label": "House 3"
+      },
+      {
+        "id": "4",
+        "label": "House 4"
+      }
+    ],
+    "expected": [
+      "4",
+      "2",
+      "0"
+    ],
+    "diagram": "<svg viewBox=\"0 0 720 183\" role=\"img\" aria-label=\"House values 2, 7, 9, 3, 1\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"p1-arr-11\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"var(--lesson-color-traversal)\"/></marker></defs><g data-pick=\"0\" tabindex=\"0\" role=\"button\" aria-label=\"Choose house 0, value 2\"><path d=\"M72,65 L116,28 L160,65 V125 H72 Z\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\"/><text x=\"116\" y=\"94\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"24\">2</text><text x=\"116\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">house 0</text></g><g data-pick=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"Choose house 1, value 7\"><path d=\"M192,65 L236,28 L280,65 V125 H192 Z\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\"/><text x=\"236\" y=\"94\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"24\">7</text><text x=\"236\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">house 1</text></g><g data-pick=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Choose house 2, value 9\"><path d=\"M312,65 L356,28 L400,65 V125 H312 Z\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\"/><text x=\"356\" y=\"94\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"24\">9</text><text x=\"356\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">house 2</text></g><g data-pick=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"Choose house 3, value 3\"><path d=\"M432,65 L476,28 L520,65 V125 H432 Z\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\"/><text x=\"476\" y=\"94\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"24\">3</text><text x=\"476\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">house 3</text></g><g data-pick=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"Choose house 4, value 1\"><path d=\"M552,65 L596,28 L640,65 V125 H552 Z\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"2\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\"/><text x=\"596\" y=\"94\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"24\">1</text><text x=\"596\" y=\"154\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">house 4</text></g></svg>",
+    "explanation": "<p>Select house 4 because 12 differs from 11; jump to i = 3. Select house 2 because 11 differs from 7; jump to i = 1. Select house 0. Reversing the collected indices gives <code>[0, 2, 4]</code>, worth 12.</p>"
+  },
+  "dynamic-programming-ii-31": {
+    "type": "inputs",
+    "prompt": "<p>For a prefix of i = 3 houses, give the newest input index. Then give the newest input index for dp[5].</p>",
+    "fields": [
+      {
+        "id": "i3",
+        "label": "Newest index used by dp[3]",
+        "answer": "2"
+      },
+      {
+        "id": "i5",
+        "label": "Newest index used by dp[5]",
+        "answer": "4"
+      }
+    ],
+    "explanation": "<p>The newest input index is always <code>i − 1</code>. The corrected take candidate is <code>dp[i − 2] + nums[i − 1]</code>. Write the state sentence before translating it into indices.</p>"
+  },
+  "dynamic-programming-ii-34": {
+    "type": "set",
+    "prompt": "<p>Select every table entry read when computing dp[6] with coins [1, 3, 4]. Select dependencies only, not the destination.</p>",
+    "options": [
+      {
+        "id": "0",
+        "label": "dp[0]"
+      },
+      {
+        "id": "1",
+        "label": "dp[1]"
+      },
+      {
+        "id": "2",
+        "label": "dp[2]"
+      },
+      {
+        "id": "3",
+        "label": "dp[3]"
+      },
+      {
+        "id": "4",
+        "label": "dp[4]"
+      },
+      {
+        "id": "5",
+        "label": "dp[5]"
+      },
+      {
+        "id": "6",
+        "label": "dp[6]"
+      }
+    ],
+    "expected": [
+      "2",
+      "3",
+      "5"
+    ],
+    "diagram": "<svg viewBox=\"0 0 720 122\" role=\"img\" aria-label=\"Dynamic programming diagram\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"p1-arr-13\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"var(--lesson-color-traversal)\"/></marker></defs><g data-pick=\"0\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 0\"><text x=\"84.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">0</text><rect x=\"43.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"84.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">0</text></g><g data-pick=\"1\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 1\"><text x=\"176.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">1</text><rect x=\"135.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"176.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">1</text></g><g data-pick=\"2\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 2\"><text x=\"268.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">2</text><rect x=\"227.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"268.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">2</text></g><g data-pick=\"3\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 3\"><text x=\"360.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">3</text><rect x=\"319.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"360.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">1</text></g><g data-pick=\"4\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 4\"><text x=\"452.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">4</text><rect x=\"411.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"452.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">1</text></g><g data-pick=\"5\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 5\"><text x=\"544.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">5</text><rect x=\"503.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"544.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">2</text></g><g data-pick=\"6\" tabindex=\"0\" role=\"button\" aria-label=\"Choose 6\"><text x=\"636.0\" y=\"29\" text-anchor=\"middle\" fill=\"var(--mf-muted, #9aa3c7)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"13\">6</text><rect x=\"595.0\" y=\"42\" width=\"82\" height=\"55\" rx=\"10\" fill=\"color-mix(in srgb, var(--mf-soft, #12141d) 84%, var(--mf-line, #262a41))\" stroke=\"color-mix(in srgb, var(--mf-line, #262a41) 66%, var(--mf-muted, #9aa3c7))\" stroke-width=\"1.8\"/><text x=\"636.0\" y=\"75.8\" text-anchor=\"middle\" fill=\"var(--mf-text, #e0e7ff)\" font-family=\"Inter,system-ui,sans-serif\" font-size=\"18\">?</text></g></svg>",
+    "explanation": "<p>Read <code>dp[5]</code> for coin 1, <code>dp[3]</code> for coin 3, and <code>dp[2]</code> for coin 4. Their candidates are 3, 2, and 3 coins, so the minimum is 2.</p>"
+  },
+  "dynamic-programming-ii-36": {
+    "type": "inputs",
+    "prompt": "<p>Start dp[6] at ∞. Try coins in the order 1, 3, 4. Enter the stored value after each update, including updates that do not improve it.</p>",
+    "fields": [
+      {
+        "id": "c1",
+        "label": "dp[6] after coin 1",
+        "answer": "3"
+      },
+      {
+        "id": "c3",
+        "label": "dp[6] after coin 3",
+        "answer": "2"
+      },
+      {
+        "id": "c4",
+        "label": "dp[6] after coin 4",
+        "answer": "2"
+      }
+    ],
+    "explanation": "<p>Coin 1 proposes 2 + 1 = 3. Coin 3 improves this to 1 + 1 = 2. Coin 4 proposes 2 + 1 = 3, so the stored minimum stays 2.</p>"
+  },
+  "dynamic-programming-ii-42": {
+    "type": "inputs",
+    "prompt": "<p>Suppose Coin Change runs amounts from 6 down to 1 exactly once, using coins [1, 3, 4], starting with dp[0] = 0 and all other entries ∞. What does dp[6] become when it is first processed? What does the function eventually return? Use ∞ or inf for infinity.</p>",
+    "fields": [
+      {
+        "id": "dp6",
+        "label": "dp[6] after processing amount 6",
+        "answer": "∞",
+        "aliases": [
+          "inf",
+          "infinity",
+          "Infinity"
+        ]
+      },
+      {
+        "id": "result",
+        "label": "Returned result",
+        "answer": "-1"
+      }
+    ],
+    "explanation": "<p>All three dependencies of dp[6] are still ∞ when amount 6 is processed, so it stays ∞. Later updates fill smaller states, but the loop never returns to amount 6. The function returns −1 even though 3 + 3 works. Part 2 applies the same dependency reasoning to pairs of indices.</p>"
+  },
+  "dynamic-programming-ii-53": {
+    "type": "sequence",
+    "prompt": "<p>The edges are initialized. Select all six interior cells in <strong>row-major order</strong>, starting at (1,1).</p>",
+    "options": [
+      {
+        "id": "1,1",
+        "label": "(1, 1)"
+      },
+      {
+        "id": "1,2",
+        "label": "(1, 2)"
+      },
+      {
+        "id": "1,3",
+        "label": "(1, 3)"
+      },
+      {
+        "id": "2,1",
+        "label": "(2, 1)"
+      },
+      {
+        "id": "2,2",
+        "label": "(2, 2)"
+      },
+      {
+        "id": "2,3",
+        "label": "(2, 3)"
+      }
+    ],
+    "expected": [
+      "1,1",
+      "1,2",
+      "1,3",
+      "2,1",
+      "2,2",
+      "2,3"
+    ],
+    "explanation": "<p>Compute (1,1), (1,2), (1,3), then (2,1), (2,2), (2,3). Every cell reads an already computed upper and left neighbor.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 381 228\" role=\"img\" aria-label=\"Select the interior cells in row-major order.\" data-lesson-style=\"s2\"><text x=\"95.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=0</text><text x=\"171.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=1</text><text x=\"247.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=2</text><text x=\"323.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=3</text><text x=\"44\" y=\"82.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=0</text><g><rect x=\"57\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"209\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"285\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><text x=\"44\" y=\"135.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=1</text><g><rect x=\"57\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g data-pick=\"1,1\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 1: ?\"><rect x=\"133\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g data-pick=\"1,2\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 2: ?\"><rect x=\"209\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g data-pick=\"1,3\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 3: ?\"><rect x=\"285\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><text x=\"44\" y=\"188.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=2</text><g><rect x=\"57\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g data-pick=\"2,1\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 1: ?\"><rect x=\"133\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g data-pick=\"2,2\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 2: ?\"><rect x=\"209\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g data-pick=\"2,3\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 3: ?\"><rect x=\"285\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g></svg><figcaption>Select the interior cells in row-major order.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-54": {
+    "type": "inputs",
+    "prompt": "<p>Enter each missing count. The boundary values are already one.</p>",
+    "fields": [
+      {
+        "id": "1,1",
+        "label": "dp[1][1]",
+        "answer": "2"
+      },
+      {
+        "id": "1,2",
+        "label": "dp[1][2]",
+        "answer": "3"
+      },
+      {
+        "id": "1,3",
+        "label": "dp[1][3]",
+        "answer": "4"
+      },
+      {
+        "id": "2,1",
+        "label": "dp[2][1]",
+        "answer": "3"
+      },
+      {
+        "id": "2,2",
+        "label": "dp[2][2]",
+        "answer": "6"
+      },
+      {
+        "id": "2,3",
+        "label": "dp[2][3]",
+        "answer": "10"
+      }
+    ],
+    "explanation": "<p>The completed rows are [1,2,3,4] and [1,3,6,10]. The final calculation is 4 + 6 = 10.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 381 228\" role=\"img\" aria-label=\"Fill the six interior path counts.\" data-lesson-style=\"s2\"><text x=\"95.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=0</text><text x=\"171.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=1</text><text x=\"247.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=2</text><text x=\"323.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=3</text><text x=\"44\" y=\"82.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=0</text><g><rect x=\"57\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"209\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"285\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><text x=\"44\" y=\"135.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=1</text><g><rect x=\"57\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"209\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"285\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><text x=\"44\" y=\"188.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=2</text><g><rect x=\"57\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"209\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"285\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"320.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g></svg><figcaption>Fill the six interior path counts.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-56": {
+    "type": "set",
+    "prompt": "<p>Select every order that correctly fills the general table.</p>",
+    "options": [
+      {
+        "id": "rows",
+        "label": "Rows top to bottom; columns left to right"
+      },
+      {
+        "id": "cols",
+        "label": "Columns left to right; rows top to bottom"
+      },
+      {
+        "id": "up",
+        "label": "Rows bottom to top; columns left to right"
+      },
+      {
+        "id": "back",
+        "label": "Rows top to bottom; columns right to left"
+      }
+    ],
+    "expected": [
+      "rows",
+      "cols"
+    ],
+    "explanation": "<p>Both increasing orders work. Bottom-to-top can read an unfinished upper row. Right-to-left can read an unfinished left neighbor. The initialization of the edges does not initialize the interior.</p>"
+  },
+  "dynamic-programming-ii-60": {
+    "type": "inputs",
+    "prompt": "<p>Fill the missing accumulated costs.</p>",
+    "fields": [
+      {
+        "id": "1,1",
+        "label": "dp[1][1]",
+        "answer": "7"
+      },
+      {
+        "id": "1,2",
+        "label": "dp[1][2]",
+        "answer": "6"
+      },
+      {
+        "id": "2,1",
+        "label": "dp[2][1]",
+        "answer": "8"
+      },
+      {
+        "id": "2,2",
+        "label": "dp[2][2]",
+        "answer": "7"
+      }
+    ],
+    "explanation": "<p>The values are 5 + min(4,2) = 7; 1 + min(5,7) = 6; 2 + min(7,6) = 8; and 1 + min(6,8) = 7.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 305 228\" role=\"img\" aria-label=\"Complete the four missing costs in the DP table.\" data-lesson-style=\"s4\"><text x=\"95.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=0</text><text x=\"171.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=1</text><text x=\"247.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=2</text><text x=\"44\" y=\"82.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=0</text><g><rect x=\"57\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">4</text></g><g><rect x=\"209\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">5</text></g><text x=\"44\" y=\"135.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=1</text><g><rect x=\"57\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">2</text></g><g><rect x=\"133\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"209\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><text x=\"44\" y=\"188.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=2</text><g><rect x=\"57\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">6</text></g><g><rect x=\"133\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"209\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g></svg><figcaption>Complete the four missing costs in the DP table.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-62": {
+    "type": "sequence",
+    "prompt": "<p>Click the destination first, then each traceback cell until you reach (0,0). Include both endpoints.</p>",
+    "options": [
+      {
+        "id": "0,0",
+        "label": "(0,0)"
+      },
+      {
+        "id": "0,1",
+        "label": "(0,1)"
+      },
+      {
+        "id": "0,2",
+        "label": "(0,2)"
+      },
+      {
+        "id": "1,0",
+        "label": "(1,0)"
+      },
+      {
+        "id": "1,1",
+        "label": "(1,1)"
+      },
+      {
+        "id": "1,2",
+        "label": "(1,2)"
+      },
+      {
+        "id": "2,0",
+        "label": "(2,0)"
+      },
+      {
+        "id": "2,1",
+        "label": "(2,1)"
+      },
+      {
+        "id": "2,2",
+        "label": "(2,2)"
+      }
+    ],
+    "expected": [
+      "2,2",
+      "1,2",
+      "0,2",
+      "0,1",
+      "0,0"
+    ],
+    "explanation": "<p>Trace (2,2) → (1,2) → (0,2) → (0,1) → (0,0). Reversed, the input costs are 1 + 3 + 1 + 1 + 1 = 7.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 305 228\" role=\"img\" aria-label=\"Click cells in the DP table to trace the chosen path backward.\" data-lesson-style=\"s4\"><text x=\"95.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=0</text><text x=\"171.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=1</text><text x=\"247.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=2</text><text x=\"44\" y=\"82.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=0</text><g data-pick=\"0,0\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 0, 0: 1\"><rect x=\"57\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g data-pick=\"0,1\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 0, 1: 4\"><rect x=\"133\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">4</text></g><g data-pick=\"0,2\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 0, 2: 5\"><rect x=\"209\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">5</text></g><text x=\"44\" y=\"135.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=1</text><g data-pick=\"1,0\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 0: 2\"><rect x=\"57\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">2</text></g><g data-pick=\"1,1\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 1: 7\"><rect x=\"133\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">7</text></g><g data-pick=\"1,2\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 1, 2: 6\"><rect x=\"209\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">6</text></g><text x=\"44\" y=\"188.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=2</text><g data-pick=\"2,0\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 0: 6\"><rect x=\"57\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">6</text></g><g data-pick=\"2,1\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 1: 8\"><rect x=\"133\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">8</text></g><g data-pick=\"2,2\" role=\"button\" tabindex=\"0\" aria-label=\"Cell 2, 2: 7\"><rect x=\"209\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">7</text></g></svg><figcaption>Click cells in the DP table to trace the chosen path backward.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-63": {
+    "type": "inputs",
+    "prompt": "<p>Use these incorrect boundaries to calculate the buggy result.</p>",
+    "fields": [
+      {
+        "id": "top",
+        "label": "Incorrect dp[1][2]",
+        "answer": "2"
+      },
+      {
+        "id": "result",
+        "label": "Incorrect final dp[2][2]",
+        "answer": "3"
+      }
+    ],
+    "explanation": "<p>The interior values become 6, 2, 6, and 3. A result of 3 is impossible here: every route visits five cells, each costing at least one. Boundaries must store accumulated costs.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 305 228\" role=\"img\" aria-label=\"Incorrect boundaries omit costs earlier on each edge.\" data-lesson-style=\"s4\"><text x=\"95.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=0</text><text x=\"171.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=1</text><text x=\"247.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">c=2</text><text x=\"44\" y=\"82.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=0</text><g><rect x=\"57\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"92.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"rgba(165,180,252,.12)\" stroke=\"var(--cred)\" stroke-width=\"2\"/><text x=\"168.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">3</text></g><g><rect x=\"209\" y=\"51\" width=\"70\" height=\"47\" rx=\"8\" fill=\"rgba(165,180,252,.12)\" stroke=\"var(--cred)\" stroke-width=\"2\"/><text x=\"244.0\" y=\"81.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><text x=\"44\" y=\"135.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=1</text><g><rect x=\"57\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"rgba(165,180,252,.12)\" stroke=\"var(--cred)\" stroke-width=\"2\"/><text x=\"92.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"133\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">6</text></g><g><rect x=\"209\" y=\"104\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"134.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><text x=\"44\" y=\"188.5\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">r=2</text><g><rect x=\"57\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"rgba(165,180,252,.12)\" stroke=\"var(--cred)\" stroke-width=\"2\"/><text x=\"92.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">4</text></g><g><rect x=\"133\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"168.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">6</text></g><g><rect x=\"209\" y=\"157\" width=\"70\" height=\"47\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"244.0\" y=\"187.5\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g></svg><figcaption>Incorrect boundaries omit costs earlier on each edge.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-64": {
+    "type": "sequence",
+    "prompt": "<p>Select characters from <code>abcde</code> to form <code>ace</code>, keeping their original order.</p>",
+    "options": [
+      {
+        "id": "0",
+        "label": "a · index 0"
+      },
+      {
+        "id": "1",
+        "label": "b · index 1"
+      },
+      {
+        "id": "2",
+        "label": "c · index 2"
+      },
+      {
+        "id": "3",
+        "label": "d · index 3"
+      },
+      {
+        "id": "4",
+        "label": "e · index 4"
+      }
+    ],
+    "expected": [
+      "0",
+      "2",
+      "4"
+    ],
+    "explanation": "<p>Keep a, c, and e; skip b and d. Reordering is not allowed, so ace is not a subsequence of aec.</p>"
+  },
+  "dynamic-programming-ii-67": {
+    "type": "inputs",
+    "prompt": "<p>For prefixes <code>abc</code> and <code>ac</code>, the final characters match and the diagonal value is 1. For prefixes <code>abcd</code> and <code>ac</code>, they differ; up is 2 and left is 1.</p>",
+    "fields": [
+      {
+        "id": "match",
+        "label": "LCS length of abc and ac",
+        "answer": "2"
+      },
+      {
+        "id": "mismatch",
+        "label": "LCS length of abcd and ac",
+        "answer": "2"
+      }
+    ],
+    "explanation": "<p>The match uses diagonal + 1 = 2. The mismatch uses max(2,1) = 2, retaining the best existing subsequence.</p>"
+  },
+  "dynamic-programming-ii-69": {
+    "type": "inputs",
+    "prompt": "<p>Fill the missing values. For each comparison, enter <code>match</code> or <code>mismatch</code>.</p>",
+    "fields": [
+      {
+        "id": "a",
+        "label": "dp[1][1]",
+        "answer": "1"
+      },
+      {
+        "id": "c",
+        "label": "dp[3][2]",
+        "answer": "2"
+      },
+      {
+        "id": "d",
+        "label": "dp[4][3]",
+        "answer": "2"
+      },
+      {
+        "id": "e",
+        "label": "dp[5][3]",
+        "answer": "3"
+      },
+      {
+        "id": "casec",
+        "label": "Final characters of abc and ac",
+        "answer": "match"
+      },
+      {
+        "id": "cased",
+        "label": "Final characters of abcd and ace",
+        "answer": "mismatch"
+      }
+    ],
+    "explanation": "<p>Matching a, c, and e gives 1, 2, and 3 on their diagonal extensions. The d versus e mismatch keeps max(up,left) = 2.</p>",
+    "diagram": "<figure class=\"ii-figure\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 370 321\" role=\"img\" aria-label=\"Each row and column corresponds to a prefix length.\" data-lesson-style=\"s6\"><text x=\"133.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">0 · ∅</text><text x=\"195.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">1 · a</text><text x=\"257.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">2 · ac</text><text x=\"319.0\" y=\"27\" text-anchor=\"middle\" fill=\"var(--muted)\" font-size=\"12\">3 · ace</text><text x=\"89\" y=\"77.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">0 · ∅</text><g><rect x=\"102\" y=\"51\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"76.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"51\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"76.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"226\" y=\"51\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"76.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"288\" y=\"51\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"76.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><text x=\"89\" y=\"119.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">1 · a</text><g><rect x=\"102\" y=\"93\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"118.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"93\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"118.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"226\" y=\"93\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"118.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"288\" y=\"93\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"118.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><text x=\"89\" y=\"161.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">2 · ab</text><g><rect x=\"102\" y=\"135\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"160.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"135\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"160.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"226\" y=\"135\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"160.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"288\" y=\"135\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"160.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><text x=\"89\" y=\"203.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">3 · abc</text><g><rect x=\"102\" y=\"177\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"202.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"177\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"202.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"226\" y=\"177\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"202.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><g><rect x=\"288\" y=\"177\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"202.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">2</text></g><text x=\"89\" y=\"245.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">4 · abcd</text><g><rect x=\"102\" y=\"219\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"244.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"219\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"244.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"226\" y=\"219\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"244.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">2</text></g><g><rect x=\"288\" y=\"219\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"244.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g><text x=\"89\" y=\"287.0\" text-anchor=\"end\" fill=\"var(--muted)\" font-size=\"12\">5 · abcde</text><g><rect x=\"102\" y=\"261\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"130.0\" y=\"286.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">0</text></g><g><rect x=\"164\" y=\"261\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"192.0\" y=\"286.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">1</text></g><g><rect x=\"226\" y=\"261\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"254.0\" y=\"286.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">2</text></g><g><rect x=\"288\" y=\"261\" width=\"56\" height=\"36\" rx=\"8\" fill=\"var(--panel)\" stroke=\"var(--border2)\" stroke-width=\"1\"/><text x=\"316.0\" y=\"286.0\" text-anchor=\"middle\" fill=\"var(--text)\" font-size=\"16\">?</text></g></svg><figcaption>Each row and column corresponds to a prefix length.</figcaption></figure>"
+  },
+  "dynamic-programming-ii-72": {
+    "type": "inputs",
+    "prompt": "<p>Calculate the two outcomes and one boundary case.</p>",
+    "fields": [
+      {
+        "id": "correct",
+        "label": "Correct LCS length of ba and b",
+        "answer": "1"
+      },
+      {
+        "id": "bug",
+        "label": "Length returned by copying the diagonal on mismatch",
+        "answer": "0"
+      },
+      {
+        "id": "none",
+        "label": "LCS length of abc and def",
+        "answer": "0"
+      }
+    ],
+    "explanation": "<p>For ba and b, max(up,left) = max(1,0) = 1; the diagonal alone is 0. For abc and def, no comparison matches, so the whole table remains zero.</p>"
+  },
+  "dynamic-programming-ii-76": {
+    "type": "set",
+    "prompt": "<p>While computing row 2 at column 2, the array is <code>[1,3,3,4]</code>. Select the two correct statements.</p>",
+    "options": [
+      {
+        "id": "up",
+        "label": "dp[2] = 3 is from previous row 1"
+      },
+      {
+        "id": "left",
+        "label": "dp[1] = 3 is from current row 2"
+      },
+      {
+        "id": "oldleft",
+        "label": "dp[1] = 3 is still from previous row 1"
+      },
+      {
+        "id": "newup",
+        "label": "dp[2] = 3 already stores the current result"
+      }
+    ],
+    "expected": [
+      "up",
+      "left"
+    ],
+    "explanation": "<p>The values happen to be equal, but their meanings differ. The update reads old up = 3 and new left = 3, then writes 6 at index 2.</p>"
+  },
+  "dynamic-programming-ii-79": {
+    "type": "set",
+    "prompt": "<p>Select the neighbor whose value is missing from the single array at the moment a matching cell is updated.</p>",
+    "options": [
+      {
+        "id": "up",
+        "label": "Previous row, same column: up"
+      },
+      {
+        "id": "left",
+        "label": "Current row, previous column: left"
+      },
+      {
+        "id": "diag",
+        "label": "Previous row, previous column: diagonal"
+      }
+    ],
+    "expected": [
+      "diag"
+    ],
+    "explanation": "<p>The array still holds up and left, but it no longer holds the previous row’s previous-column value. Keep that diagonal in a separate variable, or use two rows.</p>"
+  },
+  "dynamic-programming-ii-82": {
+    "type": "sequence",
+    "prompt": "<p>Choose the correct order for one LCS array update.</p>",
+    "options": [
+      {
+        "id": "save",
+        "label": "Save old dp[j] into saved"
+      },
+      {
+        "id": "compute",
+        "label": "Compute the new dp[j]"
+      },
+      {
+        "id": "advance",
+        "label": "Set prev_diag to saved"
+      }
+    ],
+    "expected": [
+      "save",
+      "compute",
+      "advance"
+    ],
+    "explanation": "<p>Save the old value before overwriting. Use the old diagonal during computation. Then advance the diagonal for the next column.</p>"
+  },
+  "dynamic-programming-ii-83": {
+    "type": "inputs",
+    "prompt": "<p>Enter the array values after this one right-to-left pass.</p>",
+    "fields": [
+      {
+        "id": "0",
+        "label": "dp[0]",
+        "answer": "1"
+      },
+      {
+        "id": "1",
+        "label": "dp[1]",
+        "answer": "2"
+      },
+      {
+        "id": "2",
+        "label": "dp[2]",
+        "answer": "2"
+      },
+      {
+        "id": "3",
+        "label": "dp[3]",
+        "answer": "2"
+      }
+    ],
+    "explanation": "<p>The result is [1,2,2,2]. Each updated cell reads 1 + 1. The correct row is [1,2,3,4], obtained by reading the newly computed left value during a left-to-right pass.</p>"
+  }
+}

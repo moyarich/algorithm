@@ -1,0 +1,178 @@
+{
+  "dp-order": {
+    "type": "classify",
+    "prompt": "Match each state definition to its evaluation order.",
+    "options": [
+      {
+        "id": "Increasing index",
+        "label": "Increasing index"
+      },
+      {
+        "id": "Decreasing index",
+        "label": "Decreasing index"
+      },
+      {
+        "id": "Increasing rows and columns",
+        "label": "Increasing rows and columns"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Ways to reach step i",
+        "answer": "Increasing index"
+      },
+      {
+        "id": "1",
+        "label": "Best value from suffix beginning at i",
+        "answer": "Decreasing index"
+      },
+      {
+        "id": "2",
+        "label": "Fewest coins for amount a",
+        "answer": "Increasing index"
+      },
+      {
+        "id": "3",
+        "label": "Paths to cell (r,c) from above or left",
+        "answer": "Increasing rows and columns"
+      }
+    ],
+    "explanation": "An evaluation order must make every required predecessor available."
+  },
+  "dp-storage": {
+    "type": "classify",
+    "prompt": "Match each dependency to sufficient value-only storage.",
+    "options": [
+      {
+        "id": "Two scalar values",
+        "label": "Two scalar values"
+      },
+      {
+        "id": "One array",
+        "label": "One array"
+      },
+      {
+        "id": "One array plus saved diagonal",
+        "label": "One array plus saved diagonal"
+      },
+      {
+        "id": "Full table for straightforward reconstruction",
+        "label": "Full table for straightforward reconstruction"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Stairs: previous two counts",
+        "answer": "Two scalar values"
+      },
+      {
+        "id": "1",
+        "label": "Unique Paths: above and left",
+        "answer": "One array"
+      },
+      {
+        "id": "2",
+        "label": "LCS: above, left, diagonal",
+        "answer": "One array plus saved diagonal"
+      },
+      {
+        "id": "3",
+        "label": "Recover a common subsequence using predecessor comparisons",
+        "answer": "Full table for straightforward reconstruction"
+      }
+    ],
+    "explanation": "Space compression must preserve every value still needed. Reconstruction can need information discarded by a value-only algorithm."
+  },
+  "dp-state": {
+    "type": "classify",
+    "prompt": "Choose the meaning of the base state.",
+    "options": [
+      {
+        "id": "One empty route",
+        "label": "One empty route"
+      },
+      {
+        "id": "Zero value",
+        "label": "Zero value"
+      },
+      {
+        "id": "Zero common characters",
+        "label": "Zero common characters"
+      },
+      {
+        "id": "Infinity",
+        "label": "Infinity"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Ways to reach ground",
+        "answer": "One empty route"
+      },
+      {
+        "id": "1",
+        "label": "Best robbery value from no houses",
+        "answer": "Zero value"
+      },
+      {
+        "id": "2",
+        "label": "LCS with an empty prefix",
+        "answer": "Zero common characters"
+      },
+      {
+        "id": "3",
+        "label": "Unreachable positive coin amount",
+        "answer": "Infinity"
+      }
+    ],
+    "explanation": "Base cases follow from the function contract, not a universal initialization rule."
+  },
+  "dp-practice": {
+    "type": "classify",
+    "prompt": "Identify a suitable state for each extension.",
+    "options": [
+      {
+        "id": "Prefix length",
+        "label": "Prefix length"
+      },
+      {
+        "id": "Two prefix lengths",
+        "label": "Two prefix lengths"
+      },
+      {
+        "id": "Row and column",
+        "label": "Row and column"
+      },
+      {
+        "id": "Item count and amount",
+        "label": "Item count and amount"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Edit Distance",
+        "answer": "Two prefix lengths"
+      },
+      {
+        "id": "1",
+        "label": "Unique Paths II",
+        "answer": "Row and column"
+      },
+      {
+        "id": "2",
+        "label": "Coin Change II using a two-dimensional table",
+        "answer": "Item count and amount"
+      },
+      {
+        "id": "3",
+        "label": "Min Cost Climbing Stairs",
+        "answer": "Prefix length"
+      }
+    ],
+    "explanation": "The state must contain all changing information needed to determine the answer."
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "greedy-safe": {
+    "type": "classify",
+    "prompt": "Match each problem to the reason its greedy choice is safe.",
+    "options": [
+      {
+        "id": "Exchange sufficient resources",
+        "label": "Exchange sufficient resources"
+      },
+      {
+        "id": "Reachable prefix",
+        "label": "Reachable prefix"
+      },
+      {
+        "id": "Reject failed segment",
+        "label": "Reject failed segment"
+      },
+      {
+        "id": "Exchange earlier finish",
+        "label": "Exchange earlier finish"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Assign Cookies",
+        "answer": "Exchange sufficient resources"
+      },
+      {
+        "id": "1",
+        "label": "Jump Game",
+        "answer": "Reachable prefix"
+      },
+      {
+        "id": "2",
+        "label": "Gas Station",
+        "answer": "Reject failed segment"
+      },
+      {
+        "id": "3",
+        "label": "Interval scheduling",
+        "answer": "Exchange earlier finish"
+      }
+    ],
+    "explanation": "A greedy choice needs an argument that no better answer is lost."
+  },
+  "greedy-objective": {
+    "type": "classify",
+    "prompt": "Choose a method based on the objective.",
+    "options": [
+      {
+        "id": "Earliest compatible finish",
+        "label": "Earliest compatible finish"
+      },
+      {
+        "id": "Min-heap or event sweep",
+        "label": "Min-heap or event sweep"
+      },
+      {
+        "id": "Earliest uncovered end",
+        "label": "Earliest uncovered end"
+      },
+      {
+        "id": "Merge by start",
+        "label": "Merge by start"
+      },
+      {
+        "id": "Whole-item DP",
+        "label": "Whole-item DP"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Maximize number of compatible requests",
+        "answer": "Earliest compatible finish"
+      },
+      {
+        "id": "1",
+        "label": "Accommodate all meetings",
+        "answer": "Min-heap or event sweep"
+      },
+      {
+        "id": "2",
+        "label": "Cover every closed balloon interval",
+        "answer": "Earliest uncovered end"
+      },
+      {
+        "id": "3",
+        "label": "Combine overlapping ranges",
+        "answer": "Merge by start"
+      },
+      {
+        "id": "4",
+        "label": "Optimize indivisible knapsack",
+        "answer": "Whole-item DP"
+      }
+    ],
+    "explanation": "The same input format can have different objectives and safe rules."
+  },
+  "greedy-errors": {
+    "type": "classify",
+    "prompt": "Choose the correction for each defect.",
+    "options": [
+      {
+        "id": "Reject only i > max_reach",
+        "label": "Reject only i > max_reach"
+      },
+      {
+        "id": "Reset to i + 1",
+        "label": "Reset to i + 1"
+      },
+      {
+        "id": "Keep smaller end",
+        "label": "Keep smaller end"
+      },
+      {
+        "id": "End event before start",
+        "label": "End event before start"
+      },
+      {
+        "id": "Allow equality for coverage",
+        "label": "Allow equality for coverage"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0",
+        "label": "Jump Game rejects the boundary",
+        "answer": "Reject only i > max_reach"
+      },
+      {
+        "id": "1",
+        "label": "Gas Station retries failed station",
+        "answer": "Reset to i + 1"
+      },
+      {
+        "id": "2",
+        "label": "Start-sorted removal keeps longer interval",
+        "answer": "Keep smaller end"
+      },
+      {
+        "id": "3",
+        "label": "Touching meetings inflate room count",
+        "answer": "End event before start"
+      },
+      {
+        "id": "4",
+        "label": "Arrow at a balloon's left endpoint is rejected",
+        "answer": "Allow equality for coverage"
+      }
+    ],
+    "explanation": "Use the correct endpoint model and preserve the proven state invariant."
+  }
+}

@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: &lockfile_paths
       - "**/package.json"
-      - "package-lock.json"
+      - "**/package-lock.json"
       - ".npmrc"
       - ".github/workflows/ci_package-lock.yml"
   pull_request:

@@ -1,0 +1,48 @@
+.mf-preview {
+  --_mf-preview-background: var(
+    --mf-preview-background,
+    var(--mf-color-surface, transparent)
+  );
+  --_mf-preview-border: var(
+    --mf-preview-border,
+    var(--_mf-line, color-mix(in srgb, currentColor 22%, transparent))
+  );
+  --_mf-preview-margin: var(--mf-preview-margin, 1.25rem 0 2rem);
+  --_mf-preview-min-width: var(--mf-preview-min-width, 0);
+  --_mf-preview-width: var(--mf-preview-width, 100%);
+  --_mf-preview-height: var(--mf-preview-height, auto);
+  --_mf-preview-radius: var(--mf-preview-radius, 0.75rem);
+  --_mf-preview-padding: var(--mf-preview-padding, 2rem);
+  --_mf-preview-toolbar-background: var(
+    --mf-preview-toolbar-background,
+    color-mix(in srgb, currentColor 2%, transparent)
+  );
+  --_mf-preview-button-background: var(
+    --mf-preview-button-background,
+    transparent
+  );
+  --_mf-preview-button-hover: var(
+    --mf-preview-button-hover,
+    color-mix(in srgb, currentColor 6%, transparent)
+  );
+  --_mf-preview-button-radius: var(--mf-preview-button-radius, 0.5rem);
+  --_mf-preview-button-color: var(--mf-preview-button-color, inherit);
+  --_mf-preview-focus: var(
+    --mf-preview-focus,
+    color-mix(in srgb, currentColor 40%, transparent)
+  );
+  --_mf-preview-font-size: var(--mf-preview-font-size, 0.8125rem);
+  --_mf-preview-stage-height: var(--mf-preview-stage-height, 12rem);
+  --_mf-preview-source-background: var(
+    --mf-preview-source-background,
+    color-mix(in srgb, currentColor 2%, transparent)
+  );
+  border: 1px solid var(--_mf-preview-border);
+  border-radius: var(--_mf-preview-radius);
+  background: var(--_mf-preview-background);
+  overflow: hidden;
+  min-width: var(--_mf-preview-min-width);
+  margin: var(--_mf-preview-margin);
+  width: var(--_mf-preview-width);
+  height: var(--_mf-preview-height);
+}

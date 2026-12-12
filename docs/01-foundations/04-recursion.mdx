@@ -1,0 +1,1171 @@
+---
+title: "Recursion"
+description: "Trace recursive calls and base cases."
+---
+
+## Recursion
+
+Recursion has a reputation for being confusing. It mostly isn't — what's confusing is that people jump straight to code before establishing one simple fact:
+
+**A function calling itself is not a new or special mechanism.** It's the exact same "call a function, wait for it to finish, use its return value" mechanism you already use constantly — it's just that the function being called happens to be the one currently running.
+
+Think about what happens, mechanically, every time you call *any* function:
+
+1. Your current code **pauses**.
+
+1. The function you called **runs, using its own fresh set of local variables**.
+
+1. When it finishes, it **hands back a value**.
+
+1. Your original code **resumes, picking up exactly where it left off**, now with that return value in hand.
+
+None of that changes if the function you're calling happens to be *yourself*. Your currently-running call pauses, a new call starts fresh (with **its own separate copy of the parameters and local variables** — this is important and we'll come back to it), and when that new call finishes and returns a value, your original call resumes with that value.
+
+The only thing that feels new is that there can be **several of "you" paused at once**, each waiting on the one below it. We'll make that fully concrete with a diagram in a few sections — for now, just hold onto this: nothing magical is happening. It's ordinary function-calling, layered on top of itself.
+
+## Base case and recursive case
+
+**Recursion is a function that solves a problem by calling itself on a smaller version of the same problem.**
+
+Two ingredients make this work:
+
+1
+
+#### Base case
+
+The smallest version of the problem, one you can answer **directly**, with no further recursion. This is the "just me, that's 1" moment. Every recursive function needs at least one, and it is what eventually **stops the chain of calls**.
+
+2
+
+#### Recursive case
+
+A rule for turning a general input into **(a)** a smaller version of the *same* problem, plus **(b)** a way to use that answer to build your own. This is "ask the next person the same question, then add 1 for yourself."
+
+As code — a function that counts how many people are in a line, from a given person to the end (counting that person too):
+
+- if nobody_is_behind(person): return 1: the base case. No further calls, just the "that's 1" answer.
+
+- count_line(person_behind) then + 1: the recursive case. Ask the smaller version of the same question, then use its answer to build yours.
+
+If a function is missing the base case, or has one that can never be reached, the chain never stops, like everyone in line refusing to answer "that's 1." In real code "forever" is not possible; a later slide shows what happens instead.
+
+```python
+def count_line(person):
+    if nobody_is_behind(person):        # base case: the smallest version, answered directly
+        return 1
+    behind = count_line(person_behind)  # recursive case (a): a smaller version of the same problem
+    return behind + 1                   # recursive case (b): use that answer to build your own
+```
+
+```javascript
+function countLine(person) {
+  if (nobodyIsBehind(person)) {             // base case: the smallest version, answered directly
+    return 1;
+  }
+  const behind = countLine(personBehind);   // recursive case (a): a smaller version of the same problem
+  return behind + 1;                        // recursive case (b): use that answer to build your own
+}
+```
+
+```java
+class Solution {
+  static int countLine(Person person) {
+    if (nobodyIsBehind(person)) {            // base case: the smallest version, answered directly
+      return 1;
+    }
+    int behind = countLine(personBehind);    // recursive case (a): a smaller version of the same problem
+    return behind + 1;                       // recursive case (b): use that answer to build your own
+  }
+}
+```
+
+<RecursionSimulator mode="count" />
+
+## Trusting the recursive call
+
+One common early approach is to mentally simulate *every single call, all the way down*, before believing the function is correct. That works for tiny examples and breaks down quickly: by 4 or 5 levels it is hard to track, and for functions that branch there is no fixed depth to simulate.
+
+A better approach mirrors the count_line example from the last slide. When count_line asks the next person the same question, it doesn't trace the rest of the line itself. It trusts that call to correctly answer *its own*, smaller version, and its job shrinks to one small, checkable step.
+
+**Assume the recursive call already works correctly and returns the right answer for its (smaller) input.** Your only remaining job is: (a) is this the base case? and (b) if not, how do I use that assumed-correct return value to produce my own correct answer?
+
+You extend your own function the same trust you already extend to len() or sorted(), on two conditions you verify **separately**: the **base case is correct**, and every recursive call moves **toward** it.
+
+The leap of faith is for writing and reading code. For reasoning about *cost*, you need one more tool, which is the next two slides.
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## The execution tree
+
+An **execution tree** (also called a recursion tree or call tree) is the simplest complete picture of a recursive run. The rules are short:
+
+- **One node per call.** Not per function, per *call*. Ten calls means ten nodes, even if they're all the same function.
+
+- **A node's children are the calls it makes.** One recursive call per invocation → every node has one child, so the tree is a straight line. Two calls → the tree branches.
+
+- **A leaf is a base case**: a call that answers without calling anything.
+
+- **Depth** is how far a node sits from the top. The tree's **height** is the depth of its deepest leaf.
+
+Here is factorial(3), which makes one call per invocation, so its tree is a chain:
+
+```text
+    fact(0)     ← depth 3   a LEAF — the base case, answers directly
+       │
+    fact(1)     ← depth 2
+       │
+    fact(2)     ← depth 1
+       │
+    fact(3)     ← depth 0   the call you made — it sits on the floor
+
+    4 nodes · height 3
+```
+
+Chains are drawn this way up throughout the lesson, with **the first call on the floor and each deeper call stacked on top** — the same layout used later on for showing which calls are still open and waiting. Branching trees (next) keep the conventional root-at-top layout, because there only *one path* through the tree is ever open at once.
+
+And here is fib(4), which makes two calls per invocation, so it branches:
+
+```text
+                fib(4)                    ← depth 0
+              /        \
+        fib(3)          fib(2)            ← depth 1
+        /    \          /    \
+   fib(2)  fib(1)   fib(1)  fib(0)        ← depth 2
+   /    \
+fib(1) fib(0)                             ← depth 3
+
+    9 nodes · height 3
+```
+
+Same height, very different node counts. **Those two numbers are the two costs.** The next slide turns them into an analysis.
+
+<RecursionSimulator mode="factorial" />
+
+## Reading time and space off the tree
+
+Two facts turn the drawing into an analysis: **width is time, height is space.**
+
+### Time = how many nodes there are
+
+Every call happens exactly once, so the total work is **the number of nodes × the work inside one call**, where "work inside one call" means everything *except* its recursive calls (those are their own nodes).
+
+TIME ≈ (number of nodes) × (work per call, excluding its recursive calls)
+
+### Space = how tall it gets
+
+This is the less obvious of the two. A tree with a thousand nodes does *not* mean a thousand calls sitting in memory at once, because **a call only occupies memory while it's still open**, paused and waiting on something deeper. At any single instant, the only open calls are the ones on **one root-to-leaf path**: the path from the top down to whatever is running right now.
+
+SPACE ≈ (height of the tree) × (memory one open call holds) + anything you keep on the side
+
+That "on the side" matters: a memo dictionary, an output list, or a copied slice all add to space beyond the open calls themselves. You'll see all three in this lesson.
+
+### Worked example, using the two trees from the last slide
+
+<table><tbody>
+    <tr><th></th><th>nodes → time</th><th>height → space</th></tr>
+    <tr><td>factorial(n)</td><td>n + 1 nodes → O(n)</td><td>height n → O(n)</td></tr>
+    <tr><td>fib(n)</td><td>≈2ⁿ nodes → O(2ⁿ)</td><td>height n → O(n)</td></tr>
+  </tbody></table>
+
+So naive Fibonacci is very expensive in *time* and cheap in *space*, a distinction that only appears once you separate the two questions. Every simulator from here on shows both numbers live, and states the verdict when the run ends.
+
+<RecursionSimulator mode="fibonacci" />
+
+## Stack frames and the call stack
+
+A call that's **paused**, waiting on another call it made, doesn't just vanish — something has to hold onto exactly where it was, so it can pick back up correctly once that value comes back. Here's the vocabulary for what gets held onto.
+
+Whenever a function is called, recursive or not, the machine has to write down three things somewhere: **the arguments and local variables of that particular call**, **which line it is currently on**, and **where to jump back to** when it finishes. That bundle of notes, for one single call, is a **stack frame**.
+
+Frames are kept in a pile, like trays in a cafeteria. A new call's frame is placed on the **top** of the pile, which is called *pushing*. When a call finishes, its frame comes off the **top**, which is called *popping*. Never from the middle. That pile is the **call stack**, and **how many frames are in it is what "space" means** for a recursive function.
+
+```text
+what the code does            the pile afterwards      (newest frame on the right)
+────────────────────────────  ──────────────────────────────────────────────────────
+factorial(3) is called        #1 factorial(3)
+  it calls factorial(2)       #1 factorial(3)   #2 factorial(2)
+    it calls factorial(1)     #1 factorial(3)   #2 factorial(2)   #3 factorial(1)
+    factorial(1) returns 1    #1 factorial(3)   #2 factorial(2)        ← #3 popped
+  factorial(2) returns 2      #1 factorial(3)                          ← #2 popped
+factorial(3) returns 6        (empty)                                 ← #1 popped
+```
+
+Two consequences, both of which come up repeatedly:
+
+- **A caller's frame does not go away while the call it made is running.** It sits there, paused mid-line, still holding its own variables, waiting for a value.
+
+- **Every frame's variables are private.** Three open frames of factorial means three separate copies of n, and none of them can see the others.
+
+### Reading the stack panel
+
+Every simulator in this lesson shows the stack in the same panel, built by the same code that runs the example. Here is a real still from factorial(3), frozen at the moment the base case answers:
+
+call stack — all frames and their variables
+the first call sits on the floor · new frames are pushed on top and popped from the top
+
+#1factorial(3)⏸ paused, line 3
+n3owes× 3, after the call
+#2factorial(2)⏸ paused, line 3
+n2owes× 2, after the call
+#3factorial(1)⏸ paused, line 3
+n1owes× 1, after the call
+#4factorial(0)returns 1
+n0returns1
+
+frames open now: 4 · deepest so far: 4
+nodes so far**4**frames open (space)**4**deepest**4**
+**TIME** · 4 calls → O(n)**SPACE** · peak 4 frames → O(n)
+
+- **#1 … #4, position in the pile.** #1 sits on the **floor**: it is the oldest call, the one that started everything. The highest number is on **top** and is the call running *right now*. Frames are pushed onto the top and popped off the top, like a stack of trays, so the pile grows **upward** and the bottom frame never moves.
+
+- **The name and its argument**, such as factorial(2), so you can tell four frames of the same function apart.
+
+- **The status, on the right.** running · ⏸ paused, line 3 (it made a call and is waiting) · returns 1 · base case · dead after a crash.
+
+- **The variable rows** are that frame's own locals: real ones like n, i, lst, lo, hi and depth. This lesson adds three labels of its own to make the invisible part visible: owes (work still to do *after* the inner call returns), got back (the value the inner call just handed over), and returns (this frame's own answer).
+
+- **Color.** Indigo and bright = the frame running now. Dim with ⏸ = open but waiting on the frame below it. Sky blue = it has an answer (a base case, or about to pop). Red = killed by a stack overflow.
+
+- **The footer.** frames open now is the space cost *at this instant*. deepest so far is the peak, and the peak is the number that ends up in the Big-O verdict.
+
+- **The strip underneath** holds the running counters and, when a run finishes, the TIME and SPACE verdicts. The two formulas behind them come a few slides from now.
+
+Most examples pair this panel with a second one: the **real thing** being walked (folders, JSON, a receipt, a queue, an index) or the **execution tree**. The stack panel never changes its meaning, so once you can read it here you can read it everywhere.
+
+Nothing in these panels animates. Each step is a still image, and ← Back returns you to the previous still exactly as it was.
+
+<RecursionSimulator mode="factorial" />
+
+## Three ways of seeing it
+
+The simulators in this lesson illustrate execution step by step. What sits next to the code depends on what the code is doing:
+
+1
+
+#### The real thing
+
+When the recursion walks something real (folders on disk, an org chart, a comment thread, a sorted index, a queue of people), you watch **that**, in sync with the code.
+
+2
+
+#### The execution tree
+
+When there is no real-world object, as with factorial and fib, you watch the **tree of calls** draw itself, with the live stack beside it. The tree is also the tool for working out cost.
+
+3
+
+#### Algebra
+
+For anything defined mathematically, the clearest picture is **substitution**: one rewrite per line, the way you would simplify on paper. No diagrams required.
+
+### Time and space cost, throughout
+
+The simulations show **calls made** and **live stack frames**; the surrounding explanations relate these measurements to Big-O. By the end you'll be able to look at a recursive function and read both costs off its shape.
+
+Press **Step** to advance, **Back** to review a previous state, or **Reset** to start again. Use **Play** for automatic playback. Next slide: an ordinary call, shown as a receipt with a blank line on it.
+
+## An ordinary call, and the two frames it uses
+
+No recursion here: a checkout routine calls a tax helper. The receipt stands for the caller's frame, its private workspace. The moment it needs a value it cannot compute itself, it leaves a blank and stops.
+
+Two things to carry forward. **The receipt never disappeared** while tax() ran: an unfinished caller has to be kept somewhere, and that somewhere costs memory. And **the total was computed last**, because work written after a call only runs once that call has returned.
+
+Cost here is fixed: always 2 calls, never more than 2 frames, so both time and space are O(1).
+
+<RecursionExamples mode="ordinary" />
+
+## A line of people, and one question passed backwards
+
+Imagine you're the first person in a line, and your phone rings. Whoever's calling asks: *"How many people are in that line right now?"* That count needs to include **you**, since you're standing in it too. You can't see past the person directly behind you, so you don't know the total outright. Here is what you do:
+
+1. You turn around and ask the person directly behind you: *"Counting yourself and everyone behind you, how many people is that?"*
+
+1. You then **stop and wait.** You've asked a question and can't do anything else until you get an answer back. You are not calculating anything yet; you are paused.
+
+1. That person does the exact same thing: they turn around, ask the *identical* question to the person behind *them*, and they also pause and wait.
+
+This repeats down the line, each person asking and then pausing, until it reaches the very last person. That person is in a **different situation from everyone else**: there's nobody behind them to ask. So instead of asking and waiting, they answer immediately: **"Just me back here. That's 1."**
+
+This is the moment the waiting stops and the answering starts. From here the same rule holds at every link: **each person only ever talks to two people**, whoever asked *them* and whoever *they* asked. The answer travels back one link at a time, and at every link the same small step happens: *take the number you were told, add 1 for yourself, report it back.*
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## Counting the line, one person per step
+
+Run it at 3 people, then at 5. The rule never changes, but two numbers grow with the line. **Questions asked** is the time cost: one per link in the line, so O(n). **People frozen at once** is the space cost: at the deepest moment every single person is stuck mid-question, so also O(n).
+
+The space cost is the easier of the two to overlook. Those frozen people are not free: in real code each one is a frame the machine has to remember.
+
+<RecursionSimulator mode="count" />
+
+## The same count, as a transcript
+
+Say the line has exactly three people: **Alice** at the front, **Bob** in the middle, and **Carol** at the back, last in line with nobody behind her. Alice's phone rings.
+
+```text
+Caller: Alice, how many people are in that line right now?
+
+Alice:  Not sure — let me check. [turns around]
+Alice:  Bob — counting you and everyone behind you, how many is that?
+Alice:  [pauses here, waiting — does nothing else until Bob answers]
+
+  Bob:  Not sure either — hold on. [turns around]
+  Bob:  Carol — counting you and everyone behind you, how many is that?
+  Bob:  [pauses here, waiting — does nothing else until Carol answers]
+
+  Carol: Just me back here. That's 1.
+         [Carol didn't need to ask anyone — she answers immediately]
+
+  Bob:  [Bob's wait is over — he has Carol's answer: 1]
+  Bob:  [Bob adds 1, to count himself: 1 + 1 = 2]
+  Bob:  [turns back around to Alice] That's 2, counting me.
+
+Alice:  [Alice's wait is over — she has Bob's answer: 2]
+Alice:  [Alice adds 1, to count herself: 2 + 1 = 3]
+Alice:  [back on the phone] There are 3 people in line.
+```
+
+**Carol never asked anyone.** She is the base case, the one person who can answer directly, because "counting yourself and everyone behind you" is 1 when nobody is behind you.
+
+**Bob asked Carol and then did nothing else** until she replied; the instant she did, his job shrank to one small step. **Alice did the same thing** one link up. Nobody had to think about the whole line at once. Alice never needed to know anything about Carol. She only knew about Bob, and trusted the number Bob gave her.
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## What a factorial is
+
+Before writing any recursive code, the *problem itself* needs to be clear, independent of recursion.
+
+The **factorial** of a non-negative whole number n, written n!, is defined as: multiply together every whole number from n down to 1.
+
+```text
+5! = 5 × 4 × 3 × 2 × 1 = 120
+4! = 4 × 3 × 2 × 1     = 24
+3! = 3 × 2 × 1         = 6
+2! = 2 × 1             = 2
+1! = 1                 = 1
+0! = 1     (defined this way by convention; more on why below)
+```
+
+You'll most often meet factorials in **counting problems**: n! is the number of distinct orderings of n distinct items. There are 3! = 6 ways to arrange 3 books on a shelf, 4! = 24 ways for 4, and 10! = 3,628,800 for ten.
+
+We are not using it for that reason, though. We are using it because of a detail visible directly in the definition above.
+
+<RecursionSimulator mode="factorial" />
+
+## The pattern in the definition
+
+5! = 5 × (4 × 3 × 2 × 1). But (4 × 3 × 2 × 1) is exactly 4!. So:
+
+```text
+5! = 5 × 4!
+4! = 4 × 3!
+3! = 3 × 2!          written generally, for any n greater than 0:
+2! = 2 × 1!
+1! = 1 × 0!                     n! = n × (n-1)!
+```
+
+In other words, **the mathematical definition of factorial is already recursive**: each factorial is defined in terms of a smaller factorial. That is why it is the standard first example. You don't need to invent a recursive strategy, only translate one.
+
+### Why 0! = 1?
+
+The chain has to stop somewhere. By convention 0! is 1 rather than 0, so that the pattern keeps working all the way down without a special case at the bottom. Check it: 1! = 1 × 0! = 1 × 1 = 1. ✓
+
+**0! is our base case**, the one value we can state as a fact with no computation. And n! = n × (n-1)! is our recursive case.
+
+<RecursionSimulator mode="factorial" />
+
+## Translating the definition into code
+
+**Step 1: what is the base case?** 0! = 1. A fact we can state directly, with no computation and no further recursion.
+
+**Step 2: what is the recursive case?** For n > 0, n! = n × (n-1)!. In words: multiply n by the factorial of n - 1, and per the leap of faith we *assume* that comes back correct.
+
+Now, and only now, write it as code:
+
+- if n == 0: return 1: the one fact we're allowed to simply *state*.
+
+- return n * factorial(n - 1): "assume factorial(n - 1) gives me (n-1)!; my answer is n times that."
+
+That is the entire function, and there is **no accumulator variable** anywhere. Each call's own n plays that role, and the accumulation happens as answers pass back up through the returns.
+
+There's a quick way to check a function like this by hand, without running it: start with the call you want, say factorial(4), and repeatedly **replace** each factorial(k) with what the definition says it equals — k × factorial(k-1) — writing one new line per replacement, and multiplying nothing, until you reach the base case. Then multiply your way back up. The next slide walks through exactly this, for factorial, step by step.
+
+Recursion often replaces **"a variable you update step by step"** with **"a chain of return values."** The next two slides show that chain twice: first as algebra, then as an execution tree.
+
+```python
+def factorial(n):
+    if n == 0:                    # base case: 0! is 1, by definition, no computation needed
+        return 1
+    return n * factorial(n - 1)   # recursive case: n! = n × (n-1)!
+```
+
+```javascript
+function factorial(n) {
+  if (n === 0) {                  // base case: 0! is 1, by definition, no computation needed
+    return 1;
+  }
+  return n * factorial(n - 1);    // recursive case: n! = n × (n-1)!
+}
+```
+
+```java
+class Solution {
+  static long factorial(int n) {
+    if (n == 0) {                 // base case: 0! is 1, by definition, no computation needed
+      return 1;
+    }
+    return n * factorial(n - 1);  // recursive case: n! = n × (n-1)!
+  }
+}
+```
+
+<RecursionSimulator mode="factorial" />
+
+## Tracing factorial by hand
+
+Factorial is the running example for a reason: there's nothing extra to keep track of, no data structure and no accumulator, just one number shrinking by one on every call. That means an entire run can be traced by hand, using the same rule from a few slides back (n! = n × (n-1)!): replace each factorial(k) with what the definition says it equals, one call at a time, without multiplying anything until the replacing stops. That's exactly what happens below.
+
+Notice what the **longest line** tells you. To finish, the machine has to be holding n × (n-1) × … × 1, and every one of those pending multiplications has to live somewhere. That line *is* the memory cost: O(n) space. And the number of rewrites (down, then back up) is O(n) time.
+
+If you ever need to check a recursive function by hand, this is the fastest way: write one rewrite per line and see whether it collapses.
+
+<RecursionSimulator mode="factorial" />
+
+## The tree of calls, and the stack beside it
+
+Same run, now with the execution tree and the live stack panel side by side. The **tree** records every call that happens, which is time. The **strip** holds only the calls still unfinished, which is space. Because factorial makes exactly one recursive call, its tree is a straight line, so those two numbers are equal here. They will not always be.
+
+Stop at the moment fact(0) returns and read it: every node is drawn, every frame is alive, and **not one multiplication has happened yet**. Then watch the frames pop one at a time while the nodes stay on screen. The nodes record what happened; the frames show what is still in memory.
+
+**The work a recursive function does after its recursive call has not happened yet at the moment that call is made.** It happens on the way back up.
+
+<RecursionSimulator mode="factorial" />
+
+## What stack depth costs
+
+You met frames and the push/pop rule on slide 6. Now that you have watched five of them stack up and unwind, with the receipt on slide 8 and the tree on slide 16 telling the same story, here are the consequences.
+
+The part that matters for recursion: **when factorial(4) calls factorial(3), the frame for factorial(4) doesn't disappear.** It stays, paused, still holding its own n = 4, waiting for a value it can multiply.
+
+#### Each frame is private
+
+Five open frames of factorial means five separate copies of n, and none can see the others'.
+
+#### The stack is real and finite
+
+A fixed chunk of memory reserved per process, not an abstraction. Enough frames and you run out.
+
+#### Live frames = one path
+
+However wide the execution tree gets, only one root-to-leaf path is ever on the stack at once. That's why space follows *height*.
+
+#### Depth is what recursion costs
+
+Recursion trades memory for expressiveness. Whether that is worth it depends on how tall the tree can get on real input.
+
+<RecursionSimulator mode="factorial" />
+
+## The iterative version, for contrast
+
+Here is the iterative factorial. Step it and compare the frame strip with the previous slide's: it never grows past one.
+
+<table><tbody>
+    <tr><th></th><th>nodes / iterations → time</th><th>frames → space</th></tr>
+    <tr><td>factorial (recursive)</td><td>n + 1 calls → O(n)</td><td>n + 1 frames alive → O(n)</td></tr>
+    <tr><td>factorial_iterative</td><td>n iterations → O(n)</td><td>1 frame, 2 variables → O(1)</td></tr>
+  </tbody></table>
+
+Identical time, and the loop wins on space. **This is why factorial is a teaching example rather than a recommendation.** The data, a plain number counting down, has no nested structure, so recursion buys nothing here. The comparison changes once the data is nested.
+
+<RecursionExamples mode="iterative" />
+
+## No base case, or one that can never be reached
+
+In tree language the bug is simple: **no leaves**. Every node has a child, so no node can ever return, so no frame can ever be popped. Frames keep getting pushed (1, 2, 3…) and the stack only grows. Every process has a finite chunk of memory set aside for it, so this cannot continue forever.
+
+There are two ways to end up here, and they are *not* equally easy to spot.
+
+### Bug 1: no stopping condition
+
+The function has no stopping condition at all. Read it once and the problem is obvious: there is no if in the body, so no call can ever answer directly.
+
+### Bug 2: a base case that is never reached
+
+This function *has* a base case, written correctly, right where you'd expect it. What's wrong is the **step size**: subtracting 2 from an odd number means the sequence runs 5 → 3 → 1 → −1 → −3 …, and 0 is never one of those values. The test on line 2 is evaluated on every single call and is never once true.
+
+This version survives review and terminates on an even input, then crashes the first time it is given an odd number. It is not correct even when it does terminate: skipping by 2 from n = 4 computes 4 × 2 × 1 = 8 rather than 24. It is also why the **shrinking check** is its own question in the four-question process: "does it get smaller" is not enough, because the sequence also has to *land* on the base case.
+
+Different languages report the failure differently:
+
+- **Python** raises RecursionError: maximum recursion depth exceeded. It does not wait for real memory exhaustion; it counts calls and stops around 1000 by default, so the failure is predictable.
+
+- **JavaScript**: RangeError: Maximum call stack size exceeded. **Java**: StackOverflowError.
+
+- **C / C++ / Go / Rust**: often no check at all, and the process can segfault once the stack memory is gone.
+
+This is not a rare edge case. It is the **guaranteed outcome** of forgetting a base case or writing a recursive case that doesn't reliably shrink toward one. Whenever you see one of these errors, find the base case and confirm by hand that every call moves closer to it.
+
+<RecursionExamples mode="overflow" />
+
+## Four questions for problems without a formula
+
+We got factorial's two pieces for free, because the math definition handed them over. **Most problems don't**, so run this process every time, *before* writing code:
+
+1
+
+#### Base case
+
+What's the **smallest / simplest input** where I already know the answer, with no computation at all?
+
+2
+
+#### Recursive case
+
+How can I express the answer in terms of the answer to a **strictly smaller** version of the same problem?
+
+3
+
+#### Shrinking check
+
+Does every recursive call **move toward the base case**? If not, you have written the previous slide.
+
+4
+
+#### Combine step
+
+Given the (trusted) answer from the recursive call, **what do I do with it**? Usually the only line of real logic in the whole function.
+
+Questions 1 and 2 are about *understanding the problem*, 3 is a safety check, and only 4 is about writing code. Answering all four in plain English first makes the code much easier to write.
+
+Now that you have the tree, add a fifth question: **what shape does the execution tree have?** One recursive call per invocation means a chain, with height n and about n nodes. Two means branching, with height n but up to 2ⁿ nodes. You can answer that before you run anything.
+
+## The four questions, answered in words then translated
+
+The problem: total up a pile of expense receipts, so that [12, 7, 25, 9] gives 53.
+
+- **Question 1 (base case):** what's the simplest pile whose total I know without adding anything? An *empty* pile, whose total is 0 with no arithmetic needed.
+
+- **Question 2 (recursive case):** the total of the whole pile equals the top receipt, plus the total of *everything under it*. "Everything under it" is a smaller pile, so this is valid.
+
+- **Question 3 (shrinking check):** that remainder is always one shorter, so it reaches the empty pile. ✓
+
+- **Question 4 (combine step):** add the top receipt to whatever the recursive call returns.
+
+Written as close to a direct translation of those four answers as possible:
+
+One recursive call per invocation, so the execution tree is a chain of n + 1 nodes: O(n) time, O(n) space. That is the usual answer, and **it is wrong**, because of one character. The next slide shows why.
+
+```python
+def sum_list(arr):
+    if not arr:                        # base case: an empty list sums to 0
+        return 0
+    return arr[0] + sum_list(arr[1:])  # recursive case: first + total of the rest
+```
+
+```javascript
+function sumList(arr) {
+  if (arr.length === 0) {                 // base case: an empty array sums to 0
+    return 0;
+  }
+  return arr[0] + sumList(arr.slice(1));  // recursive case: first + total of the rest
+}
+```
+
+```java
+class Solution {
+  static int sumList(int[] arr) {
+    if (arr.length == 0) {                // base case: an empty array sums to 0
+      return 0;
+    }
+    return arr[0] + sumList(Arrays.copyOfRange(arr, 1, arr.length));  // first + rest
+  }
+}
+```
+
+<RecursionExamples mode="slice" />
+
+## Every call copies the rest of the pile
+
+arr[1:] does not hand you a free view of the remaining items. In Python, and in most languages' slice and substring operations, it **builds a brand-new list and copies every remaining element into it**. Watch the copies pile up, and note that every paused call is still holding one.
+
+Quick vocabulary, in case it's new: O(n) means "twice the input, roughly twice the work." O(n²) means "twice the input, roughly *four* times the work, and ten times the input, a *hundred* times the work."
+
+Here the copies are n-1, n-2, … 1, 0, which sums to n(n−1)/2. So the tree still has n + 1 nodes, but **the work inside each node is no longer O(1)**, and by slide 4's formula that makes it O(n²) time. All those copies are also alive at the same moment, so it is O(n²) *space* too.
+
+**This is why "work per call" is in the time formula.** Counting nodes alone would have given O(n) for a function that is quadratic.
+
+<RecursionExamples mode="slice" />
+
+## The same two ingredients, with no copies
+
+Stop slicing. Pass along an **index**, a plain number marking how far along we are, and leave the original pile untouched. The two ingredients are the same; only the way we express "smaller" changed.
+
+Now the work per call is O(1), so n + 1 nodes gives O(n) time, and the only thing in memory is the frames themselves, for O(n) space. (A loop would make that O(1); recursion always pays for its chain of frames.)
+
+**The transferable habit:** whenever a recursive case slices an array or string, as in arr[1:], s[1:] or arr[:mid], stop and ask whether an index or a pair of pointers could express the same "smaller problem" without a copy.
+
+<RecursionExamples mode="index" />
+
+## When recursion is the better choice
+
+On slide 18, for factorial, the loop wins. If recursion only did what a loop already does, there would be little reason to use it: the loop is simpler, and O(1) space beats O(n) space.
+
+Recursion is worth its cost when **the data itself is nested or self-similar**, so that "the rest of the problem" *looks like* a smaller copy of the whole problem. In that case the recursive version is not just shorter; the iterative version needs you to build and manage your own stack by hand.
+
+1
+
+#### Nested data you already deal with
+
+JSON of unknown depth, the DOM, file systems, org charts, threaded comments, parsed code (ASTs).
+
+2
+
+#### Divide and conquer
+
+Binary search, merge sort and quicksort. Each step shrinks the problem by a *factor* rather than by one element, which is where O(log n) comes from.
+
+3
+
+#### Try everything, then back out
+
+Permutations, combinations, maze solving and Sudoku: explore a branch, undo it, try the next.
+
+4
+
+#### Already-recursive definitions
+
+Factorial, Fibonacci and Euclid's GCD. The definition hands you the structure.
+
+The next four slides cover the cases that come up most often in practice. Each shows the **real thing** being walked, in sync with the code, and for each the tree shape tells you the cost before you benchmark anything.
+
+## Every person in the company
+
+The org chart comes back as JSON: one person at the top, and each person may manage a team of more people, who may manage teams of their own, **to a depth nobody can tell you in advance**. You need a flat list of **everyone**.
+
+```text
+{
+  "name": "Dana Whitfield",
+  "team": [
+    { "name": "Priya Raman",
+      "team": [
+        { "name": "Sam Okafor" },
+        { "name": "Lena Fischer" }
+      ] },
+    { "name": "Marco Silva" }
+  ]
+}
+
+want:  ["Dana Whitfield", "Priya Raman", "Sam Okafor", "Lena Fischer", "Marco Silva"]
+```
+
+Every name here is the same kind of thing, **a person**. The team lists are the branches: Dana manages two people, one of whom manages two more.
+
+Notice why a fixed number of for loops can't solve it. One loop reaches Dana's direct reports. Two reach Priya's. Three would reach the level below that. But a real company has a VP with a director with a manager with a lead, and **you cannot write a loop for a depth you don't know yet**. The depth is also different down each branch: Marco's side of the tree stops immediately.
+
+Whenever **"I don't know how many levels deep this goes"** shows up, that is the signal for recursion. A recursive function dives exactly as deep as the *data* goes, rather than as deep as you hardcoded.
+
+### Applying the four questions
+
+- **Base case:** the key is "name", so that value *is* a person. Take it and stop. No recursion for that key at all.
+
+- **Recursive case:** any other key (here, "team") holds people who may manage people, so hand the value to the same function and merge whatever comes back.
+
+- **Shrinking check:** every recursive call moves one level further down a finite reporting chain, so it always bottoms out at someone with no team. ✓
+
+- **Combine step:** extend this person's list of names with the list their team's call returned.
+
+**And the tree shape?** Here the execution tree is not something you derive; *it is the org chart*. One call per person record and one per team list, with every "name" key a leaf answered on the spot. So the costs are already visible: as many calls as there are people and teams, and a height equal to the longest reporting chain.
+
+<RecursiveTreeSimulator mode="organization" />
+
+## Walking the org chart, step by step
+
+Two shapes have to be handled, so the function starts by checking what it is looking at: a **person record** (an object) means walk the keys, a **team** (a list) means walk the people in it.
+
+Three details to note. First, the base case is **per key** rather than "the org chart is empty." key == "name" is answered on the spot with no recursion, which is a normal shape once the recursion walks a structure rather than counting down. Second, **the loop goes across and the recursion goes down**: the for loops visit the keys of one person and the members of one team, and the recursive call is the only thing that moves down a level of management.
+
+Third, watch the names variable in each frame. **Every person's call builds its own list.** Priya's frame holds [Priya Raman, Sam Okafor, Lena Fischer] while Dana's still holds only [Dana Whitfield], and extend stitches them together on the way back up. All five names exist together only in the outermost frame, at the very last step.
+
+**Cost.** Every person and every team is visited once. However, extending lists at each return copies names again: the traversal takes O(n) visits, with up to O(n × depth) total work for the collected lists. A shared output accumulator avoids repeated copying. Space splits in two: the frames follow the *longest reporting chain* (5 frames here, since each level costs a frame for the person and one for their team list), plus the list of names being accumulated. That second term is the "anything you keep on the side" from slide 4.
+
+A flat company of 10,000 people all reporting to one CEO costs **3 frames**. A 40-layer hierarchy with 40 people costs **79**, because each level adds a frame for the person and one for their team list. Depth drives the space cost, not headcount.
+
+<RecursiveTreeSimulator mode="organization" />
+
+## Walking folders that hold folders
+
+A directory can contain files, and it can also contain *other directories*, which contain further files and directories, to whatever depth someone happened to create on disk. Structurally that is the nested-list problem again, a container that may hold more containers, so the same shape applies.
+
+**Four questions.** Base case: a plain file, nothing to look inside. Recursive case: a directory, so walk into it and merge what it finds. Shrinking check: each call goes one level deeper into a finite structure. Combine: extend.
+
+Compare it line by line with all_people from the last slide; the shape is identical. It is also the logic inside the command-line find, recursive .gitignore matching, and recursive du.
+
+**Cost.** O(number of entries) time, since every file and folder is touched once. O(depth) space, which on a real disk is small: a 40-deep tree is 40 frames whether it holds a hundred files or a million. Two things to watch for:
+
+- **Symlinks that point back up the tree.** A walk assumes it is always heading deeper; a symlink to an ancestor turns that into a tree with no leaves, which is slide 19's crash caused by the *data* rather than the code. Python's os.walk guards against this explicitly.
+
+- **Very deep trees** can approach the stack limit, which is the O(depth) term becoming the binding constraint.
+
+<RecursiveTreeSimulator mode="folders" />
+
+## The definition of a tree
+
+The word gets used constantly without being defined, so here it is. Start with a single **node**, a container holding some data. It can point to zero or more other nodes, its **children**. The recursive part is that *each child is itself the root of its own tree*, built the same way, all the way down. A node with no children is a **leaf**.
+
+This definition is recursive in the same way factorial's was: **a tree is defined in terms of smaller trees**. That is why tree-shaped data suits recursive code, and why the execution tree of a tree-walking function *is* the data's own shape.
+
+You have been working with trees already: the folders from the last slide, the DOM, JSON, an AST, an org chart, and a **threaded comment section** where each comment holds replies:
+
+That is the whole data structure: a value, plus a list of more of the same thing.
+
+```python
+class Comment:
+    def __init__(self, text, replies=None):
+        self.text = text
+        self.replies = replies or []   # a list of Comment objects: this comment's children
+```
+
+```javascript
+class Comment {
+  constructor(text, replies) {
+    this.text = text;
+    this.replies = replies || [];   // an array of Comment objects: this comment's children
+  }
+}
+```
+
+```java
+class Comment {
+  String text;
+  List<Comment> replies = new ArrayList<>();   // a list of Comment objects: this comment's children
+}
+```
+
+<RecursiveTreeSimulator mode="comments" />
+
+## Printing a comment thread
+
+The base case here has **no if statement at all**: a leaf's replies list is empty, so the for loop body never runs and the recursion stops on its own. This implicit form is common, so it is useful to recognize.
+
+**Cost.** O(number of comments) time, one print each. O(thread depth) space: a thread with 10,000 top-level replies and no nesting costs *two* frames, while a 40-deep exchange between two people costs 40. Only nesting occupies the stack.
+
+<RecursiveTreeSimulator mode="comments" />
+
+## The general recipe
+
+Every tree-shaped problem, whether printing a thread, summing directory sizes, searching the DOM or evaluating an AST, comes down to the same three steps:
+
+#### 1 · Do this node's work
+
+Whatever the task is for a single node in isolation: print it, count it, measure it or transform it.
+
+#### 2 · Recurse into each child
+
+Repeat the process for every child. The size of each child's subtree does not matter here; the leap of faith covers it.
+
+#### 3 · Combine, if you need a value
+
+If you need a total or a collected list rather than a side effect, combine the children's returned results before returning your own.
+
+Step 3 is easy to leave out when the task is only printing. Compare the two shapes:
+
+Same traversal, same base case, one extra line, and the cost is identical either way: one node per comment, height equal to the nesting. **Combining doesn't change the shape of the tree, so it doesn't change the complexity.**
+
+```python
+# side effect only: nothing to combine
+for reply in comment.replies:
+    print_thread(reply, depth + 1)
+
+# needs a value back, so combine the children's answers
+total = 1
+for reply in comment.replies:
+    total += count_thread(reply)
+return total
+```
+
+```javascript
+// side effect only: nothing to combine
+for (const reply of comment.replies) {
+  printThread(reply, depth + 1);
+}
+
+// needs a value back, so combine the children's answers
+let total = 1;
+for (const reply of comment.replies) {
+  total += countThread(reply);
+}
+return total;
+```
+
+```java
+// side effect only: nothing to combine
+for (Comment reply : comment.replies) {
+  printThread(reply, depth + 1);
+}
+
+// needs a value back, so combine the children's answers
+int total = 1;
+for (Comment reply : comment.replies) {
+  total += countThread(reply);
+}
+return total;
+```
+
+<RecursiveTreeSimulator mode="count-comments" />
+
+## Binary search: discarding half the problem
+
+Every recursion so far shrank the problem by *one*: one person, one element, one folder. Divide-and-conquer shrinks it by a **factor**, and that changes the arithmetic completely.
+
+Think of looking someone up in a printed index. You don't read from the top; you open to the middle, decide which half the name must be in, and **discard the other half entirely**. Then you do the same thing to what's left. Same question, half the data.
+
+**Cost, read off the tree.** Only one of the two branches is ever taken, so the execution tree is a *chain* again, but each link halves the input. Going 16 → 8 → 4 → 2 → 1 takes 4 steps, and "how many times can you halve n" is log₂ n. So O(log n) time, and O(log n) space for the chain of frames.
+
+For scale: a million sorted names is **20 comparisons**, and a billion is 30. This is also why the recursive version is easy to convert to a loop. The chain never needs to remember anything on the way back up, which makes it O(1) space as a while loop.
+
+<RecursionExamples mode="binary" />
+
+## What happens when a function calls itself twice
+
+Every example so far made exactly **one** recursive call per invocation, so every execution tree was a chain. Some problems branch into *multiple* calls, and the tree fans sideways. That changes the time cost substantially.
+
+### What the Fibonacci sequence is
+
+```text
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34, …
+        ↑  ↑  ↑
+        │  │  └── 1 + 2 = 3
+        │  └───── 1 + 1 = 2
+        └──────── given directly
+```
+
+The first two numbers are given (0 and 1); every one after that is the sum of the previous two. As a function fib(n) returning the n-th number, the definition is again already recursive:
+
+fib(n) = fib(n-1) + fib(n-2) fib(0) = 0 fib(1) = 1
+
+Note there are **two** base cases this time. Some problems need more than one stopping point; the requirement is only that every path down lands on *some* leaf.
+
+This is **correct**: it computes the right numbers. It is also unusable past about n = 35, and the execution tree shows why.
+
+```python
+def fib(n):
+    if n <= 1:                   # base cases: fib(0) = 0, fib(1) = 1
+        return n
+    return fib(n - 1) + fib(n - 2)   # TWO recursive calls, not one
+```
+
+```javascript
+function fib(n) {
+  if (n <= 1) {                  // base cases: fib(0) = 0, fib(1) = 1
+    return n;
+  }
+  return fib(n - 1) + fib(n - 2);   // TWO recursive calls, not one
+}
+```
+
+```java
+class Solution {
+  static long fib(int n) {
+    if (n <= 1) {                // base cases: fib(0) = 0, fib(1) = 1
+      return n;
+    }
+    return fib(n - 1) + fib(n - 2);   // TWO recursive calls, not one
+  }
+}
+```
+
+<RecursionSimulator mode="fibonacci" />
+
+## Two children per node, and the tree fans out
+
+Step it once at n = 4, then run it at 5 and 6 and compare the two live numbers. **Nodes** go 9 → 15 → 25: roughly doubling. **Deepest frames** go 4 → 5 → 6: growing by one.
+
+Those two rates of growth are the point of this slide, and they are only visible because the two questions are separate:
+
+Naive Fibonacci is very expensive in time, at O(2ⁿ), because the tree roughly doubles per level. It is cheap in space, at O(n), because only one root-to-leaf path is ever open at once.
+
+Watch the left branch finish *entirely* before the right one starts. The tree looks simultaneous, but execution is strictly depth-first.
+
+<RecursionSimulator mode="fibonacci" />
+
+## The same question, asked repeatedly
+
+Here is the whole tree for fib(5) at once. Look at *what repeats*, not just the shape:
+
+```text
+                          fib(5)
+                        /        \
+                  fib(4)          fib(3)
+                 /      \         /      \
+            fib(3)    fib(2)  fib(2)    fib(1)
+            /    \     /   \   /   \
+       fib(2) fib(1) fib(1) fib(0) fib(1) fib(0)
+        /  \
+    fib(1) fib(0)
+
+    15 nodes · but only 6 distinct questions (fib(0) … fib(5))
+```
+
+**fib(3) appears twice. fib(2) appears three times.** Each copy redoes the identical work, because nothing is shared between branches. The number of nodes roughly doubles for every +1 to n, which is what exponential means here. fib(30) is noticeably slow and fib(50) is impractical, and yet there are only 51 distinct answers in the whole thing.
+
+**Once a function branches, check whether different branches can end up asking the same question.** If they can, the cost is exponential in service of a small number of distinct subproblems.
+
+The diagnosis came from the tree, not from a profiler. Count the nodes, count the *distinct* nodes, and if those two numbers diverge you already know the fix.
+
+<RecursionSimulator mode="fibonacci" />
+
+## Memoization: storing answers as you get them
+
+The fix follows from the diagnosis: write every answer down as you get it, and before doing any work, check whether it is already written down. Same base cases, same recursive case, with one dictionary added.
+
+The nodes that **never appear** are the point. A cache hit does not just skip one call; it prunes that node's *entire subtree*, which is where the exponential cost was.
+
+**Cost, before and after:**
+
+<table><tbody>
+    <tr><th></th><th>nodes → time</th><th>height + extras → space</th></tr>
+    <tr><td>fib(n)</td><td>≈2ⁿ → O(2ⁿ)</td><td>height n → O(n)</td></tr>
+    <tr><td>fib_memo(n)</td><td>≈2n → O(n)</td><td>height n + notebook of n → O(n)</td></tr>
+  </tbody></table>
+
+That is a large time saving for no extra order of space, because the space was already O(n) from the frames and the notebook is also O(n).
+
+Recursion plus stored answers has a name: **dynamic programming**, specifically the "top-down" form, since you start from the big question and work down, recording answers as you go. It amounts to *recursion that does not solve the same subproblem twice.*
+
+### When to use it, and when not to
+
+Any time a recursive function makes **more than one** recursive call, ask whether two different paths can land on an *identical* input.
+
+✓
+
+#### Worth memoizing
+
+Fibonacci, grid paths, coin change and edit distance. The branches overlap, so the same subproblem is requested repeatedly.
+
+✕
+
+#### Not worth it
+
+The comment thread, the file walk and all_people. You never revisit the same comment, folder or person twice, *by construction*, so a cache would add memory and lookup cost and never get a hit. Their trees also had exactly one node per piece of data, which is the indicator.
+
+The property to look for is not whether the function is recursive. It is **whether two different paths can ask the same question.**
+
+<RecursionSimulator mode="memo" />
+
+## Choosing between recursion and iteration
+
+Anything recursive can in principle be rewritten as a loop; the two are equally powerful. The question is which expresses *this* problem naturally, and what each costs. Going from recursion to a loop on a tree-shaped problem usually means **managing your own explicit stack**, a list you push and pop, replacing the one the runtime was managing for you.
+
+<table><tbody>
+    <tr><th></th><th>Iteration (loops)</th><th>Recursion</th></tr>
+    <tr><td>Space</td><td>Flat: O(1) extra, however much work is left</td><td>O(height of the execution tree): one frame per open call</td></tr>
+    <tr><td>Time</td><td>No per-step overhead</td><td>Same node count, plus a little call setup per node</td></tr>
+    <tr><td>Best fit</td><td>Flat, linear work: "do this n times", walking a list</td><td>Self-similar structure: trees, nested data, divide-and-conquer, backtracking</td></tr>
+    <tr><td>Failure mode</td><td>Rarely fails because of structure</td><td>Stack overflow when the tree's height is large, or the base case is unreachable</td></tr>
+    <tr><td>Readability</td><td>Clear for simple linear tasks</td><td>Usually clearer for nested problems, since the loop version needs manual depth tracking and its own stack</td></tr>
+  </tbody></table>
+
+**Rule of thumb:** if the data is flat and the accumulation fits in a line or two, use a loop; it is cheaper and no less clear. Use recursion when *the problem's own definition is recursive*, and when you do, ask what the tree's **height** could be on your worst realistic input. That number is your space budget.
+
+## Tail position: does anything happen after the call?
+
+A recursive call is in **tail position** when it is the very last action the function performs. Nothing happens after it returns except handing that same value straight up.
+
+The multiply moved *before* the call, folded into the acc argument, rather than being left for afterwards.
+
+Why that matters: **a frame with nothing left to do does not need to be kept.** Runtimes that perform **tail-call optimization (TCO)**, including Scheme, Elixir and Erlang, reuse the current frame instead of pushing a new one, so the tree's height stops costing anything. O(n) space becomes O(1).
+
+Next slide: all three variants side by side. The number to watch is *deepest*.
+
+```python
+# NOT tail recursive: the multiplication happens *after* the recursive call
+# returns, since there is still work left once factorial(n - 1) comes back.
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+# Tail recursive: the call is the very last thing that happens, so by the
+# time it is made, this frame has no work of its own left.
+def factorial_tail(n, acc=1):
+    if n == 0:
+        return acc
+    return factorial_tail(n - 1, acc * n)
+```
+
+```javascript
+// NOT tail recursive: the multiplication happens *after* the recursive call
+// returns, since there is still work left once factorial(n - 1) comes back.
+function factorial(n) {
+  if (n === 0) {
+    return 1;
+  }
+  return n * factorial(n - 1);
+}
+
+// Tail recursive: the call is the very last thing that happens, so by the
+// time it is made, this frame has no work of its own left.
+function factorialTail(n, acc = 1) {
+  if (n === 0) {
+    return acc;
+  }
+  return factorialTail(n - 1, acc * n);
+}
+```
+
+```java
+class Solution {
+  // NOT tail recursive: the multiplication happens *after* the recursive call
+  // returns, since there is still work left once factorial(n - 1) comes back.
+  static long factorial(int n) {
+    if (n == 0) {
+      return 1;
+    }
+    return n * factorial(n - 1);
+  }
+
+  // Tail recursive: the call is the very last thing that happens, so by the
+  // time it is made, this frame has no work of its own left.
+  static long factorialTail(int n, long acc) {
+    if (n == 0) {
+      return acc;
+    }
+    return factorialTail(n - 1, acc * n);
+  }
+}
+```
+
+<RecursionExamples mode="tail" />
+
+## Three runs, compared on peak frames
+
+### First the ordinary version, as a baseline
+
+The code is unchanged from earlier. What matters is the owes row in each frame: every one is holding a multiplication it still has to perform, which is why none can be discarded.
+
+### Now the tail-style version, in two different runtimes
+
+The same function both times: the accumulator has moved the multiply *before* the call, so no frame owes anything. Switch the runtime and watch **deepest**, which is the only number that changes.
+
+<table><tbody>
+    <tr><th>run</th><th>time</th><th>space</th><th>why</th></tr>
+    <tr><td>factorial · Python</td><td>O(n)</td><td>O(n)</td><td>every frame owes a multiplication, so none can be discarded</td></tr>
+    <tr><td>factorial_tail · Python</td><td>O(n)</td><td>O(n)</td><td>no frame owes anything, and Python keeps them all regardless</td></tr>
+    <tr><td>factorial_tail · Scheme</td><td>O(n)</td><td>O(1)</td><td>the runtime reuses one frame, so height costs nothing</td></tr>
+  </tbody></table>
+
+The middle row is the important one. The code is correctly tail-recursive and the accumulator is doing its job, and it saves **nothing**.
+
+<RecursionExamples mode="tail" />
+
+## Python and most JavaScript engines do not do this
+
+**Python does not perform tail-call optimization, and most JavaScript engines do not either.**
+
+In Python this is a deliberate, documented decision rather than an oversight. Guido van Rossum has written about rejecting TCO, partly because it makes stack traces harder to read when debugging: a frame that got reused is a frame that no longer appears in your traceback.
+
+JavaScript's ES6 spec technically *permits* proper tail calls, and Safari's JavaScriptCore is the one major engine that implements them. V8 (Chrome, Node.js) shipped an implementation and then removed it, and SpiderMonkey (Firefox) declined to add one. Java, Go, C# and Rust do not have it either.
+
+### The practical consequence
+
+Restructuring into tail-recursive style does **not** protect you from slide 19's crash in Python or JavaScript. If your input can make the tree tall, the fix is to **convert the function to a loop**, not to rewrite it in tail form.
+
+#### Languages with TCO
+
+Scheme, Elixir, Erlang and a handful of other functional languages. Deep tail recursion is idiomatic and safe there.
+
+#### Languages without it
+
+Python, JavaScript on V8 and SpiderMonkey (Chrome, Node.js, Firefox), Java, Go, C# and Rust. "Make it tail recursive" is not a fix for depth.
+
+## The two most common bugs
+
+#### 1 · Missing or unreachable base case
+
+A tree with no leaves → stack overflow. First move, always: find the base case and manually confirm that **every** recursive call moves the input closer to it, every single time.
+
+#### 2 · The combine step in the wrong place
+
+Using a value before the recursive call returned it, or combining in the wrong order. Produces code that **runs fine and returns the wrong answer**. Tracing a tiny example by hand usually finds it faster than reading the code.
+
+Bug #2 is easy to write because of the point from slide 16: the work after a recursive call has not happened yet at the moment that call is made. Code that assumes otherwise still reads correctly.
+
+There is a third bug to note: **an accidentally expensive node.** Slicing, string concatenation, or an in check on a list inside a recursive case does not change the tree's shape, so the function still *looks* linear while the work per node has become O(n). That was slide 22.
+
+<RecursionExamples mode="overflow" />
+
+## Print every frame as it opens and closes
+
+A small decorator turns the invisible stack into something you can read: the execution tree, printed sideways, every time you run.
+
+```text
+def trace(func):
+    depth = [0]
+    def wrapper(*args, **kwargs):
+        print("  " * depth[0] + f"→ {func.__name__}{args}")
+        depth[0] += 1
+        result = func(*args, **kwargs)
+        depth[0] -= 1
+        print("  " * depth[0] + f"← {func.__name__}{args} = {result}")
+        return result
+    return wrapper
+```
+
+Read it as two columns: every → has a matching ← at the same indent. **Unmatched arrows continuing to the right** means bug #1. **Matched arrows with wrong numbers** means bug #2. And **the furthest indent is your measured space cost**, which you can check against the height you predicted from the tree.
+
+### Your debugger does this too
+
+**The call stack panel** lists every currently open frame with the arguments it was called with. For a recursive function that panel *is* the live-stack strip from these simulators, generated automatically while the program is paused.
+
+<RecursionSimulator mode="factorial" />
+
+## Every example in this lesson, costed
+
+Read the middle two columns as slide 4's two formulas applied: **nodes × work-per-node** for time, **height + extras** for space.
+
+<table><tbody>
+    <tr><th>function</th><th>tree shape</th><th>time</th><th>space</th><th>the reason</th></tr>
+    <tr><td>checkout / tax</td><td>2 nodes, height 1</td><td>O(1)</td><td>O(1)</td><td>fixed number of calls, no recursion</td></tr>
+    <tr><td>count_line (queue)</td><td>chain, n nodes</td><td>O(n)</td><td>O(n)</td><td>one call per person; all frozen at the deepest moment</td></tr>
+    <tr><td>factorial</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>one call per level, each owing a multiplication</td></tr>
+    <tr><td>factorial_iterative</td><td>no tree, 1 frame</td><td>O(n)</td><td>O(1)</td><td>one frame, one accumulator overwritten in place</td></tr>
+    <tr><td>sum_list(arr[1:])</td><td>chain, n+1 nodes</td><td>O(n²)</td><td>O(n²)</td><td>work per node is O(n): every call copies the rest, and all copies stay alive</td></tr>
+    <tr><td>sum_list(arr, i)</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>O(1) per node; only the frames cost memory</td></tr>
+    <tr><td>all_people</td><td>the org chart's own shape</td><td>O(n)</td><td>O(depth) + O(names)</td><td>one call per person or team; "name" keys answered on the spot</td></tr>
+    <tr><td>list_all_files</td><td>the folder tree</td><td>O(entries)</td><td>O(depth)</td><td>breadth is free; only nesting occupies the stack</td></tr>
+    <tr><td>print_thread</td><td>the comment tree</td><td>O(comments)</td><td>O(thread depth)</td><td>10,000 flat replies cost two frames</td></tr>
+    <tr><td>binary search</td><td>chain, log n nodes</td><td>O(log n)</td><td>O(log n)</td><td>each call discards half the input</td></tr>
+    <tr><td>fib (naive)</td><td>binary, ≈2ⁿ nodes</td><td>O(2ⁿ)</td><td>O(n)</td><td>a wide tree drives time; only one path is open at a time, which caps space</td></tr>
+    <tr><td>fib_memo</td><td>pruned to ≈2n nodes</td><td>O(n)</td><td>O(n) + notebook</td><td>each distinct subproblem computed once</td></tr>
+    <tr><td>factorial_tail (Python)</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>no pending work, but Python keeps the frames anyway</td></tr>
+    <tr><td>factorial_tail (Scheme)</td><td>chain, reused frame</td><td>O(n)</td><td>O(1)</td><td>TCO reuses the frame, so height is free</td></tr>
+  </tbody></table>
+
+Three habits follow from this table: count the nodes, check the work *inside* one node, and ask how tall the tree can get on your worst realistic input.
+
+## Three tree shapes, and the cost of each
+
+Every recursive function produces one of these three shapes, and you can predict both costs from the shape alone. **Click a chip below to isolate one shape.**
+
+<table><tbody>
+    <tr><th>shape</th><th>examples</th><th>time</th><th>space</th><th>what to watch for</th></tr>
+    <tr><td>Chain: one call per level</td><td>factorial · sum_list · gcd · binary search</td><td>O(nodes)</td><td>O(height)</td><td>height <em>is</em> the node count, so a loop is often the better tool</td></tr>
+    <tr><td>Branching: 2+ calls per level</td><td>naive fib · subsets · permutations</td><td>O(2ⁿ) / O(n!)</td><td>O(height)</td><td>memoize if subproblems overlap; otherwise the cost really is exponential</td></tr>
+    <tr><td>Data-shaped: one call per node</td><td>all_people · file walk · DOM · AST</td><td>O(nodes in the data)</td><td>O(nesting depth)</td><td>nothing to memoize; only depth is a risk</td></tr>
+  </tbody></table>
+
+### Summary
+
+- Recursion is **ordinary function calling, layered on itself**: pause, run a fresh frame, get a value, resume.
+
+- Every recursive function is a **base case** plus a **recursive case**. A missing or unreachable base case is the most common bug.
+
+- **Trust the inner call.** Handle the base case, handle the combine step, and separately confirm the input shrinks.
+
+- The work after a recursive call happens **on the way back up**.
+
+- **Draw the execution tree.** Nodes × work-per-node gives time; height plus anything you keep on the side gives space.
+
+- Use recursion when **the problem's own definition is recursive**, as with nested data and trees, and check the height before you ship.
+
+<RecursionSimulator mode="fibonacci" />
