@@ -2,6 +2,12 @@
 title: "Next: bottom-up dynamic programming"
 ---
 
+## Build the same answers in the opposite order
+
+Imagine filling a staircase worksheet. Instead of asking recursively for the answer to four stairs, first answer zero stairs, then one, then two, then three, then four.
+
+The table becomes [1,1,2,3,5]. Each entry after the first two adds the previous two entries. Top-down memoization requests answers when needed; bottom-up tabulation computes them in dependency order. Both express the same recurrence.
+
 ## Next: bottom-up dynamic programming
 
 This lesson used **top-down dynamic programming**: request the target state, recursively obtain the results it needs, and store completed answers for reuse. The call stack determines when each waiting state can continue. A correct state meaning and recurrence were the main design decisions.
@@ -41,6 +47,16 @@ Minimum coins: `cost(r) = min(1 + cost(r − c))` over denominations.
 **Debugging checks.** Trace a small case with the cache disabled and enabled. Inspect missing key fields, stale input, presence tests, failure arithmetic, premature storage, and cached mutable objects. A cache hit should reuse a result without skipping any required output effect. Fix the state definition before trying to repair symptoms with extra cache conditions.
 
 <CourseExercise exercise="memo-results" />
+
+
+## Check your understanding
+
+What must be true before calculating a bottom-up table entry?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>All smaller states on which that entry depends must already be available.</p>
+</details>
 
 ---
 
