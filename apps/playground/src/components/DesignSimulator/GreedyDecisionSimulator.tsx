@@ -3,15 +3,15 @@ import { AnimatedSequence } from "../TracePlayer/AnimatedSequence.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { coinFrames,cookieFrames,jumpFrames,gasFrames } from "./GreedyDecisions.js";
 type Mode="coins"|"cookies"|"jump"|"gas";
-const jumpExamples=[[2,0,2,0,1],[2,3,1,1,4],[3,2,1,0,4],[0]];
-const gasExamples=[{gas:[1,2,3,4,5],cost:[3,4,5,1,2]},{gas:[5,1,2,3,4],cost:[4,4,1,5,1]},{gas:[2,3,4],cost:[3,4,3]}];
+const jumpExamples=[[2,0,2,0,1],[2,3,1,1,4],[3,2,1,0,4],[0],[1,0,3]];
+const gasExamples=[{gas:[1,2,3,4,5],cost:[3,4,5,1,2]},{gas:[5,1,2,3,4],cost:[4,4,1,5,1]},{gas:[2,3,4],cost:[3,4,3]},{gas:[1,4,2],cost:[3,2,2]}];
 export function GreedyDecisionSimulator({mode,initialExample=0,initialStrategy,manual=false}:{mode:Mode;initialExample?:number;initialStrategy?:string;manual?:boolean}){
  const [example,setExample]=useState(initialExample),[strategy,setStrategy]=useState(initialStrategy??(mode==="coins"?"greedy":mode==="jump"?"forward":mode==="gas"?"greedy":"sorted")),[picked,setPicked]=useState<number[]>([]),[start,setStart]=useState(0);
  const amount=example===0?63:6,coins=example===0?[25,10,5,1]:[4,3,1],remaining=amount-picked.reduce((a,b)=>a+b,0);
  const gas=gasExamples[example]??gasExamples[0];
  const options=mode==="coins"?["greedy","dp"]:mode==="jump"?["dp","backward","forward"]:mode==="gas"?["brute","greedy","prefix","trip"]:[];
- const labels=mode==="coins"?["63 cents: standard coins","6 cents: counterexample"]:mode==="jump"?["Backward goal example","Reachable","Blocked","Single index"]:mode==="gas"?["Standard circuit","Later reset","Total deficit"]:["Lesson example","Exchange example"];
- const frames=mode==="coins"?coinFrames(amount,coins,strategy==="dp"?"dp":"greedy"):mode==="cookies"?cookieFrames(example===0?[3,1,2,2]:[1,2],example===0?[1,3,2,1]:[2,3]):mode==="jump"?jumpFrames(jumpExamples[example],strategy as "dp"|"backward"|"forward"):gasFrames(gas.gas,gas.cost,strategy as "brute"|"greedy"|"prefix"|"trip",Math.min(start,gas.gas.length-1));
+ const labels=mode==="coins"?["63 cents: standard coins","6 cents: counterexample"]:mode==="jump"?["Backward goal example","Reachable","Blocked","Single index","Unreachable high jump"]:mode==="gas"?["Standard circuit","Later reset","Total deficit","Three-stop lesson circuit"]:["Lesson example","Exchange example","Smallest sufficient cookie"];
+ const frames=mode==="coins"?coinFrames(amount,coins,strategy==="dp"?"dp":"greedy"):mode==="cookies"?cookieFrames(example===0?[3,1,2,2]:example===1?[1,2]:[1,3,4],example===0?[1,3,2,1]:example===1?[2,3]:[1,2,4]):mode==="jump"?jumpFrames(jumpExamples[example],strategy as "dp"|"backward"|"forward"):gasFrames(gas.gas,gas.cost,strategy as "brute"|"greedy"|"prefix"|"trip",Math.min(start,gas.gas.length-1));
  return <section aria-label="Greedy decision trace">
  <label>Example <select value={example} onChange={e=>{setExample(Number(e.target.value));setPicked([]);}}>{labels.map((label,i)=><option key={i} value={i}>{label}</option>)}</select></label>{" "}
  {options.length>0&&<label>Strategy <select value={strategy} onChange={e=>setStrategy(e.target.value)}>{options.map(v=><option key={v}>{v}</option>)}</select></label>}
