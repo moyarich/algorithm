@@ -1,0 +1,62 @@
+---
+title: "Start order needs a replacement rule"
+---
+
+## Start order needs a replacement rule
+
+We can also scan intervals by start time. The important difference is that a later input may finish earlier than the interval we most recently kept. On an overlap, we must consider replacing that last interval.
+
+For [1,10), [2,3), [4,5), retaining end 3 allows the final request.
+
+For [1,10), [2,3), [4,5), retaining end 3 allows the final request.  
+
+Start by keeping `[1,10)`. When `[2,3)` arrives, the two requests overlap. Remove one of them, and retain `[2,3)` because it ends earlier. Now `[4,5)` also fits, giving one removal instead of two.
+
+<table><thead><tr><th>Condition</th><th>Decision</th><th>Retained end</th></tr></thead><tbody><tr><td>start ≥ prev_end</td><td>Keep the new interval.</td><td>end</td></tr><tr><td>start &lt; prev_end</td><td>Remove whichever of the two ends later.</td><td>min(prev_end, end)</td></tr></tbody></table>
+
+Why is replacement safe for earlier accepted requests? The new interval starts no earlier than the interval it replaces, because the inputs are start-sorted. It therefore cannot create a new overlap with a request before that one. Its earlier end also leaves at least as much room afterward.
+
+Sorting by start alone was the failed rule. Sorting by start *and keeping the earlier end on every conflict* is the correct variant.
+
+<IntervalSimulator mode="replace" initialExample={2} compare />
+
+## Remove intervals: start order
+
+### What can change
+
+This version still tracks `prev_end` and `removed`, but sorts by start. The first interval is tentatively kept. Later, a conflicting interval may replace the last kept one. We are choosing a compatible group, not committing to a real booking as requests arrive.
+
+### Why keep the smaller end?
+
+When `start &lt; prev_end`, the two candidates cannot both remain. Increment `removed` once, then set `prev_end = min(prev_end, end)`. The earlier finish leaves at least as many later requests available. Start order ensures a replacement does not conflict with the earlier retained requests.
+
+### Work one decision
+
+In the lesson input, the stable start sort puts `[1,4)` before `[1,2)`. The second interval overlaps: `1 &lt; 4`. Count one removal and retain end `min(4,2) = 2`. Now `[2,3)` can follow. Keeping end 4 instead would unnecessarily reject it.
+
+The blue marker follows the retained end. A green interval can turn red when replaced, while its replacement turns green. That color change shows an update to the chosen group.
+
+**Check your understanding:** counting a conflict does not mean “remove the current interval.” Either of the two conflicting candidates may be the one removed.
+
+Predict: what if the current interval finishes later?  
+
+Keep the existing end and remove the current interval. Equal ends are interchangeable for future compatibility. Both sorting variants return two removals on the lesson input.
+
+<IntervalSimulator mode="replace" initialExample={7} />
+
+## Interval removal: cost and boundary checks
+
+<table><thead><tr><th>Approach</th><th>Time</th><th>Auxiliary memory</th></tr></thead><tbody><tr><td>Backtracking</td><td>O(2ⁿ)</td><td>O(n) recursion stack.</td></tr><tr><td>DP</td><td>O(n²)</td><td>O(n) table, plus sorting workspace.</td></tr><tr><td>Greedy scan after sorting</td><td>O(n)</td><td>O(1) scan state.</td></tr><tr><td>Greedy including sorting</td><td>O(n log n)</td><td>Sorting-dependent; often O(n), even with an in-place sort API.</td></tr></tbody></table>
+
+An in-place API mutates the input; it does not guarantee constant auxiliary memory. Python’s list sort and Java’s object-array sort can use O(n) workspace. JavaScript sort memory depends on the implementation. Copying the input adds O(n) storage.
+
+- Use `start ≥ prev_end`. A strict `&gt;` would reject touching intervals.
+- For start order, keep the smaller end on a conflict. Without that update, `[[1,10],[2,3],[4,5]]` incorrectly removes two intervals instead of one.
+- Do not initialize the frontier to zero when endpoints may be negative. Use negative infinity, a suitable wider sentinel, or the first interval.
+- Return the number *removed* when that is what the problem requests.
+
+<IntervalSimulator compare initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/removing-the-fewest-means-keeping-the-most) · [Next page](/docs/algorithm-design/greedy-algorithms/meeting-rooms-ii-every-request-must-fit)

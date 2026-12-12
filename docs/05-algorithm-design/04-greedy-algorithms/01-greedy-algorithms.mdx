@@ -1,0 +1,61 @@
+---
+title: "Greedy Algorithms"
+---
+
+Imagine choosing as many non-overlapping activities as possible at a school fair. Choosing the activity that finishes earliest leaves the most time for others. A greedy algorithm makes a locally attractive choice, but that choice needs a reason to guarantee the best final result.
+
+## Greedy Algorithms
+
+In recursion and backtracking, you explored the results of different choices. In dynamic programming, you reused answers to repeated subproblems. This lesson asks a new question: **when can we make a decision without comparing all of its alternatives?**
+
+A **greedy algorithm** uses a rule to make progress from the current situation. To trust that rule, we must explain why it cannot prevent us from reaching the best answer. We will learn the idea through familiar examples before tracing the code.
+
+1 
+
+#### Lecture 1 · Understand greedy decisions
+
+Begin with making change. Learn what makes a choice safe through Assign Cookies, then use earlier recursion and DP ideas to derive solutions for Jump Game and Gas Station.
+
+2 
+
+#### Lecture 2 · Apply the reasoning to intervals
+
+Use timelines to understand scheduling, meeting rooms, and balloon intervals. Learn how the goal of the problem changes the sorting rule and the decisions we make.
+
+For each problem, first understand the goal, work a small example, explain the decision rule, and then connect that reasoning to code and changing state.
+
+## Warm-up: making change
+
+You need to give **63 cents** in change using as few coins as possible. You may use any number of **25-, 10-, 5-, and 1-cent coins**.
+
+**You do not need to know anything about greedy algorithms to solve this.** Use whatever approach feels natural. As you choose each coin, notice what makes that coin seem useful.
+
+Choose coins below. Each choice reduces the amount still owed; a coin cannot exceed that amount.
+
+After trying it: compare your answer  
+
+`25 + 25 + 10 + 1 + 1 + 1 = 63`, using six coins. Six is the minimum for this amount with these denominations.
+
+If you repeatedly chose the largest coin that fit, you used the decision rule we will study next. If you used another approach, compare its choices with this sequence. The purpose is to notice the rule, not to know algorithm terminology already.
+
+<GreedyDecisionSimulator mode="coins" manual />
+
+## The rule behind a natural choice
+
+If you chose the largest coin that fit, your reasoning was probably: a larger coin pays more of the remaining amount using just one coin. You then applied the same rule to the smaller amount still owed.
+
+Take 25, 25, 10, 1, 1, and 1 cents; the remaining amounts are 38, 13, 3, 2, 1, and 0.
+
+At 63 cents, choose 25. At 38 cents, choose 25 again. At 13 cents, 25 no longer fits, so choose 10. At 3 cents, only the 1-cent coin fits.
+
+This is the **greedy mindset**: choose what appears most useful for the current step, update the situation, and repeat. You do not first list every combination of coins or return to an earlier choice to try a different combination.
+
+Your everyday reasoning can suggest a greedy rule. The algorithmic task is to establish **when we can trust that rule** to give the best final answer.
+
+The largest-coin rule works for this example. We have not yet established that it works for every possible coin system.
+
+<GreedyDecisionSimulator mode="coins" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Next page](/docs/algorithm-design/greedy-algorithms/what-is-a-greedy-algorithm)

@@ -1,0 +1,59 @@
+---
+title: "Climbing Stairs: Execute the Table"
+---
+
+## Climbing Stairs: Execute the Table
+
+Trace `n = 5`. Step through the guard, table allocation, base cases, and loop. The highlighted code line and displayed state belong to the same execution step.
+
+On each recurrence update, identify the two cells being read and the cell being written. The two inputs are already complete because the loop moves from smaller indices to larger ones.
+
+Before the update at `i = 4`, predict the result: `dp[3] + dp[2] = 3 + 2 = 5`.
+
+The guard also matters. For `n = 0`, returning early avoids an invalid write to `dp[1]`. The expected result for this input is **8**.
+
+<TabulationSimulator mode="stairs" />
+
+## Which Answers Finish First?
+
+A top-down call for `ways(5)` first requests smaller states. If it evaluates `ways(i − 1)` before `ways(i − 2)`, it reaches a base case before finishing any non-base state.
+
+When calls return, the answers for states 2, 3, 4, and 5 finish in increasing order. Tabulation can use that same order directly, without first descending through the call chain.
+
+Request order and completion order are different. A large state can be requested first but must finish after its dependencies.
+
+### Practice
+
+Assume base cases 0 and 1 return immediately and the left recursive call is evaluated first. Choose the order in which these non-base states first finish.
+
+- ways(5)
+- ways(3)
+- ways(2)
+- ways(4)
+
+<details>
+<summary>Explanation</summary>
+
+`ways(2)` returns 2, then `ways(3)` returns 3, `ways(4)` returns 5, and `ways(5)` returns 8. Later requests for an already cached state reuse its answer. Other problems or call orders can have different valid completion orders.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-17" />
+
+## Climbing Stairs: Time and Space
+
+**Time = number of states × work per state.**
+
+There are `n + 1` states. Each non-base state performs two table reads, one addition, and one write. Under the usual constant-time arithmetic model, the total time is **O(n)**.
+
+<table><thead><tr><th>Resource</th><th>Memoized recursion</th><th>Full table</th></tr></thead><tbody><tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Stored answers</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Recursive call stack</td><td>O(n)</td><td>No recursive stack; O(1) control space</td></tr></tbody></table>
+
+Both approaches store a linear number of answers. The iterative version avoids a deep call chain and may reduce constant overhead, but it does not improve the asymptotic running time.
+
+Counts grow as n grows. The O(n) statement counts arithmetic operations; exact large integers require more bits and increasingly costly additions. Use numeric types appropriate to the input bounds.
+
+<TabulationSimulator mode="stairs" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/base-cases-the-empty-route-counts) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/which-values-are-still-needed)

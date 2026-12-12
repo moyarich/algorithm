@@ -1,0 +1,62 @@
+---
+title: "Account for subset search and output"
+---
+
+## Account for subset search and output
+
+With `n` distinct values, each value has two independent choices. The search therefore produces `2ⁿ` subsets. At depth `d`, the binary call tree contains `2ᵈ` calls. Adding levels zero through `n` gives `2ⁿ⁺¹ − 1` total helper calls, including the initial call.
+
+### Include the cost of recording answers
+
+Appending and removing one value take constant amortized time. Copying a completed subset takes time proportional to its length, so counting calls alone misses output work. For `n ≥ 1`, each input value appears in exactly half the subsets: fixing that value as included leaves `n − 1` independent decisions. There are therefore `n · 2ⁿ⁻¹` values copied in total.
+
+<table><thead><tr><th>Resource</th><th>Cost</th></tr></thead><tbody><tr><td>Total time</td><td>Θ(n · 2ⁿ) to materialize all subsets</td></tr><tr><td>Auxiliary space</td><td>O(n) for the path and recursive call stack</td></tr><tr><td>Stored output</td><td>Θ(n · 2ⁿ), counting values in the returned subsets</td></tr></tbody></table>
+
+### Separate total work from active memory
+
+The full call tree grows exponentially, but DFS keeps only one active chain at a time. That chain has at most `n + 1` helper calls, while the shared path holds at most `n` values. Completed calls no longer need stack space. Saved answer copies remain, so their memory is counted separately.
+
+**Auxiliary space** means working memory in addition to the input and returned output. When asked for space complexity, state whether output storage is included. Even an improved traversal cannot materialize all subsets in less time than needed to write their values.
+
+For the activity, calculate three different quantities: completed subsets, every helper call, and the total values stored inside the answers. They measure different parts of the algorithm and should not be substituted for one another.
+
+### Practice
+
+For n = 4, calculate these exact counts.
+
+- Number of subsets
+- Calls in the full include/exclude tree
+- Total values copied across all subsets
+
+<details>
+<summary>Explanation</summary>
+
+There are 2⁴ = 16 subsets and 2⁵ − 1 = 31 calls. Each of the four values appears in eight subsets, for 4 × 8 = 32 stored values.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-16" />
+
+## Choose the next element directly
+
+A second subset formulation chooses the next included element directly. Each call first records the current path, because any partial selection is already a valid subset. It then tries every element that may be added next. The initial call records the empty subset.
+
+The parameter `start` marks the first allowed input index. After choosing index `i`, recurse with `i + 1`. All selected indices therefore increase strictly along a branch. Elements before the chosen index are implicitly skipped, so there is no separate exclude call for each of them.
+
+Start-index search for [1,2,3]. Every displayed node is recorded.
+
+Start-index search for [1,2,3]. Every displayed node is recorded.  
+
+### Why an increasing index prevents duplicates
+
+After selecting 2 at index 1, the next call allows only index 2, which contains 3. It cannot go back to index 0 and select 1. Thus `[1,2]` can be recorded, but the reversed representation `[2,1]` cannot. Every subset has exactly one increasing sequence of input indices, so this rule preserves every answer while giving it one representation.
+
+This is an ordering rule on **indices**, not on numeric values. The input need not be sorted. For input `[3,1,2]`, selecting indices 0 and 1 records `[3,1]`; that is a valid representation of the subset containing 3 and 1.
+
+When no index remains at or after `start`, the call has already recorded its subset and its loop executes zero times. It then returns naturally. The caller removes its last chosen element before trying the next candidate from its own allowed range.
+
+<BacktrackingSimulator mode="subsets-loop" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/subsets-include-or-exclude) · [Next page](/docs/algorithm-design/backtracking-and-memoization/subsets-the-start-index-formulation)

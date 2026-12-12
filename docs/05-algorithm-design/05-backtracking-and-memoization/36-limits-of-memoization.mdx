@@ -1,0 +1,43 @@
+---
+title: "Limits of memoization"
+---
+
+## Limits of memoization
+
+Memoization reduces repeated evaluation; it does not guarantee a small problem. First consider the requested output. Listing all subsets of `n` distinct elements produces `2ⁿ` separate subsets. If each result explicitly stores its elements, the total writing work and output space are `Θ(n · 2ⁿ)`. Reusing intermediate results cannot remove that required output cost.
+
+Enumeration can still cache reusable suffix collections in a suitable formulation. However, those collections may be large, and the caller must attach the appropriate prefix to each result. A helper that appends directly to a shared output list cannot simply be skipped on a cache hit: skipping its execution would also skip its output effects.
+
+Next consider the state size. In Word Search, for example, knowing only a cell and word position is generally insufficient when a path may not reuse cells. Two histories at the same cell can leave different cells available. A correct state may need the used-cell set as well.
+
+A complete key makes reuse correct. A manageable number of repeated states makes reuse useful. These are separate questions.
+
+A **bitmask** represents a set using one bit per item. It can encode such a set compactly, but `n` membership bits still allow `2ⁿ` different sets. Caching these states may substantially reduce search while leaving exponential time or space. Correct memoization can therefore still be too expensive.
+
+Finally, measure whether useful states repeat at all. If nearly every call solves a different problem, each lookup and stored result adds overhead while saving little computation. Caching a large result after trivial work can also be a poor trade.
+
+Assess reachable state count, repeated work per state, cache-entry size, stack depth, and output requirements together. Neither “recursive” nor “returns a number” is sufficient evidence that adding a cache will provide a practical algorithm.
+
+<CourseExercise exercise="memo-limits" />
+
+## Compare the patterns accurately
+
+Backtracking and memoization address different responsibilities within recursive algorithms. Backtracking explores choices and restores any shared state after a branch. Memoization reuses a result when an equivalent completed state is requested again. They can appear together when the result and state permit that reuse.
+
+<table><thead><tr><th>Property</th><th>Backtracking in this lesson</th><th>Memoized DP in this lesson</th></tr></thead><tbody><tr><td>Primary examples</td><td>Generate subsets, permutations, and combinations</td><td>Count stairs, maximize value, minimize coins</td></tr><tr><td>Shared mutable path</td><td>Often used to construct output</td><td>Not needed for these scalar recurrences</td></tr><tr><td>Undo</td><td>Required after a branch changes shared state</td><td>Needed only if the implementation also mutates shared state</td></tr><tr><td>Cached result</td><td>Possible with a suitable pure result</td><td>One result per complete state key</td></tr><tr><td>Cost driver</td><td>Visited search nodes plus output writing</td><td>Reachable states, transitions, and result sizes</td></tr></tbody></table>
+
+In the enumeration examples, a working path recorded the partial answer. Appending a choice changed a list shared by sibling branches, so the implementation had to remove that choice before exploring the next sibling. Copying the path at an output point prevented later changes from altering a saved answer.
+
+In the scalar DP examples, each child receives an index or remainder and returns a count or value. Its parent combines returned values. No mutable path is shared, so no explicit path undo is needed. The call stack still saves the parent’s local variables while its child executes.
+
+These examples are not universal restrictions. Backtracking can solve feasibility or optimization problems, and DP can return structured results. A DP implementation that mutates shared state must still restore it where required. Conversely, a backtracking implementation using independent immutable state may not need an explicit undo operation.
+
+Compare algorithms by their actual cost. A pruned search can be small for constrained inputs, while a DP state space can be exponential. If the task asks for every answer, include the cost of writing those answers regardless of caching.
+
+To recover an optimal selection as well as its value, a DP can retain a winning decision or later compare computed candidates. The current lesson focuses on counts and values; reconstruction will be developed later. The central question now is whether each completed result depends only on its stated key.
+
+<CourseExercise exercise="memo-results" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/a-repeatable-top-down-dp-procedure) · [Next page](/docs/algorithm-design/backtracking-and-memoization/recognize-candidates-then-verify-them)

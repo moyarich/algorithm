@@ -1,0 +1,59 @@
+---
+title: "Assign Cookies: understand the goal"
+---
+
+## Assign Cookies: understand the goal
+
+Each child has a **requirement**: the minimum cookie size that satisfies that child. A cookie of that size or larger works. You may give each child at most one cookie, and each cookie may be used at most once.
+
+The goal is to **maximize the number of satisfied children**. We do not try to give everyone the largest possible cookie, and we cannot split or combine cookies.
+
+<table><thead><tr><th>Children’s requirements</th><th>Available cookie sizes</th><th>One assignment</th></tr></thead><tbody><tr><td>1, 2, 3</td><td>1, 2</td><td>Give size 1 to requirement 1 and size 2 to requirement 2. Two children are satisfied.</td></tr><tr><td>1, 2, 3</td><td>1, 3</td><td>Give size 1 to requirement 1 and size 3 to requirement 3. Again, two children are satisfied.</td></tr></tbody></table>
+
+These examples also show that an optimal assignment need not be unique. With sizes 1 and 3, the size-3 cookie could instead satisfy the child requiring 2. The number satisfied would still be two.
+
+**Before considering code:** With requirements `[1, 2]` and cookies `[1, 2]`, what goes wrong if we give the size-2 cookie to the child requiring 1 first?
+
+Explain the consequence  
+
+Only size 1 remains, which cannot satisfy the child requiring 2. We satisfy one child instead of two. This suggests preserving larger cookies when a smaller cookie is sufficient.
+
+<GreedyDecisionSimulator mode="cookies" />
+
+## Sorting makes the next comparison useful
+
+Sort children by requirement and cookies by size, both from smallest to largest. Then compare the **smallest unmet requirement** with the **smallest unused cookie**.
+
+Use the example that the simulation will trace: requirements `[3, 1, 2, 2]` and cookies `[1, 3, 2, 1]`. Sorting gives `[1, 2, 2, 3]` and `[1, 1, 2, 3]`.
+
+<table><thead><tr><th>Current requirement</th><th>Current cookie</th><th>Decision and reason</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>Assign it. Equality is sufficient, so advance to the next child and cookie.</td></tr><tr><td>2</td><td>1</td><td>Discard this cookie. If it cannot satisfy requirement 2, it cannot satisfy any later requirement either.</td></tr><tr><td>2</td><td>2</td><td>Assign it. Continue to the next child and cookie.</td></tr><tr><td>2</td><td>3</td><td>Assign it. No cookies remain, so the last child is unmatched.</td></tr></tbody></table>
+
+The result is three satisfied children. “Discard” means skip a cookie that cannot contribute to any remaining assignment; it does not mean skip a child who is still waiting.
+
+Sorting makes that skip safe: every later requirement is at least as large as the current one. Without that order, a smaller requirement might still appear later.
+
+When a cookie does fit, it is the smallest available cookie that can help this child. Why does assigning it now preserve an optimal final count?
+
+<GreedyDecisionSimulator mode="cookies" />
+
+## Why the smaller sufficient cookie is safe
+
+Consider requirements `[1, 2]` and cookie sizes `[2, 3]`. Both cookies satisfy the smallest requirement. Our rule gives size 2 to the child requiring 1 and saves size 3.
+
+Suppose another best possible assignment does the opposite: it gives size 3 to requirement 1 and size 2 to requirement 2. We can swap those cookies:
+
+Exchange cookies: before, requirement 1 gets size 3 and requirement 2 gets size 2. After, requirement 1 gets size 2 and requirement 2 gets size 3. Both remain satisfied.
+
+The smaller cookie still satisfies the first child. The other child receives a *larger* cookie than before, so that child also remains satisfied. We have made the assignment follow our rule without reducing its count.
+
+If the smaller cookie was unused, give it to the first child and leave the larger cookie available. Again, the count does not decrease.
+
+The same reasoning applies to other values: giving the smallest sufficient cookie to the smallest unmet requirement leaves an assignment that is at least as good as before. Once that pair is fixed, solve the remaining children and cookies in the same way.
+
+We are not claiming that larger cookies are always wasted on smaller requirements. We are showing that an optimal assignment can be made to use our preferred pair without losing any satisfied children.
+
+<GreedyDecisionSimulator mode="cookies" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/a-familiar-greedy-choice-dijkstra) · [Next page](/docs/algorithm-design/greedy-algorithms/assign-cookies-execution)

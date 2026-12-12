@@ -1,0 +1,111 @@
+---
+title: "Trace memoized Coin Change"
+---
+
+## Trace memoized Coin Change
+
+For denominations `[1, 3, 4]` and amount 6, `min_coins(rem)` returns the minimum additional coin count for an exact remainder, or infinity if none exists. Watch the active frame’s `rem`, chosen coin `c`, returned child `sub`, candidate, and current `best`. Each stack frame keeps its own loop position and best value.
+
+**Read the loop in execution order.** Coins are tried in input order. The first descent uses coin 1 repeatedly until remainder zero returns 0. A parent cannot calculate its candidate until that child returns. At remainder 1, the other denominations overshoot and return infinity, so the completed answer stored at key 1 is 1.
+
+A cache hit returns a completed minimum immediately. When remainder 4 later tries coin 3, its child at remainder 1 is already known. The call stack displays the state being requested, and a cache hit returns without adding child frames. The helper still forms the candidate by adding one for the coin chosen by the current frame.
+
+At the root: choosing 1 gives `1 + min_coins(5) = 3`; choosing 3 gives `1 + min_coins(3) = 2`; choosing 4 gives `1 + min_coins(2) = 3`. Store the minimum, `2`, after the loop.
+
+The current best is provisional while the loop is running. A first valid candidate need not be optimal. Trying all denominations covers every possible first coin, and each child supplies the optimal completion for that choice. This is why the final minimum is correct even when largest-first fails.
+
+**Trace failure separately.** In the `[2] → 3` preset, the calls have remainders 3, 1, and −1. The last returns infinity; adding one keeps it infinite. The positive states store that failure, and the outer function converts it to `−1`. The `[2, 4] → 7` preset also reuses a stored failure. The zero-amount preset returns 0 without entering the loop.
+
+The default run makes 19 calls, including 5 hits, and stores six positive remainders; the uncached recurrence makes 46 calls. Base and overshoot calls are not stored here. In general, at most `A` positive states each try `m` denominations: `O(A · m)` time and `O(A)` auxiliary space.
+
+These implementations pass numeric values and do not mutate a shared coin path. Returning restores the parent’s displayed state through the call stack; there is no explicit undo line to execute.
+
+```python
+def coin_change(coins, amount):
+    INF = float('inf')
+    memo = {}
+    def min_coins(rem):
+        if rem in memo:
+            return memo[rem]
+        if rem == 0:
+            return 0
+        if rem < 0:
+            return INF
+        best = INF
+        for c in coins:
+            sub = min_coins(rem - c)
+            candidate = sub + 1
+            best = min(best, candidate)
+        memo[rem] = best
+        return best
+    result = min_coins(amount)
+    return -1 if result == INF else result
+```
+
+```javascript
+function coinChange(coins, amount) {
+  const INF = Infinity;
+  const memo = new Map();
+  function minCoins(rem) {
+    if (memo.has(rem)) {
+      return memo.get(rem);
+    }
+    if (rem === 0) {
+      return 0;
+    }
+    if (rem < 0) {
+      return INF;
+    }
+    let best = INF;
+    for (const c of coins) {
+      const sub = minCoins(rem - c);
+      const candidate = sub + 1;
+      best = Math.min(best, candidate);
+    }
+    memo.set(rem, best);
+    return best;
+  }
+  const result = minCoins(amount);
+  return result === INF ? -1 : result;
+}
+```
+
+```java
+import java.util.*;
+class Solution {
+  int coinChange(int[] coins, int amount) {
+    double INF = Double.POSITIVE_INFINITY;
+    Map<Integer, Double> memo = new HashMap<>();
+    double result = minCoins(amount, coins, memo, INF);
+    return result == INF ? -1 : (int) result;
+  }
+  private double minCoins(int rem, int[] coins,
+      Map<Integer, Double> memo, double INF) {
+    if (memo.containsKey(rem)) {
+      return memo.get(rem);
+    }
+    if (rem == 0) {
+      return 0;
+    }
+    if (rem < 0) {
+      return INF;
+    }
+    double best = INF;
+    for (int c : coins) {
+      double sub = minCoins(rem - c, coins, memo, INF);
+      double candidate = sub + 1;
+      best = Math.min(best, candidate);
+    }
+    memo.put(rem, best);
+    return best;
+  }
+}
+```
+
+O(amount × coin types) time · O(amount) memo and stack
+
+<MemoSimulator mode="coins" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/test-a-greedy-choice-with-a-counterexample) · [Next page](/docs/algorithm-design/backtracking-and-memoization/coin-change-does-work-for-each-denomination)

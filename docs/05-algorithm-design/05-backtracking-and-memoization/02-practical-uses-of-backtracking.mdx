@@ -1,0 +1,95 @@
+---
+title: "Practical uses of backtracking"
+---
+
+## Practical uses of backtracking
+
+Backtracking applies when a solution is built from choices that must satisfy constraints. A **constraint** is a rule that every valid answer must obey, such as a room being used by only one class at a time. A partial answer may satisfy the rules so far and still fail after further choices.
+
+The examples below use the same structure: describe the current state, choose one option, explore its consequences, and restore the state before trying another. Read each application to see what the choices and stopping conditions represent.
+
+Sudoku and crossword solvers  
+
+**The problem.** Fill the unassigned cells while respecting the puzzle’s rules.
+
+For Sudoku, the state is the partly filled board, and a choice places a digit in an empty cell. Reject a placement if its digit already appears in the same row, column, or box. If later cells have no legal value, remove an earlier placement and try another.
+
+For a crossword, a choice can assign a candidate word to a slot. Crossing letters must agree. A complete board is a result only when every required slot is filled and all constraints hold.
+
+Backtracking regular-expression engines  
+
+**The problem.** Choose how parts of a pattern consume characters in an input string.
+
+Suppose a repeated part of a pattern can match several characters. The engine may first let it consume a long prefix, then try the remaining pattern. If that fails, the engine can reconsider the earlier choice and give some characters back.
+
+The state includes the pattern position, input position, and saved alternatives. Success means the required match is complete. This describes a backtracking engine; other regular-expression engines use different matching algorithms.
+
+Constraint-based type inference and SAT solvers  
+
+**The problem.** Find assignments that satisfy a collection of logical constraints.
+
+In Boolean satisfiability, a choice assigns true or false to an unassigned variable. The state contains the assignments already made and the constraints they imply. If those assignments make a required clause impossible to satisfy, the search rejects the branch.
+
+Some type-inference problems can also involve searching among candidate types or interpretations under constraints. A contradiction requires another candidate. This is a search formulation for such problems, not a claim that all type inference uses backtracking.
+
+Compilers: register allocation  
+
+**The problem.** Assign variables to a limited set of processor registers.
+
+Two variables whose values must both remain available may be unable to share a register. A search state records the registers already assigned, and a choice assigns a register to another variable. An assignment is invalid if it conflicts with a required simultaneous use.
+
+A search-based formulation can undo an assignment when later variables have no suitable register. Practical allocators may use heuristics and move some values to memory. The backtracking model isolates the constrained-assignment part of the problem.
+
+Scheduling and timetabling  
+
+**The problem.** Assign classes, meetings, or jobs to available times and resources.
+
+For a class timetable, the state records the classes already assigned, occupied rooms, and teacher availability. A choice assigns a room and time to the next class. Reject an option if it overlaps another class using the same room or teacher.
+
+A complete valid assignment is one timetable. If the goal is to find every timetable, continue after recording it. If the goal is to find any timetable, a successful branch may end the entire search. The choices stay the same; the required result changes.
+
+Package managers: dependency resolution  
+
+**The problem.** Select compatible versions of packages and their dependencies.
+
+The problem faced by package managers such as npm, pip, and Cargo includes selecting versions that satisfy dependency requirements. A search state records the selected versions and the requirements they introduce. A choice selects a version for an unresolved package.
+
+A resolver using backtracking can reject incompatible requirements and revisit an earlier version choice. For example, choosing one library version may introduce a dependency range that conflicts with another selected library. A completed result is a consistent version assignment.
+
+Game search: chess and Go  
+
+**The problem.** Explore sequences of legal moves to evaluate future positions.
+
+A state is a game position together with information such as whose turn it is. A choice makes a legal move, and the resulting position becomes a recursive subproblem. After exploring that continuation, undoing the move allows the search to examine a different move from the same position.
+
+A branch stops at a finished game or a chosen search-depth limit. At a limit, the program evaluates the position rather than claiming it has solved the game. Actual game-playing systems combine search with evaluation methods and do not usually enumerate every possible game.
+
+Test generation and constraint-based fuzzing  
+
+**The problem.** Construct input combinations that exercise a program’s behavior.
+
+The state contains values assigned to input fields. A choice supplies a value for the next field. For example, a test request might choose an account type, operation, and amount. Reject a partial assignment when it already violates the input rules being tested.
+
+Record each complete assignment that belongs in the test set. A different test goal may deliberately include invalid inputs and classify the expected error. Exhaustive or constraint-based generation can use this search pattern; random fuzzing need not enumerate choices this way.
+
+Warehouse picking and travelling-salesperson-style routing  
+
+**The problem.** Choose an order for visiting a set of required stops.
+
+The state records the stops already visited, the current location, and the route cost so far. A choice selects the next unvisited stop. This resembles permutation generation because changing the visit order changes the route.
+
+A complete route must visit every required stop and include a return trip if the problem requires one. With nonnegative travel costs, a partial route already more expensive than the best complete route found cannot improve that answer. The search can stop exploring that branch.
+
+Cloud workloads, resource allocation, and bin packing  
+
+**The problem.** Assign workloads to machines with limited capacity.
+
+The state records the workloads already placed and the resources remaining on each machine. A choice assigns the next workload to a machine. Reject the choice if the workload would exceed that machine’s available memory, CPU, or another required resource.
+
+A completed placement answers whether the workloads fit under the stated rules. An optimization version might minimize the number of machines used. This constrained-placement model helps explain one part of cloud resource planning; a full autoscaling system must also account for demand and operating policies.
+
+**What to identify.** Ask what one recursive call needs to know, which choices are still allowed, and when a branch is complete or cannot succeed. Production systems may use specialized algorithms or heuristics alongside search. The purpose here is to recognize the underlying decision problem.
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/dynamic-programming-i) · [Next page](/docs/algorithm-design/backtracking-and-memoization/describe-the-next-choice)

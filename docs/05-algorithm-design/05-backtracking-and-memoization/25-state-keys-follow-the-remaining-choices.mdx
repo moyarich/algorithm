@@ -1,0 +1,25 @@
+---
+title: "State keys follow the remaining choices"
+---
+
+## State keys follow the remaining choices
+
+A complete key often combines a position with a remaining constraint. Write the function meaning first, then include every part that can change its answer.
+
+The same problem can have different valid state formulations. A field is required because of the helper's contract and transition rules, not simply because the problem has a familiar name. Fixed input can be held outside the helper when its cache is used only for that input.
+
+<table><thead><tr><th>Function meaning</th><th>Key</th><th>Reason</th></tr></thead><tbody><tr><td>Fibonacci value for k</td><td>k</td><td>Only the requested sequence position varies.</td></tr><tr><td>Ways to climb r remaining stairs</td><td>r</td><td>The allowed steps stay fixed.</td></tr><tr><td>Best value from house i onward</td><td>i</td><td>The suffix is available under this formulation.</td></tr><tr><td>Fewest coins for remainder r</td><td>r</td><td>Every denomination remains available.</td></tr><tr><td>Best value using items i onward within capacity c</td><td>(i, c)</td><td>Both the available items and the remaining capacity vary.</td></tr></tbody></table>
+
+For 0/1 knapsack, capacity alone is insufficient. Capacity five with an unused value-ten item is different from capacity five after that item has been passed. “0/1” means each item can be taken at most once.
+
+For a two-sequence problem, two indices can describe the two remaining suffixes. This is a preview of state design, not an additional algorithm to implement in this lecture.
+
+For a concrete knapsack collision, suppose only item zero has value ten and fits capacity five. At state `(0, 5)`, it is still available. At `(1, 5)`, it has been passed and cannot be selected. Sharing an entry keyed only by capacity would confuse those situations.
+
+Likewise, a remaining coin amount is sufficient for the minimum-count problem only because every denomination remains available after every choice. If a later formulation restricts which denominations may still be used, it must also represent that restriction. Always connect the key to the exact set of future choices.
+
+<MemoSimulator mode="cache-key" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/analyze-states-and-transitions) · [Next page](/docs/algorithm-design/backtracking-and-memoization/find-a-collision-in-an-incomplete-key)

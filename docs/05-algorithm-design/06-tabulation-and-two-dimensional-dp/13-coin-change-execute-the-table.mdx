@@ -1,0 +1,61 @@
+---
+title: "Coin Change: Execute the Table"
+---
+
+## Coin Change: Execute the Table
+
+Trace `coins = [1, 3, 4]` and `amount = 6`. The outer loop selects an amount. The inner loop tries each possible final coin for that amount.
+
+Watch three distinct events: a coin is too large and is skipped; a valid candidate improves the entry; or a valid candidate leaves the current best unchanged. A cell is finished only after all coins have been considered.
+
+At amount 6, coin 1 first suggests three coins. Coin 3 then finds the better result, two coins. Trying all final coins is what makes the recurrence complete.
+
+The final table entry is **2**, corresponding to the combination `3 + 3`. The table stores minimum counts, so the answer does not count different orders of the same coins.
+
+<TabulationSimulator mode="coins" />
+
+## Coin Change: Trace an Impossible Target
+
+Now use `coins = [2]` and `amount = 3`. The algorithm is unchanged, but some states cannot receive a finite value.
+
+1 
+
+#### Amount 1
+
+The only coin is too large, so this state remains impossible.
+
+2 
+
+#### Amount 2
+
+Read dp[0] = 0, then add one coin. The answer is 1.
+
+3 
+
+#### Amount 3
+
+Read the impossible state dp[1]. Adding a coin cannot turn an impossible remainder into a valid combination.
+
+After the loops, `dp[3]` still represents infinity. Convert that internal representation into the required external result, `−1`.
+
+An impossible remainder must never become a valid candidate through an accidental arithmetic overflow or an incorrect initial value.
+
+<TabulationSimulator mode="coins" initialExample={1} />
+
+## Why Two Variables Are Not Enough Here
+
+Climbing Stairs and House Robber read only the previous two states. Coin Change may read farther back. With coins `[1, 3, 4]`, an update for amount `a` reads amounts `a − 1`, `a − 3`, and `a − 4`.
+
+The current update reads three earlier positions. Future updates also determine what must be retained.
+
+The current update reads three earlier positions. Future updates also determine what must be retained.  
+
+A circular buffer can keep a window determined by the largest relevant denomination, but that window is not a fixed constant across arbitrary inputs. Keeping the full **O(amount)** table is the simpler standard implementation.
+
+Discard a value only after its last future use. The immediate reads of the current update are not, by themselves, enough to prove a value can be removed.
+
+<TabulationSimulator mode="coins" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/transition-try-each-possible-final-coin) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/compare-the-work-in-each-table)

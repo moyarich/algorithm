@@ -1,0 +1,59 @@
+---
+title: "Complete the part that wraps around"
+---
+
+## Complete the part that wraps around
+
+The scan does not physically simulate a full trip from its returned start. In the first greedy example, it reaches the array end with candidate 3 and tank 6. The actual route still has stations 0, 1, and 2 to visit.
+
+<table><thead><tr><th>Road from station</th><th>Net change</th><th>Tank after road</th></tr></thead><tbody><tr><td>3</td><td>+3</td><td>3</td></tr><tr><td>4</td><td>+3</td><td>6</td></tr><tr><td>0, after wrapping</td><td>−2</td><td>4</td></tr><tr><td>1</td><td>−2</td><td>2</td></tr><tr><td>2, returning to 3</td><td>−2</td><td>0</td></tr></tbody></table>
+
+The six units accumulated at stations 3 and 4 pay for the earlier deficits. This explains the example, but we need a reason the same result holds for every valid input.
+
+Two facts work together. First, each reset moves past a segment that cannot support its own trip; the final candidate begins after the lowest running fuel balance encountered. Second, the overall fuel total is nonnegative, so completing the full circle does not introduce an unavoidable final deficit.
+
+We can make that explanation precise by drawing the running total of net fuel from station 0. Changing the starting station means measuring rises and falls relative to a different point on that graph.
+
+The next graph explains why the wrap-around works. We do not need to build that graph or repeat the trip in the algorithm.
+
+<GreedyDecisionSimulator mode="gas" initialStrategy="trip" />
+
+## Read the running fuel total
+
+A **prefix sum** is a running total over the first part of an array. Let `P[k]` be the sum of the net changes at the first k stations. Thus `P[0] = 0`: before any station, nothing has been added.
+
+For `diff = [−2, −2, −2, 3, 3]`, the values of P are `[0, −2, −4, −6, −3, 0]`. Graph positions refer to boundaries between stations, not tank readings for a valid trip starting at 0.
+
+Cumulative net fuel reaches its minimum after station 2
+
+The lowest value is −6, at boundary 3: after station 2 and before station 3. Starting at station 3 makes this boundary our new zero. From there to the end of the array, the graph never falls below that starting level.
+
+The balance between two boundaries is their difference. For example, from boundary 3 to boundary 5, the net fuel is `P[5] − P[3] = 0 − (−6) = 6`. That is exactly the tank balance after visiting stations 3 and 4.
+
+Each time the candidate’s tank becomes negative, the running graph has fallen below its candidate’s starting level. Resetting chooses that new lower boundary. After the final reset, the candidate sits at a lowest boundary of the whole graph.
+
+<GreedyDecisionSimulator mode="gas" initialStrategy="prefix" />
+
+## Why the lowest boundary gives a complete circuit
+
+Start immediately after a boundary where the running total is smallest. Before wrapping, later graph points are all at least that high. Their differences from the starting level are therefore nonnegative, so each road is affordable.
+
+After wrapping, we carry the fuel collected between that lowest boundary and the array end. Relative to the lowest level, every earlier boundary is also at least as high. The complete route’s total adds a nonnegative amount to those differences. Consequently, the wrapped part cannot make the tank negative either.
+
+For our example, the lowest level is −6 and the full total is 0. At the wrapped boundary after station 0, the level is −2. The actual balance is `0 + (−2) − (−6) = 4`, matching the manual route.
+
+The reset rule finds the right boundary; the total-budget check guarantees the wrap-around. Together, they prove that a nonnegative total has a valid start under these fuel rules.
+
+Optional: express both parts with prefix sums  
+
+Let s be the final starting index, `P[k]` the net fuel before station k, and `T = P[n] ≥ 0` the full total. The reset rule selects s with minimum P[s].
+
+<table><thead><tr><th>Route segment</th><th>Tank at its end</th><th>Reason it is nonnegative</th></tr></thead><tbody><tr><td>From s to a later boundary k</td><td>P[k] − P[s]</td><td>P[k] ≥ P[s]</td></tr><tr><td>From s to the end, then 0 to an earlier boundary k</td><td>T + P[k] − P[s]</td><td>T ≥ 0 and P[k] ≥ P[s]</td></tr></tbody></table>
+
+These two cases cover every road of the circle. The algorithm needs only start and tank; the prefix-sum array is a way to explain correctness, not a required data structure.
+
+<GreedyDecisionSimulator mode="gas" initialStrategy="prefix" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/turn-the-reasoning-into-one-scan) · [Next page](/docs/algorithm-design/greedy-algorithms/recognize-what-can-be-safely-left-out)

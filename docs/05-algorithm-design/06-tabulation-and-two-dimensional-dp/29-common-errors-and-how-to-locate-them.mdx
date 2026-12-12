@@ -1,0 +1,63 @@
+---
+title: "Common errors and how to locate them"
+---
+
+## Common errors and how to locate them
+
+When an answer is wrong, inspect the meaning of the state before changing the recurrence. Many DP bugs come from initialization or reading a value from the wrong stage of the computation.
+
+<table><thead><tr><th>Symptom</th><th>What to check</th></tr></thead><tbody><tr><td>The final index is outside the table</td><td>Did you allocate a state for zero items or an empty prefix?</td></tr><tr><td>The wrong input character is compared</td><td>Does table index i mean i items, making the newest input index i−1?</td></tr><tr><td>An impossible state looks valid</td><td>For minimization, use a suitable infinity value; do not confuse zero with unreachable.</td></tr><tr><td>Results depend on unfinished entries</td><td>Verify every dependency is computed before the current state.</td></tr><tr><td>A grid path is too cheap</td><td>Check that edge costs accumulate from the start.</td></tr><tr><td>Changing one row changes another</td><td>Allocate independent row arrays.</td></tr><tr><td>Only the compressed version fails</td><td>Check old versus new values and preserve anything still needed.</td></tr></tbody></table>
+
+Use a small input whose complete table you can compute by hand. Find the first incorrect state; later errors may simply depend on it.
+
+<MatrixSimulator mode="lcs" initialStrategy="array" initialExample={1} initialBroken />
+
+## Connect the full DP method
+
+Dynamic Programming I introduced recursive choices and memoization. Dynamic Programming II made the dependency order explicit: compute base cases first, then build larger answers with table reads.
+
+1 
+
+#### Define
+
+Write one sentence stating what each state means. Use two indices when two independent quantities identify a subproblem.
+
+2 
+
+#### Derive
+
+Write the transition and base cases from that meaning. Counts add alternatives; optimization chooses the best alternative.
+
+3 
+
+#### Order
+
+Choose loops that make every dependency ready before it is read. Boundary initialization and empty-prefix padding supply the first answers.
+
+4 
+
+#### Verify and optimize
+
+Check the final answer location and compute complexity from states and work per state. Keep only the history that future states require.
+
+**State → Transition → Base cases → Order → Answer → Space**
+
+When compressing a table, identify which reads need old values and which need new values. Preserve any answer before its final use.
+
+<CourseExercise exercise="dp-order" />
+
+<CourseExercise exercise="dp-storage" />
+
+## Practice the six questions
+
+For each problem, write the state, transition, base cases, iteration order, answer location, and space requirements before coding. Begin with a full table and a small worked example.
+
+<table><thead><tr><th>Practice</th><th>Focus</th></tr></thead><tbody><tr><td>Min Cost Climbing Stairs</td><td>Translate counting into minimizing cost.</td></tr><tr><td>House Robber, suffix state</td><td>Define the best answer from index i to the end; work right to left.</td></tr><tr><td>Coin Change II</td><td>Count combinations and explain why coin and amount loop order matters.</td></tr><tr><td>Unique Paths II</td><td>Set obstacle cells to zero and reconsider reachable boundaries.</td></tr><tr><td>Triangle</td><td>Compute minimum path sums upward from the last row.</td></tr><tr><td>Maximal Square</td><td>Use upper, left, and diagonal neighboring results.</td></tr><tr><td>Edit Distance</td><td>Define insertion, deletion, and replacement using two prefixes.</td></tr><tr><td>Longest Palindromic Subsequence</td><td>Compare with the reversed string for the length, or derive an interval state.</td></tr></tbody></table>
+
+For extra practice, compress Edit Distance to one row and identify the value that must be preserved. For Coin Change II, explain what information the usual `O(amount)` array retains.
+
+<CourseExercise exercise="dp-practice" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/audit-every-value-before-overwriting)

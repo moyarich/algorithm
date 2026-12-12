@@ -1,0 +1,116 @@
+---
+title: "Practical uses of dynamic programming"
+---
+
+## Practical uses of dynamic programming
+
+The same state-and-recurrence reasoning appears in software beyond interview exercises. Each row identifies a practical problem, the information one state must summarize, and the result obtained by comparing or combining smaller states. The examples illustrate concrete state formulations.
+
+<table><thead><tr><th>Application</th><th>What a state summarizes</th><th>Choice and result</th></tr></thead><tbody><tr><td>git diff and code review diffs</td><td>Two positions in the old and new sequences.</td><td>Find a shared subsequence or a low-cost edit script.</td></tr><tr><td>Spell check and autocorrect</td><td>Two positions in a typed word and a candidate word.</td><td>Compare insert, delete, and substitute costs.</td></tr><tr><td>Diff-based merge conflict resolution</td><td>Positions in each pairwise base/version comparison.</td><td>Align unchanged text and locate overlapping edits.</td></tr><tr><td>DNA and protein sequence alignment</td><td>Positions in two biological sequences; possibly a gap mode.</td><td>Choose the best match, mismatch, or gap alignment.</td></tr><tr><td>Speech recognition and older OCR</td><td>An observation position and a possible hidden state.</td><td>Choose the most likely state sequence explaining observations.</td></tr><tr><td>TeX / LaTeX paragraph justification</td><td>A possible line start and any required layout context.</td><td>Choose line endings that minimize total layout penalty.</td></tr><tr><td>Seam carving: content-aware image resizing</td><td>A pixel position in a path across the image.</td><td>Minimize the energy of a removable connected seam.</td></tr><tr><td>Video compression, including H.264 / H.265 encoders</td><td>A coding position or region plus the constraints in a particular encoder model.</td><td>Compare compression choices by distortion and bit cost.</td></tr><tr><td>Query optimizers, including database join ordering</td><td>A subset of relations and any required plan properties.</td><td>Choose a lower estimated-cost way to join the relations.</td></tr><tr><td>Cloud cost and resource allocation</td><td>A request or job index and a remaining discrete budget.</td><td>Choose feasible allocations with the best total value.</td></tr><tr><td>Reinforcement learning</td><td>An environment state and, for a finite horizon, remaining time.</td><td>Compare actions using reward plus expected future value.</td></tr><tr><td>Typing autocomplete and word segmentation</td><td>A position in the unprocessed text, plus context if the model needs it.</td><td>Choose valid word boundaries or score candidate segmentations.</td></tr><tr><td>Financial option pricing</td><td>A time step and a price node in a binomial model.</td><td>Combine possible future payoffs under the model.</td></tr></tbody></table>
+
+These are particular formulations, not claims that every named product always uses the same algorithm. Some systems combine DP with search, heuristics, or learned models. Several examples need additional state to represent their full rules. The purpose is to recognize the reusable remaining problem, without adding their implementations to this week’s requirements.
+
+git diff and code review diffs  
+
+A simplified line-diff formulation uses `L(i, j)`, the longest common subsequence length in the two suffixes beginning at lines `i` and `j`. A subsequence preserves order while allowing omissions.
+
+If lines match: `L(i, j) = 1 + L(i + 1, j + 1)`.
+Otherwise: `L(i, j) = max(L(i + 1, j), L(i, j + 1))`.
+
+An exhausted sequence returns zero. Shared lines help align unchanged content; omitted lines become edit candidates. Git offers specialized diff algorithms, so this recurrence explains the underlying comparison problem rather than every Git implementation.
+
+Spell check and autocorrect  
+
+Let `D(i, j)` be the fewest edits needed to convert the suffix `a[i:]` into `b[j:]`. Each insertion, deletion, or substitution costs one; a matching character costs zero.
+
+`D(i, j) = min(1 + D(i + 1, j), 1 + D(i, j + 1), mismatch + D(i + 1, j + 1))`.
+
+If one suffix is empty, return the other’s length. The distance from “cat” to “cut” is one substitution. A spelling system can use this distance to compare candidates, alongside frequency and context; edit distance alone does not select every correction.
+
+Diff-based merge conflict resolution  
+
+A three-way merge compares a common base with each edited version. An LCS or edit-distance formulation can align each pair and reconstruct where insertions and deletions occurred. Its state is a pair of positions; its choices match content or skip one side, as in the diff example.
+
+After reconstructing each edit script, the merge process compares the changed ranges. Edits to separate ranges may combine cleanly; competing edits to one range may be reported as a conflict. DP can support alignment and reconstruction, but it does not determine the intended meaning of conflicting code. A shortest edit script is not a proof of a semantically correct merge.
+
+DNA and protein sequence alignment  
+
+In a simple global alignment, `S(i, j)` gives the best score for aligning two remaining suffixes. Compare a paired-character score plus `S(i + 1, j + 1)`, a gap score plus `S(i + 1, j)`, and a gap score plus `S(i, j + 1)`. Exhausting one suffix leaves only gap costs.
+
+Needleman–Wunsch solves global alignment; Smith–Waterman solves local alignment by also allowing an alignment score to restart at zero. More realistic gap rules may require extra state recording whether a gap is open. The completed result is an alignment score, with choices retained if the aligned sequences are also needed.
+
+Speech recognition and older OCR  
+
+A **hidden Markov model** represents an unobserved state sequence, such as characters, that produces observed signals. The Viterbi algorithm finds a most likely hidden sequence under the model. Using log probabilities, define `V(t, s)` as the best remaining score after position `t`, given current state `s`.
+
+`V(t, s) = max(next-state transition score + next-observation score + V(t + 1, next))`.
+
+At the end, return the applicable end-state score. A letter choice affects how likely the next letter is, so observation position alone is insufficient. This describes a classic model-based approach; recognition systems also use other methods.
+
+TeX / LaTeX paragraph justification  
+
+A simple formulation uses `P(i)`, the minimum remaining penalty for words starting at index `i`. A candidate line ends immediately before `j`; its cost measures an allowed layout penalty such as uneven spacing.
+
+`P(i) = min(line_cost(i, j) + P(j))` over permitted line endings, with `P(N) = 0`.
+
+A line that looks best by itself can leave a poor next line, so compare total paragraph costs. Knuth–Plass line breaking uses richer layout rules; prior line fitness or hyphenation context can require extra state. The one-index version illustrates the recurrence without claiming to model all typography rules.
+
+Seam carving: content-aware image resizing  
+
+A vertical seam contains one pixel per row, with consecutive columns differing by at most one. Let `E(r, c)` be the minimum remaining energy of a seam beginning at pixel `(r, c)`. Low-energy pixels are those assigned a lower visual-importance cost by the chosen energy function.
+
+`E(r, c) = energy(r, c) + min(E(r + 1, c − 1), E(r + 1, c), E(r + 1, c + 1))`, using valid columns.
+
+In the last row, return the pixel’s own energy. The minimum over starting columns is the seam cost. Recording chosen successors allows the image-resizing procedure to remove that seam.
+
+Video compression, including H.264 / H.265 encoders  
+
+**Distortion** measures reconstruction error; **rate** measures the bits used. Encoders compare decisions such as block modes using rate–distortion costs. In a simplified independent-block allocation model, let `F(i, b)` be the least distortion for blocks from `i` onward with at most `b` bits left.
+
+`F(i, b) = min(distortion(i, mode) + F(i + 1, b − bits(i, mode)))` over fitting modes; `F(N, b) = 0`.
+
+This demonstrates a DP formulation of an encoder decision. Actual mode dependencies may require more state, and rate–distortion optimization is not automatically DP. The H.264/H.265 standards do not require this particular optimization algorithm.
+
+Query optimizers, including database join ordering  
+
+Let `J(S)` be the minimum estimated cost of producing the join for a subset `S` of relations in a simplified planning model. Single-relation states use their access cost. Larger states compare legal partitions into smaller joins.
+
+`J(S) = min(J(A) + J(B) + join_cost(A, B))`, where `A` and `B` partition `S`.
+
+Different earlier planning choices can require the same intermediate join. Reusing its best plan avoids rebuilding that search. Real optimizers may distinguish ordering and other physical properties, and may use heuristics for many joins. A subset key alone is valid only when its stored summary preserves all future-relevant properties.
+
+Cloud cost and resource allocation  
+
+Consider selecting jobs that each need a fixed capacity and earn a fixed value. A simplified knapsack model defines `F(i, b)` as the greatest value from jobs `i` onward with capacity `b`.
+
+`F(i, b) = max(F(i + 1, b), value[i] + F(i + 1, b − need[i]))`, with the take branch allowed only when the job fits.
+
+Return zero after the final job. Two earlier allocations leaving the same index and capacity have equivalent remaining choices. Real cloud scheduling can have multiple resources, time constraints, and uncertain demand; these may require additional state or a different optimization method.
+
+Reinforcement learning  
+
+When a model of transitions and rewards is available, dynamic programming can evaluate or optimize decisions. For a finite horizon, let `V(t, s)` be the best expected reward from state `s` with `t` steps remaining.
+
+`V(t, s) = max over actions of expected[reward + γ · V(t − 1, next_state)]`, with `V(0, s) = 0`.
+
+The expectation combines possible next states using their probabilities; `γ` discounts later rewards. Value iteration is a related repeated DP update for suitable longer-horizon models. Such models can contain cycles, so they are broader than the decreasing-state recursive examples implemented in this lesson.
+
+Typing autocomplete and word segmentation  
+
+For dictionary segmentation, define `W(i)` as whether the suffix starting at position `i` can be split into dictionary words. For each endpoint `j` where `s[i:j]` is a word, ask whether `W(j)` succeeds.
+
+`W(i) = OR of W(j)` over valid next words; `W(N) = true`.
+
+For “workshop”, possible prefixes may lead to different remaining suffixes. Counting or scoring segmentations changes how children combine. Segmentation can support typing systems; ordinary prefix autocomplete may use a trie without DP, and context-sensitive predictions require additional modeling.
+
+Financial option pricing  
+
+A binomial lattice models a price moving up or down at each time step. Let `V(t, k)` be the option value at time `t` after `k` upward moves in a recombining model. At maturity, return the contract’s payoff for that node’s price.
+
+`V(t, k) = discount × (p · V(t + 1, k + 1) + (1 − p) · V(t + 1, k))`.
+
+Here `p` is the model’s risk-neutral probability. For an American-style exercise rule, also compare immediate exercise value. Different price paths can reach the same node, so its continuation value is reusable. The result is the option value under the specified model.
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/recognize-candidates-then-verify-them) · [Next page](/docs/algorithm-design/backtracking-and-memoization/practice-defining-state-keys)

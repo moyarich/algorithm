@@ -1,0 +1,61 @@
+---
+title: "Practice: write the state before the code"
+---
+
+## Practice: write the state before the code
+
+For each problem, write the meaning of one call, its stopping conditions, and its availability rule before coding. Then implement it without the simulator. A solution is understood when you can explain why each required answer is reached exactly as often as the problem allows.
+
+<table><thead><tr><th>Priority</th><th>Problems</th><th>Focus</th></tr></thead><tbody><tr><td>Core</td><td>Subsets (78), Permutations (46), Combination Sum (39)</td><td>Implement the two subset formulations, restore all permutation state, and justify the sorted bound.</td></tr><tr><td>Reinforce</td><td>Combinations (77), Subsets II (90), Combination Sum II (40)</td><td>Use capacity pruning and skip equal sibling choices.</td></tr><tr><td>Reinforce</td><td>Phone Number Letter Combinations (17), Generate Parentheses (22)</td><td>Let the state determine the available choices and valid prefixes.</td></tr><tr><td>Stretch</td><td>Palindrome Partitioning (131), Word Search (79), N-Queens (51)</td><td>Adapt the same search model to substrings, grid positions, and several constraints.</td></tr></tbody></table>
+
+Use small tests that separate the rules. For Subsets, the empty input has one subset: the empty list. For Permutations, `[1,2]` should produce two different orders. For Combination Sum, candidates `[2]` with target 4 test reuse, while target 3 tests an unsuccessful search.
+
+For combinations, test k = 0 and k = n: each has one answer. For duplicate control, input `[1,1]` should allow selecting both occurrences but should not return the one-value subset twice. A test that checks only the number of results can miss duplicated or malformed answers.
+
+When practicing Generate Parentheses, describe a valid prefix before writing a prune. For Word Search, identify which cells are unavailable only on the current path and must become available after backtracking. These exercises change the state and validity rules while keeping choose, explore, and undo.
+
+The problem numbers identify the LeetCode exercises in the lesson plan. Complete the core set before Lecture 2; use the other groups to test whether you can transfer the method to new constraints.
+
+Self-review checklist     1 
+
+#### Completeness
+
+Can each required answer be reached by some sequence of choices?
+
+2 
+
+#### Uniqueness
+
+Can two choice sequences record the same answer? If so, what rule prevents that?
+
+3 
+
+#### Restoration
+
+Is shared state unchanged after each explored branch?
+
+4 
+
+#### Cost
+
+Have you included candidate scans, copies, and output storage?
+
+## Backtracking recap
+
+Backtracking explores choices depth first while maintaining a partial solution. The decision tree describes the search; the algorithm usually creates calls as needed instead of storing that tree explicitly. Each call must say what remains possible from its current state.
+
+<table><thead><tr><th>Design question</th><th>What to specify</th></tr></thead><tbody><tr><td>What does a call mean?</td><td>Its state and the completions it explores.</td></tr><tr><td>When does it stop?</td><td>Success, an invalid state, or no remaining choices.</td></tr><tr><td>Which choices are allowed?</td><td>Forward indices, reuse from the same index, or unused positions.</td></tr><tr><td>What must be restored?</td><td>Every shared change made for the choice.</td></tr><tr><td>Why can a branch be skipped?</td><td>A proof that it cannot contribute a required answer.</td></tr><tr><td>What is the cost?</td><td>Visited states, work per state, and the size of the returned output.</td></tr></tbody></table>
+
+The availability rule is part of the algorithm's correctness. Use later indices for combinations without reuse, retain the current index when reuse is allowed, and track unused positions when order matters. Equal input values require a separate rule to prevent equal sibling choices from producing duplicate value answers.
+
+A successful path is copied when results are being generated. Return from a completed or unsuccessful call, then undo the caller's shared changes before exploring its next choice. A call returning does not automatically remove list elements or clear flags.
+
+Pruning requires a reason that applies to every removed continuation. An incomplete path may still be useful. Reject it only when a constraint, a capacity limit, a valid optimization bound, or duplicate control shows that its continuation is unnecessary for the requested result.
+
+When the task asks for a count or best value, define what a subproblem returns instead of collecting its paths. Next, ask whether another call needs that same result. Lecture 2 uses this distinction to reduce repeated computation without changing the recurrence's answer.
+
+<CourseExercise exercise="search-invariants" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/repair-the-permutation-search) · [Next page](/docs/algorithm-design/backtracking-and-memoization/repeated-calls-can-ask-the-same-question)

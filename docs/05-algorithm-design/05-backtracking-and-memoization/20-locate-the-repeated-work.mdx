@@ -1,0 +1,119 @@
+---
+title: "Locate the repeated work"
+---
+
+## Locate the repeated work
+
+Define `fib(0) = 0`, `fib(1) = 1`, and `fib(n) = fib(n − 1) + fib(n − 2)` for `n ≥ 2`. Each non-base call requests two smaller Fibonacci values.
+
+The function returns the value at sequence position `n`. It does not return the number of calls or the number of paths in the diagram. The first values are `0, 1, 1, 2, 3, 5, 8`, so the requested position and its returned value must be kept separate.
+
+```text
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+```
+
+```text
+function fib(n) {
+  if (n <= 1) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+```
+
+```text
+static long fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+```
+
+The diagram stops after two levels. Two separate calls ask for `fib(2)`. Both will compute `fib(1) + fib(0)`, even though the first answer is still valid when the second request occurs.
+
+In `fib(4)`, the first operand calls `fib(3)`, which needs `fib(2)`. After the entire `fib(3)` call returns, the second operand of the root also calls `fib(2)`. These are different function invocations with the same question and the same dependencies.
+
+A recursion tree contains one node per invocation, so it shows both occurrences. We could instead represent each distinct argument once and connect it to the arguments it needs. That state graph would show two requests arriving at the same state. This change in representation identifies the work that can be shared; it does not change the recurrence.
+
+In the exercise, select repeated non-base states. Equal returned values are not sufficient evidence: `fib(1)` and `fib(2)` both return one, but their arguments and required work differ.
+
+### Practice
+
+Select both occurrences of the repeated non-base subproblem. Base cases are excluded.
+
+- Root: fib(4)
+- Left: fib(3)
+- Right: fib(2)
+- Left / left: fib(2)
+- Left / right: fib(1)
+- Right / left: fib(1)
+- Right / right: fib(0)
+
+<details>
+<summary>Explanation</summary>
+
+The right child and the left grandchild both request fib(2). The two fib(1) nodes also repeat, but they are base cases and do no recursive expansion.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-47" />
+
+## Trace Fibonacci without a cache
+
+**Function contract.** `fib(n)` returns the Fibonacci value at nonnegative position `n`. The default input is six, whose answer is eight. Every non-base call must obtain two child results before it can add and return them. There is no table for retaining completed answers.
+
+**Follow a suspended call.** The first descent is `fib(6), fib(5), fib(4), fib(3), fib(2), fib(1)`. Each caller pauses on the line that requests its left child. Its local variables and the place to resume remain in its stack frame. The right child has not run yet, even though its branch is visible in the recurrence.
+
+At `fib(1)`, the base case returns one immediately. The waiting `fib(2)` frame receives that value as `left`, then calls `fib(0)` for `right`. Once zero returns, the addition produces one. Only then does `fib(2)` return, allowing its parent to continue.
+
+**Observe repeated work.** After the first `fib(3)` finishes, its parent `fib(4)` still needs a right-hand `fib(2)`. This is a new invocation. The earlier frame has returned, and the program retained no reusable answer, so the new call executes both child calls again. A repeated node label means repeated state; the repeated-state count does not itself prevent evaluation.
+
+For `fib(6)`: **25 calls, 7 distinct arguments, result 8.** The Computes counter includes every uncached invocation, including base cases, so it also reaches 25.
+
+**Read the panels together.** The trace message identifies the current operation. The active stack shows callers that are still waiting. The state panel shows local values for the active frame. Returned values move back to a caller; they are not a new recursive descent. Step backward around an addition and check that both operands are already available.
+
+Before advancing past the first completed `fib(2)`, predict which waiting call resumes and what it still needs. Then locate the next request for the same argument. This is the work the next simulation will avoid. The `n = 5` preset follows the same rules and finishes with 15 calls and value five.
+
+```python
+def fib(n):
+    if n <= 1:
+        return n
+    left = fib(n - 1)
+    right = fib(n - 2)
+    result = left + right
+    return result
+```
+
+```javascript
+function fib(n) {
+  if (n <= 1) {
+    return n;
+  }
+  const left = fib(n - 1);
+  const right = fib(n - 2);
+  const result = left + right;
+  return result;
+}
+```
+
+```java
+class Solution {
+  int fib(int n) {
+    if (n <= 1) {
+      return n;
+    }
+    int left = fib(n - 1);
+    int right = fib(n - 2);
+    int result = left + right;
+    return result;
+  }
+}
+```
+
+O(φⁿ) time · O(n) stack
+
+<MemoSimulator mode="fibonacci" initialMemo={false} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/repeated-calls-can-ask-the-same-question) · [Next page](/docs/algorithm-design/backtracking-and-memoization/what-overlapping-subproblems-means)

@@ -1,0 +1,79 @@
+---
+title: "Assign Cookies: execution"
+---
+
+## Assign Cookies: execution
+
+The rule assigns the smallest sufficient cookie to the smallest unmet requirement. Sorting lets us implement that rule with two positions rather than searching every possible child-cookie pairing.
+
+### What each position means
+
+`g` holds requirements and `s` holds cookie sizes. `child` points to the next unsatisfied child in sorted order. `cookie` points to the next unused cookie. Since children are satisfied in order, `child` also equals the number satisfied so far.
+
+For the default input, sorting gives `g = [1, 2, 2, 3]` and `s = [1, 1, 2, 3]`. The first size-1 cookie satisfies requirement 1, so both positions advance.
+
+Now `child = 1` and `cookie = 1`. The test is `1 ≥ 2`, which is false. Advance only `cookie`: this cookie is too small for every remaining child, but the current child may still receive a later, larger cookie.
+
+When a cookie fits, the exchange reasoning from the previous slide explains why the assignment is safe. Equality counts as a fit because a requirement is a minimum, not a strict lower bound.
+
+Yellow outlines mark the positions being compared. Green connections show assignments; red marks show discarded cookies. A child stays unmatched until a sufficient cookie arrives or the cookies run out.
+
+**Predict:** What incorrect behavior would occur if `child` advanced when a cookie was too small?
+
+<GreedyDecisionSimulator mode="cookies" />
+
+## Give the reasoning a name: an exchange argument
+
+The cookie swap is an example of an **exchange argument**. We take an optimal solution that might choose differently, change it to include the greedy choice, and show that it stays valid and just as good.
+
+1 
+
+#### Start with a best possible solution
+
+We do not need to find this solution in code. We reason about what must be possible if such a solution exists.
+
+2 
+
+#### Make it use our choice
+
+For cookies, assign the smallest sufficient cookie to the child with the smallest remaining requirement. Adjust another assignment if necessary.
+
+3 
+
+#### Check what changed
+
+No cookie is reused, every child still counted is satisfied, and the number satisfied does not decrease. The remaining problem has the same form.
+
+The conclusion is that **at least one optimal solution includes the greedy pair**. Other optimal assignments may exist.
+
+Complete cookie proof: account for every assignment  
+
+Let `k` be a child with the smallest remaining requirement, and let `c` be the smallest remaining cookie large enough for k. Smaller cookies can be skipped: they cannot satisfy k or any remaining child. If no cookie is large enough for k, none of the remaining children can be satisfied.
+
+Otherwise, take an optimal assignment of the remaining children and cookies. If it already pairs k with c, no change is needed. If not, there are four cases:
+
+<table><thead><tr><th>In that optimal assignment</th><th>Change it to include k with c</th></tr></thead><tbody><tr><td>k receives another cookie d; c is unused.</td><td>Give c to k and leave d unused. The count stays the same. Since c is the smallest sufficient cookie, d ≥ c.</td></tr><tr><td>k receives d; another child x receives c.</td><td>Give c to k and d to x. The fact that d ≥ c means x remains satisfied. The count stays the same.</td></tr><tr><td>k is unmatched; another child x receives c.</td><td>Give c to k and leave x unmatched. One child replaces another, so the count stays the same.</td></tr><tr><td>Both k and c are unused.</td><td>Pairing them would increase the count. That contradicts the assumption that the assignment was optimal, so this case cannot occur.</td></tr></tbody></table>
+
+Thus an optimal assignment using k with c exists. Remove that child and cookie. If our solution to the remainder were worse than another solution to the remainder, replacing it with the better one would improve the full assignment. Therefore it is enough to solve the remaining problem optimally and repeat the argument.
+
+<GreedyDecisionSimulator mode="cookies" initialExample={1} />
+
+## Jump Game: what moves are allowed?
+
+Start at index 0 of a nonempty array `nums`. Each value gives the **maximum number of positions you may move forward** from that index. Decide whether you can reach the last index. We only need a yes-or-no answer, not the shortest route.
+
+For `[2, 3, 1, 1, 4]`, the 2 at index 0 allows a jump of either 1 or 2 positions. Choosing a jump of 1 reaches index 1. Its value 3 then allows a jump to index 4, the destination.
+
+One valid route: index 0 → index 1 → index 4.
+
+You do not have to use the full jump length. At index 1, jumps to indices 2 and 3 would also be legal. A value of zero permits no forward move, but you may jump over a zero.
+
+**Check the model:** In `[2, 0, 0]`, can you finish? Yes: jump directly from index 0 to index 2. The destination does not need to provide another jump.
+
+We will first use the recursive and DP methods you already know, then identify information we can safely keep in a single variable.
+
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/assign-cookies-understand-the-goal) · [Next page](/docs/algorithm-design/greedy-algorithms/recall-the-recursive-question)

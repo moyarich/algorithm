@@ -1,0 +1,105 @@
+---
+title: "Change what the search returns"
+---
+
+## Change what the search returns
+
+A recursive search can list solutions, count them, find a best value, or decide whether any exist. The choices may be the same, but the information produced by a completed branch and the way child results are combined must match the question.
+
+<table><thead><tr><th>Goal</th><th>A successful terminal state returns</th><th>Combine child results with</th></tr></thead><tbody><tr><td>Generate</td><td>A copy of the completed path</td><td>Collect the paths</td></tr><tr><td>Count</td><td>1: this is one completed solution</td><td>Addition</td></tr><tr><td>Minimize items</td><td>0: no more items are needed</td><td>Minimum, including the cost of a choice</td></tr><tr><td>Decide existence</td><td>True</td><td>Logical OR</td></tr></tbody></table>
+
+Suppose a search has two successful completions using three items and one item. A generator returns both paths. A counter adds their contributions, `1 + 1 = 2`. A minimum-item solver returns `min(3,1) = 1`. An existence solver may return true as soon as either completion is found.
+
+A zero-success value in minimum search means “no more items are needed,” not “the whole path used zero items.” Each caller adds the cost of its own choice. In counting, the success value is one because completing the remaining work by making no further choices is exactly one completion.
+
+Failures require different values: zero for a count, false for existence, and infinity for a minimum. Returning zero from an impossible minimum branch would make it appear better than every real solution. An explicit unreachable marker is also valid if the caller checks it before adding a cost.
+
+A returned number may summarize many paths, so it can avoid storing them all. That alone does not eliminate repeated computation. Memoization becomes useful when calls ask the same remaining question and their answer can be reused.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+## Generate, count, or minimize
+
+For `[2,3,6,7]` and target 7, generating gives `[[2,2,3],[7]]`, counting gives `2`, and minimizing the number of selected values gives `1`. Keep these goals separate when defining a function's return value.
+
+Define `count(start, remaining)` as the number of combinations completing remaining using indices at least start. The path is unnecessary because the return value summarizes the completions. The fixed candidates are distinct, positive, and sorted.
+
+```text
+def count(start, remaining):
+    if remaining == 0:
+        return 1
+    total = 0
+    for i in range(start, len(candidates)):
+        if candidates[i] > remaining:
+            break
+        total += count(i, remaining - candidates[i])
+    return total
+```
+
+```text
+function count(start, remaining) {
+  if (remaining === 0) return 1;
+  let total = 0;
+  for (let i = start; i < candidates.length; i++) {
+    if (candidates[i] > remaining) break;
+    total += count(i, remaining - candidates[i]);
+  }
+  return total;
+}
+```
+
+```text
+long count(int start, int remaining) {
+    if (remaining == 0) return 1;
+    long total = 0;
+    for (int i = start; i < candidates.length; i++) {
+        if (candidates[i] > remaining) break;
+        total += count(i, remaining - candidates[i]);
+    }
+    return total;
+}
+```
+
+The success case returns 1: an empty continuation completes a zero remainder in one way. If no candidate fits, total remains zero, correctly reporting no completions. Each child uses i again to allow reuse, and its count is added once because the index restriction separates the combinations into distinct groups.
+
+Both parameters matter. For remainder 2, `count(0,2) = 1` because candidate 2 is available, while `count(1,2) = 0` because only 3, 6, and 7 are eligible. Equal remainders do not automatically describe equal subproblems.
+
+To minimize items, initialize a best result to infinity, use 0 at success, and compare `1 + child result` for each reachable child. For target 7, the branch using three values competes with the single-value branch `[7]`.
+
+Removing path operations removes mutable output-building state. It does not remove the recursion or make it efficient by itself. Lecture 2 will reuse returned results when the full subproblem state repeats.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+## Analyze a backtracking algorithm
+
+Analyze a recursive search in three parts: how many calls it visits, what work each call performs, and how much output it constructs. The branching factor is the maximum number of child choices; depth is the maximum number of choices along one active branch.
+
+A full tree with branching factor `b ≥ 2` and depth d has `O(bᵈ)` nodes. This is a useful starting bound, but decreasing choices, forward-only indices, and pruning can give tighter problem-specific counts.
+
+<table><thead><tr><th>Problem</th><th>Complete answers</th><th>Time to materialize them</th></tr></thead><tbody><tr><td>Subsets of n distinct values</td><td>2ⁿ</td><td>Θ(n · 2ⁿ)</td></tr><tr><td>Permutations of n distinct values</td><td>n!</td><td>Θ(n · n!)</td></tr><tr><td>Size-k combinations, with capacity pruning</td><td>C(n,k)</td><td>O((k + 1) · C(n,k))</td></tr><tr><td>Combination Sum</td><td>Depends on target and candidates</td><td>Bound depth by ⌊T/min candidate⌋, then account for branching and copying</td></tr></tbody></table>
+
+Copying is real work. In subsets, each element occurs in half of the subsets, so all output lists together contain `n · 2ⁿ⁻¹` values. In permutations, every one of the `n!` answers contains n values. These output requirements already establish the stated time lower bounds.
+
+For fixed-size combinations, each successful path has k values. Capacity pruning ensures entered partial paths can still be completed, giving a bound in terms of C(n,k). The `k + 1` expression also covers k = 0, when the one valid result is the empty combination.
+
+For working space, count simultaneously active data. A depth-d recursion with constant local data per call uses `O(d)` stack space. A shared path adds `O(d)`, and a used array may add `O(n)`. Do not multiply depth by the total number of calls: completed sibling calls are no longer on the stack.
+
+### Practice
+
+A complete binary decision tree has depth 4, with the root at depth 0.
+
+- Number of leaves
+- Total nodes, including root
+
+<details>
+<summary>Explanation</summary>
+
+Level j has 2ʲ nodes. The leaves number 2⁴ = 16; all levels together contain 1 + 2 + 4 + 8 + 16 = 31 nodes.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-37" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/bound-the-combination-sum-search) · [Next page](/docs/algorithm-design/backtracking-and-memoization/when-recursive-search-is-a-useful-starting-point)

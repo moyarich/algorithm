@@ -1,0 +1,159 @@
+---
+title: "Permutations preserve order"
+---
+
+## Permutations preserve order
+
+A **permutation** is an arrangement containing every input element exactly once. Changing the order produces a different answer: `[1,2,3]` and `[2,1,3]` are distinct permutations. We assume distinct input values here; repeated values require additional rules to avoid duplicate arrangements.
+
+The next decision fills one position in the output. At the first position, all values are available. At each later position, choose any input position that has not already been used in the current path. An answer is complete only when its length equals the input length.
+
+Each first choice leaves two unused values, then one: 3 × 2 × 1 = 6 permutations.
+
+Each first choice leaves two unused values, then one: 3 × 2 × 1 = 6 permutations.  
+
+### Why the subset availability rule is wrong here
+
+A start index would prevent returning to earlier input positions. After choosing 3 first from `[1,2,3]`, however, valid permutations must still be able to choose 1 or 2. We therefore scan all input positions and use a Boolean array, `used`, to mark which positions are already present in the current arrangement.
+
+Used flags describe this branch, not every branch ever visited. Once the search finishes arrangements beginning with 3, that position must become available again so other arrangements can place 3 later. A permanently marked position would remove valid answers from the search.
+
+For the activity, inspect which values are already on the path, then select all remaining ones. Their original position relative to the last choice does not matter. With two of four distinct values used, exactly two choices remain for the next position.
+
+### Practice
+
+The input is [1,2,3,4] and path is [3,1]. Select every value that may be chosen next.
+
+- 1
+- 2
+- 3
+- 4
+
+<details>
+<summary>Explanation</summary>
+
+The used positions contain 3 and 1. Both 2 and 4 remain available; their position relative to the previous choice does not restrict them.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-20" />
+
+## Permutations: track used positions
+
+Generate every full-length arrangement of the distinct values in `[1,2,3]`. One call fills the next output position by trying every unused input position. The path stores the arrangement so far, while `used` records availability independently.
+
+### Keep path and used flags consistent
+
+At entry to a call, `used[i]` is true exactly when input position `i` appears in the path. The number of true flags equals the path length. This invariant explains the candidate test: choosing a marked position would use the same input element twice in one arrangement.
+
+For an available candidate, mark its position used and append its value. Recurse to fill the remaining positions. After that child returns, remove the appended value and clear the used flag. Both changes must be restored before the loop tries a sibling candidate. Restoring one structure cannot automatically update the other.
+
+### Trace the return after an answer
+
+Suppose the path is `[1,2]`, with the positions of 1 and 2 marked used. Choosing 3 creates `[1,2,3]`. The next call finds that the path length equals three, saves a copy, and returns without choosing again. Its caller removes 3 and clears 3’s flag.
+
+That caller has no other available candidate, so it returns. The preceding call removes 2 and clears 2’s flag, restoring `[1]`. It can now choose 3 for the second position and later choose 2 for the third. The output changes from `[1,2,3]` to `[1,3,2]` through several returns and undo operations, rather than through one direct replacement.
+
+### Completeness, termination, and cost
+
+Every branch chooses a previously unused position, so its depth is at most `n`. Every ordering corresponds to one such sequence of choices. There are `n!` completed arrangements, each requiring a copy of `n` values. The total time is Θ(n · n!), and the path, used array, and active stack require O(n) working space excluding output.
+
+Try the bug variants one at a time. Omitting the used test permits repeated elements; omitting flag restoration prevents later arrangements; omitting path removal leaves earlier choices on the path. Find the first transition where the path and flags stop representing the same partial arrangement.
+
+```python
+def permutations(nums):
+    nums = list(nums)
+    results = []
+    path = []
+    used = [False] * len(nums)
+
+    def backtrack():
+        if len(path) == len(nums):
+            results.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            backtrack()
+            path.pop()
+            used[i] = False
+        return
+
+    backtrack()
+    return results
+```
+
+```javascript
+function permutations(nums) {
+  nums = [...nums];
+  const results = [];
+  const path = [];
+  const used = Array(nums.length).fill(false);
+  function backtrack() {
+    if (path.length === nums.length) {
+      results.push([...path]);
+      return;
+    }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) {
+        continue;
+      }
+      used[i] = true;
+      path.push(nums[i]);
+      backtrack();
+      path.pop();
+      used[i] = false;
+    }
+    return;
+  }
+  backtrack();
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int[] nums;
+    private boolean[] used;
+    public List<List<Integer>> permutations(int[] nums) {
+        this.nums = nums.clone();
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        used = new boolean[nums.length];
+        backtrack();
+        return results;
+    }
+
+    private void backtrack() {
+        if (path.size() == nums.length) {
+            results.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack();
+            path.remove(path.size() - 1);
+            used[i] = false;
+        }
+        return;
+    }
+}
+```
+
+Time O(n · n!); auxiliary space O(n), excluding output.
+
+<BacktrackingSimulator mode="permutations" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/subsets-the-start-index-formulation) · [Next page](/docs/algorithm-design/backtracking-and-memoization/an-alternative-fix-positions-by-swapping)

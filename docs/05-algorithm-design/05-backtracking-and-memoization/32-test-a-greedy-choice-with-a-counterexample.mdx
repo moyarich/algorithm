@@ -1,0 +1,93 @@
+---
+title: "Test a greedy choice with a counterexample"
+---
+
+## Test a greedy choice with a counterexample
+
+A **greedy algorithm** chooses an option using a local rule and commits to that choice. For Coin Change, one proposed rule is “take the largest denomination that does not exceed the remaining amount.” That rule considers the immediate reduction in amount, rather than the number of coins needed to finish.
+
+<table><thead><tr><th>Coins [1, 3, 4], amount 6</th><th>Chosen coins</th><th>Count</th></tr></thead><tbody><tr><td>Largest-first rule</td><td>4 + 1 + 1</td><td>3</td></tr><tr><td>Optimal solution</td><td>3 + 3</td><td>2</td></tr></tbody></table>
+
+For amount 6, taking 4 leaves remainder 2. With these denominations, that remainder needs two ones, producing three coins altogether. Taking 3 leaves another 3, which needs just one additional coin. Two coins are optimal here because there is no denomination 6, so a one-coin solution is impossible.
+
+A **counterexample** is an input that disproves a claim that an algorithm always works. The example above disproves largest-first for arbitrary denominations. It does not say that every greedy algorithm is wrong or that largest-first fails for every input. A correct greedy method requires a reason its local choice always belongs to some optimal solution.
+
+The recursive alternative postpones commitment. For each possible first coin, it calculates `1 + the best count for the remainder`. Comparing these completed costs accounts for the consequences of the first choice. Memoization then saves repeated calculations; it does not change which first choices the recurrence considers.
+
+For the exercise, run the proposed largest-first rule literally and record every selected coin. Then look for a valid solution with fewer coins. To justify optimality, also rule out any still-smaller count. This separates demonstrating a greedy failure from merely finding a different valid combination.
+
+### Practice
+
+Use denominations [1, 5, 6, 9] for amount 11. Compare largest-first with the optimum.
+
+- Number of coins chosen by largest-first
+- Minimum possible number of coins
+- Smaller coin in an optimal pair
+
+<details>
+<summary>Explanation</summary>
+
+Largest-first gives 9 + 1 + 1, or 3 coins. The pair 5 + 6 uses 2 coins. No denomination equals 11, so one coin is impossible and 2 is optimal.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-71" />
+
+## Define the Coin Change recurrence
+
+Define `min_coins(r)` as the fewest **additional** coins whose values sum exactly to remainder `r`. Internally, return `∞` if this is impossible. Earlier coins are outside the function’s result: each caller adds one for its own choice.
+
+`min_coins(0) = 0`
+`min_coins(r) = ∞` when `r &lt; 0`
+For `r &gt; 0`:
+`min_coins(r) = min(1 + min_coins(r − c))` over every denomination `c`.
+
+The zero base case says that an exact completion needs no more coins. A negative remainder means a choice overshot the target. Since all denominations are positive, adding further coins cannot repair that branch. Positivity also guarantees progress: each recursive call has a smaller remainder, so a chain eventually reaches a base case.
+
+Initialize the current best result to infinity. For each denomination, obtain the child’s minimum, add one, and compare the candidate with the best seen so far. Store only after all denominations have been considered. If every candidate is impossible, the positive remainder itself has an impossible result, which is still useful to cache.
+
+Why does taking the minimum give an optimum? Every nonempty exact solution has a first coin from the available set. Removing that coin leaves a solution to its remainder. For each first coin, use the best possible completion; comparing these possibilities therefore includes an optimal full solution.
+
+The cache key is just `r` because every call has the same fixed denominations and unlimited supply. If supplies or allowed denominations changed between calls, this key would need revision.
+
+A **sentinel** is a special value representing a condition such as failure. Do not use `−1` directly inside this minimum: `1 + (−1) = 0` would make an impossible branch appear free. Use infinity, or explicitly guard a finite failure marker, and convert failure to `−1` only at the public return.
+
+<MemoSimulator mode="coins" />
+
+## The remainder identifies repeated subproblems
+
+With denominations `[1, 3, 4]` and amount `6`, different histories can leave the same remaining amount. The path `[4]`, the path `[1, 3]`, and the path `[3, 1]` each leave remainder 2. These are different paths through the search, but they ask the helper the same question.
+
+The minimum number of **additional** coins for remainder 2 is always two: only ones can form that amount. The first history has used one coin; the other histories have used two. That difference affects their complete costs, but it does not change the return value of `min_coins(2)`. The waiting callers account for their own earlier coins.
+
+A reusable result answers “How many more coins are needed for this remainder?” It does not answer “How many coins have been used along the whole path?”
+
+If the helper instead returned a total that included coins already chosen, then remainder alone would not determine that total. A better design is to return the remaining cost and keep the earlier cost in the caller. This makes equivalent future work share one key without adding unnecessary history to the state.
+
+The diagram shows selected recursive branches, not the complete execution tree. Select calls according to the remaining problem they represent. After the first such state finishes, a later request with the same key can reuse its stored result; it need not repeat the two one-coin choices.
+
+Repeated subproblems are the source of the saving. The cache does not merge earlier choices into one history or change the optimal answer. It avoids recalculating a future result that is independent of those histories.
+
+### Practice
+
+Select every displayed call that can reuse the result stored at key 2.
+
+- Root remainder 6
+- Remainder 5 after coin 1
+- Remainder 3 after coin 3
+- Remainder 2 after [4]
+- Remainder 2 after [1, 3]
+- Remainder 2 after [3, 1]
+
+<details>
+<summary>Explanation</summary>
+
+All three remainder-2 calls need the same minimum additional count: 2. Their earlier coin counts are outside this function’s return value.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-73" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/extend-take-or-skip-reasoning) · [Next page](/docs/algorithm-design/backtracking-and-memoization/trace-memoized-coin-change)

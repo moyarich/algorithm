@@ -1,0 +1,78 @@
+---
+title: "Apply the DFS pattern"
+---
+
+## Apply the DFS pattern
+
+Both ordinary DFS and backtracking finish one child before moving to the next. The difference is how the children and their state are represented. A backtracking call must leave shared working data ready for the next alternative when it returns.
+
+<table><thead><tr><th>Operation</th><th>DFS over stored nodes</th><th>Backtracking</th></tr></thead><tbody><tr><td>Find a child</td><td>Read a child link or neighbor list.</td><td>Apply an allowed choice to produce a new state.</td></tr><tr><td>Explore it</td><td>Call DFS for that child.</td><td>Call the search for the remaining decisions.</td></tr><tr><td>Continue with a sibling</td><td>Return to the parent and read another link.</td><td>Return, restore shared state, and try another choice.</td></tr></tbody></table>
+
+### Returning does not reverse a mutation
+
+Suppose the current path is `[1]` and a branch appends 2. The child explores with `[1,2]`. Returning from that child restores the caller’s place in the program, but it does not automatically remove 2 from a shared list. The caller must perform that removal before exploring a branch that excludes 2.
+
+A recursive call has its own parameters and local variables. A mutable list passed or captured by several calls can still refer to one shared object. The call stack preserves where to resume; explicit undo preserves the meaning of the data being reused. These are separate responsibilities.
+
+Do not automatically add the global visited-set rule from graph traversal. Different partial solutions may reach states that look similar while still needing separate exploration to generate their answers. For now, use the problem’s availability rules to decide which choices are legal in the current branch.
+
+If every child receives its own independent state, explicit undo may be unnecessary. Our examples share one mutable path so choosing and undoing a value stay inexpensive. That choice makes restoration a required part of the algorithm’s correctness.
+
+<BacktrackingSimulator compare />
+
+## Define the recursive state
+
+The **state** is the information a call needs to determine its allowed continuations. It includes relevant parameters and any shared working data the call reads. Defining state means giving each piece a precise meaning at the moment the call begins.
+
+<table><thead><tr><th>Problem</th><th>Information that defines the search state</th></tr></thead><tbody><tr><td>Subsets</td><td>The next index and the partial subset.</td></tr><tr><td>Permutations</td><td>The partial arrangement and which input positions are used.</td></tr><tr><td>Combinations of size k</td><td>The next allowed index and the partial combination; its length determines how many picks remain.</td></tr><tr><td>Combination Sum</td><td>The next allowed index, the remaining target, and the partial combination.</td></tr></tbody></table>
+
+### Explain the same call in words
+
+For binary subsets, `backtrack(i)` means: “All positions before `i` have been decided; explore every include-or-exclude decision for positions `i` onward, extending the current path.” The index records which items remain undecided. The path records which of the earlier items were selected. Neither is a substitute for the other.
+
+For permutations, two paths of the same length may leave different values available. A depth of two alone cannot distinguish `[1,2]` from `[1,3]`. A used-position structure makes this availability explicit, while the path preserves the order needed for the output.
+
+### Separate working state from fixed input and output
+
+The input and fixed constraints can be shared because they remain unchanged during the search. The results list also lives outside individual calls, but it collects completed answers rather than determining which choices are allowed next. Working state changes while constructing one answer; recorded output must survive those later changes.
+
+A variable remains part of the state when stored in a closure or object field. Write down what a call promises about shared data on entry and on return. This makes missing parameters and missing undo operations easier to detect.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+## Decide when a branch ends
+
+A **base case** handles a state without making further recursive calls. In a search, a branch may stop because an answer is complete, a constraint is violated, or no choices remain. Only the first reason necessarily produces a result.
+
+### Success and failure are different stopping conditions
+
+For a target-sum search with strictly positive values, a remainder of zero means the selected values meet the target exactly. A negative remainder cannot be repaired by adding more positive values. A positive remainder with no items left also fails, but for a different reason: the search has run out of choices.
+
+If every item may be used once, record a successful path as a separate copy. Do not record a path merely because the input is exhausted; it may still miss the target. When both the remainder is zero and the input is exhausted, the state is a success. The order and meaning of the conditions must preserve that valid answer.
+
+### Explain why recursion must finish
+
+A return statement handles states that already reached a stopping condition. A termination argument explains why every chain of calls eventually reaches one. In a use-once search, the next index increases and cannot pass through more than the input’s length. In a reuse-allowed search with positive values, the remaining target decreases. The argument changes when the allowed values or transitions change.
+
+For the activity, classify the reason a state stops. Keep the positive-value assumption in view: a negative remainder would not by itself prove failure if future choices could add negative values.
+
+### Practice
+
+Classify these target-sum states. Assume each item may be used once and every item price is positive.
+
+- Complete answer
+- Constraint already violated
+- No choices left
+
+<details>
+<summary>Explanation</summary>
+
+Zero means the selected prices exactly meet the target. A negative value cannot recover with positive prices. An exhausted input with a positive remainder cannot complete the bundle.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-10" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/describe-the-next-choice) · [Next page](/docs/algorithm-design/backtracking-and-memoization/choose-explore-undo)

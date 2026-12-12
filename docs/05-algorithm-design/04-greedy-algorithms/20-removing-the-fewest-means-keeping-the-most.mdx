@@ -1,0 +1,122 @@
+---
+title: "Removing the fewest means keeping the most"
+---
+
+## Removing the fewest means keeping the most
+
+Given a list of intervals, remove the **fewest** so that the remaining intervals do not overlap. Touching endpoints are allowed.
+
+Remove [1, 3). The other three intervals can all remain.
+
+Remove [1, 3). The other three intervals can all remain.   
+
+**Minimum removed = n − maximum kept.** Every removed interval is one not kept, so minimizing one count maximizes the other.
+
+This converts the problem into interval scheduling. Sort by end, accept the earliest-ending compatible intervals, and count the intervals rejected.
+
+If the input has 4 intervals and the largest compatible group has 3, exactly `4 − 3 = 1` interval must be removed. We can either count the accepted intervals and subtract, or count each rejection directly.
+
+This reframing lets us use the selection rule we just justified. We do not need a new greedy proof for the removal count.
+
+<IntervalSimulator compare initialExample={7} />
+
+## What the DP baseline would compare
+
+Recall how DP kept answers for different ways of reaching a partial result. Here, let `dp[i]` mean the largest number of compatible intervals in a sequence whose *last* interval is `i`.
+
+After sorting by start, try each earlier interval `j` as the previous one. If it ends at or before interval `i` begins, extend its sequence with `dp[j] + 1`. Otherwise those two intervals cannot be consecutive.
+
+<table><thead><tr><th>Intervals in start order</th><th>Possible predecessor</th><th>Best count ending here</th></tr></thead><tbody><tr><td>[1,3)</td><td>None</td><td>1</td></tr><tr><td>[2,5)</td><td>[1,3) overlaps it</td><td>1</td></tr><tr><td>[4,7)</td><td>[1,3) fits; [2,5) does not</td><td>2</td></tr></tbody></table>
+
+The best sequence has 2 requests, so this input requires `3 − 2 = 1` removal. Trying every pair takes **O(n²)** time, and the table takes **O(n)** space.
+
+Greedy can avoid those comparisons because we have justified choosing the earlier finish. The greedy scan needs the end of its last accepted interval, rather than a table of competing sequences.
+
+Inspect the DP implementation in the selected language  
+
+```text
+def erase_overlap_dp(intervals):
+    intervals.sort(key=lambda x: x[0])
+    n = len(intervals)
+    if n == 0:
+        return 0
+    dp = [1] * n
+    for i in range(n):
+        for j in range(i):
+            if intervals[j][1] <= intervals[i][0]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return n - max(dp)
+```
+
+```text
+function eraseOverlapDP(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const n = intervals.length;
+  if (n === 0) return 0;
+  const dp = Array(n).fill(1);
+  let best = 1;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+      if (intervals[j][1] <= intervals[i][0]) {
+        dp[i] = Math.max(dp[i], dp[j] + 1);
+      }
+    }
+    best = Math.max(best, dp[i]);
+  }
+  return n - best;
+}
+```
+
+```text
+import java.util.Arrays;
+
+class Solution {
+  public int eraseOverlapDP(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+    int n = intervals.length;
+    if (n == 0) return 0;
+    int[] dp = new int[n];
+    Arrays.fill(dp, 1);
+    int best = 1;
+    for (int i = 0; i < n; i++) {
+      for (int j = 0; j < i; j++) {
+        if (intervals[j][1] <= intervals[i][0]) {
+          dp[i] = Math.max(dp[i], dp[j] + 1);
+        }
+      }
+      best = Math.max(best, dp[i]);
+    }
+    return n - best;
+  }
+}
+```
+
+<IntervalSimulator mode="dp" compare />
+
+## Remove intervals: end order
+
+### What the scan remembers
+
+Our goal is to remove as few intervals as possible. After sorting by end, `prev_end` is the ending time of the last interval we kept. `removed` counts rejected intervals. The initial end is below every valid coordinate so the first request can be accepted.
+
+### Why the decision is safe
+
+Keep a request when `start ≥ prev_end`. Otherwise it overlaps the last accepted request. Because we sorted by end, the new request cannot finish earlier than that accepted one. Rejecting the new request preserves at least as much space for later requests.
+
+### Work one decision
+
+In the lesson example, `[1,2)` is kept first. Next, `[2,3)` passes `2 ≥ 2`, so update `prev_end` to 3. When `[1,4)` is examined, `1 ≥ 3` is false. Increment `removed`, and leave `prev_end` at 3.
+
+The blue marker shows that retained end. Green intervals are kept; red intervals are removed. The interval being examined is highlighted beside the executing code.
+
+**Check your understanding:** rejecting an interval does not move the blue marker. That marker summarizes the retained schedule, not the last input processed.
+
+Predict: can [3,5) now be kept?  
+
+Yes. It starts exactly at the retained end, 3. Touching requests are compatible. The complete example keeps four intervals and removes two.
+
+<IntervalSimulator compare />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/counting-conflicts-is-not-enough) · [Next page](/docs/algorithm-design/greedy-algorithms/start-order-needs-a-replacement-rule)

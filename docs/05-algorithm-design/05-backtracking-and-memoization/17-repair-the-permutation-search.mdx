@@ -1,0 +1,117 @@
+---
+title: "Repair the permutation search"
+---
+
+## Repair the permutation search
+
+The input is `[1,2,3]`, so a correct search returns six permutations. This simulator provides two broken versions and a version with both undo operations restored. Use the first completed path to locate the earliest incorrect state.
+
+**State on entry.** The path contains exactly the values at input positions whose used flags are true, each at most once. Therefore the number of true flags equals path length. A call explores every ordering of the unused positions after that prefix. Different sibling calls must begin from the same restored prefix and availability.
+
+**Locks never reset.** The first branch chooses 1, 2, then 3, marks every flag true, and records `[1,2,3]`. After the success return, pop removes 3, leaving path `[1,2]`, but its flag is still true. This is the first point where path and flags disagree.
+
+As callers finish, further pops shorten the path, while the used array remains `[true,true,true]`. Every later candidate is skipped. The program ends with only the first permutation even though it reaches its return statements normally. Missing output is caused by stale availability, not a missing success case.
+
+**Path never restored.** In the other broken version, flags are cleared but values are not popped. After the first result, path still contains three values while some of them are marked unused. Later choices extend that stale path beyond length three. The base case tests equality with three, so those longer paths do not become valid recorded permutations. Clearing flags cannot remove values from a separate list.
+
+**The repair.** After the recursive child returns, execute both the path removal and `used[i] = false`. These reverse the two changes made before the call. After exploring `[1,2,3]`, the search must eventually restore prefix `[1]` with only index 0 marked used, so it can choose 3 and then 2 to produce `[1,3,2]`.
+
+Step backward and forward across the undo lines. The structures can temporarily disagree between the pop and flag reset, but they must agree before the next candidate is explored and at every new call. In the repaired execution, the final path is empty, every flag is false, and six independent answer copies remain.
+
+```python
+def permutations(nums):
+    nums = list(nums)
+    results = []
+    path = []
+    used = [False] * len(nums)
+
+    def backtrack():
+        if len(path) == len(nums):
+            results.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            backtrack()
+            path.pop()
+            # BUG: used[i] = False is missing.
+        return
+
+    backtrack()
+    return results
+```
+
+```javascript
+function permutations(nums) {
+  nums = [...nums];
+  const results = [];
+  const path = [];
+  const used = Array(nums.length).fill(false);
+  function backtrack() {
+    if (path.length === nums.length) {
+      results.push([...path]);
+      return;
+    }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) {
+        continue;
+      }
+      used[i] = true;
+      path.push(nums[i]);
+      backtrack();
+      path.pop();
+      // BUG: used[i] = false is missing.
+    }
+    return;
+  }
+  backtrack();
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int[] nums;
+    private boolean[] used;
+    public List<List<Integer>> permutations(int[] nums) {
+        this.nums = nums.clone();
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        used = new boolean[nums.length];
+        backtrack();
+        return results;
+    }
+
+    private void backtrack() {
+        if (path.size() == nums.length) {
+            results.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack();
+            path.remove(path.size() - 1);
+            // BUG: used[i] = false is missing.
+        }
+        return;
+    }
+}
+```
+
+Correct version: O(n · n!) time and O(n) auxiliary space.
+
+<BacktrackingSimulator mode="permutations" initialBroken />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/when-recursive-search-is-a-useful-starting-point) · [Next page](/docs/algorithm-design/backtracking-and-memoization/practice-write-the-state-before-the-code)

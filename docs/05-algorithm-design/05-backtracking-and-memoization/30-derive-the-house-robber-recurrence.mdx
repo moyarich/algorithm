@@ -1,0 +1,122 @@
+---
+title: "Derive the House Robber recurrence"
+---
+
+## Derive the House Robber recurrence
+
+Define `best_from(i)` as the maximum value obtainable from indices `i` through `n − 1`, with house `i` available. This is a **suffix**: the part of the array beginning at a particular index. The return value includes only this remaining part, not any money collected before the call.
+
+There are two possibilities for the first house of that suffix. Taking it earns `nums[i]` and makes its neighbor unavailable, so the next call starts at `i + 2`. Skipping it earns nothing immediately and leaves `i + 1` available. Each child returns its best remaining value; compare the completed candidates.
+
+`best_from(i) = max(nums[i] + best_from(i + 2), best_from(i + 1))`
+When `i ≥ n`, return `0`: no houses remain.
+
+<table><thead><tr><th>Index i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5 or later</th></tr></thead><tbody><tr><td>House value</td><td>2</td><td>7</td><td>9</td><td>3</td><td>1</td><td>—</td></tr><tr><td>Best suffix value</td><td>12</td><td>10</td><td>10</td><td>3</td><td>1</td><td>0</td></tr></tbody></table>
+
+For example, at index 3 the candidates are `3 + 0` and `1`. The best value is 3. At index 1, taking and skipping both give 10. Equal candidate values are allowed: the function promises an optimal value, not a unique selection of houses.
+
+Why does this cover every valid solution? A solution either includes house `i` or excludes it. Those cases cover all possibilities, and each transition preserves the no-adjacent-houses rule. Assuming the smaller calls return their correct best values, taking the maximum therefore gives the correct answer for this suffix.
+
+The table records completed answers; it does not prescribe execution order. In the simulation, recursion requests dependencies and fills the cache as calls return. There are `n` stored states, each with two constant-time transitions: `O(n)` time and `O(n)` cache plus stack space.
+
+### Practice
+
+Evaluate the recurrence at index 2. You already know best_from(4) = 1 and best_from(3) = 3.
+
+- Take candidate: nums[2] + best_from(4)
+- Skip candidate: best_from(3)
+- Value to store at key 2
+
+<details>
+<summary>Explanation</summary>
+
+The take candidate is 9 + 1 = 10. The skip candidate is 3. Store max(10, 3) = 10; this is a suffix value, not the total including earlier houses.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-67" />
+
+## Trace memoized House Robber
+
+The input is `[2, 7, 9, 3, 1]`. Read each stack frame as a separate question: `best_from(i)` asks for the maximum additional value from an available suffix beginning at `i`. The array stays fixed. The index is sufficient as a key because the transition already accounts for whether the next house is blocked.
+
+**Follow one suspended call.** The take statement in `best_from(0)` requests `best_from(2)`. Its value is not yet known, so the parent waits on the stack. The child similarly requests index 4, which requests index 6. That last call reaches the base case and returns zero. Only then can the waiting arithmetic continue.
+
+At index 4: take = `1 + best_from(6) = 1`; skip = `best_from(5) = 0`. Store `memo[4] = 1`, then return 1.
+
+Next, index 2 evaluates its skip branch at index 3. That call eventually requests index 4 again. The cache supplies its completed answer, 1, without evaluating its two children again. A cache hit is still a function call; it simply returns before the recurrence is executed.
+
+**Compare complete candidates.** Index 2 chooses between `9 + 1` and `3`, so it stores 10. The root eventually compares `2 + 10` with `10` and returns 12. Each comparison is valid because taking and skipping exhaust the legal first decisions, while both child answers already satisfy the remaining adjacency constraint.
+
+The active call frame identifies the branch under consideration. It is not announcing the final optimal set each time a house lights up. Watch the active index, returned child value, and the separate `rob_it` and `skip_it` variables to distinguish exploration from the result. A completed memo row records a suffix value, not a running total.
+
+This run makes 11 calls, including 3 cache hits, and stores five suffix results. Base cases return without storage, so repeated end-of-array calls are not hits. In general there are `O(n)` states and constant work per state, with `O(n)` auxiliary space including the stack.
+
+Use the second preset, `[2, 1, 1, 2]`, to see why choosing one fixed index parity is insufficient: the optimum uses the two endpoints. This implementation passes indices and returns numbers. It has no shared working path, so returning to a parent requires no path-pop operation.
+
+```python
+def rob(nums):
+    memo = {}
+    def best_from(i):
+        if i in memo:
+            return memo[i]
+        if i >= len(nums):
+            return 0
+        rob_it = nums[i] + best_from(i + 2)
+        skip_it = best_from(i + 1)
+        result = max(rob_it, skip_it)
+        memo[i] = result
+        return result
+    return best_from(0)
+```
+
+```javascript
+function rob(nums) {
+  const memo = new Map();
+  function bestFrom(i) {
+    if (memo.has(i)) {
+      return memo.get(i);
+    }
+    if (i >= nums.length) {
+      return 0;
+    }
+    const rob_it = nums[i] + bestFrom(i + 2);
+    const skip_it = bestFrom(i + 1);
+    const result = Math.max(rob_it, skip_it);
+    memo.set(i, result);
+    return result;
+  }
+  return bestFrom(0);
+}
+```
+
+```java
+import java.util.*;
+class Solution {
+  int rob(int[] nums) {
+    Map<Integer, Integer> memo = new HashMap<>();
+    return bestFrom(0, nums, memo);
+  }
+  private int bestFrom(int i, int[] nums, Map<Integer, Integer> memo) {
+    if (memo.containsKey(i)) {
+      return memo.get(i);
+    }
+    if (i >= nums.length) {
+      return 0;
+    }
+    int rob_it = nums[i] + bestFrom(i + 2, nums, memo);
+    int skip_it = bestFrom(i + 1, nums, memo);
+    int result = Math.max(rob_it, skip_it);
+    memo.put(i, result);
+    return result;
+  }
+}
+```
+
+O(n) time · O(n) memo and stack
+
+<MemoSimulator mode="robber" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/maximize-a-non-adjacent-sum) · [Next page](/docs/algorithm-design/backtracking-and-memoization/extend-take-or-skip-reasoning)

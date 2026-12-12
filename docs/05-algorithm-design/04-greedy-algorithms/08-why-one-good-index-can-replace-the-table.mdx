@@ -1,0 +1,55 @@
+---
+title: "Why one good index can replace the table"
+---
+
+## Why one good index can replace the table
+
+The DP scans several landing positions to find any good one. But among the already-processed positions to the right, the **leftmost good index is the easiest good index to reach**. Call it `goal`.
+
+In `[2, 0, 2, 0, 1]`, start with goal = 4. Index 3 cannot reach it. Index 2 can, so index 2 is now good and becomes the new goal. We can forget index 4 for the purpose of checking earlier positions.
+
+The goal moves 4 → 2 → 0. Good indices need not be adjacent.
+
+Why is that safe? If i can reach any good index farther right, it can also choose the shorter jump to goal. If i cannot reach goal, it cannot reach any of the more distant good indices either. The jump lengths include every shorter positive length, so there is no missing landing position between i and goal.
+
+The table’s search therefore becomes one condition: `i + nums[i] ≥ goal`. When it is true, set `goal = i`; otherwise keep the old goal.
+
+This is the precise information we removed from the DP: all the other good entries to the right. We kept enough information to answer the next index without scanning them.
+
+<GreedyDecisionSimulator mode="jump" initialStrategy="backward" />
+
+## Jump Game: moving goal
+
+The backward algorithm keeps the leftmost processed position that can reach the destination. Earlier positions only need to reach this goal; they can then use the route that is already known to work.
+
+`goal` initially names the last index. `i` moves from the next-to-last index toward zero. The expression `i + nums[i]` is the farthest position a jump from i could reach. If that value is at least goal, a jump landing exactly on goal is allowed, and i becomes the new goal.
+
+In the default input `[2, 0, 2, 0, 1]`, goal begins at 4. At i = 3, `3 + 0 &lt; 4`, so nothing changes. At i = 2, `2 + 2 ≥ 4`, so set goal to 2. Index 1 cannot reach 2, but index 0 can: `0 + 2 ≥ 2`. The final goal is 0, which answers true.
+
+The flag shows the current goal. The yellow outline marks i. Green positions have been proved good; red positions could not reach the goal when examined. Compare these colors with the completed DP table.
+
+Moving the flag does not mean the player travels backward. We are reasoning backward about a route that will travel forward. Keeping an older, farther goal would miss opportunities to use an intermediate landing.
+
+**Predict:** Why does a one-element input return true even though the loop performs no iterations?
+
+<GreedyDecisionSimulator mode="jump" initialStrategy="backward" />
+
+## From the start, reachable positions form a range
+
+Now change the question. Instead of asking which positions can reach the end, ask which positions we can reach **from index 0**.
+
+In `[2, 3, 1, 1, 4]`, index 0 is reachable immediately. Its value 2 makes both indices 1 and 2 reachable. Since index 1 is reachable, we can use its value 3 to reach indices 2, 3, and 4. Together, the known reachable positions are now 0 through 4.
+
+<table><thead><tr><th>Information used</th><th>Positions known reachable</th><th>Farthest index</th></tr></thead><tbody><tr><td>Starting position only</td><td>0</td><td>0</td></tr><tr><td>Jump options at index 0</td><td>0, 1, 2</td><td>2</td></tr><tr><td>Jump options at indices 0 and 1</td><td>0, 1, 2, 3, 4</td><td>4</td></tr></tbody></table>
+
+A **prefix** is a range that starts at the beginning of the array. Here the reachable positions form a prefix with no gaps. A legal jump to a farther position also permits landing on every position between the launch point and that destination.
+
+We can therefore describe the entire reachable range by one value: its farthest index, `max_reach`. As we inspect reachable launch positions, this boundary can expand.
+
+Do not confuse the two views. The backward DP’s good indices may have gaps. The forward set of indices reachable from the start cannot have gaps under these jump rules.
+
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/recall-the-recursive-question) · [Next page](/docs/algorithm-design/greedy-algorithms/the-forward-rule-and-why-it-is-safe)

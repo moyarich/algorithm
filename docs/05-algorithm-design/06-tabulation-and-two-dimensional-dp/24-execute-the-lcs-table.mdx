@@ -1,0 +1,55 @@
+---
+title: "Execute the LCS table"
+---
+
+## Execute the LCS table
+
+The code starts with zero-valued empty-prefix boundaries. For each pair of nonempty prefixes, it compares their final characters and follows the match or mismatch branch.
+
+Step through the trace and check which neighbor is highlighted. A match reads the diagonal and adds one. A mismatch compares the upper and left values. The accompanying code examples use the same recurrence.
+
+Input: `abcde` and `ace`
+Expected LCS length: **3**
+
+The table has `(m+1)(n+1)` entries. For nonempty inputs, this gives **O(mn) time** and **O(mn) space**. The answer is a length; the table does not directly store the characters of the subsequence.
+
+<MatrixSimulator mode="lcs" />
+
+## Recover an actual common subsequence
+
+Start at `(m,n)`. If the final characters match, collect that character and move diagonally. Otherwise, move toward the larger upper or left value. This implementation moves up when those values tie.
+
+Continue until either prefix is empty. The walk moves from the ends of the strings toward their beginnings, so the collected characters are backward. Reverse them before joining them into the result.
+
+For `abcde` and `ace`, collect `e, c, a`, then reverse to obtain **ace**.
+
+Traceback uses at most `m+n` movements because each movement decreases at least one index. It takes **O(m+n) time** in addition to building the table. Different tie choices can recover different equally long subsequences.
+
+<MatrixSimulator mode="lcs" />
+
+## Check the mismatch case
+
+A student keeps the correct match rule but copies only the diagonal value on every mismatch. Test that change using `text1 = ba` and `text2 = b`.
+
+The first row matches `b` with `b`, giving one. In the next row, `a` and `b` differ. Removing only the final `a` preserves the earlier match, while removing both final characters loses it.
+
+### Practice
+
+Calculate the two outcomes and one boundary case.
+
+- Correct LCS length of ba and b
+- Length returned by copying the diagonal on mismatch
+- LCS length of abc and def
+
+<details>
+<summary>Explanation</summary>
+
+For ba and b, max(up,left) = max(1,0) = 1; the diagonal alone is 0. For abc and def, no comparison matches, so the whole table remains zero.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-72" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/two-cases-determine-the-recurrence) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/which-rows-will-later-states-still-need)

@@ -1,0 +1,70 @@
+---
+title: "Compare sequences while preserving order"
+---
+
+## Compare sequences while preserving order
+
+A **subsequence** is formed by keeping some characters in their original order and possibly skipping others. A **substring** must be contiguous; a subsequence does not need to be.
+
+The **longest common subsequence**, abbreviated **LCS**, is the longest sequence that is a subsequence of both inputs. For `abcde` and `ace`, it is `ace`, with length three.
+
+We will first compute the length. Later, we will use the completed table to recover an actual sequence. If several longest sequences exist, recovering any one is sufficient.
+
+### Practice
+
+Select characters from `abcde` to form `ace`, keeping their original order.
+
+- a · index 0
+- b · index 1
+- c · index 2
+- d · index 3
+- e · index 4
+
+<details>
+<summary>Explanation</summary>
+
+Keep a, c, and e; skip b and d. Reordering is not allowed, so ace is not a subsequence of aec.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-64" />
+
+## Use pairs of prefixes as subproblems
+
+A string of length `m` has `2 m ` position-based choices of subsequence: keep or skip each character. Enumerating them all quickly becomes expensive.
+
+Instead, compare the final characters of two **prefixes**. A prefix is an initial portion of a sequence, such as `abc` within `abcde`.
+
+1 
+
+#### The final characters match
+
+There is an optimal subsequence that uses that match. Add one to the answer for both prefixes with their final character removed.
+
+2 
+
+#### The final characters differ
+
+They cannot both be paired as the final match. Try dropping the last character of the first prefix or the last character of the second, then keep the larger result.
+
+The same prefix pairs occur repeatedly across those recursive choices. A pair of prefix lengths identifies a reusable subproblem, giving a two-dimensional state.
+
+<MatrixSimulator mode="lcs" />
+
+## State: the LCS of two prefixes
+
+`dp[i][j]` is the LCS length of the first `i` characters of `text1` and the first `j` characters of `text2`.
+
+Lengths can be zero. Row zero and column zero represent an **empty prefix**. Their answers are zero because an empty string has no characters to contribute to a common subsequence.
+
+Row and column labels show complete prefixes, including the empty prefix ∅.
+
+Row and column labels show complete prefixes, including the empty prefix ∅.  
+
+For input lengths `m` and `n`, allocate `(m+1) × (n+1)` entries. The final characters of these prefixes are at indices `i−1` and `j−1`; table indices are lengths, not character indices.
+
+<MatrixSimulator mode="lcs" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/execute-minimum-cost-tabulation) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/two-cases-determine-the-recurrence)

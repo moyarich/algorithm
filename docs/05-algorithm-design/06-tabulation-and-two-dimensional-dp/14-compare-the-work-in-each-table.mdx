@@ -1,0 +1,57 @@
+---
+title: "Compare the Work in Each Table"
+---
+
+## Compare the Work in Each Table
+
+Count the states and the work performed for each one. Let `n` be the number of steps or houses, `A` the target amount, and `k` the number of denominations.
+
+<table><thead><tr><th>Problem</th><th>Work per state</th><th>Time</th><th>Full table</th><th>Value-only optimization</th></tr></thead><tbody><tr><td>Climbing Stairs</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>House Robber</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr><tr><td>Coin Change</td><td>Try k coins</td><td>O(A · k)</td><td>O(A)</td><td>Keep O(A) in this lesson</td></tr></tbody></table>
+
+These bounds use the usual constant-time arithmetic model. In Coin Change, the target’s numeric value determines the table size. A larger amount increases work even when its written representation is short.
+
+A full bottom-up loop visits every table state it schedules. Memoization visits states reachable from the initial request, which can be fewer. For example, a top-down search using only even denominations need not visit every odd remainder.
+
+<TabulationSimulator compare />
+
+## Choose an Evaluation Strategy
+
+Both approaches use the same principle: solve a state once and reuse its answer. The more suitable implementation depends on how many states are relevant and how easily they can be ordered.
+
+<table><thead><tr><th>Consideration</th><th>Top-down memoization</th><th>Bottom-up tabulation</th></tr></thead><tbody><tr><td>State space</td><td>Useful when only a small portion is reachable.</td><td>Useful when most states are needed.</td></tr><tr><td>Storage</td><td>A map or array of visited states.</td><td>Usually an explicitly sized array or grid.</td></tr><tr><td>Ordering</td><td>Recursive calls request dependencies as needed.</td><td>The programmer chooses an order that respects dependencies.</td></tr><tr><td>Stack and memory</td><td>Call depth adds stack space.</td><td>No recursive stack; rolling storage may be straightforward.</td></tr></tbody></table>
+
+A useful development process is to define a recursive recurrence, add memoization, identify a valid table order, and then consider memory reduction. You do not need to implement all four versions every time.
+
+Prefer the simplest version that meets the input limits and output requirements, including whether actual choices must be reconstructed.
+
+<MemoSimulator compare />
+
+<TabulationSimulator compare />
+
+## Part 1 Recap: State, Dependencies, and Order
+
+Tabulation computes answers in a planned order. Define the state, derive the transition, initialize the base cases, choose a dependency-respecting order, and identify the final answer.
+
+Counting, maximizing, and minimizing require different combining operations and initial values. Space optimization is justified by future dependencies, and assignments must preserve inputs until they have been read.
+
+Before moving to two-dimensional tables, verify that you can explain why the chosen loop direction is correct.
+
+### Practice
+
+Suppose Coin Change runs amounts from 6 down to 1 exactly once, using coins [1, 3, 4], starting with dp[0] = 0 and all other entries ∞. What does dp[6] become when it is first processed? What does the function eventually return? Use ∞ or inf for infinity.
+
+- dp[6] after processing amount 6
+- Returned result
+
+<details>
+<summary>Explanation</summary>
+
+All three dependencies of dp[6] are still ∞ when amount 6 is processed, so it stays ∞. Later updates fill smaller states, but the loop never returns to amount 6. The function returns −1 even though 3 + 3 works. Part 2 applies the same dependency reasoning to pairs of indices.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-42" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/coin-change-execute-the-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/two-dimensional-dp-and-space-optimization)

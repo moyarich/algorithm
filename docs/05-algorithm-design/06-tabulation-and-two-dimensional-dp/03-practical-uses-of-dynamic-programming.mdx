@@ -1,0 +1,65 @@
+---
+title: "Practical Uses of Dynamic Programming"
+---
+
+## Practical Uses of Dynamic Programming
+
+Dynamic programming is useful when a large task can reuse solutions to overlapping smaller tasks. These examples use related state and transition ideas, although real systems may use additional algorithms and constraints.
+
+<table><thead><tr><th>Application</th><th>What a state can represent</th></tr></thead><tbody><tr><td>Text comparison</td><td>A comparison of two text prefixes. Longest common subsequence helps explain one way to align unchanged text.</td></tr><tr><td>Spelling suggestions</td><td>The edit cost between prefixes of the typed word and a candidate word.</td></tr><tr><td>Sequence alignment</td><td>The best alignment score for prefixes of two DNA or protein sequences.</td></tr><tr><td>Scheduling</td><td>The best value from a compatible group of jobs. House Robber is a restricted nonadjacent-choice model.</td></tr><tr><td>Grid movement</td><td>The number or cost of routes to a location under specified movement rules.</td></tr><tr><td>Paragraph layout</td><td>The best total line-break cost for a prefix of the text.</td></tr></tbody></table>
+
+In Part 2, grid paths and longest common subsequence make two of these state definitions concrete.
+
+## The Five Questions for Tabulation
+
+Before writing a loop, describe the table in words. A short, precise statement of each item is more useful than guessing an array shape and filling it.
+
+1 
+
+#### State
+
+What does dp[i] mean? Include exactly which part of the input it covers.
+
+2 
+
+#### Transition
+
+Which completed states determine this answer, and how are they combined?
+
+3 
+
+#### Base cases
+
+Which answers are known directly? How do we represent an impossible state?
+
+4 
+
+#### Order
+
+Which evaluation order guarantees that every required dependency is ready?
+
+5 
+
+#### Answer
+
+Which entry answers the original question?
+
+A memoized solution already contains most of this information. Tabulation makes the evaluation order explicit. Later, we will add a sixth question: **which values must remain in memory?**
+
+<TabulationSimulator compare />
+
+## Translate the Recurrence into Table Reads
+
+Suppose the recursive function `ways(i)` means the number of ways to reach step `i`. Use the same meaning for `dp[i]`. Keeping the meaning fixed makes the translation easier to check.
+
+<table><thead><tr><th>Memoized solution</th><th>Tabulated solution</th></tr></thead><tbody><tr><td>Function argument i</td><td>Table index i</td></tr><tr><td>Return a base-case value</td><td>Initialize the corresponding entry</td></tr><tr><td>Call ways(i − 1)</td><td>Read dp[i − 1]</td></tr><tr><td>Call ways(i − 2)</td><td>Read dp[i − 2]</td></tr><tr><td>Cache the sum</td><td>Write dp[i] = dp[i − 1] + dp[i − 2]</td></tr><tr><td>Request ways(n)</td><td>Fill the required states, then read dp[n]</td></tr></tbody></table>
+
+The recursive calls formerly ensured that dependencies were computed. The loop must now provide that guarantee. There is no cache-hit test because the loop schedules each state deliberately.
+
+An individual state may consider several candidates before it is finished, as Coin Change will show.
+
+<TabulationSimulator mode="stairs" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/why-use-an-iterative-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/climbing-stairs-count-the-routes)

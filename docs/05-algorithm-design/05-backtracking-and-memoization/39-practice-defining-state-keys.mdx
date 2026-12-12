@@ -1,0 +1,107 @@
+---
+title: "Practice defining state keys"
+---
+
+## Practice defining state keys
+
+Design the state before writing code. For each case, imagine two different earlier histories and ask what facts determine the choices still available. The input arrays, strings, prices, and dictionary remain fixed during a solve. Your key should capture the conditions that vary between calls and affect the requested result.
+
+<table><thead><tr><th>Case</th><th>Function meaning</th></tr></thead><tbody><tr><td>Grid costs, right/down moves</td><td>Minimum cost from cell (row, col) to the destination.</td></tr><tr><td>A subsequence palindrome</td><td>Longest palindromic subsequence within substring s[i..j].</td></tr><tr><td>At most two stock transactions</td><td>Maximum future profit from day i, given holding and transactions_left; count a transaction when selling.</td></tr><tr><td>Subset sum, each nonnegative item at most once</td><td>Whether items from i onward can reach remaining target rem.</td></tr><tr><td>Word segmentation</td><td>Whether the suffix beginning at i can be split into dictionary words.</td></tr></tbody></table>
+
+Use a **state contract**: a sentence defining exactly what the helper returns. Then identify the independent variables in that sentence. Do not include a running total merely because it appeared in a first attempt; consider whether returning an additional value allows the caller to account for earlier choices instead.
+
+For the palindrome case, a subsequence preserves character order but may omit characters; a substring is a contiguous interval. The helper’s remaining interval can contain many candidate subsequences. For stocks, specify what consumes a transaction: these drills count one when selling. Whether a share is already held changes which actions are legal.
+
+After proposing a key, try removing one field. Can two calls now share a key but require different results? That is a useful way to detect a missing condition. Also check that each transition moves toward a base case, rather than simply changing a variable without guaranteed progress.
+
+Estimate complexity in two stages: count possible keys, then count the transitions and other work at each key. An index-based string state can still try many endpoints. Substring creation, comparison, or dictionary checking may add costs beyond the number of recursive calls.
+
+Enter the key fields in the order named in each case. The activity checks the key; separately write your function sentence and complexity estimate so that a correct key is supported by a complete explanation.
+
+### Practice
+
+Enter comma-separated key fields, in the order named in the case. Parentheses are optional.
+
+- Grid key
+- Subsequence interval key
+- Stock key
+- Subset Sum key
+- Word segmentation key
+
+<details>
+<summary>Explanation</summary>
+
+The keys are (row, col), (i, j), (i, holding, transactions_left), (i, rem), and i. Holding changes which stock actions are legal; the transaction budget changes how many future sales remain. A key identifies the remaining problem; transitions and string-processing costs determine the remaining runtime factors.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-83" />
+
+## Repair the reason caching fails
+
+Read the three snippets as different categories of defect. Ask what the lookup or return statement means before relying on a reported symptom. A missed cache hit generally wastes work; reusing a value for a different state can change the answer; an invalid arithmetic value can corrupt the recurrence even without a cache.
+
+```text
+# A: zero is a valid stored answer
+if memo.get(i):
+    return memo[i]
+
+# B: the result also depends on rem
+if i in memo:
+    return memo[i]
+
+# C: a failure is later added to 1
+if rem < 0:
+    return -1
+```
+
+```text
+// A: zero is a valid stored answer
+if (memo.get(i)) return memo.get(i);
+
+// B: the result also depends on rem
+if (memo.has(i)) return memo.get(i);
+
+// C: a failure is later added to 1
+if (rem < 0) return -1;
+```
+
+```text
+// A: zero is a valid stored answer
+if (memo.getOrDefault(i, 0) != 0) return memo.get(i);
+
+// B: the result also depends on rem
+if (memo.containsKey(i)) return memo.get(i);
+
+// C: a failure is later added to 1
+if (rem < 0) return -1;
+```
+
+**For A, distinguish presence from value.** A cache can legitimately contain zero. Trace one call that stores zero and a later call with the same key. Does the condition recognize that a result has already been computed? Then repeat your reasoning with a nonzero stored answer. This identifies which values cause the behavior to differ.
+
+**For B, compare two calls.** Keep the index fixed while changing the remaining target. Ask whether the same available items must give the same feasibility answer for both targets. The code shown does not reveal the full recurrence; the function’s stated meaning is the evidence for deciding which fields the key requires.
+
+**For C, follow the value to its consumer.** The problem is not merely that failure has a negative label. The surrounding minimum later forms `1 + child_result`. Evaluate that expression for failure and ask how it compares with a real positive coin count. A marker must preserve the intended meaning through every operation that uses it.
+
+Select the repair that directly addresses each defect. After editing a real implementation, rerun a successful case, an impossible case, and a case with a legitimate zero. If using a finite integer infinity marker, guard addition to avoid overflow; a failure representation is safe only when its arithmetic is safe too.
+
+### Practice
+
+Assign the repair that directly addresses each defect.
+
+- Test key presence
+- Use key (i, rem)
+- Use a safely handled impossible value
+
+<details>
+<summary>Explanation</summary>
+
+A needs a presence check independent of value. B needs both changing parameters. C needs a failure representation that cannot look cheaper than a real solution; translate failure to −1 only at the outer interface.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-84" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/practical-uses-of-dynamic-programming) · [Next page](/docs/algorithm-design/backtracking-and-memoization/practice-set-for-top-down-dp)

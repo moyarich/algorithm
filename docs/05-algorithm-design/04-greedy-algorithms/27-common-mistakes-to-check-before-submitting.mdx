@@ -1,0 +1,107 @@
+---
+title: "Common mistakes to check before submitting"
+---
+
+## Common mistakes to check before submitting
+
+1 
+
+#### A plausible rule is not a proof
+
+Try tiny counterexamples, ties, nested intervals, extreme endpoints, and cases where a locally attractive choice blocks several later choices.
+
+2 
+
+#### Do not change the Jump Game model
+
+The standard problem permits jumps up to the given length. Failure is `i &gt; max_reach`; equality is reachable.
+
+3 
+
+#### Keep the Gas Station checks together
+
+Verify total gas is sufficient. On a negative running tank at station `i`, reset the candidate to `i + 1`, not `i`.
+
+4 
+
+#### Use the right conflict update
+
+Start-sorted interval removal needs `prev_end = min(prev_end, end)`. Room allocation must retain room information, not discard meetings.
+
+5 
+
+#### Test endpoint and numeric behavior
+
+Handle equality according to the model. Allow negative coordinates. In Java, use safe comparisons rather than subtracting endpoints.
+
+6 
+
+#### Check input mutation
+
+Sorting may reorder the caller’s array. Copy it first if the caller needs the original order, and include that memory in your analysis.
+
+Passing examples checks the implementation on those inputs. To justify the algorithm, explain why its choices preserve a best possible result, or why the number of resources it uses is unavoidable.
+
+<CourseExercise exercise="greedy-errors" />
+
+## Final check: results and reasoning
+
+Predict the outputs without running code. Then explain what information the algorithm keeps and why its decision follows.
+
+Reasoning check: what if each jump must have exactly its given length?  
+
+The reachable indices need not form a prefix. In `[2,0,0]`, index 2 is reachable but index 1 is not. Therefore, the usual `max_reach` invariant is invalid. With one fixed forward jump at each index, follow that path until it reaches the target, gets stuck at a zero, or leaves the array. Branching movement rules may instead call for graph search or DP.
+
+Proof check: complete the exchange argument  
+
+Replace the first interval in an optimal schedule with an interval that **ends earliest**. Every later interval still fits because the replacement ends **no later than the original first interval**. The schedule keeps the same number of intervals.
+
+<CourseExercise exercise="greedy-algorithms-80" />
+
+## Develop a greedy solution step by step
+
+1 
+
+#### Write a baseline
+
+Describe the choices explored by backtracking or the subproblem answers stored by DP.
+
+2 
+
+#### Find the information that matters
+
+Look for the farthest reachable index, a fuel balance, an earliest end, or another value whose meaning you can explain.
+
+3 
+
+#### State the greedy choice
+
+Name the sort key, the local decision, and the state update.
+
+4 
+
+#### Try to disprove it
+
+Test small inputs, ties, negative values, containment, and alternative endpoint rules.
+
+5 
+
+#### Prove the choice is safe
+
+Explain why replacing another choice with yours keeps the result just as good, or why using fewer resources is impossible.
+
+6 
+
+#### Implement and analyze
+
+Translate the rule directly. Include sorting and data-structure costs in the complexity.
+
+<table><thead><tr><th>Problem</th><th>Important observation</th><th>Time</th></tr></thead><tbody><tr><td>Jump Game</td><td>Reachable indices form a prefix.</td><td>O(n)</td></tr><tr><td>Gas Station</td><td>A failed segment rules out all starts within it.</td><td>O(n)</td></tr><tr><td>Interval removal</td><td>Earlier ends preserve future choices.</td><td>O(n log n)</td></tr><tr><td>Meeting rooms</td><td>Each extra room is forced by simultaneous demand.</td><td>O(n log n)</td></tr><tr><td>Minimum Arrows</td><td>An optimal arrow can move to the earliest end.</td><td>O(n log n)</td></tr></tbody></table>
+
+Greedy is useful when we can justify committing to one local choice. Some DP problems can be simplified this way; many cannot. The proof determines which case we have.
+
+<CourseExercise exercise="greedy-safe" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/now-connect-each-sorting-order-to-its-purpose) · [Next page](/docs/algorithm-design/greedy-algorithms/practice-apply-and-justify-the-rule)

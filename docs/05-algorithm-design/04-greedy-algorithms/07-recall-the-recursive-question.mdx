@@ -1,0 +1,56 @@
+---
+title: "Recall the recursive question"
+---
+
+## Recall the recursive question
+
+Define `canReach(i)` as: *Starting at index i, is there any route to the last index?* This makes the current index the state of the subproblem. How we arrived there does not change the available forward jumps.
+
+1. If i is the last index, return true: the destination has already been reached.
+1. Otherwise, try each legal landing position after i. Stop at the array boundary.
+1. If any of those positions can reach the end, i can reach the end too.
+1. If none can, return false.
+
+On `[3, 2, 1, 0, 4]`, one route reaches index 2 through index 1; another reaches index 2 directly. Both ask the same remaining question. If every attempt fails, a plain recursive search may repeat many such questions.
+
+**Recall memoization:** Save the answer for each index after computing it. Later calls reuse that answer rather than exploring its jumps again.
+
+We can also fill these answers in a table without recursive calls. Since all jumps go forward, an earlier index depends only on indices to its right. That tells us which direction to fill the table.
+
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
+
+## Define the DP table before tracing it
+
+Call an index **good** if you can reach the destination when starting there. The Boolean entry `good[i]` stores that answer. It does not mean that i is reachable from index 0.
+
+Use `[2, 0, 2, 0, 1]`. Index 4 is already the destination, so `good[4] = true`. Index 3 cannot move, so its answer is false. Index 2 can jump to index 4, so its answer is true.
+
+<table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>nums[i]</td><td>2</td><td>0</td><td>2</td><td>0</td><td>1</td></tr><tr><td>Final good[i]</td><td>true</td><td>false</td><td>true</td><td>false</td><td>true</td></tr></tbody></table>
+
+Compute from right to left. For each i, examine the legal landing positions from `i + 1` through `min(i + nums[i], n − 1)`. Those entries are already finished. If any one is true, mark i true; otherwise leave it false.
+
+**The base case** is the answer that needs no smaller subproblem: the last index is good. If `nums[i] = 0`, the landing range is empty, so an earlier index with zero is not good.
+
+The code initially fills the table with false. For an unprocessed entry, false means “not answered yet.” It becomes a final answer only after that index has been examined.
+
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
+
+## Jump Game: DP table
+
+The DP answers one question per index: can a route from here finish? A successful jump to any already-good index is enough, because that position already has a route to the end.
+
+`good` holds these answers. `i` is the index being solved, `j` is a possible landing position, and `furthest` caps the landing range at the last array index. Processing i from right to left ensures every tested `good[j]` is final.
+
+For the default input `[2, 0, 2, 0, 1]`, the destination is index 4. At i = 2, the legal landings are 3 and 4. The test of `good[3]` fails, but `good[4]` succeeds. Set `good[2] = true` and stop the inner loop: the problem asks whether a route exists, so finding another successful landing cannot change the answer.
+
+At i = 1, the value is zero. There are no legal forward landings, so its entry stays false. At i = 0, a jump to good index 2 proves success.
+
+The yellow outline marks i; the lower pointer marks j. Green table cells are confirmed successes, red cells are confirmed failures, and gray `F · ?` cells are not resolved yet.
+
+**Think about the information:** Before solving index 0, which is the nearest good index to its right? Would reaching any farther good index require reaching at least that far?
+
+<GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/assign-cookies-execution) · [Next page](/docs/algorithm-design/greedy-algorithms/why-one-good-index-can-replace-the-table)

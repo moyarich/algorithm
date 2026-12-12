@@ -1,0 +1,56 @@
+---
+title: "Turn the reasoning into one scan"
+---
+
+## Turn the reasoning into one scan
+
+The total check rejects impossible inputs. The failed-segment reasoning tells us how to select a starting station without retrying each one.
+
+1. Initialize `start = 0` and `tank = 0`. Start is the current candidate.
+1. At each station i, add `gas[i] − cost[i]` to tank.
+1. If tank is negative, every start from the current start through i has failed. Set `start = i + 1` and `tank = 0`.
+1. Otherwise keep this candidate and continue. At the end, return start.
+
+Tank tracks only the trip segment from the current candidate. Resetting it does not add fuel to a real trip. It ends a failed hypothetical attempt and begins evaluating a different starting point with an empty tank.
+
+For `diff = [−2, −2, −2, +3, +3]`, stations 0, 1, and 2 each fail immediately as a fresh start. Station 3 survives the rest of the scan. We will explain its trip through stations 0–2 after the simulations.
+
+The next visualization also plots the **running total** of net fuel from station 0. It starts at zero and adds each net change in order; it does not reset with tank. This running total is also called a prefix sum. The graph will help us explain the wrap-around afterward.
+
+<GreedyDecisionSimulator mode="gas" />
+
+## Gas Station: greedy scan
+
+The greedy scan keeps one possible start and discards starts only when a failure proves them impossible. The budget check first compares all available fuel with all road costs. A total deficit returns −1 before choosing a candidate.
+
+For the default input, `gas = [1, 2, 3, 4, 5]` and `cost = [3, 4, 5, 1, 2]`. Both totals are 15. `start` is the current candidate, `tank` is its balance since that candidate, and `i` is the station being processed.
+
+At i = 0, update tank to `0 + 1 − 3 = −2`. This attempt cannot leave station 0, so set start to 1 and reset tank to zero. Stations 1 and 2 also fail as fresh starts. At i = 3, `0 + 4 − 1 = 3`; at i = 4, `3 + 5 − 2 = 6`. The surviving candidate is station 3.
+
+The flag marks start, red station cells mark rejected starts, and the gauge shows tank. The lower graph adds net changes from station 0 without resetting; its green ring marks the boundary before the current start.
+
+A zero balance passes: the test is strictly `tank &lt; 0`. The scan itself ends at station 4. The total-budget reasoning also matters because the returned start must complete the wrap-around.
+
+**Predict:** What happens on `gas = [0]`, `cost = [0]`? Is any reset needed?
+
+<GreedyDecisionSimulator mode="gas" />
+
+## Gas Station: a later reset
+
+Failure can occur after a candidate has made progress. The reset must then reject the entire attempted segment, rather than just its first station or its final station. This is where the scan avoids repeated trips.
+
+The default input returns to `gas = [5, 1, 2, 3, 4]` and `cost = [4, 4, 1, 5, 1]`. Their net changes are `[1, −3, 1, −2, 3]`. `start` marks the candidate; `tank` records its accumulated balance; `i` advances once per station.
+
+Beginning at 0, tank becomes 1 and then −2. Both starts 0 and 1 are impossible, so set `start = 2`, then reset tank to zero. Beginning at 2, tank becomes 1 and then −1. Both starts 2 and 3 are impossible, so the next candidate is 4. Its net change leaves tank 3.
+
+The red bracket marks the whole segment rejected by a reset. Notice that the start update and tank reset are separate code lines; a transient display between them is not a completed new attempt. The graph’s running total continues across resets because it summarizes a different quantity.
+
+The earlier direct trace made eleven station updates across five attempts. This scan makes five. No discarded start needs a separate attempt, because it would begin with no more fuel than the failed trip had at that station.
+
+**Explain the update:** After failing at i = 3, why must the next candidate be 4 rather than 3?
+
+<GreedyDecisionSimulator mode="gas" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/gas-station-try-each-start) · [Next page](/docs/algorithm-design/greedy-algorithms/complete-the-part-that-wraps-around)

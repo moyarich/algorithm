@@ -1,0 +1,102 @@
+---
+title: "Choose, explore, undo"
+---
+
+## Choose, explore, undo
+
+For each permitted choice, update the working state, recursively explore the resulting state, and restore the update. The next alternative must start from the same parent state. This is the **choose, explore, undo** pattern.
+
+```text
+# Inside a backtracking loop:
+path.append(choice)          # choose
+backtrack(next_state)        # explore
+path.pop()                   # undo
+```
+
+```text
+// Inside a backtracking loop:
+path.push(choice);           // choose
+backtrack(nextState);        // explore
+path.pop();                  // undo
+```
+
+```text
+// Inside a backtracking loop:
+path.add(choice);                     // choose
+backtrack(nextState);                  // explore
+path.remove(path.size() - 1);          // undo
+```
+
+### Each call restores the changes it owns
+
+Suppose a caller starts with `path = [1]`, appends 2, and recurses. A deeper call may append 3, explore, and remove 3. When that deeper work finishes, the caller should receive `[1,2]` back. It then removes the 2 that it added, restoring `[1]` for its next choice.
+
+The child does not remove all previous decisions. Those values belong to its callers and form the partial solution it was asked to extend. Each level is responsible for undoing exactly its own changes after all deeper work has finished.
+
+### State the restoration invariant
+
+An **invariant** is a property guaranteed at specified points in an algorithm. Here, the path and availability information before a choice must match their values after that branch is completely explored and undone. During exploration they intentionally differ; the guarantee applies when control is ready for the next alternative.
+
+Some choices change more than the path, such as marking an item used or occupying a board cell. Undo every such change. If a branch returns early after making a choice, check that the early return does not bypass its required restoration.
+
+<BacktrackingSimulator mode="subsets-loop" />
+
+## Restore the path and copy answers
+
+The working path is one mutable list. Removing the last choice restores the parent’s partial solution. Recording an answer has a different purpose: it must preserve the selected values after the working path changes again. Correct backtracking needs both operations.
+
+### A result needs a snapshot
+
+A **snapshot** is a separate copy of the path’s current contents. Storing the path itself stores a reference to the same object the search continues to edit. If the search records `[1,2]` and then removes 2, an uncopied result changes to `[1]` too. After the final undo, several saved references may all point to the same empty list.
+
+<table><thead><tr><th>Language</th><th>Copy the completed path</th></tr></thead><tbody><tr><td>Python</td><td><code>results.append(path[:])</code></td></tr><tr><td>JavaScript</td><td><code>results.push([...path])</code></td></tr><tr><td>Java</td><td><code>results.add(new ArrayList&lt;&gt;(path))</code></td></tr></tbody></table>
+
+These operations copy the outer container. That is sufficient for our paths of numbers because the numbers themselves are not modified. If a path held mutable objects whose contents later changed, copying only the outer list would not protect those object contents; the required snapshot depends on the data being recorded.
+
+### Record before undoing
+
+At a complete answer, first save its snapshot. Then return to the caller, which undoes the choice it made. The caller can now explore a sibling using the restored path. Copying after undoing would preserve the wrong answer, while copying without undoing would still leave later branches with incorrect working state.
+
+In the activity, track two things separately: the current path and the snapshots already saved. A correct undo changes the current path while leaving every recorded answer unchanged.
+
+### Practice
+
+The shared path is [1, 2]. Arrange the next four actions to record [1,2] and then [1] in the take/skip search.
+
+- Remove 2; path becomes [1]
+- Record a copy: [1]
+- Record a copy: [1,2]
+- Explore the branch that skips 2
+
+<details>
+<summary>Explanation</summary>
+
+Save the first answer before mutating the path. Undoing 2 restores the parent state, so the skip-2 branch records [1] independently.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-12" />
+
+## A problem with several decisions
+
+Suppose a store has eight products with positive prices. A customer wants a bundle totaling exactly $50. Each product may be selected at most once, and changing the order of the same selected products does not create a new bundle. We want every valid bundle, rather than just the first one we find.
+
+We can now describe this using the state and restoration rules we have learned. Let `i` be the next product to consider, `remaining` be the amount still needed, and `path` contain the selected products. At product `i`, include it or skip it; both branches continue with the next product.
+
+Each branch advances to the next product. The budget changes only when we include it.
+
+Each branch advances to the next product. The budget changes only when we include it.  
+
+Including a $20 product changes the remainder from $50 to $30 and appends the product to the path. After exploring that choice, undo the append before exploring the branch that skips it. A complete valid bundle must be copied before later changes to the shared path.
+
+### Separate selection from the price constraint
+
+The next example starts with a simpler task: return every subset of a few distinct values, without checking a total. A **subset** chooses which elements are present; order does not matter. This isolates the include-or-exclude decisions, the stopping condition, and the copying of answers. Once those mechanics are clear, adding a remaining target gives us a related constrained search.
+
+Eight products have 2⁸ = 256 possible subsets before any price checks. Recursion describes all eight decisions with one repeated rule; it is not the only way to enumerate them. The important design question is whether the choices cover every bundle without using a product twice or producing the same bundle in different orders.
+
+<BacktrackingSimulator mode="bundle" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/apply-the-dfs-pattern) · [Next page](/docs/algorithm-design/backtracking-and-memoization/subsets-include-or-exclude)

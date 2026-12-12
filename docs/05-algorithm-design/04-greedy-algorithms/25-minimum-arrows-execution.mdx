@@ -1,0 +1,57 @@
+---
+title: "Minimum arrows: execution"
+---
+
+## Minimum arrows: execution
+
+### What the scan remembers
+
+`arrow_x` is the coordinate of the most recently placed arrow, and `arrows` counts all arrows placed. We sort balloons by end so that placing an arrow at the first uncovered balloon’s end is a safe choice.
+
+### Why one comparison is enough
+
+A balloon is already hit when `start ≤ arrow_x`. Its end cannot be smaller than the latest arrow coordinate because of the sorting order. Only `start &gt; arrow_x` means we must place another arrow. The new coordinate becomes the current balloon’s end.
+
+### Work one decision
+
+The first balloon is `[1,6]`, so place an arrow at 6. Next comes `[2,8]`. Since `2 ≤ 6 ≤ 8`, the existing arrow hits it and the count stays 1. For `[7,12]`, `7 &gt; 6`, so add an arrow at 12. That arrow also covers `[10,16]`.
+
+Vertical arrow lines mark chosen coordinates. Green balloons contain an arrow that has already been placed, even if the loop has not examined them yet. The highlighted row shows the current input.
+
+**Check your understanding:** overlapping balloons do not always all share one point. Coverage depends on containing the actual arrow coordinate.
+
+Predict: does [6,9] need another arrow after x = 6?  
+
+No. Its left endpoint belongs to the closed interval, so 6 hits it. Using ≥ instead of &gt; for the new-arrow test would be wrong.
+
+Initialization and numeric boundaries  
+
+Initialize the coordinate below every possible input, or handle the first balloon separately. Java uses a long sentinel below every int coordinate. Use Integer.compare for sorting endpoints; subtraction can overflow. The scan takes O(n) time and O(1) state; sorting makes total time O(n log n), with sorting-dependent memory.
+
+<IntervalSimulator mode="arrows" initialExample={6} />
+
+## Touching boundaries: compare the two models
+
+Use the same endpoint pairs in two different models: `[[1,2], [2,3], [3,4], [4,5]]`. Change the comparison and follow the consequences.
+
+For balloons, equality means the existing arrow hits the next interval: use `start &gt; arrow_x` to create a new arrow. For compatible meetings, equality means the resource is free: use `start ≥ prev_end` to keep the interval.
+
+Expected results   
+
+<table><thead><tr><th>Problem</th><th>Correct comparison</th><th>Correct result</th><th>With the other comparison</th></tr></thead><tbody><tr><td>Minimum Arrows</td><td><code>start &gt; arrow_x</code></td><td>2 arrows, at 2 and 4</td><td>4 arrows</td></tr><tr><td>Interval removal</td><td><code>start ≥ prev_end</code></td><td>0 removed</td><td>2 removed</td></tr></tbody></table>
+
+<IntervalSimulator mode="arrows" initialExample={1} compare />
+
+## Compare the three interval problems
+
+All three use sorted intervals and a summary of previous decisions. Their objectives determine what the summary means and what action is safe.
+
+<table><thead><tr><th></th><th>Non-overlapping Intervals</th><th>Meeting Rooms II</th><th>Minimum Arrows</th></tr></thead><tbody><tr><td>Goal</td><td>Remove as few as possible</td><td>Schedule all, minimize rooms</td><td>Cover all, minimize points</td></tr><tr><td>Reframe</td><td>n − maximum compatible count</td><td>Maximum simultaneous demand</td><td>Minimum point cover</td></tr><tr><td>Order</td><td>End</td><td>Start</td><td>End</td></tr><tr><td>State</td><td>Last kept end</td><td>Room availability heap, or active/peak event counts</td><td>Latest arrow coordinate</td></tr><tr><td>Local action</td><td>Keep earliest finish</td><td>Reuse a free room if possible</td><td>Place point at earliest end</td></tr><tr><td>Equality</td><td>Touching can be kept</td><td>Touching can reuse a room</td><td>Touching shares an arrow</td></tr><tr><td>Proof</td><td>Exchange first selected interval</td><td>Every allocation meets a lower bound</td><td>Move an optimal arrow to earliest end</td></tr><tr><td>Total time</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td></tr></tbody></table>
+
+State the meaning of the frontier in a sentence. A variable named `end` is not enough to tell whether it represents a chosen interval, a room’s availability, or an arrow position.
+
+<IntervalSimulator compare initialExample={1} />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/meeting-rooms-event-sweep) · [Next page](/docs/algorithm-design/greedy-algorithms/now-connect-each-sorting-order-to-its-purpose)

@@ -1,0 +1,58 @@
+---
+title: "Execute the two-dimensional path table"
+---
+
+## Execute the two-dimensional path table
+
+The code first allocates independent rows, then fills the top and left boundaries. The nested loops compute the remaining cells in row-major order.
+
+Use **Step** to follow each recorded state update. Watch the two predecessor cells when the current value is written. The variables identify the row and column being processed.
+
+Input: `m = 3`, `n = 4`
+Expected result: **10 paths**
+
+There are `m × n` states and constant work per cell, giving **O(mn) time** and **O(mn) table space**. A single-row or single-column grid has only boundary cells, so its answer remains one.
+
+<MatrixSimulator mode="paths" />
+
+## Check which loop orders work
+
+Assume the top row and first column have already been initialized. Consider the order used to fill every interior cell of a general grid.
+
+For an order to be correct, both required predecessors must be ready when the recurrence reads them. A direction that happens to work on a small special case is not enough to establish correctness for all grid sizes.
+
+### Practice
+
+Select every order that correctly fills the general table.
+
+- Rows top to bottom; columns left to right
+- Columns left to right; rows top to bottom
+- Rows bottom to top; columns left to right
+- Rows top to bottom; columns right to left
+
+<details>
+<summary>Explanation</summary>
+
+Both increasing orders work. Bottom-to-top can read an unfinished upper row. Right-to-left can read an unfinished left neighbor. The initialization of the edges does not initialize the interior.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-56" />
+
+## Find a path with the smallest total cost
+
+Now each cell has a non-negative cost. Find a path from the top-left cell to the bottom-right cell with the smallest sum, still moving only right or down. Include the costs of **both the start and the destination**.
+
+Input costs. The highlighted route costs 1 + 3 + 1 + 1 + 1 = 7.
+
+Input costs. The highlighted route costs 1 + 3 + 1 + 1 + 1 = 7.  
+
+The movement rules and set of possible routes are unchanged. The question has changed from counting all valid paths to **optimizing**, meaning choosing the best value among valid paths.
+
+Do not choose only the cheapest next cell. A locally cheaper move can lead to a more expensive complete route. DP compares the best full costs of the smaller subproblems.
+
+<MatrixSimulator mode="min-path" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/boundaries-one-route-along-each-edge) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/keep-the-state-change-what-it-measures)

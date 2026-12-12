@@ -1,0 +1,69 @@
+---
+title: "Transition: Skip or Take the Newest House"
+---
+
+## Transition: Skip or Take the Newest House
+
+For the first `i` houses, consider the newest one, `i − 1`. Every valid selection either skips this house or takes it.
+
+1 
+
+#### Skip it
+
+Keep the best total from the first i − 1 houses: dp[i − 1].
+
+2 
+
+#### Take it
+
+Exclude the adjacent house i − 2. Add nums[i − 1] to the best total from the first i − 2 houses: dp[i − 2] + nums[i − 1].
+
+`dp[i] = max(dp[i − 1], dp[i − 2] + nums[i − 1])`
+
+Taking a maximum chooses the better of the two valid possibilities. This differs from Climbing Stairs, where we added counts from disjoint groups of paths.
+
+Skip and take candidates feed the maximum
+
+Both options describe valid selections. Store the better total.
+
+<TabulationSimulator mode="robber" />
+
+## Base Cases, Order, and Answer
+
+No houses give a total of zero: `dp[0] = 0`. With one house and nonnegative values, taking that house is optimal: `dp[1] = nums[0]`.
+
+<table><thead><tr><th>Question</th><th>House Robber with a prefix state</th></tr></thead><tbody><tr><td>State</td><td>Best valid total from the first i houses.</td></tr><tr><td>Transition</td><td>max(dp[i − 1], dp[i − 2] + nums[i − 1])</td></tr><tr><td>Base cases</td><td>dp[0] = 0; dp[1] = nums[0] when n ≥ 1.</td></tr><tr><td>Order</td><td>i = 2, 3, …, n</td></tr><tr><td>Answer</td><td>dp[n]</td></tr></tbody></table>
+
+Handle the empty input before initializing `dp[1]`. For `nums = []`, return zero. For one house, the loop is skipped and the initialized value is the answer.
+
+Before an update at i, the two prefix totals it reads are already complete. The transition then considers every valid choice for the newest house.
+
+<TabulationSimulator mode="robber" />
+
+## Fill the House Robber Table
+
+Use `nums = [2, 7, 9, 3, 1]`. The base cases give `dp[0] = 0` and `dp[1] = 2`. Compute the remaining entries in increasing index order.
+
+<table><thead><tr><th>i</th><th>Newest house value</th><th>Compare</th></tr></thead><tbody><tr><td>2</td><td>7</td><td>max(dp[1], dp[0] + 7)</td></tr><tr><td>3</td><td>9</td><td>max(dp[2], dp[1] + 9)</td></tr><tr><td>4</td><td>3</td><td>max(dp[3], dp[2] + 3)</td></tr><tr><td>5</td><td>1</td><td>max(dp[4], dp[3] + 1)</td></tr></tbody></table>
+
+### Practice
+
+Enter the best total after each prefix. An entry may stay unchanged when skipping the newest house is better.
+
+- dp[2]
+- dp[3]
+- dp[4]
+- dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The table is `[0, 2, 7, 11, 11, 12]`. At i = 4, taking house 3 gives 7 + 3 = 10, so keep 11. At i = 5, taking house 4 gives 11 + 1 = 12.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-27" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/house-robber-choose-nonadjacent-houses) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/house-robber-execute-the-table)

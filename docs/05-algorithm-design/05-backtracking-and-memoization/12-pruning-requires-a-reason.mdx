@@ -1,0 +1,73 @@
+---
+title: "Pruning requires a reason"
+---
+
+## Pruning requires a reason
+
+**Pruning** skips a choice or stops a branch when we can prove that further exploration cannot contribute a required answer. It changes how much of the search is explored while preserving the result. A prune is a logical condition, not a prediction that a branch will probably fail.
+
+The rejected branch has a proved constraint failure; its descendants are not explored.
+
+The rejected branch has a proved constraint failure; its descendants are not explored.  
+
+In fixed-size combinations, suppose a path needs three more values but only two eligible candidates remain. Every continuation uses some subset of those two candidates, so none can supply three distinct values. The branch is unsuccessful even though its current path contains no illegal selection.
+
+That distinction matters: an incomplete path is not automatically invalid. A path of length one in a size-three problem usually needs further exploration. We can stop only after showing that its available continuations cannot satisfy the remaining requirements.
+
+A **sound** prune never removes an answer we are required to return. To justify one, state the violated requirement and explain why every continuation still violates it. For example, a sum above its target cannot be repaired by adding strictly positive numbers. If negative values are allowed, that argument no longer holds.
+
+First understand the complete search, then compare it with the pruned search on a small input. Their answers must agree. Fewer calls provide evidence of saved work; matching outputs on examples support testing, while the argument about every continuation establishes why the prune is correct.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+## Common pruning arguments
+
+Common pruning rules use different kinds of evidence. **Feasibility** asks whether any valid completion remains possible. An optimization bound asks whether a completion could improve the best value already found. Duplicate control removes repeated representations of an answer rather than rejecting its value.
+
+<table><thead><tr><th>Kind</th><th>Example</th><th>Why it is safe</th></tr></thead><tbody><tr><td>Invalid partial state</td><td>A positive-value sum exceeds its target.</td><td>Further additions cannot decrease the sum.</td></tr><tr><td>Insufficient capacity</td><td>Three picks needed, two candidates left.</td><td>No extension can contain enough values.</td></tr><tr><td>Cannot improve the best</td><td>A partial solution already uses as many items as the best known solution.</td><td>Adding items cannot give a smaller count; this is for finding a best value.</td></tr><tr><td>Duplicate sibling</td><td>An equal value has already been tried at this depth.</td><td>It would produce the same value combinations.</td></tr></tbody></table>
+
+For minimum-item search, suppose a complete answer using three items is known. An incomplete branch already containing three items needs at least one more, so it cannot improve that minimum. This rule is appropriate when only the best count is required. It needs adjustment when the task asks for every solution or every tied optimum.
+
+Sorted candidates support a stronger loop decision. With `[2,3,6,7]` and remainder 5, both 2 and 3 remain possible. When 6 is reached, it is too large, and every later candidate is at least 6. The whole remainder of the loop can stop with `break`.
+
+With unsorted `[2,6,3,7]`, 6 being too large says nothing about 3. Use `continue` to reject only 6, or sort first before relying on break. These statements have different scope: continue advances one loop iteration, break ends the loop, and return ends the current call.
+
+Sorting alone does not justify every prune. The oversized-candidate rule also relies on positive values: once a candidate exceeds the remainder, later additions cannot repair the sum.
+
+### Practice
+
+Candidates are sorted: [2,3,6,7], and remaining = 5. Select every candidate ruled out by the sorted bound.
+
+- 2
+- 3
+- 6
+- 7
+
+<details>
+<summary>Explanation</summary>
+
+Both 6 and 7 exceed 5. Because the values are sorted, finding 6 is enough to break the loop; 7 does not need a separate recursive test.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-28" />
+
+## Combination Sum: reuse is allowed
+
+**Combination Sum** asks for every unique combination of distinct positive candidate values that adds to a target. A candidate may be selected repeatedly. The order of selected values does not distinguish answers, so `[2,2,3]` and `[3,2,2]` represent the same combination.
+
+<table><thead><tr><th>Input</th><th>Required output</th></tr></thead><tbody><tr><td>candidates = [2,3,6,7], target = 7</td><td>[2,2,3] and [7]</td></tr></tbody></table>
+
+Use three pieces of state. `path` contains the values already chosen. `remaining` is the target minus their sum. `start` is the earliest input index the next choice may use. The input candidates and original target stay fixed throughout the search.
+
+After choosing candidate i, recurse with `(i, remaining − candidates[i])`. Keeping i permits reuse; excluding earlier indices prevents different orders of the same selection. With sorted candidates, every generated path is nondecreasing. Every required combination has exactly one such value sequence.
+
+A zero remainder means the selected values add to the target, so record a copy and return. A positive remainder means the path is still incomplete. It may lead to an answer, or it may have no eligible candidate small enough to continue. After sorting, stop the loop at the first candidate larger than the remainder.
+
+Strict positivity also establishes termination. Every recursive choice reduces remaining by at least the smallest candidate. Allowing zero with unlimited reuse could repeat a call without progress; allowing negatives would invalidate both the depth bound and the oversized-value prune.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/combinations-prune-by-remaining-capacity) · [Next page](/docs/algorithm-design/backtracking-and-memoization/follow-a-combination-sum-branch)

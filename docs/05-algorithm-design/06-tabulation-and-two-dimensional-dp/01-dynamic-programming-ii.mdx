@@ -1,0 +1,75 @@
+---
+title: "Dynamic Programming II"
+---
+
+Imagine counting paths across a grid of floor tiles, moving only right or down. Write on each tile the number of ways to reach it, using the numbers on its neighbors. Dynamic programming builds answers to larger problems from answers to smaller ones.
+
+## Dynamic Programming II
+
+In Dynamic Programming I, you used recursion to describe choices and memoization to reuse answers to repeated subproblems. This lesson keeps those state definitions and recurrences, then changes **how the answers are computed**.
+
+**Tabulation**, also called bottom-up dynamic programming, starts with known answers and uses loops to fill a table in dependency order. A dependency is an earlier answer needed to compute another answer.
+
+1 
+
+#### Part 1 · One-dimensional tables
+
+Revisit Climbing Stairs, House Robber, and Coin Change. Define each table, choose a safe order, and reduce memory when possible.
+
+2 
+
+#### Part 2 · Two-dimensional tables
+
+Use pairs of indices for grid paths and sequence problems. Then replace whole tables with rolling rows when the dependencies allow it.
+
+The central question: before computing a state, which answers must already be available?
+
+## From Memoization to Tabulation
+
+A **state** identifies a subproblem. Its **recurrence** describes the answer using answers to other states. A **base case** gives a known answer without applying that recurrence.
+
+<table><thead><tr><th>Approach</th><th>How computation begins</th><th>How dependencies become available</th></tr></thead><tbody><tr><td>Top-down · memoization</td><td>Request the final state.</td><td>Recursive calls compute missing dependencies and cache their answers.</td></tr><tr><td>Bottom-up · tabulation</td><td>Initialize the base cases.</td><td>A chosen loop order computes dependencies before the states that use them.</td></tr></tbody></table>
+
+For Climbing Stairs, both approaches use `ways(i) = ways(i − 1) + ways(i − 2)`. The mathematical relationship does not change when function calls become table lookups.
+
+Changing the evaluation strategy does not require changing the problem or its answer.
+
+<MemoSimulator mode="stairs" />
+
+<TabulationSimulator mode="stairs" />
+
+## What You Will Learn in Part 1
+
+We will reuse familiar problems so that you can focus on the table and its evaluation order. Each problem follows the same reasoning process before any simulation begins.
+
+1 
+
+#### Define the table precisely
+
+Explain what one entry means, including whether its index counts items or names an item.
+
+2 
+
+#### Translate and initialize
+
+Turn recursive calls into table reads. Choose base values and a representation for impossible states.
+
+3 
+
+#### Choose and justify an order
+
+Show that each dependency is available when a table entry is computed.
+
+4 
+
+#### Trace, analyze, and improve
+
+Follow code alongside its state, estimate time and memory, and keep only the values future updates need.
+
+Use the checks to predict results before running the code. A correct answer matters, but the reason an update is valid matters just as much.
+
+<CourseExercise exercise="dp-state" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/why-use-an-iterative-table)

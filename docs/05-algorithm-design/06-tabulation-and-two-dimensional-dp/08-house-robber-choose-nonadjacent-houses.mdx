@@ -1,0 +1,45 @@
+---
+title: "House Robber: Choose Nonadjacent Houses"
+---
+
+## House Robber: Choose Nonadjacent Houses
+
+Each house contains a nonnegative amount `nums[i]`. Taking money from two adjacent houses is forbidden. Find the largest total obtainable while respecting that constraint.
+
+House values 2, 7, 9, 3, 1
+
+Houses 0, 2, and 4 give 2 + 9 + 1 = 12 without selecting adjacent houses.  
+
+This models a simple choice problem: each item has a value, and choosing one prevents choosing its immediate neighbor. Similar restrictions appear in simplified scheduling and allocation tasks.
+
+In Dynamic Programming I, the recursive state described the houses remaining from index `i` onward. We can tabulate that state directly, or choose a state describing the houses already considered. We will compare the two definitions before writing the transition.
+
+<TabulationSimulator mode="robber" />
+
+## The State Determines the Direction
+
+A **prefix** is an initial part of a sequence. A **suffix** is an ending part. Both can define a valid House Robber state, but they create different dependencies.
+
+<table><thead><tr><th>State definition</th><th>Transition dependencies</th><th>Evaluation order</th></tr></thead><tbody><tr><td>Suffix: best(i) is the best total from house i onward.</td><td>best(i + 1) and best(i + 2)</td><td>Larger indices first; work right to left.</td></tr><tr><td>Prefix: dp[i] is the best total from the first i houses.</td><td>dp[i − 1] and dp[i − 2]</td><td>Smaller indices first; work left to right.</td></tr></tbody></table>
+
+The suffix version has an empty suffix worth zero. The prefix version has an empty prefix worth zero. Each loop must begin near its own base cases and move toward its answer.
+
+Bottom-up does not mean “always loop left to right.” For the remaining House Robber slides, we use the prefix definition.
+
+<TabulationSimulator mode="robber" initialStrategy="suffix" />
+
+## State: Best Total from the First i Houses
+
+**dp[i]** is the maximum total from the first **i houses**, with no adjacent houses selected.
+
+The first `i` houses have indices `0` through `i − 1`. The state index counts houses; it does not name the most recent house. Therefore, the newest house considered by `dp[i]` is `nums[i − 1]`.
+
+<table><thead><tr><th>Table entry</th><th>Houses considered</th><th>Newest input index</th></tr></thead><tbody><tr><td>dp[0]</td><td>No houses</td><td>None</td></tr><tr><td>dp[1]</td><td>House 0</td><td>0</td></tr><tr><td>dp[3]</td><td>Houses 0, 1, 2</td><td>2</td></tr><tr><td>dp[5]</td><td>Houses 0, 1, 2, 3, 4</td><td>4</td></tr></tbody></table>
+
+This definition gives a natural empty case, `dp[0] = 0`. It also explains why a five-house input uses a table with six entries.
+
+<TabulationSimulator mode="robber" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/which-values-are-still-needed) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/transition-skip-or-take-the-newest-house)

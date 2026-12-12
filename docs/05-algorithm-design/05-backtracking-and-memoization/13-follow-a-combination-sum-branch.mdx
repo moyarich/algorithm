@@ -1,0 +1,141 @@
+---
+title: "Follow a Combination Sum branch"
+---
+
+## Follow a Combination Sum branch
+
+Read each node as a complete description of the remaining choices, not just as the next number in a sequence. In `backtrack(start, remaining)`, start restricts eligible indices, remaining states how much is still needed, and the shared path records how the call was reached.
+
+For candidates `[2,3,6,7]` and target 7, select 2 from index 0. The child has `start = 0`, `remaining = 5`, and path `[2]`. Selecting 2 again gives remainder 3 and path `[2,2]`. Selecting 3 from index 1 then gives remainder 0 and records `[2,2,3]`.
+
+This is a successful branch, but it is not the complete depth-first execution order. At path `[2,2]`, the ascending loop first tries another 2. Path `[2,2,2]` leaves remainder 1; all eligible candidates are too large. That call returns, the last 2 is removed, and only then does the caller try 3.
+
+Compare path `[2,3]`. Its remainder is 2, but start is 1, so value 2 at index 0 is no longer eligible. The branch ends. This does not lose a unique combination: the same selected values would be represented by `[2,2,3]`, which the search explores elsewhere.
+
+In the activity, choose only the calls along the specified successful branch. In the simulation, expect additional calls and returns between those choices because depth-first search also explores unsuccessful alternatives.
+
+### Practice
+
+Select the calls along the successful [2,2,3] branch, from initial call to completed answer.
+
+- (start=0, remaining=5)
+- (start=1, remaining=0)
+- (start=0, remaining=7)
+- (start=0, remaining=3)
+
+<details>
+<summary>Explanation</summary>
+
+Selecting 2 keeps start at its index 0. Selecting 3 changes start to 1. The remainder drops by the chosen value on each edge.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-30" />
+
+## Combination Sum: execute the search
+
+The correct fixture uses `[2,3,6,7]` with target 7 and returns `[[2,2,3],[7]]`. A call explores all completions of the current path using indices at least start. The code sorts candidates before using the oversized-candidate break.
+
+**State on entry.** `remaining = target − sum(path)`, and chosen indices never decrease. Every chosen value is positive. The algorithm checks candidates before recursing, so the correct execution never enters a negative-remainder call. A positive remainder is incomplete, not necessarily invalid.
+
+**Follow one return.** From path `[2,2]` and remainder 3, trying 2 creates path `[2,2,2]` with remainder 1. The child's first eligible value, 2, is too large, so it breaks and returns without recording. The caller still has its own remainder 3, but the shared path still contains the third 2 until the pop executes. Then choosing 3 produces remainder 0 and records a separate copy of `[2,2,3]`.
+
+The success return prevents additional choices after reaching the target. A pop restores only the shared path; no subtraction has to be undone in the caller's local remaining variable. On every normal return from a branch, the path must match its state before that choice.
+
+**Reuse and uniqueness.** Calling with i keeps the selected candidate available for the child. Calling with `i + 1` instead removes reuse. In that broken fixture, `[2,2,3]` disappears and only `[7]` remains. The nondecreasing index restriction prevents reordered duplicates without removing repeated uses of the same value.
+
+**Inspect the sorting bug.** Its input is `[2,6,3,7]`. After choosing 2 twice, the remainder is 3. Once the attempted third 2 returns, the loop encounters 6 and breaks before reaching 3, losing `[2,2,3]`. The continue variant skips only 6 and can reach 3. Indices still never decrease, although values need not be numerically sorted.
+
+Use the line highlight together with path, start, and remaining. A failed branch returning is expected; a valid answer disappearing across fixtures requires an explanation. Distinguish a local failed candidate, a loop-wide break, and a call-wide return.
+
+```python
+def combination_sum(candidates, target):
+    candidates = list(candidates)
+    candidates.sort()
+    results = []
+    path = []
+
+    def backtrack(start, remaining):
+        if remaining == 0:
+            results.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > remaining:
+                break
+            path.append(candidates[i])
+            backtrack(i, remaining - candidates[i])
+            path.pop()
+        return
+
+    backtrack(0, target)
+    return results
+```
+
+```javascript
+function combination_sum(candidates, target) {
+  candidates = [...candidates];
+  candidates.sort((a, b) => a - b);
+  const results = [];
+  const path = [];
+  function backtrack(start, remaining) {
+    if (remaining === 0) {
+      results.push([...path]);
+      return;
+    }
+    for (let i = start; i < candidates.length; i++) {
+      if (candidates[i] > remaining) {
+        break;
+      }
+      path.push(candidates[i]);
+      backtrack(i, remaining - candidates[i]);
+      path.pop();
+    }
+    return;
+  }
+  backtrack(0, target);
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int[] candidates;
+    private int target;
+    public List<List<Integer>> combination_sum(int[] candidates, int target) {
+        this.candidates = candidates.clone(); this.target = target;
+        Arrays.sort(this.candidates);
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        backtrack(0, target);
+        return results;
+    }
+
+    private void backtrack(int start, int remaining) {
+        if (remaining == 0) {
+            results.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = start; i < candidates.length; i++) {
+            if (candidates[i] > remaining) {
+                break;
+            }
+            path.add(candidates[i]);
+            backtrack(i, remaining - candidates[i]);
+            path.remove(path.size() - 1);
+        }
+        return;
+    }
+}
+```
+
+Depth d = ⌊target / min(candidates)⌋. A loose bound is O(d · n^(d+1)) time and O(d) auxiliary space, excluding output and sorting.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/pruning-requires-a-reason) · [Next page](/docs/algorithm-design/backtracking-and-memoization/bound-the-combination-sum-search)

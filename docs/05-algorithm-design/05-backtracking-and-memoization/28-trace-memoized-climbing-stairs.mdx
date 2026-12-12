@@ -1,0 +1,128 @@
+---
+title: "Trace memoized Climbing Stairs"
+---
+
+## Trace memoized Climbing Stairs
+
+**State and return value.** `ways(remaining)` returns the number of move sequences that finish the remaining distance using steps of one or two. The default input has four stairs. Position in the visualization is `n − remaining`; the key in the memo table is remaining distance, not position.
+
+**Follow the first descent.** The helper always requests the one-step child before the two-step child. It begins with remaining distances `4, 3, 2, 1, 0`. At zero, it returns one for the completed sequence. The waiting call for one remaining stair then requests `ways(−1)`, which returns zero because a two-step move would overshoot.
+
+Those two child results make `ways(1) = 1 + 0 = 1`. The store line writes `memo[1] = 1`. After that return, `ways(2)` obtains another successful zero-distance base result and stores `1 + 1 = 2`. Watch the local `left` and `right` values before each addition.
+
+**Interpret the first hit.** When `ways(3)` requests its two-step child, it asks for one remaining stair. That result is already stored, so the call returns one without expanding new move choices. The parent combines it with the two ways returned from `ways(2)`, producing three.
+
+The final call combines `ways(3) = 3` with the cached `ways(2) = 2` and returns five. Reusing the latter count is safe even though earlier move sequences differ: every request with two remaining stairs has the same two possible future sequences.
+
+For four stairs: **9 calls, 7 uncached evaluations, 2 cache hits, result 5.** This count includes four positive-state calculations and three uncached base returns. The negative base is also marked as an invalid branch. The memo stores keys 1 through 4.
+
+**Connect the counters to the code.** Zero and negative remainders return before the store line, so they are not memoized in this implementation. The table contains counts of completions, not copies of paths. Predict a memo entry before its store step, then step backward to check which two child values produced it.
+
+The five-stair preset starts with a fresh cache and returns eight in 11 calls with three hits. Its longer initial descent adds a new state while reusing the same recurrence and base-case meanings.
+
+```python
+def climb_stairs(n):
+    memo = {}
+    def ways(remaining):
+        if remaining in memo:
+            return memo[remaining]
+        if remaining == 0:
+            return 1
+        if remaining < 0:
+            return 0
+        left = ways(remaining - 1)
+        right = ways(remaining - 2)
+        result = left + right
+        memo[remaining] = result
+        return result
+    return ways(n)
+```
+
+```javascript
+function climbStairs(n) {
+  const memo = new Map();
+  function ways(remaining) {
+    if (memo.has(remaining)) {
+      return memo.get(remaining);
+    }
+    if (remaining === 0) {
+      return 1;
+    }
+    if (remaining < 0) {
+      return 0;
+    }
+    const left = ways(remaining - 1);
+    const right = ways(remaining - 2);
+    const result = left + right;
+    memo.set(remaining, result);
+    return result;
+  }
+  return ways(n);
+}
+```
+
+```java
+import java.util.*;
+class Solution {
+  int climbStairs(int n) {
+    Map<Integer, Integer> memo = new HashMap<>();
+    return ways(n, memo);
+  }
+  private int ways(int remaining, Map<Integer, Integer> memo) {
+    if (memo.containsKey(remaining)) {
+      return memo.get(remaining);
+    }
+    if (remaining == 0) {
+      return 1;
+    }
+    if (remaining < 0) {
+      return 0;
+    }
+    int left = ways(remaining - 1, memo);
+    int right = ways(remaining - 2, memo);
+    int result = left + right;
+    memo.put(remaining, result);
+    return result;
+  }
+}
+```
+
+O(n) time · O(n) memo and stack
+
+<MemoSimulator mode="stairs" />
+
+## Changing the staircase rules
+
+Modify the recurrence when the allowed moves or the requested answer changes. Begin by checking whether the existing state still determines the remaining problem.
+
+Separate two kinds of change: the legal moves may differ, or the quantity returned may differ. A count adds the contributions of alternative moves. A minimum-cost answer compares complete candidate costs. Keeping the state name the same does not make these returned quantities interchangeable.
+
+<table><thead><tr><th>Variant</th><th>What changes</th></tr></thead><tbody><tr><td>Allowed moves are 1, 2, 3</td><td>Add a third child count, ways(r − 3).</td></tr><tr><td>Allowed positive sizes come from a fixed set S</td><td>Sum ways(r − s) over s in S; time is O(n · |S|).</td></tr><tr><td>Some positions are forbidden</td><td>Reject a call at a forbidden position; convert remaining r to position n − r.</td></tr><tr><td>Pay a cost when leaving a stair</td><td>Return a minimum cost instead of a count; define starting positions and the top carefully.</td></tr></tbody></table>
+
+A forbidden position is not the same quantity as a remaining distance. Mixing the two gives a valid-looking but incorrect check. For minimum cost, a move’s cost belongs in the candidate value; replacing addition with minimum alone is insufficient.
+
+For allowed sizes `&#123;1, 3, 5&#125;` and a distance of four, the valid sequences are `[1,1,1,1]`, `[1,3]`, and `[3,1]`. The five-step branch contributes zero because it overshoots. The recurrence sums one child for each allowed size, and the successful base still contributes one.
+
+If stair position three is forbidden on a five-stair climb, a state with `remaining = 2` is the forbidden one because `5 − 2 = 3`. Reject that state before accepting it as a successful landing. Fixed forbidden positions need not enter each cache key when a fresh cache belongs to that one staircase.
+
+A rule such as “never take two two-stair moves consecutively” is different: future choices depend on the previous move. The remaining distance alone would no longer identify the state; the helper would need to retain that additional information.
+
+### Practice
+
+Allowed moves are &#123;1, 3, 5&#125;. Count the ways to climb four stairs; then convert remaining distance to a position.
+
+- Number of sequences for n = 4
+- Position when n = 8 and remaining = 3
+
+<details>
+<summary>Explanation</summary>
+
+The sequences are [1,1,1,1], [1,3], and [3,1]. Position is n − remaining, so 8 − 3 = 5.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-64" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/choose-a-representation-and-a-safe-sentinel) · [Next page](/docs/algorithm-design/backtracking-and-memoization/maximize-a-non-adjacent-sum)

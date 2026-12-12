@@ -1,0 +1,57 @@
+---
+title: "Check the Table-to-Input Index"
+---
+
+## Check the Table-to-Input Index
+
+A student proposes `dp[i] = max(dp[i − 1], dp[i − 2] + nums[i])`. Compare that expression with the state definition: `dp[i]` covers the **first i houses**.
+
+For example, `dp[3]` covers houses 0, 1, and 2. Including `nums[3]` would use a house outside that prefix. At `i = n`, the same mistake would access an index past the end of the input.
+
+### Practice
+
+For a prefix of i = 3 houses, give the newest input index. Then give the newest input index for dp[5].
+
+- Newest index used by dp[3]
+- Newest index used by dp[5]
+
+<details>
+<summary>Explanation</summary>
+
+The newest input index is always `i − 1`. The corrected take candidate is `dp[i − 2] + nums[i − 1]`. Write the state sentence before translating it into indices.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-31" />
+
+## Coin Change: Minimize the Number of Coins
+
+Given positive integer coin denominations and an unlimited supply of each, find the fewest coins that sum to a nonnegative target amount. If no combination reaches the target exactly, return `−1`.
+
+<table><thead><tr><th>coins = [1, 3, 4], amount = 6</th><th>Number of coins</th></tr></thead><tbody><tr><td>Take the largest first: 4 + 1 + 1</td><td>3</td></tr><tr><td>A better combination: 3 + 3</td><td>2</td></tr></tbody></table>
+
+Choosing the largest coin first is a **greedy** rule: make a locally preferred choice without comparing all later consequences. This example shows why that rule is not correct for arbitrary denominations.
+
+The dynamic programming solution tries every possible final coin. It reuses the best answer for the remaining amount and chooses the smallest total number of coins. This is an optimization problem, not a count of possible combinations.
+
+<TabulationSimulator mode="coins" />
+
+## State: Fewest Coins for an Exact Amount
+
+**dp[a]** is the fewest coins needed to make exactly amount **a**, or **∞** if no combination can make it.
+
+The table includes amounts from zero through the target, so its length is `amount + 1`. An index is an amount; the stored value is a number of coins.
+
+For target 6, the answer will be stored at index 6.
+
+For target 6, the answer will be stored at index 6.  
+
+Unlike Climbing Stairs, some states can be unreachable. With only denomination 2, no combination makes amount 3. A value of zero would incorrectly mean that zero coins can make a positive amount.
+
+We use **infinity**, written `∞`, to represent “no finite solution.” It is larger than every valid coin count, so a valid candidate can replace it in a minimum.
+
+<TabulationSimulator mode="coins" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/house-robber-execute-the-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/transition-try-each-possible-final-coin)

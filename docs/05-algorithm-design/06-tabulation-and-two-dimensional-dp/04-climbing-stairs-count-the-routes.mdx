@@ -1,0 +1,51 @@
+---
+title: "Climbing Stairs: Count the Routes"
+---
+
+## Climbing Stairs: Count the Routes
+
+You start on the ground at step `0`. Each move climbs either **one** or **two** steps. Given a nonnegative number `n`, count the distinct move sequences that reach step `n`.
+
+Order matters: a one-step move followed by a two-step move is different from a two-step move followed by a one-step move. For `n = 3`, there are three valid sequences.
+
+<table><thead><tr><th>Move sequence</th><th>Total height</th></tr></thead><tbody><tr><td>1, 1, 1</td><td>3</td></tr><tr><td>1, 2</td><td>3</td></tr><tr><td>2, 1</td><td>3</td></tr></tbody></table>
+
+In the memoized solution, `ways(i)` requests the answers for `i − 1` and `i − 2`. We will represent these same answers in a table and compute them in an explicit order.
+
+<TabulationSimulator mode="stairs" />
+
+## State: Ways to Reach Step i
+
+**dp[i]** is the number of distinct ways to reach step **i** from the ground.
+
+The table includes step `0`, so an input of `n` requires `n + 1` entries. The index is a position on the staircase; the stored value is a count of routes to that position.
+
+For n = 5, indices 0 through 5 describe six different states.
+
+For n = 5, indices 0 through 5 describe six different states.  
+
+For example, `dp[3] = 3` would mean there are three ways to reach step three. It would not mean that a path has length three or that three moves are required.
+
+Keep the meaning of an index separate from the meaning of the value stored at that index.
+
+<TabulationSimulator mode="stairs" />
+
+## Transition: Look at the Final Move
+
+Every route to step `i` ends in exactly one of two ways: a one-step move from `i − 1`, or a two-step move from `i − 2`.
+
+These groups do not overlap because their final moves differ. Appending the final move to each shorter route gives every route to `i`, so we add the two counts.
+
+`dp[i] = dp[i − 1] + dp[i − 2]`
+
+Each dependency contributes routes with a different final move.
+
+Each dependency contributes routes with a different final move.  
+
+For `i = 3`, this gives `dp[3] = dp[2] + dp[1] = 2 + 1 = 3`.
+
+<TabulationSimulator mode="stairs" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/practical-uses-of-dynamic-programming) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/base-cases-the-empty-route-counts)

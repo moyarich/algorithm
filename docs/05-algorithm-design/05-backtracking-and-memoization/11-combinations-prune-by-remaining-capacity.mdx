@@ -1,0 +1,120 @@
+---
+title: "Combinations: prune by remaining capacity"
+---
+
+## Combinations: prune by remaining capacity
+
+This simulation generates all size-`k` combinations from `1..n`, using `n = 4` and `k = 2`. A call `backtrack(start)` explores the completions of the current path using only values at least start. The expected output contains six pairs.
+
+**State on entry.** The path is strictly increasing, contains no repeated value, and has at most `k` values. If it is nonempty, start is one greater than its last value. The path is shared between calls, while each call retains its own start and loop position.
+
+**Success and return.** When the path length reaches k, copy it into results and return. The copy must survive later pops. Returning also prevents the search from adding a third value to a completed pair. A path shorter than k is not an answer even if it has no remaining choices.
+
+**Deriving the bound.** Let `need = k − path.length`. If the next choice is i, the range `i..n` contains `n − i + 1` values, including i itself. We need at least need values, so `n − i + 1 ≥ need`, or `i ≤ n − need + 1`. Python uses the exclusive endpoint `n − need + 2`; JavaScript and Java use the equivalent inclusive bound.
+
+At the root, need is 2 and the largest first choice is 3. In the call with path `[1]`, need is 1 and choosing 4 is allowed. The bound is recalculated from the current path; excluding 4 at every depth would incorrectly remove `[1,4], [2,4], [3,4]`.
+
+**Restoration.** After choosing 1 and then 2, the child records `[1,2]`. Returning alone leaves that shared path unchanged. The caller pops 2, restoring `[1]`, before trying 3. Every iteration must leave the path exactly as it was before the choice.
+
+Compare the two inputs in the selector: both use n = 4, k = 2. With pruning off, the search also enters path [4] and returns without an answer. Pruning removes that one unsuccessful call: 10 calls versus 11, with the same six results. It removes impossible completions, not valid pairs.
+
+```python
+def combine(n, k):
+    n, k = int(n), int(k)
+    results = []
+    path = []
+
+    def backtrack(start):
+        if len(path) == k:
+            results.append(path[:])
+            return
+        need = k - len(path)
+        for i in range(start, n - need + 2):
+            path.append(i)
+            backtrack(i + 1)
+            path.pop()
+        return
+
+    backtrack(1)
+    return results
+```
+
+```javascript
+function combine(n, k) {
+  n = Number(n); k = Number(k);
+  const results = [];
+  const path = [];
+  function backtrack(start) {
+    if (path.length === k) {
+      results.push([...path]);
+      return;
+    }
+    const need = k - path.length;
+    for (let i = start; i <= n - need + 1; i++) {
+      path.push(i);
+      backtrack(i + 1);
+      path.pop();
+    }
+    return;
+  }
+  backtrack(1);
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int n, k;
+    public List<List<Integer>> combine(int n, int k) {
+        this.n = n; this.k = k;
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        backtrack(1);
+        return results;
+    }
+
+    private void backtrack(int start) {
+        if (path.size() == k) {
+            results.add(new ArrayList<>(path));
+            return;
+        }
+        int need = k - path.size();
+        for (int i = start; i <= n - need + 1; i++) {
+            path.add(i);
+            backtrack(i + 1);
+            path.remove(path.size() - 1);
+        }
+        return;
+    }
+}
+```
+
+Output costs Θ(k · C(n,k)); auxiliary space O(k), excluding output.
+
+<BacktrackingSimulator mode="combinations" />
+
+## Choose the correct availability rule
+
+Two requirements determine which indices a recursive child may use: whether an input position can be selected again, and whether changing the order creates a different answer. Decide these from the problem statement before choosing a code pattern.
+
+<table><thead><tr><th>Required result</th><th>Availability rule</th><th>Next call</th></tr></thead><tbody><tr><td>Subsets or combinations; no reuse</td><td>Only later input indices remain eligible.</td><td>Start at i + 1.</td></tr><tr><td>Combinations; unlimited reuse</td><td>Keep the chosen index eligible, but exclude earlier indices.</td><td>Start at i.</td></tr><tr><td>Permutations; no reuse</td><td>Any position is eligible unless it is already used.</td><td>Keep scanning the full range with used flags.</td></tr></tbody></table>
+
+For a size-two combination from `[1,2,3]`, choosing 2 leaves only 3 available. A later 1 would reproduce the combination already represented by `[1,2]`. Increasing indices both prevent position reuse and choose one order for each combination.
+
+For a permutation, choosing 2 first must still leave 1 available: `[2,1,3]` differs from `[1,2,3]`. A forward-only start index would lose valid arrangements. Scan the full input and reject only positions marked used in the current path.
+
+For combinations with unlimited reuse, choosing the value 2 must allow another 2. Passing i keeps that index available while excluding earlier indices. This permits `[2,2,3]` without separately generating its rearrangements.
+
+**Duplicate values are a separate issue.** In `[1,1,2]`, the two 1s occupy different positions. Advancing to `i + 1` prevents reusing either position, but choosing the first or second 1 alone still produces the same value answer. We will sort the input and skip equal choices within one call to remove those duplicates.
+
+Start is a restriction on input indices, not necessarily on numeric values. Increasing indices produce increasing values only when the input itself is sorted.
+
+<BacktrackingSimulator compare />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/an-alternative-fix-positions-by-swapping) · [Next page](/docs/algorithm-design/backtracking-and-memoization/pruning-requires-a-reason)

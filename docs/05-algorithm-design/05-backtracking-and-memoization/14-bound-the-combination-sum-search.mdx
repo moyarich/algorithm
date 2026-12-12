@@ -1,0 +1,108 @@
+---
+title: "Bound the Combination Sum search"
+---
+
+## Bound the Combination Sum search
+
+Let `T` be the target, `m` the smallest positive candidate, and `n` the number of candidates. Every choice uses at least m of the remaining amount, so a path has at most `D = ⌊T/m⌋` values. This bound depends on numeric values as well as input length.
+
+A call has at most n candidate choices. Ignoring the start restriction and pruning gives a full tree of depth D. For `n ≥ 2`, its node count is `1 + n + n² + … + nᴰ = O(nᴰ)`. The last-level count alone is not the exact total number of nodes.
+
+<table><thead><tr><th>Resource</th><th>Conservative bound or description</th></tr></thead><tbody><tr><td>Time</td><td>O(n log n + (n + D) · nᴰ) for n ≥ 2; loose because it ignores the start restriction and pruning</td></tr><tr><td>Auxiliary working space</td><td>O(D) for path and recursion, apart from any sorting storage</td></tr><tr><td>Output</td><td>Proportional to the total number of values in returned combinations</td></tr></tbody></table>
+
+For target 7 and minimum value 2, D is 3. With four candidates, the loose full-tree comparison contains `1 + 4 + 16 + 64 = 85` nodes. The actual search visits far fewer because indices cannot decrease and oversized choices stop early. This example illustrates the bound; it does not make 64 an exact node limit.
+
+At a call, candidate checks can cost up to `O(n)`, and recording an answer copies at most D values. The table deliberately includes both costs in a conservative bound. A tighter analysis can count which states and outputs are actually possible.
+
+The path and active calls use O(D) working memory; returned combinations require additional output storage. Sorting and copying the input may also use O(n) storage, depending on the implementation and language.
+
+<BacktrackingSimulator mode="combination-sum" />
+
+## Equal input values need a separate rule
+
+Now permit duplicate input values, but allow each input position to be used at most once. For sorted `[1,1,2]`, the two 1s have different indices. Selecting either one alone produces the same value combination; selecting both produces the different, valid combination `[1,1]`.
+
+A **sibling choice** is an alternative considered by the same call for the same next position. Sort the input so equal values are adjacent, then skip an equal candidate if its previous equal neighbor was already offered as a sibling. Advance to `i + 1` after choosing, because positions cannot be reused.
+
+```text
+for i in range(start, len(candidates)):
+    if i > start and candidates[i] == candidates[i - 1]:
+        continue
+    # Choose candidates[i], then recurse from i + 1.
+```
+
+```text
+for (let i = start; i < candidates.length; i++) {
+  if (i > start && candidates[i] === candidates[i - 1]) {
+    continue;
+  }
+  // Choose candidates[i], then recurse from i + 1.
+}
+```
+
+```text
+for (int i = start; i < candidates.length; i++) {
+    if (i > start && candidates[i] == candidates[i - 1]) {
+        continue;
+    }
+    // Choose candidates[i], then recurse from i + 1.
+}
+```
+
+Label the positions `1a, 1b, 2` only for tracing. At the root, start is 0. Choosing 1a explores every needed completion beginning with one 1, including the option of using 1b afterward. When the root reaches 1b, `i &gt; start` is true and its value equals the previous value, so that sibling is skipped.
+
+Inside the branch beginning with 1a, start is 1. For 1b, `i == start`, so it is allowed. This is an additional input occurrence, not a repeated sibling. With target 4, choosing both 1s and 2 is necessary to produce `[1,1,2]`.
+
+Using i &gt; 0 instead would skip 1b even inside that child and lose valid answers. A global “value already seen” set has the same problem. Duplicate control must apply within one call's alternatives.
+
+### Practice
+
+For sorted [1a,1b,2], decide whether the equal-value check skips 1b. The letters label input positions, not different values.
+
+- Allow
+- Skip
+
+<details>
+<summary>Explanation</summary>
+
+At the root, 1b duplicates the sibling choice of 1a. In the child, i equals start, so 1b is allowed and can form [1,1].
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-33" />
+
+## Match each problem to its rule
+
+Match the required answers to the rule that preserves them. Before reading a recursive call, ask: does order matter, may a position be reused, and can separate positions contain equal values? These are independent questions.
+
+For subsets of distinct values, `[1,2]` and `[2,1]` are the same answer. Moving to `i + 1` ensures that only the increasing-index representation is explored. It also prevents choosing one position twice.
+
+For permutations, those two orders are different. The next value may come from any unused position, including one before the current index. Scan the full range and use flags to describe which positions are already in the path.
+
+For sum combinations with unlimited reuse, a second copy of the chosen candidate is allowed. Recurse from i so it remains eligible. Restarting from zero would also allow earlier indices, creating reordered duplicates and increasing the search.
+
+For duplicate-valued inputs with no position reuse, moving to `i + 1` handles reuse but not duplicate answers. Sort, then skip equal siblings using `i &gt; start`. Equal values may still be selected at successive depths if they come from different positions.
+
+For each choice in the activity, name one answer a wrong rule would lose or duplicate. Examples include losing [2,1,3] with a forward-only permutation search, or losing [2,2,3] when Combination Sum incorrectly advances past the chosen 2.
+
+### Practice
+
+Choose the availability rule for each problem.
+
+- Start at i + 1
+- Scan all indices with used flags
+- Start at i
+- Start at i + 1; sort and skip equal siblings
+
+<details>
+<summary>Explanation</summary>
+
+Subsets advance past the chosen position. Permutations may return to earlier unused positions. Unlimited reuse keeps i eligible. Duplicate-valued inputs additionally need sibling deduplication.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-34" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/follow-a-combination-sum-branch) · [Next page](/docs/algorithm-design/backtracking-and-memoization/change-what-the-search-returns)

@@ -1,0 +1,65 @@
+---
+title: "What is a greedy algorithm?"
+---
+
+## What is a greedy algorithm?
+
+A **greedy algorithm** makes decisions according to a rule based on the current state, instead of exploring the complete result of every possible choice.
+
+<table><thead><tr><th>Term</th><th>Meaning</th><th>In the change example</th></tr></thead><tbody><tr><td><strong>State</strong></td><td>The information describing the current situation.</td><td>The amount still owed and the coins already used.</td></tr><tr><td><strong>Local choice</strong></td><td>The decision made at the current step.</td><td>Choose the largest denomination that fits.</td></tr><tr><td><strong>Global objective</strong></td><td>What the entire solution must accomplish.</td><td>Pay the exact amount using the fewest coins.</td></tr><tr><td><strong>Optimal solution</strong></td><td>A valid solution with the best possible result.</td><td>A combination with the minimum coin count.</td></tr></tbody></table>
+
+A greedy selection rule usually commits to a choice and continues with the remaining problem. It does not undo that choice to explore other branches, as backtracking would.
+
+Later, some greedy algorithms will track what is possible rather than build a literal sequence of selected items. In Jump Game, for example, we will track how far we can reach.
+
+“Best for this step” depends on the rule we propose. It does not automatically mean “best for the whole problem.” Correctness requires a reason that the rule is safe.
+
+<GreedyDecisionSimulator mode="coins" />
+
+## Practical uses of greedy reasoning
+
+Greedy reasoning is useful when a decision has a clear priority and we can show that following it preserves the objective. The exact rules of the problem matter.
+
+<table><thead><tr><th>Use case</th><th>Objective and assumptions</th><th>Decision to investigate</th></tr></thead><tbody><tr><td><strong>Select appointments</strong> for one person or machine</td><td>Accept as many requests as possible. Each has a fixed start and end, and every accepted request counts equally.</td><td>Prefer a compatible request that finishes earliest.</td></tr><tr><td><strong>Match resources to requests</strong></td><td>Satisfy as many requests as possible. Each needs a minimum capacity; each resource serves at most one request.</td><td>Use the smallest sufficient resource for the smallest unmet requirement.</td></tr><tr><td><strong>Allocate meeting rooms</strong></td><td>Accommodate every fixed meeting using the fewest rooms. A room is reusable once its meeting ends.</td><td>Process starts in time order and reuse a free room.</td></tr><tr><td><strong>Find shortest routes</strong></td><td>Minimize total path cost in a graph whose edge weights are nonnegative.</td><td>Finalize the smallest tentative distance, as in Dijkstra.</td></tr></tbody></table>
+
+These models appear in booking systems, job assignment, and resource scheduling. A real system may add priorities, setup times, or other constraints that require different reasoning.
+
+For example, maximizing the *number* of accepted appointments differs from maximizing their *revenue*. An earliest-finish rule can be correct for the first objective and fail for the second.
+
+## From backtracking and DP to greedy
+
+In the warm-up, the goal was to make **63 cents using as few coins as possible**, with coins worth 25, 10, 5, and 1 cent. More than one first coin is allowed. How should a program decide which one to use?
+
+Backtracking, dynamic programming (DP), and greedy algorithms handle that decision differently. Start with the choices themselves:
+
+<table><thead><tr><th>If the first coin is…</th><th>The problem left to solve is…</th></tr></thead><tbody><tr><td>25 cents</td><td>Make the remaining 38 cents with as few coins as possible.</td></tr><tr><td>10 cents</td><td>Make the remaining 53 cents with as few coins as possible.</td></tr><tr><td>5 cents or 1 cent</td><td>Make the remaining 58 cents or 62 cents.</td></tr></tbody></table>
+
+### Three ways to handle those choices
+
+1 
+
+#### Backtracking: try different choices
+
+Choose a coin and keep choosing until you make exact change. Record the coin count, then undo choices to try other combinations. Keep the smallest count found.
+
+2 
+
+#### DP: compare choices and remember smaller answers
+
+Taking 25 then 10 leaves 28 cents. Taking 10 then 25 also leaves 28 cents. Either way, the remaining task is identical. DP finds the fewest coins needed for 28 cents once and saves that answer for reuse. It still compares the totals produced by different choices.
+
+3 
+
+#### Greedy: commit to the choice selected by a rule
+
+With the largest-coin rule, take 25 immediately. Continue with 38 cents using the same rule. The algorithm does not also solve the alternatives that start with 10, 5, or 1 to see which is better.
+
+**The key difference:** DP saves work by reusing answers. Greedy saves work by skipping alternatives. Before trusting a greedy rule, we must explain why the skipped alternatives cannot produce a better result.
+
+The next example changes the available coins. It shows why a rule that feels sensible can still give the wrong minimum count.
+
+<GreedyDecisionSimulator mode="coins" />
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/greedy-algorithms) · [Next page](/docs/algorithm-design/greedy-algorithms/when-the-largest-coin-is-not-best)

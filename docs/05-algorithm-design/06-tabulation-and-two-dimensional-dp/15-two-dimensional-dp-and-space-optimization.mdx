@@ -1,0 +1,65 @@
+---
+title: "Two-dimensional DP and space optimization"
+---
+
+## Two-dimensional DP and space optimization
+
+Part 1 replaced recursive calls with table reads. We defined what each entry meant, initialized the base cases, and chose an order that made every dependency available before it was read.
+
+We now apply the same method when a subproblem needs **two state variables**. A grid position needs a row and a column. A comparison between two strings needs our progress through each string.
+
+Each cell stores one subproblem’s answer. The last cell counts ten paths.
+
+Each cell stores one subproblem’s answer. The last cell counts ten paths.  
+
+We will count grid paths, minimize a path’s cost, and compare string subsequences. Then we will reduce memory by keeping only the values that later steps still need. The state definitions and recurrences will stay the same.
+
+<MatrixSimulator mode="paths" />
+
+## What you will learn
+
+The five questions from Part 1 still organize the solution: **state, transition, base cases, order, and answer**. A second table dimension changes the shape of the states, not the method.
+
+1 
+
+#### Define two-dimensional states
+
+Explain exactly what each pair of indices represents, including empty prefixes and boundary cells.
+
+2 
+
+#### Build and read a table
+
+Determine whether a cell depends on the cell above, the cell to its left, or the diagonal cell. Choose loops that compute those values first.
+
+3 
+
+#### Recover a solution
+
+Use a completed table to recover a minimum-cost path or an actual common subsequence.
+
+4 
+
+#### Reduce memory safely
+
+Replace a full table with rolling rows or one array. Identify which reads need the previous row and which need the current row.
+
+**Question 6: Space.** Which earlier answers will future states still read, and can any needed value be overwritten?
+
+<CourseExercise exercise="dp-storage" />
+
+## When one state variable is not enough
+
+A state must distinguish situations that can have different answers. If two situations share your proposed state but need different results, the state leaves out information.
+
+<table><thead><tr><th>Problem</th><th>Information that must be kept</th><th>State</th></tr></thead><tbody><tr><td>Grid paths</td><td>Both coordinates of a position</td><td><code>(r, c)</code></td></tr><tr><td>Compare two strings</td><td>How much of each string is included</td><td><code>(i, j)</code></td></tr><tr><td>Choose items within a capacity</td><td>Items considered and available capacity</td><td><code>(i, capacity)</code></td></tr></tbody></table>
+
+For example, “five moves from the start” does not identify a grid cell. The position could be `(0,5)`, `(5,0)`, or `(2,3)`. These positions can have different numbers of paths leading to them.
+
+Use the same test as for memoization: **does the state include everything needed to identify this subproblem?** A pair of variables can be a memo key or a pair of table indices.
+
+<MatrixSimulator compare />
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/compare-the-work-in-each-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/reading-a-two-dimensional-table)
