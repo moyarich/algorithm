@@ -10,7 +10,7 @@ export function GraphDiagram({graph,active=[],onSelect,weighted=false,labels={},
     <DiagramArrow id={id}/>
     {graph.edges.map(([a,b,w],i)=>{
       const chosen=path.some((node,j)=>j>0&&((path[j-1]===a&&node===b)||(!graph.directed&&path[j-1]===b&&node===a)));
-      return <DiagramEdge key={i} from={points[a]} to={points[b]} marker={graph.directed?id:undefined} offset={graph.directed&&graph.edges.some(([s,t])=>s===b&&t===a)?6:0} active={chosen} label={weighted?w??1:undefined}/>;
+      return <DiagramEdge key={i} from={points[a]} to={points[b]} selfLoop={a===b} marker={graph.directed?id:undefined} offset={graph.directed&&graph.edges.some(([s,t])=>s===b&&t===a)?6:0} active={chosen} label={weighted?w??1:undefined}/>;
     })}
     {points.map(([x,y],i)=><DiagramNode key={i} x={x} y={y} label={vertexName(i)} active={active.includes(i)} selected={active.includes(i)} selectionLabel={"Vertex "+vertexName(i)} onSelect={onSelect?()=>onSelect(i):undefined}>{labels[i]!==undefined&&<text x={x} y={y+32} textAnchor="middle" fontSize={11} fill="currentColor">{labels[i]}</text>}</DiagramNode>)}
   </svg>;
