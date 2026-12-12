@@ -25,8 +25,6 @@ const importAliases = {
   "@/components": "./src/components",
   "@/ui": "./src/components/ui",
   "@/utils": "./src/components/utils",
-  "@/hooks": "./src/components/hooks",
-  "@/styles": "./src/components/styles",
 };
 const discovery = createContentDiscovery(registry, contentRoot);
 const { registry: discovered } = await discovery.get();

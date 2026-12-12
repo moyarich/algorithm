@@ -19,12 +19,6 @@
       ],
       "@/utils/*": [
         "./src/components/utils/*"
-      ],
-      "@/hooks/*": [
-        "./src/components/hooks/*"
-      ],
-      "@/styles/*": [
-        "./src/components/styles/*"
       ]
     },
     "jsx": "react-jsx",
@@ -42,11 +36,6 @@
   "include": [
     "src",
     "*.ts",
-    "./src/components",
-    "./src/components/ui",
-    "./src/components/utils",
-    "./src/components/hooks",
-    "./src/components/styles",
     "tests"
   ]
 }
