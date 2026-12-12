@@ -2,6 +2,12 @@
 title: "Check the Table-to-Input Index"
 ---
 
+## Label the table before calculating
+
+Imagine a worksheet whose first column represents an empty collection. The next column represents one input item, not two.
+
+For prizes [2,7,9], the prefix table is [0,2,7,11]. Table index 3 uses the input value at index 2. Write the state definition before choosing the index expression.
+
 ## Check the Table-to-Input Index
 
 A student proposes `dp[i] = max(dp[i − 1], dp[i − 2] + nums[i])`. Compare that expression with the state definition: `dp[i]` covers the **first i houses**.
@@ -51,6 +57,16 @@ Unlike Climbing Stairs, some states can be unreachable. With only denomination 2
 We use **infinity**, written `∞`, to represent “no finite solution.” It is larger than every valid coin count, so a valid candidate can replace it in a minimum.
 
 <TabulationSimulator mode="coins" />
+
+
+## Check your understanding
+
+Which input index supplies the newest item when computing prefix state i?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Index i−1 for zero-based input and a table that counts items.</p>
+</details>
 
 ---
 

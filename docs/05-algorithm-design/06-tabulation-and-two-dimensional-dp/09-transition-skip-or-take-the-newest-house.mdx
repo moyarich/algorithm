@@ -2,6 +2,12 @@
 title: "Transition: Skip or Take the Newest House"
 ---
 
+## Decide whether the newest prize belongs in the answer
+
+Imagine adding one prize box to the right end of a row. Either leave it alone and keep the previous best total, or collect it and combine its value with the best total before its neighbor.
+
+For [2,7,9,3], the prefix totals are [0,2,7,11,11]. At the third box, compare 7 with 2+9. At the fourth, compare 11 with 7+3.
+
 ## Transition: Skip or Take the Newest House
 
 For the first `i` houses, consider the newest one, `i − 1`. Every valid selection either skips this house or takes it.
@@ -63,6 +69,16 @@ The table is `[0, 2, 7, 11, 11, 12]`. At i = 4, taking house 3 gives 7 + 3 = 10,
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-27" />
+
+
+## Check your understanding
+
+Why use the answer two positions earlier when taking the newest prize?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Taking the newest box rules out its immediate neighbor.</p>
+</details>
 
 ---
 

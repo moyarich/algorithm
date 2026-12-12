@@ -2,6 +2,12 @@
 title: "Transition: Try Each Possible Final Coin"
 ---
 
+## Ask which coin could have been last
+
+Imagine paying exactly six tokens using coins worth 1,3,4. The final coin may have any affordable denomination.
+
+To compute best(6), compare best(5)+1, best(3)+1, and best(2)+1. These represent the last coin being 1,3,4 respectively. Ignore impossible predecessor states.
+
 ## Transition: Try Each Possible Final Coin
 
 If the final coin has value `c`, the other coins must make `a − c`. Their best count is `dp[a − c]`; including the final coin gives `dp[a − c] + 1`.
@@ -71,6 +77,16 @@ Coin 1 proposes 2 + 1 = 3. Coin 3 improves this to 1 + 1 = 2. Coin 4 proposes 2 
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-36" />
+
+
+## Check your understanding
+
+Why start best(0) at zero?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Paying an amount of zero requires no coins.</p>
+</details>
 
 ---
 

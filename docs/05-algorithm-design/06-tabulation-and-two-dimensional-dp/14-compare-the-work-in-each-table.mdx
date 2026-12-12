@@ -2,6 +2,12 @@
 title: "Compare the Work in Each Table"
 ---
 
+## Count cells and choices per cell
+
+Imagine two worksheets with the same number of boxes. One requires adding two numbers per box; the other requires checking an entire list of possible coins.
+
+A staircase table has O(n) states and constant work per state. A coin table for amount A and m denominations has O(A) states and up to m candidate transitions per state.
+
 ## Compare the Work in Each Table
 
 Count the states and the work performed for each one. Let `n` be the number of steps or houses, `A` the target amount, and `k` the number of denominations.
@@ -51,6 +57,16 @@ All three dependencies of dp[6] are still ∞ when amount 6 is processed, so it 
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-42" />
+
+
+## Check your understanding
+
+Does a one-dimensional table guarantee linear time in its length?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The work needed to fill each cell also matters.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Reading a two-dimensional table"
 ---
 
+## Read each cell as a complete sentence
+
+Imagine a table of travel costs. A cell at row 2, column 3 means the best cost to reach that exact tile, not the cost of the tile itself.
+
+For a path-count table, dp[1][2] means the number of permitted routes from the start to row 1, column 2. For a minimum-cost table, the same coordinates describe a different quantity.
+
 ## Reading a two-dimensional table
 
 The first index selects a **row**; the second selects a **column**. We write `dp[r][c]` for the entry at row `r`, column `c`. A **boundary** is an edge of the table where some neighbors do not exist.
@@ -37,6 +43,16 @@ A path is identified by its sequence of moves. In this grid every valid path use
 We are **counting** valid paths. There are no costs to minimize, and different paths may share cells.
 
 <MatrixSimulator mode="paths" />
+
+
+## Check your understanding
+
+What must you know before interpreting a DP cell?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The precise state definition, including the meaning of both indices and the quantity stored.</p>
+</details>
 
 ---
 

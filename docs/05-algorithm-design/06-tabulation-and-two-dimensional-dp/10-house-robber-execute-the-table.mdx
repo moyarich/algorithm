@@ -2,6 +2,12 @@
 title: "House Robber: Execute the Table"
 ---
 
+## Fill a reward table one box at a time
+
+Imagine tracking the best reward after each new box becomes available. You do not need to remember which boxes were selected just to calculate the maximum total.
+
+For [2,7,9,3], begin with zero. The first prize gives 2, the second gives max(2,7)=7, the third gives max(7,2+9)=11, and the last gives max(11,7+3)=11.
+
 ## House Robber: Execute the Table
 
 Trace the five-house input. The table index counts houses, while the highlighted input index is `i − 1`. Check that offset as each loop iteration begins.
@@ -54,6 +60,16 @@ Follow the two alternatives at house 3: skip keeps 11; take gives 7 + 3 = 10. Th
 Time is **O(n)** and auxiliary space is **O(1)**. This version retains the optimal value. It discards the full table needed for the simple reconstruction method on the previous slide.
 
 <TabulationSimulator mode="robber" initialStrategy="rolling" />
+
+
+## Check your understanding
+
+Why might the total stay unchanged when a new positive prize arrives?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Taking that prize can force you to give up a more valuable adjacent selection.</p>
+</details>
 
 ---
 

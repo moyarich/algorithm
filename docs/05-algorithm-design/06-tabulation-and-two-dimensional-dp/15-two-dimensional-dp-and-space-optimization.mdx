@@ -2,6 +2,12 @@
 title: "Two-dimensional DP and space optimization"
 ---
 
+## Use a grid when the question has two coordinates
+
+Imagine navigating a tiled floor or comparing prefixes of two words. One position cannot always describe both parts of the remaining question.
+
+For a floor with three rows and four columns, a path-count state can be identified by row and column. The table has twelve cells. If the next row only depends on the previous row, a smaller storage representation may be possible.
+
 ## Two-dimensional DP and space optimization
 
 Part 1 replaced recursive calls with table reads. We defined what each entry meant, initialized the base cases, and chose an order that made every dependency available before it was read.
@@ -59,6 +65,16 @@ For example, “five moves from the start” does not identify a grid cell. The 
 Use the same test as for memoization: **does the state include everything needed to identify this subproblem?** A pair of variables can be a memo key or a pair of table indices.
 
 <MatrixSimulator compare />
+
+
+## Check your understanding
+
+Why not collapse a two-dimensional state into one coordinate without further reasoning?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Different positions with the same one coordinate may have different answers.</p>
+</details>
 
 ---
 
