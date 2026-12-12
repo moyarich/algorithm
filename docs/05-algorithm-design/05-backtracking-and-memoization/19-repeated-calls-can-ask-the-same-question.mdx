@@ -2,6 +2,12 @@
 title: "Repeated calls can ask the same question"
 ---
 
+## Recognize the same question twice
+
+Imagine two classmates ask how many ways there are to climb the last three stairs. Their earlier routes differ, but the remaining question is identical.
+
+For stairs allowing steps of one or two, ways(4) calls ways(3) and ways(2). The ways(3) call also asks for ways(2). Save that answer once.
+
 ## Repeated calls can ask the same question
 
 Suppose we want the number of ways to climb five stairs using steps of size one or two. Define `ways(r)` as the number of step sequences that climb exactly r remaining stairs. Sequences with different step orders count separately.
@@ -106,6 +112,16 @@ You will also practice recognizing when caching provides little benefit. A small
 For each application, you should be able to justify one base case, explain why all legal choices are covered, and show how a caller uses a returned result. You should also be able to identify which values belong in a stack frame and which completed result belongs in the cache. These explanations make it possible to derive and debug an implementation instead of memorizing a template.
 
 <CourseExercise exercise="memo-contract" />
+
+
+## Check your understanding
+
+Why can both callers reuse ways(2)?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The number of remaining ways depends only on the remaining stairs under these rules.</p>
+</details>
 
 ---
 

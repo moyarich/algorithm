@@ -2,6 +2,12 @@
 title: "Trace Fibonacci with memoization"
 ---
 
+## Keep a notebook of solved answers
+
+Imagine a teacher answering repeated arithmetic questions and writing each answer on a board.
+
+With F(0)=0 and F(1)=1, computing F(4) gives 3. After F(2)=1 is stored, the next request for F(2) can read the cache instead of expanding another subtree.
+
 ## Trace Fibonacci with memoization
 
 **Same question, reusable answers.** The outer function creates a fresh memo table, then calls `helper(n)`. The helper returns the same Fibonacci value as the uncached function. Its key is `k`, because the required answer depends only on that sequence position. The recurrence and left-before-right evaluation order are unchanged.
@@ -132,6 +138,16 @@ Create the table once for an entire top-level problem. If every recursive call c
 The template assumes dependencies make progress toward a base case. A memo table of completed answers does not resolve a call that depends on itself before its result exists.
 
 <MemoSimulator />
+
+
+## Check your understanding
+
+What is a cache hit?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A request for a state whose answer has already been stored.</p>
+</details>
 
 ---
 

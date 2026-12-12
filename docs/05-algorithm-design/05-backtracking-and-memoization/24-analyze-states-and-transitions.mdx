@@ -2,6 +2,12 @@
 title: "Analyze states and transitions"
 ---
 
+## Count unique questions and work per question
+
+Imagine a worksheet with ten distinct questions, each appearing many times. Solve each unique question once.
+
+For Fibonacci from 0 through n, there are n+1 states and at most two smaller-state requests per nonbase state. Memoization therefore gives O(n) time and O(n) cache and stack space.
+
 ## Analyze states and transitions
 
 For these acyclic recurrences, each stored state is fully evaluated once. Later incoming requests cost a lookup. Count the reachable states and the choices examined while evaluating each state.
@@ -70,6 +76,16 @@ The function returns the best additional money in an available suffix. Earlier e
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-57" />
+
+
+## Check your understanding
+
+Is every memoized algorithm automatically linear?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Count the reachable states and the work needed to evaluate each state.</p>
+</details>
 
 ---
 

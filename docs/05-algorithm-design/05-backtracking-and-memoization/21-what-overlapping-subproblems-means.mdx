@@ -2,6 +2,12 @@
 title: "What overlapping subproblems means"
 ---
 
+## Different histories can share one future
+
+Imagine paying a bill using coins. Paying 1 then 2 or 2 then 1 leaves the same remaining balance if the supply is unlimited.
+
+A remaining amount of 4 is the same optimization state regardless of the coins used earlier, provided future coin availability is unchanged. If coins are limited, remaining inventory also matters.
+
 ## What overlapping subproblems means
 
 **Overlapping subproblems** occur when a recursive computation requests the same subproblem more than once. “Same” means the inputs needed to determine the returned answer are equivalent.
@@ -37,6 +43,16 @@ The recurrence must also cover every permitted first choice. Memoization can mak
 Overlap explains the opportunity to reuse work; the state count explains whether that reuse is enough. A state containing an arbitrary subset can have exponentially many possible values even if it is represented by one variable. Dynamic programming is practical when the reachable states and the work for each fit the input limits.
 
 <MemoSimulator mode="robber" />
+
+
+## Check your understanding
+
+When are two subproblems truly equivalent?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When they have the same relevant state and therefore the same valid future choices and result.</p>
+</details>
 
 ---
 

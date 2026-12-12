@@ -2,6 +2,12 @@
 title: "Separate the goal from the technique"
 ---
 
+## Separate the question from the method
+
+Imagine counting ways to reach the top of a staircase. You may explore every route, remember each smaller answer, or build a table from the bottom.
+
+For four stairs, there are five routes using steps of one or two. All three methods should return five; they differ in how much work they repeat.
+
 ## Separate the goal from the technique
 
 Backtracking describes how a search explores choices and reverses changes. Memoization describes how it reuses completed results. They can be combined, but neither term is a complete description of the other.
@@ -53,6 +59,16 @@ A miss leads to computation, then storage, then return. A hit returns the stored
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-52" />
+
+
+## Check your understanding
+
+Does memoization change the mathematical answer?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It changes how often each reusable subproblem is computed.</p>
+</details>
 
 ---
 

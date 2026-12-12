@@ -2,6 +2,12 @@
 title: "Practice: write the state before the code"
 ---
 
+## Describe the remaining choices first
+
+Imagine choosing two snacks from four. Decide whether order matters and whether each snack may be reused.
+
+For A,B,C,D with no reuse and no ordering, six pairs exist. An increasing index prevents duplicate orders.
+
 ## Practice: write the state before the code
 
 For each problem, write the meaning of one call, its stopping conditions, and its availability rule before coding. Then implement it without the simulator. A solution is understood when you can explain why each required answer is reached exactly as often as the problem allows.
@@ -55,6 +61,16 @@ Pruning requires a reason that applies to every removed continuation. An incompl
 When the task asks for a count or best value, define what a subproblem returns instead of collecting its paths. Next, ask whether another call needs that same result. Lecture 2 uses this distinction to reduce repeated computation without changing the recurrence's answer.
 
 <CourseExercise exercise="search-invariants" />
+
+
+## Check your understanding
+
+How does the state change if order matters?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Track which items have been used instead of requiring increasing indices.</p>
+</details>
 
 ---
 

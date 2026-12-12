@@ -2,6 +2,12 @@
 title: "Repair the permutation search"
 ---
 
+## Restore every changed choice
+
+Imagine arranging three cards while marking each used card. After exploring A then B, clear B before trying C.
+
+If B stays marked after returning, another branch cannot use it even though it should be available. Undo the path and the used marker together.
+
 ## Repair the permutation search
 
 The input is `[1,2,3]`, so a correct search returns six permutations. This simulator provides two broken versions and a version with both undo operations restored. Use the first completed path to locate the earliest incorrect state.
@@ -111,6 +117,16 @@ class Solution {
 Correct version: O(n · n!) time and O(n) auxiliary space.
 
 <BacktrackingSimulator mode="permutations" initialBroken />
+
+
+## Check your understanding
+
+What must be restored after a branch?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every shared variable modified by that branch.</p>
+</details>
 
 ---
 
