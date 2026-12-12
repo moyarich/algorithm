@@ -2,6 +2,12 @@
 title: "The five core operations, and the significance of ordering"
 ---
 
+## Start with the idea
+
+Think of maintaining a chain of clues: follow it to read, splice in a card to insert, and redirect a clue around a card to delete.
+
+To remove B from A → B → C, make A point to C. To insert B again, first point B to C, then A to B.
+
 ## The five core operations, and the significance of ordering
 
 Every one of these is a feature you have used in a music player. For each, the sequence is the same:
@@ -253,6 +259,16 @@ def delete(self, data):
 ```
 
 <LinkedListOperations mode="delete" />
+
+
+## Check your understanding
+
+Why does the order of updates matter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An update can erase the only reference to part of the chain if you have not saved it.</p>
+</details>
 
 ---
 

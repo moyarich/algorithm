@@ -2,6 +2,12 @@
 title: "The five edge cases: empty, single, first, last, absent"
 ---
 
+## Start with the idea
+
+Imagine testing a treasure hunt with no cards, one card, or many cards. The ordinary rules need to handle the beginning and end as well as the middle.
+
+Removing the only card should leave the head empty. Inserting into an empty list should make the new card the head.
+
 ## The five edge cases: empty, single, first, last, absent
 
 Any linked list function has the same five ways to go wrong. Here is how delete behaves on each — plus the ordinary middle-of-playlist case as a baseline — and *which line* handles it:
@@ -219,6 +225,16 @@ def remove_all(head, val):
 ```
 
 <LinkedListOperations mode="remove-all" />
+
+
+## Check your understanding
+
+What should deleting a missing value do?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It should leave the list unchanged, following the operation's documented return convention.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Complexity of each operation"
 ---
 
+## Start with the idea
+
+Think of the difference between finding a particular clue and changing the directions on a clue already in your hand.
+
+Searching 100 clues may take 100 visits. Changing a known link takes a fixed number of writes. Count those two jobs separately.
+
 ## Complexity of each operation
 
 You have seen five operations on a real playlist. Now put numbers on them. Answer each row **before** opening — and answer with a *reason*. Guessing "O(n)" is easy; the reason is what an interviewer is listening for.
@@ -74,6 +80,16 @@ Constant insert/remove while already positioned?      → LINKED LIST
 Heavy insert/remove at the front (queue, stack)?      → LINKED LIST (or deque)
 Not sure?                                             → ARRAY, then measure
 ```
+
+
+## Check your understanding
+
+Does inserting at position 100 always take constant time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Finding the predecessor may take linear time, even though rewiring it takes constant time.</p>
+</details>
 
 ---
 

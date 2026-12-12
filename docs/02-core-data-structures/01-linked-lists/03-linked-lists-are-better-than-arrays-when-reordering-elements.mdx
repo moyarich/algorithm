@@ -2,6 +2,12 @@
 title: "Linked lists are better than arrays when reordering elements"
 ---
 
+## Start with the idea
+
+Imagine adding a card between two clues in a treasure hunt. You do not have to pick up every other card. Change the first clue to point to the new card, and the new card to point to the old next clue.
+
+Before: A → C. After: A → B → C. Once you know A, only two next references need updating. Finding A may still take time.
+
 ## Linked lists are better than arrays when reordering elements
 
 You are building a music player. The user's playlist is an array of **10,000 songs**. They drag the song **"Not Like Us"** by Kendrick Lamar from the bottom of the playlist all the way to **position 1** — they want it next.
@@ -142,6 +148,16 @@ def move_in_list(head, node, before, target, dest):
 ```
 
 <ListStructureSimulator mode="list-move" />
+
+
+## Check your understanding
+
+Why save the old next reference before replacing it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Otherwise you may lose the only path to the remaining cards.</p>
+</details>
 
 ---
 

@@ -2,7 +2,11 @@
 title: "Linked Lists"
 ---
 
-Imagine a treasure hunt where each clue tells you where to find the next one. You only need the first clue to begin. To add a stop, change the clue that points to it and make the new clue point to the next stop. You do not need to move all the other clues. A linked list works the same way.
+## Start with the idea
+
+Imagine a treasure hunt. Each clue tells you where to find the next clue. The clues can be scattered around a room, but their instructions give them an order.
+
+If A points to B and B points to C, begin at A and follow the arrows. You cannot reach C directly from A unless another reference already points there.
 
 ## Linked Lists
 
@@ -89,6 +93,16 @@ That is where linked lists help. They trade away fast access to "item number 4,0
 The running example here is a **music player playlist**. Be clear about why: a real playlist is small enough that **an array is the right choice**, and that is what a real player would use. It is used here because it is concrete and easy to picture, and because it lets us reason about what would happen to a *theoretically large* playlist — the scale at which the trade-off in the table above starts to matter.
 
 The next slide defines that structure precisely. The one after it makes the trade-off visible, by performing the same reordering on an array and on a linked list.
+
+
+## Check your understanding
+
+What happens if B no longer points to C?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Starting from A, you can no longer reach C through that chain.</p>
+</details>
 
 ---
 

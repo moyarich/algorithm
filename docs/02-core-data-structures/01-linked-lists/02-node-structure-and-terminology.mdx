@@ -2,6 +2,12 @@
 title: "Node structure and terminology"
 ---
 
+## Start with the idea
+
+Think of each clue card as having two parts: a message and directions to the next card. The message is the stored value; the directions are the next reference.
+
+A head reference tells you where the first card is. The final card has no next destination. An empty list has no first card at all.
+
 ## Node structure and terminology
 
 A linked list stores a sequence, but it does not store it in one place. Each element is a separate object called a **node**, and a node holds exactly two things: **a value**, and **a reference to the next node** in the sequence.
@@ -135,6 +141,16 @@ def build_playlist():
 ```
 
 <ListStructureSimulator mode="construct" />
+
+
+## Check your understanding
+
+Is the head itself necessarily a node?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. In this representation it is a reference to the first node, or None.</p>
+</details>
 
 ---
 

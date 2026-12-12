@@ -2,6 +2,12 @@
 title: "Reference semantics: mutating an object versus rebinding a variable"
 ---
 
+## Start with the idea
+
+Imagine two people holding directions to the same toy. If one person paints the toy, both see the change. If one person changes their directions to another toy, the other person's directions stay the same.
+
+Two variables can refer to one node. Changing the node affects both views; assigning one variable a new node does not change the original node.
+
 ## Reference semantics: mutating an object versus rebinding a variable
 
 This causes more linked list bugs than anything else, so it is worth getting exactly right. When you write a = Node("Sunrise"), the node lives somewhere in memory and a holds a *reference* to it — an address, not the object itself. Two consequences:
@@ -94,6 +100,16 @@ addr 2004: [ Drift   │ →None  ]    But nothing about "4820" and "3"
 The array knows where element *k* is because of arithmetic. The linked list can only know by walking. No cleverness gets around this — **the information simply is not there.**
 
 <LinkedListSimulator mode="traverse" />
+
+
+## Check your understanding
+
+If two variables point to A, does assigning one variable to B modify A?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Reassignment changes only that variable's reference.</p>
+</details>
 
 ---
 
