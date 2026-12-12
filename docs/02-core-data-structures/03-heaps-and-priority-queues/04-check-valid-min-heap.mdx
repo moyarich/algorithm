@@ -2,6 +2,12 @@
 title: "Check: Valid Min-Heap?"
 ---
 
+## Check every parent-child relationship
+
+Imagine inspecting a min-heap for a broken rule. Check every arrow from a parent to a child, rather than checking whether the array is sorted.
+
+The array `[2, 5, 3, 9, 7]` is a valid min-heap. The array `[2, 5, 3, 1, 7]` is not: the child 1 is smaller than its parent 5, even though the first item looks plausible.
+
 ## Check: Valid Min-Heap?
 
 Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
@@ -43,6 +49,16 @@ Completeness also removes gaps from a level-order representation. The tree can b
 Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
 
 <CourseExercise exercise="heaps-priority-queues-16" />
+
+
+## Check your understanding
+
+Is checking the root against its two children sufficient?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A violation can occur deeper in the tree.</p>
+</details>
 
 ---
 

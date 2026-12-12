@@ -2,6 +2,12 @@
 title: "Build a heap in O(n)"
 ---
 
+## Repair from the bottom upward
+
+Imagine organizing a pile of tasks that already exists. Instead of adding each task separately, place all tasks into a complete tree and repair the smaller subtrees first.
+
+Start with `[7, 4, 6, 1, 2]`. Leaves need no repair. Sift index 1 down to get `[7, 1, 6, 4, 2]`; then sift index 0 down to get `[1, 2, 6, 4, 7]`. Most nodes are near the bottom and move only a short distance, which makes bottom-up heap construction O(n).
+
 ## Build a heap in O(n)
 
 An existing array already describes a complete tree. We can repair it **bottom up**: sift down the last parent at n//2−1, then each earlier parent, ending at the root.
@@ -63,6 +69,16 @@ removed = -heapq.heappop(heap)    # 5
 Python 3.14 also introduced public max-heap functions, including `heapify_max`, `heappush_max`, and `heappop_max`. This lesson uses negation for compatibility with earlier versions.
 
 <PriorityQueueSimulator mode="negate" />
+
+
+## Check your understanding
+
+Why is multiplying n by the maximum tree height too pessimistic for bottom-up heap construction?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Most nodes have little or no distance to sift downward.</p>
+</details>
 
 ---
 

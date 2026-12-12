@@ -2,6 +2,12 @@
 title: "The priority queue interface"
 ---
 
+## Add, inspect, and serve
+
+Imagine a dispatcher who receives new repair jobs while working. They need to add a job, check the most urgent waiting job, and remove that job when service starts.
+
+Add priorities 5, 2, 7. Peek returns 2 without removal. Remove returns 2; the next peek is 5. A newly arriving priority 1 now becomes the next job. The collection does not need to be fully sorted.
+
 ## The priority queue interface
 
 A **priority queue** is an abstract data type, or ADT: it describes the operations and their behavior without requiring a particular implementation. Each item has a **priority**, the value used to choose the next item.
@@ -53,6 +59,16 @@ Here **n** is the number of items currently stored. With many interleaved insert
 Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
 
 <CourseExercise exercise="heaps-priority-queues-8" />
+
+
+## Check your understanding
+
+What changes when you peek rather than remove?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Nothing in the collection changes; peek only reads the highest-priority entry.</p>
+</details>
 
 ---
 

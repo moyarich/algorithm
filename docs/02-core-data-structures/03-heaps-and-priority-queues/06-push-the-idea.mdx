@@ -2,6 +2,19 @@
 title: "Push: The Idea"
 ---
 
+## Move the new urgent job upward
+
+Imagine adding a new job with priority 1 to a min-heap of waiting jobs. Put it in the next available slot to preserve the tree shape. Then compare it with its parent and swap whenever it is more urgent.
+
+```text
+Start:        [2, 5, 3, 9, 7]
+Append 1:     [2, 5, 3, 9, 7, 1]
+Swap with 3:  [2, 5, 1, 9, 7, 3]
+Swap with 2:  [1, 5, 2, 9, 7, 3]
+```
+
+Only the ancestor path can need repair. This is called sift-up.
+
 ## Push: The Idea
 
 Insertion must preserve both heap rules.
@@ -62,6 +75,16 @@ min heap: [2, 3, 9]
 A one-item heap needs no replacement or repair. An empty heap has no value to remove.
 
 <HeapSimulator mode="pop" />
+
+
+## Check your understanding
+
+Why not insert the new item directly at the root?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>That would displace the old root and could break the complete-tree shape or heap order.</p>
+</details>
 
 ---
 

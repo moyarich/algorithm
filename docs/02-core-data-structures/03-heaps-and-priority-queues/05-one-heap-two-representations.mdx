@@ -2,6 +2,12 @@
 title: "One heap, two representations"
 ---
 
+## Store a tree without arrows
+
+Imagine assigning seats in a theater row by row, from left to right. A complete binary tree can be numbered in the same way, allowing the relationships to be calculated from each seat number.
+
+For `[2, 5, 3, 9, 7]`, index 0 has children 1 and 2. Index 1 has children 3 and 4. In zero-based indexing, the children of i are 2i + 1 and 2i + 2, and the parent of a nonroot node is floor((i − 1) / 2).
+
 ## One heap, two representations
 
 Number positions in **level order**: the root first, then each level from left to right. That number is the array index.
@@ -49,6 +55,16 @@ Integer minimum = heap.peek();
 The difficult part is preserving this guarantee during insertion and removal. The next slides explain those repairs.
 
 <HeapStructureSimulator mode="peek" />
+
+
+## Check your understanding
+
+Which array index is the parent of index 4?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Index 1, using floor((4 − 1) / 2).</p>
+</details>
 
 ---
 

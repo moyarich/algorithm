@@ -2,6 +2,20 @@
 title: "What is a binary heap?"
 ---
 
+## A local rule with a global result
+
+Imagine a tournament of numbered cards arranged in a tree. Every parent in a min-heap has a number no larger than either child. Following any path from the top therefore never leads to a smaller number.
+
+```text
+        2
+      /   \
+     5     3
+    / \
+   9   7
+```
+
+The smallest number is 2, even though 5 is to the left of 3. The shape is complete: all levels are filled except possibly the last, which fills left to right.
+
 ## What is a binary heap?
 
 A **binary heap** is a binary tree with two separate rules:
@@ -64,6 +78,16 @@ min heap: [1, 3, 2, 5, 4, 8, 7]
 A BST’s left/right ordering guides a search. A heap only guides us toward the highest-priority item at the root.
 
 <HeapStructureSimulator mode="bst" />
+
+
+## Check your understanding
+
+Does a min-heap guarantee that the left child is smaller than the right child?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Each parent must be no larger than its own children; siblings have no required order.</p>
+</details>
 
 ---
 

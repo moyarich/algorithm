@@ -2,7 +2,17 @@
 title: "Heaps & Priority Queues"
 ---
 
-Imagine a hospital waiting room where the most urgent patient is seen first, even if someone else arrived earlier. A priority queue lets a computer choose what matters most next. A heap is one way to keep that choice efficient.
+## Urgency instead of arrival order
+
+Imagine a repair service with three jobs: a broken light (priority 3), a leaking pipe (priority 2), and a power outage (priority 1). Smaller numbers mean more urgent in this example. A normal queue handles the light first; a priority queue handles the outage first.
+
+| Job | Priority | Arrival order |
+| --- | ---: | ---: |
+| Light | 3 | 1 |
+| Pipe | 2 | 2 |
+| Outage | 1 | 3 |
+
+Removing jobs by minimum priority gives outage, pipe, light. A heap is one efficient way to implement that rule; it is not the only way.
 
 ## Heaps & Priority Queues
 
@@ -59,6 +69,16 @@ Ana arrives before Ben. If Ben has a higher assigned priority, Ben is selected f
 Try serving the waiting patients. Notice how the selection differs from a first-in, first-out queue.
 
 <PriorityQueueSimulator mode="priority" />
+
+
+## Check your understanding
+
+Must a priority queue serve equal-priority jobs in arrival order?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Not unless its implementation includes a tie-breaking rule, such as an arrival counter.</p>
+</details>
 
 ---
 
