@@ -4,13 +4,13 @@ import "@xyflow/react/dist/style.css";
 import "./GraphDiagram.css";
 import { vertexName, type Graph } from "./GraphModel.js";
 
-type GraphNode = Node<{ label: string; active: boolean; annotation?: string }, "vertex">;
+type GraphNode = Node<{ label: string; active: boolean; visited: boolean; annotation?: string }, "vertex">;
 
 function VertexCard({ data }: NodeProps<GraphNode>) {
   const reduced = useReducedMotion();
   return <div className="graph-flow-node">
     <Handle type="target" position={Position.Top} isConnectable={false}/>
-    <motion.div className="graph-flow-value" data-active={data.active}
+    <motion.div className="graph-flow-value" data-active={data.active} data-visited={data.visited}
       initial={false} animate={{ scale: data.active && !reduced ? 1.1 : 1 }}
       transition={{ duration: reduced ? 0 : 0.18 }}>{data.label}</motion.div>
     {data.annotation && <span className="graph-flow-annotation">{data.annotation}</span>}
@@ -19,22 +19,25 @@ function VertexCard({ data }: NodeProps<GraphNode>) {
 }
 const nodeTypes = { vertex: VertexCard };
 
-export function GraphDiagram({ graph, active = [], onSelect, weighted = false, labels = {}, path = [] }: {
+export function GraphDiagram({ graph, active = [], onSelect, weighted = false, labels = {}, path = [], visited = [], names, positions }: {
   graph: Graph;
   active?: readonly number[];
   onSelect?: (v: number) => void;
   weighted?: boolean;
   labels?: Record<number, string>;
   path?: readonly number[];
+  visited?: readonly number[];
+  names?: readonly string[];
+  positions?: readonly (readonly [number, number])[];
 }) {
   if (!graph.size) return <p>Empty graph</p>;
-  const points = graph.size === 7
+  const points = positions ?? (graph.size === 7
     ? [[42,100],[135,35],[135,165],[225,100],[315,100],[70,240],[200,240]]
-    : Array.from({ length: graph.size }, (_, i) => [180 + 125 * Math.cos(i * 2 * Math.PI / graph.size), 135 + 100 * Math.sin(i * 2 * Math.PI / graph.size)]);
+    : Array.from({ length: graph.size }, (_, i) => [180 + 125 * Math.cos(i * 2 * Math.PI / graph.size), 135 + 100 * Math.sin(i * 2 * Math.PI / graph.size)]));
   const nodes: GraphNode[] = points.map(([x,y], i) => ({
     id: String(i), type: "vertex", position: { x: x - 22, y: y - 22 },
-    data: { label: vertexName(i), active: active.includes(i), annotation: labels[i] },
-    ariaLabel: "Vertex " + vertexName(i) + (active.includes(i) ? ", highlighted" : ""),
+    data: { label: names?.[i] ?? vertexName(i), active: active.includes(i), visited: visited.includes(i), annotation: labels[i] },
+    ariaLabel: "Vertex " + (names?.[i] ?? vertexName(i)) + (active.includes(i) ? ", highlighted" : ""),
     focusable: false,
   }));
   const edges: Edge[] = graph.edges.map(([a,b,w], i) => {

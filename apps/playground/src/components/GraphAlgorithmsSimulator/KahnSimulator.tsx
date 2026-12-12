@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GraphDiagram } from "../GraphRepresentationSimulator/GraphDiagram.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
 import { kahnFrames, type Graph } from "./KahnFrames.js";
@@ -17,6 +18,7 @@ export function KahnSimulator({initialExample=0}:{initialExample?:number}) {
     <label>Example <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{examples.map((g,i)=><option key={g.label} value={i}>{g.label}</option>)}</select></label>
     <TracePlayer key={index} frames={kahnFrames(graph)} render={frame=><>
       <p role="status">{frame.note}</p>
+      <GraphDiagram graph={{...graph,directed:true}} names={frame.indegree.map((_,i)=>String(i))} active={frame.queue} visited={frame.order} labels={Object.fromEntries(frame.indegree.map((degree,i)=>[i,"in="+degree]))} path={frame.edge??[]}/>
       <p>Dependencies: {graph.edges.map(edge=>edge.join(" → ")).join(", ")||"None"}</p>
       <p>Ready queue: {frame.queue.join(" → ")||"Empty"}</p>
       <p>Output: {frame.order.join(" → ")||"Empty"}</p>
