@@ -32,7 +32,7 @@ The production site is generated in `apps/playground/dist`. GitHub Pages uses th
 
 ## Adding a lesson or simulator
 
-Write lessons in MDX under the appropriate course category. Register reusable lesson components in `apps/playground/src/mdx-provider.tsx`. Keep algorithm evaluation and trace generation separate from React presentation; use the shared playback controller and diagram primitives where applicable. Add regression tests beside the relevant category fixtures.
+Write lessons as `page.mdx` inside numbered directories under the appropriate course category (for example, `docs/01-foundations/04-recursion/page.mdx`). Numeric directory prefixes determine navigation order; frontmatter titles determine route segments. Register reusable lesson components in `apps/playground/src/mdx-provider.tsx`. Keep algorithm evaluation and trace generation separate from React presentation; use the shared playback controller and diagram primitives where applicable. Add regression tests beside the relevant category fixtures.
 
 To regenerate Python execution traces after changing the source examples, run:
 

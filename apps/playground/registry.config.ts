@@ -5,7 +5,7 @@ export default {
   sources: {
     docs: {
       base: "../../docs",
-      include: ["**/*.{md,mdx}"],
+      include: ["**/page.{md,mdx}"],
       pageFiles: "all",
       exclude: ["**/{README,readme}.{md,mdx}"],
       navigation: { label: "Course", order: 1 },

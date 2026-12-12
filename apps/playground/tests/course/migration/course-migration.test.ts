@@ -31,3 +31,14 @@ test("component registry aliases resolve to existing source directories",()=>{
     for(const path of paths) expect(existsSync(resolve(app,path.replace(/\/\*$/,""))),alias).toBe(true);
   }
 });
+
+test("course pages follow the numbered-directory convention",()=>{
+  const docs=resolve(root,"docs");
+  for(const path of filesUnder(docs).filter(path=>/\.mdx?$/.test(path))){
+    const segments=path.slice(docs.length+1).split(/[/\\]/);
+    expect(segments.pop(),path).toMatch(/^page\.mdx?$/);
+    for(const segment of segments) expect(segment,path).toMatch(/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    const frontmatter=readFileSync(path,"utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1]??"";
+    expect(frontmatter,path).not.toMatch(/^order\s*:/m);
+  }
+});
