@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatedSequence } from "./AnimatedSequence.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { coinFrames,cookieFrames,jumpFrames,gasFrames } from "./GreedyDecisions.js";
 type Mode="coins"|"cookies"|"jump"|"gas";
@@ -17,6 +18,6 @@ export function GreedyDecisionSimulator({mode,initialExample=0,initialStrategy,m
  {mode==="coins"&&manual&&<div><p>Remaining: {remaining} · Coins selected: {picked.length}</p>{coins.map(c=><button key={c} type="button" disabled={c>remaining} onClick={()=>setPicked([...picked,c])}>{c}¢</button>)} <button type="button" onClick={()=>setPicked([])}>Reset</button><p>{picked.join(" + ")||"Choose coins"}{remaining===0?" = "+amount+"¢":""}</p></div>}
  {mode==="gas"&&<><p>Gas: {gas.gas.join(", ")} · Cost: {gas.cost.join(", ")}</p>{strategy==="trip"&&<label>Start <select value={Math.min(start,gas.gas.length-1)} onChange={e=>setStart(Number(e.target.value))}>{gas.gas.map((_,i)=><option key={i}>{i}</option>)}</select></label>}</>}
  {mode==="jump"&&<p>Input: {jumpExamples[example].join(", ")}</p>}
- <TracePlayer key={[mode,example,strategy,start].join(":")} frames={frames} render={frame=><><p role="status">{frame.note}</p><div style={{display:"flex",flexWrap:"wrap",gap:5}}>{frame.values.map((v,i)=><div key={i} style={{border:frame.active===i?"2px solid currentColor":"1px solid #888",padding:8,minWidth:32,textAlign:"center"}}><small>{i}</small><div>{v}</div></div>)}</div><p>{frame.state}</p><p>{mode==="gas"?"Rejected starts":mode==="jump"?"Selected indices":"Selected items"}: {frame.chosen.join(", ")||"None"}</p>{frame.result!==undefined&&<p>Result: {frame.result}</p>}</>}/>
+ <TracePlayer key={[mode,example,strategy,start].join(":")} frames={frames} render={frame=><><p role="status">{frame.note}</p><AnimatedSequence values={frame.values} active={frame.active}/><p>{frame.state}</p><p>{mode==="gas"?"Rejected starts":mode==="jump"?"Selected indices":"Selected items"}: {frame.chosen.join(", ")||"None"}</p>{frame.result!==undefined&&<p>Result: {frame.result}</p>}</>}/>
  </section>;
 }

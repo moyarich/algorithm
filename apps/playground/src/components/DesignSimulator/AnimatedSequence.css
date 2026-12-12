@@ -1,0 +1,4 @@
+.animated-sequence { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; padding-block: 6px; }
+.animated-sequence-cell { border: 1px solid #888; border-radius: 5px; padding: 8px; min-width: 36px; text-align: center; }
+.animated-sequence-cell[data-active="true"] { border-color: #2563eb; outline: 1px solid #2563eb; background: #dbeafe; color: #1e3a8a; }
+.animated-sequence-cell small { display: block; opacity: .8; }
