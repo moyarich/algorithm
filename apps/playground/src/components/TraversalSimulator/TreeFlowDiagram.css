@@ -1,0 +1,6 @@
+.tree-flow-diagram { width: 100%; min-width: 0; }
+.tree-flow-node { position: relative; display: grid; justify-items: center; width: 56px; min-height: 52px; }
+.tree-flow-value { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 2px solid currentColor; background: Canvas; color: CanvasText; font-weight: 600; }
+.tree-flow-value[data-active="true"] { background: #2563eb; color: white; border-color: #2563eb; }
+.tree-flow-return { font-size: 11px; color: CanvasText; }
+.tree-flow-node .react-flow__handle { opacity: 0; pointer-events: none; }
