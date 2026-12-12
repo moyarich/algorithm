@@ -2,7 +2,11 @@
 title: "Big O Notation"
 ---
 
-Imagine looking for a red sock in a drawer. With ten socks, you might check ten. With a hundred, you might check a hundred. But if you know exactly which compartment holds it, you can go straight there. Big O describes how the amount of work grows as the problem gets bigger.
+## Start with the idea
+
+Imagine two ways to count books: read the number on a shelf label, or count every book. Which takes more work when the shelf gets longer?
+
+With 4 books, counting takes 4 visits. With 8, it takes 8. Reading a trustworthy label takes one visit in both cases.
 
 ## Big O Notation
 **Big O notation** is a mathematical notation used in computer science to describe the **asymptotic upper bound** of an algorithm's runtime complexity in terms of the input size. It provides a standardized and concise way to express how an algorithm's performance **scales as the input size grows**.
@@ -36,6 +40,16 @@ It doesn't measure actual seconds — it shows how the *work* grows as your inpu
 Space complexity is **how much memory your algorithm needs to run** — not just for the input, but for any extra variables, data structures, or recursive calls. Think of it as:
 Space complexity = input space + extra (auxiliary) space
 Efficient code often balances time and space. Using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+
+
+## Check your understanding
+
+What happens to the work if the number of books doubles?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Counting doubles; reading the label does not.</p>
+</details>
 
 ---
 

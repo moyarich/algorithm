@@ -2,9 +2,15 @@
 title: "Iterating through all subsets of a set"
 ---
 
+## Start with the idea
+
+Imagine choosing toppings for a sandwich. Each topping can be included or left out. Adding one topping doubles the possible selections.
+
+Two toppings give four selections: neither, first, second, or both. Ordering three distinct cards instead gives six possible arrangements.
+
 ## Iterating through all subsets of a set
 With each addition to the input (n), **the growth rate doubles**, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.
-The function below generates every subset of a set. The subset count follows an O(2ⁿ) growth curve **starts shallow and then rises rapidly** — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.
+The function below generates every subset of a set. There are 2ⁿ subsets. The count **starts shallow and then rises rapidly** — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.
 
 ```python
 def generate_all_subsets(my_set):
@@ -15,6 +21,8 @@ def generate_all_subsets(my_set):
     return all_subsets
 ```
 
+Because this implementation copies lists and stores every subset explicitly, its time and output space are O(n · 2ⁿ), not merely O(2ⁿ).
+
 <GrowthSimulator kind="subsets" />
 
 ## Trying every possible ordering
@@ -23,7 +31,7 @@ Factorial time typically arises in problems that require generating **all possib
 - For n = 3: ['abc', 'acb', 'bac', 'bca', 'cab', 'cba'] → 3! = **6**
 - For n = 4: 4! = **24** permutations
 - For n = 10: 10! = **3,628,800** permutations
-**The key idea:** trying all possible orderings leads to factorial time.
+**The key idea:** there are n! orderings; printing each full ordering takes O(n · n!) time.
 
 ```python
 def generate_permutations(arr, start=0):
@@ -36,6 +44,16 @@ def generate_permutations(arr, start=0):
 ```
 
 <GrowthSimulator kind="permutations" />
+
+
+## Check your understanding
+
+Does constructing every selection cost only the number of selections?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Not necessarily. Copying or printing each selection adds work proportional to its length.</p>
+</details>
 
 ---
 

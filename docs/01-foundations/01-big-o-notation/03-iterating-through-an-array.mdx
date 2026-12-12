@@ -2,6 +2,12 @@
 title: "Iterating through an array"
 ---
 
+## Start with the idea
+
+Imagine checking every ticket in a line. Twice as many tickets means twice as many checks.
+
+For 4 tickets, check 4; for 8, check 8. Checking only half gives 2 and 4 checks, which still double.
+
 ## Iterating through an array
 Linear time is achieved when the running time of an algorithm **increases linearly with the length of the input**. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).
 The function below takes O(n) time (or "linear time") to complete, where n is the number of entries in the array: it will print **10 times if the array has 10 entries, and 100 times if it has 100**. Verify it with the n selector.
@@ -27,6 +33,16 @@ def print_first_half(my_list):
 ```
 
 <GrowthSimulator kind="half" />
+
+
+## Check your understanding
+
+If you check every third item, what is the growth rate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>O(n), because the number of checks still grows proportionally to the input.</p>
+</details>
 
 ---
 

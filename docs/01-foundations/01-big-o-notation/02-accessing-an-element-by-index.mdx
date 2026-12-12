@@ -2,9 +2,15 @@
 title: "Accessing an element by index"
 ---
 
+## Start with the idea
+
+Think of numbered lockers. Knowing the locker number means you can go directly there, whether the hallway has 10 lockers or 1,000.
+
+Reading the first item of a nonempty list is like opening locker zero. Reading three known positions still takes a fixed number of visits.
+
 ## Accessing an element by index
 No matter how large the input, the algorithm will always take the **same amount of time** to complete.
-The function below requires only **one execution step** whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
+The function below performs a fixed amount of work whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
 
 ```python
 def get_first(my_list):
@@ -42,6 +48,16 @@ def sum_first_three(numbers):
 ```
 
 <GrowthSimulator kind="first-three" />
+
+
+## Check your understanding
+
+Does O(1) mean exactly one instruction?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It means the amount of work is bounded by a constant independent of input size.</p>
+</details>
 
 ---
 

@@ -2,19 +2,25 @@
 title: "Space complexity"
 ---
 
+## Start with the idea
+
+Imagine doing homework using one reusable sheet of scrap paper versus keeping a separate sheet for every question.
+
+With 10 questions, reusing one sheet takes one sheet; keeping every sheet takes 10. With 20 questions, those counts become 1 and 20.
+
 ## Space complexity
 Space complexity is how much **memory** your algorithm needs to run — not just for the input, but for any extra variables, data structures, or recursive calls:
 Space complexity = input space + extra (auxiliary) space
 ### ⚠️ How array memory actually works — allocation, not filling
 This point trips people up constantly: **an array's memory is allocated as a fixed-size contiguous block the moment the array is created**. The memory is claimed at *initialization* — before you store a single element. An "empty" array of capacity 1,000 already occupies 1,000 cells of memory. Filling those slots later takes **zero additional space**; the elements just drop into cells that were already yours.
-This simulator models a dynamic array with capacity doubling (actual Python list growth differs): when the array fills up toward maximum capacity, **a brand-new array with double the size is allocated**, every existing element is copied into it, and the old block is freed. Memory therefore grows in jumps — 4 → 8 → 16 → 32 — and each jump happens at the moment of *allocation*, not when the elements that will eventually occupy it arrive. The upcoming O(n) slide simulates this simplified model.
-The next slides walk through the growth classes you saw for time — O(1), O(n), O(n²), O(2ⁿ) — but now the simulators track **memory allocated** instead of operations executed. Then a real-world example: the BFS queue.
+This simulator models a dynamic array with capacity doubling (actual Python list growth differs): when the array fills up toward maximum capacity, **a brand-new array with double the size is allocated**, every existing element is copied into it, and the old block is freed. Memory therefore grows in jumps — 4 → 8 → 16 → 32 — and each jump happens at the moment of *allocation*, not when the elements that will eventually occupy it arrive. The upcoming O(n) example simulates this simplified model.
+The following sections walk through the growth classes you saw for time — O(1), O(n), O(n²), O(2ⁿ) — but now the simulators track **memory allocated** instead of operations executed. Then a real-world example: the BFS queue.
 Efficient code often balances time and space: using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
 
 ## A fixed amount of memory, regardless of input
 The algorithm uses a **fixed, unchanging amount of memory**, regardless of input size — no additional memory is allocated that grows with the input.
 **Why O(1)?** Even though we're iterating over the list, we're not creating any new data structures that grow with it. The only extra space used is for the loop variable element, which is **reused on each iteration** — watch the single memory cell get overwritten below. (Note the contrast: this same function is O(n) in *time*, but O(1) in *space*.)
-The input array's memory was of course allocated as a fixed block when *it* was created — but that's **input space**. Here we're measuring the **extra** space the algorithm adds, and that never grows past one variable.
+The input array already occupies memory — but that's **input space**. Here we're measuring the **extra** space the algorithm adds, and that never grows past one variable.
 
 ```python
 def print_all_elements(my_list):
@@ -26,7 +32,7 @@ def print_all_elements(my_list):
 
 ## Memory grows in lockstep with input — via allocation
 The algorithm uses a **linear amount of memory, proportional to the input size**. If the input doubles, the space used also doubles. But watch *when* that memory is actually taken.
-**Why O(n)?** We create a new list reversed_arr that will end up holding all n elements. The key detail the simulator shows: reversed_arr = [] is **not free** — a fixed block (capacity 4 here) is allocated immediately, shown as dashed empty slots. Appending an element just drops it into an **already-allocated slot**, costing no new memory. The memory counter only jumps when the array **fills to capacity**: a new array of **double the size** is allocated, all elements are copied over, and the old block is freed — 4 → 8 → 16.
+**Why O(n)?** We create a new list reversed_arr that will end up holding all n elements. The key detail the simulator shows: in this simplified simulator, reversed_arr = [] reserves capacity — a fixed block (capacity 4 here) is allocated immediately, shown as dashed empty slots. Appending an element just drops it into an **already-allocated slot**, costing no new memory. The memory counter only jumps when the array **fills to capacity**: a new array of **double the size** is allocated, all elements are copied over, and the old block is freed — 4 → 8 → 16.
 Run it at n = 16 and watch the counter: it jumps 4 → 8 → 16 at the *resize moments*, not once per element. The final capacity is at least n but never more than 2n, and O(2n) simplifies to **O(n) space** — with every byte claimed at initialization or resize, not when the elements arrived.
 
 ```python
@@ -90,6 +96,16 @@ def bfs(root):  # deque imported from collections
 ```
 
 <GrowthSimulator kind="breadth" />
+
+
+## Check your understanding
+
+Can a program take O(n) time while using O(1) extra space?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. It can visit every item while reusing a fixed number of variables.</p>
+</details>
 
 ---
 

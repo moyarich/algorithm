@@ -2,6 +2,12 @@
 title: "Halve the problem every step"
 ---
 
+## Start with the idea
+
+Imagine guessing a secret number between 1 and 16. Ask whether it is above 8, then repeat with the half that remains.
+
+The number of possible answers shrinks from 16 to 8 to 4 to 2 to 1. Four halvings leave one candidate.
+
 ## Halve the problem every step
 When the size of the input data **decreases in each step by a certain factor**, an algorithm has logarithmic time complexity: as input grows, the number of operations grows comparatively much slower.
 Think of finding a word in a dictionary. You could go through every letter — that's linear O(n). Or you could open the book to the exact center page: if your word comes before it, search the left half; otherwise, the right half. You're **reducing your input size by half every time**, so the operations needed shrink dramatically — that's O(log n).
@@ -26,14 +32,14 @@ def binarySearch(lst, x):
 <GrowthSimulator kind="binary" />
 
 ## Why is searching a balanced BST O(log n)?
-In a binary search tree, every node's left subtree holds smaller values and its right subtree holds larger values. That ordering means every comparison lets you **discard an entire subtree**: if x is smaller than the current node, nothing in the right subtree can possibly contain it — so you never look there. It's binary search in tree form. Each comparison moves you down exactly one level, so the total comparisons can never exceed the tree's **height**.
+In a binary search tree, every node's left subtree holds smaller values and its right subtree holds larger values. That ordering means every comparison lets you **discard an entire subtree**: if x is smaller than the current node, nothing in the right subtree can possibly contain it — so you never look there. It's binary search in tree form. Each comparison moves you down exactly one level, so the total node visits are at most the tree's **height plus one** when height counts edges.
 The default target below is **x = 7** — a leaf at the center of the bottom level, so the search walks a full root-to-leaf path. Watch half the remaining tree fade away at every comparison. Type another number into "find x" (try one that isn't in the tree, like 20 — even a failed search stays within the height).
 ### Why is a balanced tree's height about log n?
-A balanced binary tree fills each level before moving to the next, and every level holds **twice as many nodes** as the one above: level 0 has 1 node, level 1 has 2, level 2 has 4, level 3 has 8 — level k holds 2ᵏ nodes. A tree of height h therefore holds roughly 1 + 2 + 4 + … + 2ʰ ≈ 2ʰ⁺¹ nodes. Turning that around: with n nodes, n ≈ 2ʰ, so **h ≈ log₂(n)**. Each time you *double* the nodes you add only *one* level — that inverse-of-doubling relationship is exactly what a logarithm is.
+A complete binary tree fills each level before moving to the next, and every level holds **twice as many nodes** as the one above: level 0 has 1 node, level 1 has 2, level 2 has 4, level 3 has 8 — level k holds 2ᵏ nodes. A tree of height h therefore holds roughly 1 + 2 + 4 + … + 2ʰ ≈ 2ʰ⁺¹ nodes. Turning that around: with n nodes, n ≈ 2ʰ, so **h ≈ log₂(n)**. Each time you *double* the nodes you add only *one* level — that inverse-of-doubling relationship is exactly what a logarithm is.
 ### Best, average, and worst case in an interview
 - **Best case — O(1):** the target is at the root. A balanced tree has O(log n) worst-case search time.
 - **Average case — O(log n):** a tree built from randomly ordered inserts still tends to stay roughly balanced, so the expected height stays on the order of log n.
-- **Worst case — O(n):** the skewed tree. Insert already-sorted data (7, 6, 5, 4, …) and every node becomes a child on the same side — the tree degenerates into a linked list of height n. Switch the simulator above to "skewed" and search for 1: no comparison discards anything (the right subtrees are all empty), so the same code visits ALL n nodes.
+- **Worst case — O(n):** the skewed tree. Insert already-sorted data (7, 6, 5, 4, …) and every node becomes a child on the same side — the tree degenerates into a linked list of height n. Switch the simulator above to "skewed" and search for 1: no comparison discards a nonempty subtree (the right subtrees are all empty), so the same code visits ALL n nodes.
 Expert interviewers deliberately bring up the skewed case, because answering "a BST is O(log n)" is only half the truth — that bound holds for the average and balanced cases, not the worst. Naming that trade-off is what separates a memorized answer from real understanding.
 
 ```python
@@ -49,6 +55,16 @@ def search(node, x):
 ```
 
 <GrowthSimulator kind="tree" />
+
+
+## Check your understanding
+
+Why must binary search have an ordered search space?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Without order, a comparison cannot justify throwing away half the candidates.</p>
+</details>
 
 ---
 
