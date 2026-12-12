@@ -2,6 +2,12 @@
 title: "Merge K Sorted Lists: Approaches"
 ---
 
+## Merge several ordered delivery lists
+
+Imagine three couriers with departure times already in ascending order: A has 2, 8; B has 1, 6; C has 3, 5. You want one combined schedule.
+
+Put the first time from each list in a min-heap. Remove 1 from B and add B's next time, 6. Remove 2 from A and add 8. Continue to obtain 1, 2, 3, 5, 6, 8. The heap holds at most one current candidate per nonempty list.
+
 ## Merge K Sorted Lists: Approaches
 
 Let **N** = total number of nodes, **k** = number of lists.
@@ -55,6 +61,16 @@ The priority queue makes selection efficient. It does not establish that a greed
 <table><thead><tr><th>Use</th><th>Heap contents</th><th>Priority</th></tr></thead><tbody><tr><td>Meeting rooms</td><td>One availability time per allocated room</td><td>Earliest available</td></tr><tr><td>Ready-task scheduling</td><td>Tasks available to run</td><td>Duration or assigned priority</td></tr><tr><td>Event simulation</td><td>Pending events</td><td>Earliest timestamp</td></tr><tr><td>Dijkstra</td><td>Discovered distance candidates</td><td>Smallest tentative distance</td></tr><tr><td>Prim</td><td>Candidate edges</td><td>Lowest edge weight</td></tr><tr><td>Huffman coding</td><td>Partial code trees</td><td>Lowest frequency</td></tr><tr><td>IPO</td><td>Affordable projects</td><td>Highest profit</td></tr></tbody></table>
 
 <PriorityQueueSimulator mode="rooms" />
+
+
+## Check your understanding
+
+Why is it safe not to put every departure time into the heap initially?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every later time in a sorted list is at least its current first unprocessed time.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Lecture 2 recap"
 ---
 
+## Teach the idea back with a tiny example
+
+Imagine showing a friend a scoreboard with scores 4, 9, 2, 7 and 8. Ask them to explain why retaining the three highest scores requires quick access to the smallest retained score.
+
+Start with three scores, replace the cutoff only when a better candidate arrives, and finish with 7, 8 and 9. Then explain how the same min-heap ordering can serve urgent jobs or merge sorted schedules by selecting a different priority key.
+
 ## Lecture 2 recap
 
 1 
@@ -82,6 +88,16 @@ You now have the structure and patterns needed for the core problems in this les
 <table><thead><tr><th>Later topic</th><th>How it extends this lesson</th></tr></thead><tbody><tr><td>Two heaps</td><td>Partition values into a lower and upper half to maintain a running median</td></tr><tr><td>Indexed priority queues</td><td>Add a position map to update a known entry in O(log n)</td></tr><tr><td>Heapsort</td><td>Use in-place root/end swaps and a shrinking heap to sort with O(1) auxiliary storage</td></tr><tr><td>A* search</td><td>Add a heuristic estimate to a path candidate’s priority</td></tr></tbody></table>
 
 These are next steps, not additional requirements for this lesson. Repeatedly popping into a separate output array is O(n log n), but that separate output is not an in-place heapsort.
+
+
+## Check your understanding
+
+What should you decide before selecting a heap implementation?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>What the priority means, whether the smallest or largest key should be removed, how ties are handled, and whether the collection is bounded.</p>
+</details>
 
 ---
 

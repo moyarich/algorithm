@@ -2,6 +2,12 @@
 title: "Compare frequency ranking methods"
 ---
 
+## Choose a ranking method based on the job
+
+Imagine counting 100 votes for only four fruits. You can sort the four totals, keep only the best two in a heap, or place fruits in buckets numbered by their vote counts.
+
+With counts apple: 3, banana: 2, pear: 1, sorting all three produces a complete ranking. A size-two heap keeps only the winners. Frequency buckets group equal counts and can trade additional memory for a faster scan.
+
 ## Compare frequency ranking methods
 
 <table><thead><tr><th>Method after counting</th><th>Total time</th><th>Extra storage</th></tr></thead><tbody><tr><td>Sort m values by count</td><td>O(n + m log m)</td><td>O(m), plus sort workspace</td></tr><tr><td>Size-k heap</td><td>O(n + m log(k+1))</td><td>O(m+k)</td></tr><tr><td>Buckets indexed by frequency</td><td>O(n)</td><td>O(n)</td></tr></tbody></table>
@@ -55,6 +61,16 @@ After an add completes, the heap holds the largest min(k, values seen) values. O
 <table><thead><tr><th>Approach</th><th>Per add</th><th>Storage</th></tr></thead><tbody><tr><td>Keep all values sorted</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Sort all values after each add</td><td>O(n log n)</td><td>O(n)</td></tr><tr><td>Persistent size-k heap</td><td>O(log(k+1))</td><td>O(k)</td></tr></tbody></table>
 
 <PriorityQueueSimulator mode="stream" />
+
+
+## Check your understanding
+
+If you need the complete ranking of a few distinct items, is a heap always the simplest choice?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Sorting the distinct items once may be simpler.</p>
+</details>
 
 ---
 

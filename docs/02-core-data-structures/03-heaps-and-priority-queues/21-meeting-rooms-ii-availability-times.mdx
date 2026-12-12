@@ -2,6 +2,12 @@
 title: "Meeting Rooms II: availability times"
 ---
 
+## Reuse a room as soon as it is free
+
+Imagine a community center scheduling meetings. A room occupied from 9 to 11 cannot host a meeting starting at 10, but can host one beginning at 11 if there is no required turnaround time.
+
+For intervals `[9, 11]`, `[10, 12]`, `[11, 13]`, sort by start time. The first needs a room ending at 11; the second needs another ending at 12. The third can reuse the first room. Two rooms suffice. A min-heap tracks the earliest room availability.
+
 ## Meeting Rooms II: availability times
 
 Find the minimum number of rooms for fixed meeting intervals. A meeting ending at t releases its room for one starting at t, so **end ≤ start** allows reuse.
@@ -49,6 +55,16 @@ When a valid smallest-distance entry is removed, its distance is final: a later 
 If a shorter distance is found after an older entry was inserted, push a new entry. The old one remains in the heap until it is recognized as **stale**, meaning its recorded distance is no longer current.
 
 <GraphAlgorithmsSimulator mode="dijkstra" />
+
+
+## Check your understanding
+
+Why does checking the earliest ending room suffice?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>If even that room ends after the next meeting begins, all currently allocated rooms are still busy.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Choose a structure from the operations"
 ---
 
+## Choose by the operations you repeat
+
+Imagine a grocery store with three tasks: check whether a product exists, serve customers in arrival order, and restock the most urgently needed item.
+
+Use a hash set for membership, a FIFO queue for arrival order, and a priority queue for repeated selection by urgency. A heap is not designed to find an arbitrary value quickly.
+
 ## Choose a structure from the operations
 
 Use the questions below to connect the required operations to a suitable structure. This is a starting point for reasoning, not a substitute for checking constraints.
@@ -27,6 +33,16 @@ Use the questions below to connect the required operations to a suitable structu
 Here n is input size, m is distinct-value count, N is total merged node count, k is the retention size or source count, and V/E are graph vertices/edges. For simple graphs, Dijkstra is commonly written O((V+E) log V). The merge bound includes scanning k heads, even when many lists are empty.
 
 <CourseExercise exercise="heap-92" />
+
+
+## Check your understanding
+
+If all you need is one smallest value from an unsorted list, must you build a heap?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A single linear scan is sufficient.</p>
+</details>
 
 ---
 

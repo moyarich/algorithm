@@ -2,6 +2,12 @@
 title: "Kth Largest in a Stream"
 ---
 
+## Update the scoreboard as results arrive
+
+Imagine a competition where a display always shows the third-highest score seen so far. Scores arrive continuously, so sorting the entire history after each arrival is unnecessary.
+
+Start with 4, 9, 2. The third-highest is 2. When 7 arrives, replace 2; the cutoff becomes 4. When 8 arrives, replace 4; the cutoff becomes 7. When 3 arrives, ignore it. Before three scores exist, a third-highest score is undefined unless the interface specifies another behavior.
+
 ## Kth Largest in a Stream
 
 The object keeps one heap across all calls. Initial values and live arrivals use the same insertion and overflow logic.
@@ -53,6 +59,16 @@ This is Merge k Sorted Lists (LeetCode 23). Let N be the total node count and k 
 A ListNode has a value and a next pointer. We can relink existing nodes rather than allocate copies of all N values. A dummy head simplifies attaching the first node.
 
 <PriorityQueueSimulator mode="merge" />
+
+
+## Check your understanding
+
+Why can the earlier discarded scores stay discarded?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The cutoff cannot decrease as more scores arrive, so a discarded score cannot become a top-three candidate later.</p>
+</details>
 
 ---
 

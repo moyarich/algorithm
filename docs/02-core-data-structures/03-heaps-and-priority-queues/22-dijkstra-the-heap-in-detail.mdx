@@ -2,6 +2,12 @@
 title: "Dijkstra: the heap in detail"
 ---
 
+## Expand the cheapest known route first
+
+Imagine three towns A, B, C with roads A to B costing 7, A to C costing 2, and C to B costing 1. The direct road to B is not the cheapest route.
+
+Start with A at distance 0. Discover B at 7 and C at 2. Remove C next, then improve B to 3 through C. Remove B at 3; an older queued entry for B at 7 can be ignored. Dijkstra's algorithm relies on nonnegative edge weights.
+
 ## Dijkstra: the heap in detail
 
 With nonnegative edges, process the smallest valid distance candidate. Relax its outgoing edges: update a neighbor only when the proposed distance is smaller.
@@ -60,6 +66,16 @@ Example of sorting being enough: &quot;Return the k closest points&quot; with n 
 Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
 
 <CourseExercise exercise="heaps-priority-queues-88" />
+
+
+## Check your understanding
+
+Why ignore a queued distance of 7 after B has already been reached at distance 3?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It is an outdated candidate that cannot improve the current best distance.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Count first, then rank"
 ---
 
+## Count votes before choosing winners
+
+Imagine a class voting for a favorite fruit. Apple receives 3 votes, banana 2, and pear 1. The question is not which fruit appears first but which receives the most votes.
+
+For votes `[apple, banana, apple, pear, banana, apple]`, first build a frequency map. Then keep the two highest counts with a bounded min-heap. Apple and banana win. Specify how to break ties if the output must be deterministic.
+
 ## Count first, then rank
 
 Frequency-based ranking has two phases. First, a **hash map** records how often each value occurs. Then, a heap ranks the distinct values by their counts.
@@ -59,6 +65,16 @@ Code dependencies
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
 <PriorityQueueSimulator mode="frequent" />
+
+
+## Check your understanding
+
+Why not rank each vote separately?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The priority belongs to each distinct fruit's total count, not to an individual vote.</p>
+</details>
 
 ---
 
