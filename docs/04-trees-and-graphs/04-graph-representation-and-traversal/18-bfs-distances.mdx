@@ -2,6 +2,12 @@
 title: "BFS distances"
 ---
 
+## Count the number of roads, not their drawing length
+
+Imagine sending a delivery from A to D, where every road takes one step. The roads are A—B, A—C, B—D and C—D.
+
+BFS records distance 0 for A, distance 1 for B and C, and distance 2 for D. Recording a parent when each vertex is first discovered lets us reconstruct a shortest route, such as A,B,D.
+
 ## BFS distances
 
 **Goal.** From A:  &#123;A: 0, B: 1, C: 1, D: 2, E: 3&#125; . F and G do not appear, which means they are unreachable.
@@ -45,6 +51,16 @@ Watch the colours. Each layer of the wave is one distance value, and the wave re
 - If the queue empties without reaching E, there is no path; return −1.
 
 <GridGraphSimulator mode="maze" />
+
+
+## Check your understanding
+
+Why is the first BFS discovery of D sufficient?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>With equal edge costs, vertices are discovered in increasing distance from the start.</p>
+</details>
 
 ---
 

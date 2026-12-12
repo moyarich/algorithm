@@ -2,6 +2,12 @@
 title: "Complexity summary"
 ---
 
+## Count places and roads separately
+
+Imagine a town map with V houses and E roads. A traversal visits each reachable house once and examines its neighbor list. For an undirected graph, each road is examined from both ends.
+
+A graph with five vertices and four undirected roads has five vertex entries and eight adjacency entries. The traversal cost is O(V + E) when visiting all components with adjacency lists. An adjacency matrix may instead require checking V entries per vertex.
+
 ## Complexity summary
 
 <table>
@@ -44,6 +50,16 @@ Match each symptom to its correction.
 1. **Choose:** BFS for shortest and nearest; DFS for exhaustive search, backtracking, and the ordering algorithms of Graphs II; either for reachability and components.
 
 1. **Everything here is O(V + E).**
+
+
+## Check your understanding
+
+Why is scanning an adjacency matrix often slower for a sparse graph?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It checks possible edges that do not exist, not just stored neighbors.</p>
+</details>
 
 ---
 

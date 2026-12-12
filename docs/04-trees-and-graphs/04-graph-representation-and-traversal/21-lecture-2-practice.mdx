@@ -2,6 +2,12 @@
 title: "Lecture 2 practice"
 ---
 
+## Practice choosing a graph model
+
+Imagine three tasks: find separate islands, find the fewest roads to a school, and check whether one town is reachable from another. Identify the vertices, edges, and whether direction or cost matters before choosing a traversal.
+
+Use a component scan for islands, BFS for minimum steps on equal-cost roads, and either DFS or BFS for reachability. Explain why the visited set is necessary in each case.
+
 ## Lecture 2 practice
 
 1. **Count components** from  n  and an edge list. Isolated vertices count.
@@ -36,6 +42,16 @@ Everything in Graphs II is DFS or BFS with more bookkeeping.
 Before Graphs II, be able to write the following without looking anything up:  build_graph , recursive DFS with a visited set, BFS with a queue, the outer loop for components, and BFS shortest path with parent reconstruction. Every one of them is on a slide in this lesson.
 
 The single most important habit from these two lectures: whenever you write a traversal, ask where the visited mark goes. For DFS, before you process. For BFS, before you enqueue.
+
+
+## Check your understanding
+
+Which technique would you choose if road travel costs differ?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A weighted shortest-path algorithm, such as Dijkstra for nonnegative costs, rather than ordinary BFS.</p>
+</details>
 
 ---
 

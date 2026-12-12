@@ -2,6 +2,18 @@
 title: "Number of islands"
 ---
 
+## Count islands by walking across land
+
+Imagine a map of land tiles (1) and water tiles (0). Land touching horizontally or vertically belongs to the same island.
+
+```text
+1 1 0 0
+0 1 0 1
+0 0 0 1
+```
+
+Start at the upper-left land tile and mark all three connected tiles. The two land tiles on the right form a second island. Scan the grid for unvisited land and start one traversal for each island.
+
 ## Number of islands
 
 Connected components on a grid.  "1"  is land,  "0"  is water, and an island is a group of land cells connected up, down, left and right. Count the islands.
@@ -42,6 +54,16 @@ BFS knows the layers implicitly. To return distances, record them. There are thr
 The first method depends on marking at enqueue time. A vertex's distance is written by the vertex that discovers it, and the discoverer is at the smallest possible distance precisely because it was dequeued first. Mark on dequeue instead, and a vertex could be enqueued twice with two different distances, with the larger one written first.
 
 <GraphWalkSimulator mode="distance" />
+
+
+## Check your understanding
+
+Do diagonally touching tiles count as connected here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No, unless the problem explicitly permits diagonal movement.</p>
+</details>
 
 ---
 

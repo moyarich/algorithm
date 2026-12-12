@@ -2,6 +2,12 @@
 title: "Predict the answer"
 ---
 
+## Predict a route before playing the animation
+
+Draw roads A—B, A—C, B—D, C—E and D—E. Start at A. Write the waiting queue and distances after each removal.
+
+With alphabetical neighbor order, the BFS sequence is A,B,C,D,E. Both D and E have distance two. The edge D—E does not make either distance shorter.
+
 ## Predict the answer
 
 A fresh maze, same function. Work out the shortest number of moves from S to E before running anything. Choose your answer in the prediction selector; the simulation unlocks once you have committed.
@@ -51,6 +57,16 @@ Both visit every reachable vertex once in  O(V + E) . When the task only asks fo
   </table>
 
 <GraphWalkSimulator compare />
+
+
+## Check your understanding
+
+Can a different neighbor order change the chosen shortest path?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. When several shortest paths exist, neighbor order can affect the chosen parent, but not the shortest distance.</p>
+</details>
 
 ---
 
