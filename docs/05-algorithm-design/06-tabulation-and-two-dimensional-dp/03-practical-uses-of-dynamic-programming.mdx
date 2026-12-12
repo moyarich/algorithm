@@ -2,6 +2,12 @@
 title: "Practical Uses of Dynamic Programming"
 ---
 
+## Recognize planning problems with reusable answers
+
+Imagine a delivery driver comparing the cheapest ways to reach each stop on a one-way route. Earlier best costs help calculate later best costs.
+
+If stop C can be reached from A for 8 or from B for 2 after reaching B for 3, the best cost to C is min(8,3+2)=5. Each state records a meaningful answer.
+
 ## Practical Uses of Dynamic Programming
 
 Dynamic programming is useful when a large task can reuse solutions to overlapping smaller tasks. These examples use related state and transition ideas, although real systems may use additional algorithms and constraints.
@@ -59,6 +65,16 @@ The recursive calls formerly ensured that dependencies were computed. The loop m
 An individual state may consider several candidates before it is finished, as Coin Change will show.
 
 <TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Why define what a table entry means before filling it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The meaning determines the base cases, transitions and final answer.</p>
+</details>
 
 ---
 

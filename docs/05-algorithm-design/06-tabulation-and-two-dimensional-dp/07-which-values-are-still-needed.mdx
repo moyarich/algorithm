@@ -2,6 +2,12 @@
 title: "Which Values Are Still Needed?"
 ---
 
+## Keep only the answers you will use again
+
+Imagine filling the staircase worksheet on a tiny whiteboard that has room for two previous answers.
+
+Start with previous=1 and current=1. For each additional step, compute next=previous+current before moving the two variables forward. For four steps, the pairs become (1,2), (2,3), (3,5).
+
 ## Which Values Are Still Needed?
 
 When computing `dp[5]`, only `dp[3]` and `dp[4]` are read. After that update, computing `dp[6]` needs only `dp[4]` and `dp[5]`. Earlier counts will not be used again.
@@ -66,6 +72,16 @@ Both variables become `2`, so the next sum is `4` instead of `3`. Copy the old p
 </details>
 
 <CourseExercise exercise="dynamic-programming-ii-21" />
+
+
+## Check your understanding
+
+Why compute next before replacing either old value?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Both old values are needed for the new answer.</p>
+</details>
 
 ---
 

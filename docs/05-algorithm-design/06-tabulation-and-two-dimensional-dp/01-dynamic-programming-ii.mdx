@@ -2,7 +2,11 @@
 title: "Dynamic Programming II"
 ---
 
-Imagine counting paths across a grid of floor tiles, moving only right or down. Write on each tile the number of ways to reach it, using the numbers on its neighbors. Dynamic programming builds answers to larger problems from answers to smaller ones.
+## Fill in answers before asking for them
+
+Imagine a staircase worksheet with one box for each number of remaining steps. Instead of recursively asking for a smaller answer, fill the smallest boxes first.
+
+For steps of one or two, the answers for zero through four stairs are 1, 1, 2, 3, 5. Each new answer uses two answers already written.
 
 ## Dynamic Programming II
 
@@ -69,6 +73,16 @@ Follow code alongside its state, estimate time and memory, and keep only the val
 Use the checks to predict results before running the code. A correct answer matters, but the reason an update is valid matters just as much.
 
 <CourseExercise exercise="dp-state" />
+
+
+## Check your understanding
+
+What changes between memoization and tabulation?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The order in which states are evaluated, not necessarily the recurrence.</p>
+</details>
 
 ---
 

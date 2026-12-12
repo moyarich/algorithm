@@ -2,6 +2,12 @@
 title: "Why Use an Iterative Table?"
 ---
 
+## Use a worksheet instead of a chain of calls
+
+Imagine calculating tomorrow's schedule from today's completed schedule. Keep the earlier answers on paper so you do not have to ask another person to calculate them again.
+
+For Fibonacci, write 0 and 1, then add the last two entries to obtain 1, 2, 3, 5. The loop avoids recursive stack frames.
+
 ## Why Use an Iterative Table?
 
 Memoization remains a useful technique. Tabulation provides another implementation choice, particularly when a recurrence creates a long chain of calls or when we want direct control over memory.
@@ -54,6 +60,16 @@ Arrows point from an available answer to an answer that uses it.
 “Bottom-up” means dependencies first. It does not always mean increasing indices. The state definition determines the direction.
 
 <TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Can bottom-up DP compute states that top-down DP never requests?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. A full table may include unnecessary states.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Base Cases: The Empty Route Counts"
 ---
 
+## Count the completed empty route
+
+Imagine standing at the top of a staircase with zero steps left. There is exactly one way to finish: do nothing.
+
+The table starts with ways(0)=1 and ways(1)=1. Then ways(2)=2. If ways(0) were zero, the direct two-step route would incorrectly disappear.
+
 ## Base Cases: The Empty Route Counts
 
 **dp[0] = 1**: there is one way to reach the ground without climbing, namely the empty sequence of moves. **dp[1] = 1**: the only way to reach step one is a single one-step move.
@@ -53,6 +59,16 @@ For `n = 5`, four recurrence updates fill indices 2 through 5. Before running th
 The two reads are `dp[3]` and `dp[2]`. Their values must be complete before `dp[4]` is written.
 
 <TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Does zero remaining work always mean the answer is zero?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The base case depends on what is being measured.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "House Robber: Choose Nonadjacent Houses"
 ---
 
+## Choose prize boxes without choosing neighbors
+
+Imagine a row of prize boxes worth 2, 7, 9 and 3. Collecting one box rules out its neighbors.
+
+Choosing boxes 1 and 3 gives 11, while choosing boxes 2 and 4 gives 10. A prefix table records the best total obtainable using only the boxes considered so far.
+
 ## House Robber: Choose Nonadjacent Houses
 
 Each house contains a nonnegative amount `nums[i]`. Taking money from two adjacent houses is forbidden. Find the largest total obtainable while respecting that constraint.
@@ -39,6 +45,16 @@ The first `i` houses have indices `0` through `i − 1`. The state index counts 
 This definition gives a natural empty case, `dp[0] = 0`. It also explains why a five-house input uses a table with six entries.
 
 <TabulationSimulator mode="robber" />
+
+
+## Check your understanding
+
+What does best(0) mean in a prefix table?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The best reward from zero boxes, which is zero.</p>
+</details>
 
 ---
 

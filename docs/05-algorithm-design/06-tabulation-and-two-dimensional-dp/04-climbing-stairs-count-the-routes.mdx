@@ -2,6 +2,12 @@
 title: "Climbing Stairs: Count the Routes"
 ---
 
+## Count routes up a staircase
+
+Imagine four steps with permission to move one or two at a time. Separate routes according to their final move.
+
+A final one-step move follows a route to step 3; a final two-step move follows a route to step 2. There are 3 and 2 such routes, so step 4 has 5 routes.
+
 ## Climbing Stairs: Count the Routes
 
 You start on the ground at step `0`. Each move climbs either **one** or **two** steps. Given a nonnegative number `n`, count the distinct move sequences that reach step `n`.
@@ -45,6 +51,16 @@ Each dependency contributes routes with a different final move.
 For `i = 3`, this gives `dp[3] = dp[2] + dp[1] = 2 + 1 = 3`.
 
 <TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Why add the two counts?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The final moves define disjoint groups of valid routes.</p>
+</details>
 
 ---
 

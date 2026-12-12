@@ -2,6 +2,16 @@
 title: "Climbing Stairs: Execute the Table"
 ---
 
+## Fill the staircase worksheet
+
+Write five boxes labeled 0, 1, 2, 3, 4. Put 1 in the first two boxes.
+
+| Steps | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| Ways | 1 | 1 | 2 | 3 | 5 |
+
+Fill each later box using the preceding two. Read the answer at index 4.
+
 ## Climbing Stairs: Execute the Table
 
 Trace `n = 5`. Step through the guard, table allocation, base cases, and loop. The highlighted code line and displayed state belong to the same execution step.
@@ -53,6 +63,16 @@ Both approaches store a linear number of answers. The iterative version avoids a
 Counts grow as n grows. The O(n) statement counts arithmetic operations; exact large integers require more bits and increasingly costly additions. Use numeric types appropriate to the input bounds.
 
 <TabulationSimulator mode="stairs" />
+
+
+## Check your understanding
+
+Which two entries produce ways(4)?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>ways(3)=3 and ways(2)=2.</p>
+</details>
 
 ---
 
