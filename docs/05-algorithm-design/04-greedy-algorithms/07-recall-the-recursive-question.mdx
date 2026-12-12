@@ -2,6 +2,12 @@
 title: "Recall the recursive question"
 ---
 
+## Ask whether you can reach the end
+
+Imagine stepping along stones labeled with the maximum number of positions you may move forward. You want to know whether the last stone is reachable.
+
+For `[2, 0, 2, 0, 1]`, you can jump from index 0 to 2, then to 4. A recursive solution can ask whether any legal next position reaches the goal, but different routes may repeat the same question.
+
 ## Recall the recursive question
 
 Define `canReach(i)` as: *Starting at index i, is there any route to the last index?* This makes the current index the state of the subproblem. How we arrived there does not change the available forward jumps.
@@ -50,6 +56,16 @@ The yellow outline marks i; the lower pointer marks j. Green table cells are con
 **Think about the information:** Before solving index 0, which is the nearest good index to its right? Would reaching any farther good index require reaching at least that far?
 
 <GreedyDecisionSimulator mode="jump" initialStrategy="dp" />
+
+
+## Check your understanding
+
+Does a zero always make the goal unreachable?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. You may jump over it or reach the goal before needing to move from it.</p>
+</details>
 
 ---
 

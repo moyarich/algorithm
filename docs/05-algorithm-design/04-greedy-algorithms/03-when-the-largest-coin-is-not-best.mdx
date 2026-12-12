@@ -2,6 +2,12 @@
 title: "When the largest coin is not best"
 ---
 
+## When the tempting choice fails
+
+Imagine paying exactly six coins' worth using denominations 1, 3, and 4. Taking the largest affordable coin feels sensible.
+
+Greedy takes 4, then 1, then 1: three coins. The better answer is 3 + 3: two coins. The largest available coin was locally appealing but globally worse.
+
 ## When the largest coin is not best
 
 Keep the same objective, but change the denominations to **4, 3, and 1 cents**. Make exactly **6 cents** using as few coins as possible.
@@ -69,6 +75,16 @@ You already used optimal substructure in DP. The coin-change DP has it even thou
 Examples suggest a rule and can expose failures. A correctness argument explains why the rule works for every input allowed by the problem.
 
 <GreedyDecisionSimulator mode="coins" initialExample={1} />
+
+
+## Check your understanding
+
+Does a greedy rule working for one currency prove it works for every currency?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A counterexample in another denomination system disproves that general claim.</p>
+</details>
 
 ---
 

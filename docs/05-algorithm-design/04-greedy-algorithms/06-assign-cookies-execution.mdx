@@ -2,6 +2,12 @@
 title: "Assign Cookies: execution"
 ---
 
+## Follow two fingers through sorted lists
+
+Put one finger on sorted needs `[1, 3, 4]` and one on sorted cookies `[1, 2, 4]`. Compare the two current values.
+
+1 fits 1, so advance both fingers. 2 is too small for 3, so advance only the cookie finger. 4 fits 3, so advance both. No cookies remain; the result is two.
+
 ## Assign Cookies: execution
 
 The rule assigns the smallest sufficient cookie to the smallest unmet requirement. Sorting lets us implement that rule with two positions rather than searching every possible child-cookie pairing.
@@ -73,6 +79,16 @@ You do not have to use the full jump length. At index 1, jumps to indices 2 and 
 We will first use the recursive and DP methods you already know, then identify information we can safely keep in a single variable.
 
 <GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+
+## Check your understanding
+
+What changes if a cookie exactly equals the current need?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It satisfies the child, so both pointers advance.</p>
+</details>
 
 ---
 

@@ -2,7 +2,11 @@
 title: "Greedy Algorithms"
 ---
 
-Imagine choosing as many non-overlapping activities as possible at a school fair. Choosing the activity that finishes earliest leaves the most time for others. A greedy algorithm makes a locally attractive choice, but that choice needs a reason to guarantee the best final result.
+## A choice now affects the choices later
+
+Imagine attending a school fair with activities that overlap. You want to attend as many as possible. Picking the activity that ends earliest leaves the most time for the others.
+
+Activities A: 9–12, B: 9–10, C: 10–11, D: 11–12. Picking A gives one activity; picking B, C, D gives three. A greedy rule makes a choice without reconsidering it, so the rule must be justified.
 
 ## Greedy Algorithms
 
@@ -55,6 +59,16 @@ Your everyday reasoning can suggest a greedy rule. The algorithmic task is to es
 The largest-coin rule works for this example. We have not yet established that it works for every possible coin system.
 
 <GreedyDecisionSimulator mode="coins" />
+
+
+## Check your understanding
+
+Does choosing the most enjoyable activity first guarantee attending the most activities?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Enjoyment and maximum count are different objectives.</p>
+</details>
 
 ---
 

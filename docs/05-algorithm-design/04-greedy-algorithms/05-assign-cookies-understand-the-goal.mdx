@@ -2,6 +2,12 @@
 title: "Assign Cookies: understand the goal"
 ---
 
+## Give the smallest sufficient snack
+
+Imagine children who need cookies of sizes 1, 3, and 4, and available cookies sized 1, 2, and 4. Each child receives at most one cookie.
+
+Give 1 to the child needing 1. Size 2 cannot satisfy the child needing 3, so skip it. Give 4 to that child. Two children are satisfied. The child needing 4 cannot also use the same cookie.
+
 ## Assign Cookies: understand the goal
 
 Each child has a **requirement**: the minimum cookie size that satisfies that child. A cookie of that size or larger works. You may give each child at most one cookie, and each cookie may be used at most once.
@@ -53,6 +59,16 @@ The same reasoning applies to other values: giving the smallest sufficient cooki
 We are not claiming that larger cookies are always wasted on smaller requirements. We are showing that an optimal assignment can be made to use our preferred pair without losing any satisfied children.
 
 <GreedyDecisionSimulator mode="cookies" initialExample={1} />
+
+
+## Check your understanding
+
+Why discard a cookie smaller than the smallest remaining need?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It cannot satisfy any remaining child, because their needs are at least as large.</p>
+</details>
 
 ---
 

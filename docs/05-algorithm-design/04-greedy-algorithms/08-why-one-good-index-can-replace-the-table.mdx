@@ -2,6 +2,12 @@
 title: "Why one good index can replace the table"
 ---
 
+## Remember the farthest reachable position
+
+Imagine surveying the stones from left to right while keeping a marker at the farthest position any reachable stone can take you.
+
+For `[2, 0, 2, 0, 1]`, index 0 reaches 2. Index 1 does not extend it. Index 2 extends it to 4, so the goal is reachable. You do not need to remember every possible jump sequence.
+
 ## Why one good index can replace the table
 
 The DP scans several landing positions to find any good one. But among the already-processed positions to the right, the **leftmost good index is the easiest good index to reach**. Call it `goal`.
@@ -49,6 +55,16 @@ We can therefore describe the entire reachable range by one value: its farthest 
 Do not confuse the two views. The backward DP’s good indices may have gaps. The forward set of indices reachable from the start cannot have gaps under these jump rules.
 
 <GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+
+## Check your understanding
+
+Why must you stop when the next index exceeds the farthest reachable position?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>That index cannot be reached, so its jump length cannot legitimately extend the frontier.</p>
+</details>
 
 ---
 

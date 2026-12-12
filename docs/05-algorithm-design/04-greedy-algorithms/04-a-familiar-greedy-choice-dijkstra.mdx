@@ -2,6 +2,12 @@
 title: "A familiar greedy choice: Dijkstra"
 ---
 
+## Why the cheapest next route is different
+
+Imagine tracking the cheapest known routes from a warehouse. If every road costs zero or more, extending a route cannot decrease its cost.
+
+A → B costs 7, A → C costs 2, C → B costs 1. Process C before B and improve B to 3. Dijkstra selects the smallest tentative total distance, not the cheapest individual road.
+
 ## A familiar greedy choice: Dijkstra
 
 In your graph lessons, Dijkstra’s algorithm repeatedly chose the unvisited vertex with the smallest known distance from the source. That was a greedy decision.
@@ -56,6 +62,16 @@ In the visualization, the yellow outline marks the denomination being tested. Bl
 **Predict:** Why does reaching amount 0 establish exact change, but fail to establish that the coin count is minimal?
 
 <GreedyDecisionSimulator mode="coins" initialExample={1} />
+
+
+## Check your understanding
+
+Why does Dijkstra require nonnegative edge weights?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A negative edge could later improve a distance already treated as final.</p>
+</details>
 
 ---
 

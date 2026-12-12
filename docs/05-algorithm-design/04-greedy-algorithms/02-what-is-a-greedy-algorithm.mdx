@@ -2,6 +2,12 @@
 title: "What is a greedy algorithm?"
 ---
 
+## Make one safe choice at a time
+
+Imagine giving snacks to children, where each child needs a minimum snack size. You want to satisfy the largest possible number of children.
+
+Needs are 2, 4, 5; snack sizes are 2, 3, 5. Give size 2 to the child needing 2, and size 5 to the child needing 4. Two children can be satisfied. Saving a larger snack when a smaller one works preserves options.
+
 ## What is a greedy algorithm?
 
 A **greedy algorithm** makes decisions according to a rule based on the current state, instead of exploring the complete result of every possible choice.
@@ -59,6 +65,16 @@ With the largest-coin rule, take 25 immediately. Continue with 38 cents using th
 The next example changes the available coins. It shows why a rule that feels sensible can still give the wrong minimum count.
 
 <GreedyDecisionSimulator mode="coins" />
+
+
+## Check your understanding
+
+What must you establish before trusting a greedy rule?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>That committing to its choice cannot prevent an optimal overall solution.</p>
+</details>
 
 ---
 
