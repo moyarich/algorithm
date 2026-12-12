@@ -2,11 +2,26 @@
 title: "LIFO: last in, first out"
 ---
 
+## Undo one action at a time
+
+Imagine typing A, then B, then C in a text editor. Undo must remove C before B. A stack remembers the actions in the order they happened.
+
+```text
+push A     [A]
+push B     [A, B]
+push C     [A, B, C]  ← top is C
+peek       C          (nothing removed)
+pop        C          [A, B]
+pop        B          [A]
+```
+
+Push adds an item, pop removes the most recent item, and peek reads it without removing it. An empty stack has no top.
+
 ## LIFO: last in, first out
 
 A stack is a pile. You add at the top and you remove from the top. The item removed is always the one added most recently. This order is called last-in, first-out (LIFO). The same order is sometimes written FILO, first-in, last-out: the first item added is the last one removed. LIFO and FILO name the same rule from opposite ends, and LIFO is the more common term. Every other property of a stack follows from this rule.
 
-Two different stacks appear in this lesson, and every diagram names which one it draws. An **application stack** is one your program creates and controls: a Python list, a Java ArrayDeque, or a chain of nodes. It is also called an explicit stack. The **call stack** belongs to the language runtime, which pushes a frame for every function call and pops it when the call returns. Both follow LIFO. Only the application stack is under your control, and only the call stack has a fixed depth limit.
+Two different stacks appear in this lesson, and every diagram names which one it draws. An **application stack** is one your program creates and controls: a Python list, a Java ArrayDeque, or a chain of nodes. It is also called an explicit stack. The **call stack** belongs to the language runtime, which pushes a frame for every function call and pops it when the call returns. Both follow LIFO. An application stack is managed by your program; the runtime manages the call stack and may impose a recursion or stack-size limit.
 
 ```text
    Add three plates                 Remove one plate
@@ -150,6 +165,16 @@ Python raises RecursionError at roughly 1,000 frames by default. Java throws Sta
 ```
 
 <StackPatternSimulator mode="array-stack" />
+
+
+## Check your understanding
+
+After pushing A and B, peeking, then popping, what remains?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A. Peeking did not change the stack.</p>
+</details>
 
 ---
 

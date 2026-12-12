@@ -2,9 +2,15 @@
 title: "Recursion and an application stack, stepped together"
 ---
 
+## Keep unfinished work somewhere
+
+Imagine unpacking a box containing smaller boxes and loose toys. When opening a smaller box, you must remember the unopened items in the larger box.
+
+Flatten `[1, [2, 3], 4]` by pushing its elements in reverse: 4, [2, 3], 1. Pop 1 and output it. Pop the inner list and push 3 then 2. Pop 2, 3, 4 to finish in the original order. The call stack can remember the same unfinished work automatically.
+
 ## Recursion and an application stack, stepped together
 
-The task is to **flatten a nested list**: turn [1, [2, 3], [4, [5]], 6] into [1, 2, 3, 4, 5, 6]. A nested list is a list whose elements may themselves be lists, which is the shape of every JSON document and every configuration file you have read. It needs a stack for the same reason recursion does: while you are inside a sublist, **the elements after it still have to be remembered**.
+The task is to **flatten a nested list**: turn [1, [2, 3], [4, [5]], 6] into [1, 2, 3, 4, 5, 6]. A nested list is a list whose elements may themselves be lists, a common shape in structured documents. It needs a stack for the same reason recursion does: while you are inside a sublist, **the elements after it still have to be remembered**.
 
 Select the recursive or explicit-stack implementation and step through its pending state and output. Both produce the same flattened list.
 
@@ -148,6 +154,16 @@ while (!s2.isEmpty()) {
   }
 }
 ```
+
+
+## Check your understanding
+
+Why push the children in reverse order?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The last item pushed is the first item removed, so reverse pushing preserves left-to-right output.</p>
+</details>
 
 ---
 

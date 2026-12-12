@@ -2,6 +2,12 @@
 title: "How to recognize a stack problem"
 ---
 
+## Close the last thing you opened
+
+Imagine putting a small gift box inside a large gift box. You must close the small box before you close the large one. Brackets follow the same rule.
+
+Read `([{}])` left to right. Push each opening bracket. When a closing bracket arrives, compare it with the top and remove the match. For `([)]`, the first closing parenthesis cannot close the square bracket on top, so the sequence is invalid.
+
 ## How to recognize a stack problem
 
 Four signals indicate that a problem needs a stack. You can apply them to a problem you have not seen before.
@@ -192,6 +198,16 @@ At ( push the running result and the current sign. At ) restore them and combine
 ```
 
 **A stack element does not have to be one character.** It can be a tuple, an object, an index, a partial string, or a saved sign. Deciding what one entry holds is the design step for these problems. Once the entry is defined, the scan follows from it.
+
+
+## Check your understanding
+
+Why is counting opening and closing brackets insufficient?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Counts can match even when nesting is wrong, as in ([)].</p>
+</details>
 
 ---
 

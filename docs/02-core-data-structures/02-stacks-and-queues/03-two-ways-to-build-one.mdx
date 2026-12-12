@@ -2,6 +2,12 @@
 title: "Two ways to build one"
 ---
 
+## Same behavior, different storage
+
+Imagine storing undo actions in numbered slots or on cards connected by arrows. Both can return the latest action first. The storage choice changes the cost, not the stack rule.
+
+With an array, append A, B, C and remove the last slot. With linked nodes, point the head at C → B → A and remove C by moving the head to B. The array may occasionally need to grow; the linked version allocates a node for each item.
+
 ## Two ways to build one
 
 A stack is an abstract data type (ADT), so it has more than one implementation. Two implementations are common: a dynamic array and a linked list.
@@ -17,7 +23,7 @@ A stack is an abstract data type (ADT), so it has more than one implementation. 
     <tr><td>Practical default</td><td><strong>✓ this one</strong></td><td>When worst-case latency matters</td></tr>
   </tbody></table>
 
-**The array version is faster in almost all cases, and the reason is cache locality.** The CPU prefetches the next cache line, and a linked list defeats prefetching, because its nodes are not contiguous. The resize copy is O(n) but happens rarely. A cache miss is O(1) but happens on every access.
+**An array-backed stack often has good practical performance because of cache locality.** The CPU prefetches the next cache line, and a linked list defeats prefetching, because its nodes are not contiguous. The resize copy is O(n) but happens rarely. A cache miss is O(1) but happens on every access.
 
 The linked version is the better choice in two situations:
 
@@ -76,6 +82,16 @@ Every major language ships a stack in its standard library. **In a timed intervi
 The second sentence states the reason for the choice.
 
 One warning about the Python entry. **list.pop(0) and list.pop() look almost identical, and their costs differ by a factor of n.** pop() removes the last element in constant time. pop(0) removes the first element and shifts every remaining element down one slot. In a loop, that one character turns an O(n) algorithm into an O(n²) algorithm. The output is still correct, so there is no warning. Lecture 2 covers this case again for BFS.
+
+
+## Check your understanding
+
+Why is removing from the front of a Python list a poor stack implementation?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It shifts the remaining references. Removing from the end avoids that shift.</p>
+</details>
 
 ---
 

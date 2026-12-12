@@ -2,6 +2,12 @@
 title: "Evaluate Reverse Polish Notation"
 ---
 
+## Remember the operands until they are needed
+
+Imagine a calculator where you enter numbers first and the operation afterward. The stack remembers the numbers that are waiting to be used.
+
+For `8 3 - 2 *`, push 8 and 3. Subtract the second popped number minus the first popped number, giving 5. Push 2, multiply, and finish with 10. For a minimum-tracking stack, imagine keeping a note of the smallest value alongside every pushed value; popping reveals the previous minimum.
+
 ## Evaluate Reverse Polish Notation
 
 **The problem.** Evaluate an expression written in postfix form: ["2","1","+","3","*"] means (2 + 1) * 3 and should give 9.
@@ -133,6 +139,16 @@ There are two reasons:
 - **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
 
 <NestedTraversalSimulator mode="flatten" />
+
+
+## Check your understanding
+
+What does `8 3 -` produce, and why?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>5. The first pop gives the right operand, 3, and the second gives the left operand, 8.</p>
+</details>
 
 ---
 

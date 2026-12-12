@@ -1,12 +1,22 @@
 ---
-title: "Stacks &amp; Queues"
+title: "Stacks & Queues"
 ---
 
-Think of a pile of plates and a line at a shop. With plates, you take the last plate placed on top. In a line, the person who arrived first is served first. Stacks and queues are ways for computers to follow these two different rules.
+## Two rules for choosing the next item
+
+Three print jobs arrive: Alice, Ben, Cara. A printer should serve Alice first. Now imagine drawing three strokes in a painting app: undo should remove Cara's (the latest) stroke first. Both tasks store a sequence, but they disagree about what comes out next.
+
+| Action | Undo history (stack) | Printer jobs (queue) |
+| --- | --- | --- |
+| Add A, B, C | A, B, C | A, B, C |
+| Remove once | C | A |
+| Remove again | B | B |
+
+A stack uses last-in, first-out (LIFO); a queue uses first-in, first-out (FIFO).
 
 ## Stacks &amp; Queues
 
-A **stack** and a **queue** are both linear collections. In both, you add and remove items only at the ends. A stack removes the item that was added most recently. This order is called last-in, first-out (LIFO). A queue removes the item that was added first. This order is called first-in, first-out (FIFO). This is the only difference between the two structures.
+A **stack** and a **queue** are both linear collections. In both, you add and remove items only at the ends. A stack removes the item that was added most recently. This order is called last-in, first-out (LIFO). A queue removes the item that was added first. This order is called first-in, first-out (FIFO). The defining difference is which item is removed next.
 
 ```text
    STACK · last in, first out            QUEUE · first in, first out
@@ -145,6 +155,16 @@ A general-purpose structure must support any request, and that support costs tim
 - Using a stack to replace recursion, and the four-step recipe for doing it
 
 - The monotonic stack, and why its nested loop is not O(n²)
+
+
+## Check your understanding
+
+Which rule should a customer service waiting line use?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>FIFO, if customers are served in arrival order.</p>
+</details>
 
 ---
 

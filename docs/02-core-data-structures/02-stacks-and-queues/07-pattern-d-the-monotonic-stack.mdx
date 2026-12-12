@@ -2,9 +2,23 @@
 title: "Pattern D: the monotonic stack"
 ---
 
+## Keep only the unanswered questions
+
+Imagine temperatures recorded over five days: 20, 23, 21, 25, 22. For each day, ask how many days until a warmer one. A stack remembers days still waiting for a warmer temperature.
+
+| New day | What gets answered | Waiting indices |
+| --- | --- | --- |
+| 0: 20 | None | 0 |
+| 1: 23 | Day 0 waits 1 day | 1 |
+| 2: 21 | None | 1, 2 |
+| 3: 25 | Day 2 waits 1; day 1 waits 2 | 3 |
+| 4: 22 | None | 3, 4 |
+
+The answers are `[1, 2, 1, 0, 0]`. Each day is pushed once and popped at most once.
+
 ## Pattern D: the monotonic stack
 
-A monotonic stack turns a family of O(n²) problems into O(n) problems. It is the highest-value stack pattern for interviews. Interviewers listen for the argument that explains why the algorithm is O(n).
+A monotonic stack turns a family of O(n²) problems into O(n) problems. The key is understanding why each entry is processed only a limited number of times.
 
 ### The problem shape
 
@@ -14,7 +28,7 @@ The brute force is two nested loops: for each element, walk forward until you fi
 
 ### The trick
 
-**Keep the stack sorted**, either always decreasing or always increasing. Before you push a new element, pop every entry that would violate that order. Each pop resolves the answer for one element. If the new element breaks the order for an entry on the stack, the new element is the answer for that entry.
+**Keep the stack monotonic (ordered in one direction)**, either always decreasing or always increasing. Before you push a new element, pop every entry that would violate that order. Each pop resolves the answer for one element. If the new element breaks the order for an entry on the stack, the new element is the answer for that entry.
 
 ### The invariant
 
@@ -131,6 +145,16 @@ int[] previousGreater(int[] nums) {
 ```
 
 <StackPatternSimulator mode="temperatures" />
+
+
+## Check your understanding
+
+Why is this O(n) even though one day may pop several earlier days?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Across the whole scan, every index can be popped at most once.</p>
+</details>
 
 ---
 
