@@ -1,0 +1,37 @@
+---
+title: "Network Delay Time: the required result"
+---
+
+## Network Delay Time: the required result
+
+You are given `n` network vertices labeled `1` through `n`, a starting vertex `k`, and directed edges `[u, v, time]`. Sending a signal along that edge takes `time` units. All times are nonnegative.
+
+Return the earliest time at which **every vertex** has received the signal. A signal can continue along several outgoing edges; it does not have to visit the vertices one at a time. First compute the shortest arrival time for each vertex. The required answer is the largest of those shortest times. If any vertex is unreachable from `k`, return `−1`.
+
+For this network with source 1, the arrival times for vertices 1, 2, 3, and 4 are `0, 3, 1, 4`. Every vertex has received the signal by time 4. Adding these times would answer a different question. Since labels start at 1, the code reserves array position 0 and excludes it from the result.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Execute Dijkstra for Network Delay Time
+
+Follow each proposal from the heap to the graph and the distance table. After processing source 1, the table contains `dist[2] = 4` and `dist[3] = 1`. Vertex 3 is processed next and improves the cost to vertex 2 to 3.
+
+Processing vertex 2 then improves the distance to vertex 4 from 6 to 4. The old proposals `(4, 2)` and `(6, 4)` remain in the heap until they are popped and skipped. Notice that finding a cheaper route changes a distance record; it does not undo earlier code execution.
+
+Step through the final calculation as well as the traversal. Use the other examples to inspect an unreachable vertex, a single-vertex network, and zero-weight edges. The same algorithm handles each case under its input contract.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Decide which proposal to process
+
+Pause after vertex 2 has improved the distance to vertex 4. The current table is `dist[2] = 3` and `dist[4] = 4`. The heap still contains `(4, 2)`, `(4, 4)`, and `(6, 4)`. These entries are proposals; three heap entries do not mean that three vertices remain unfinished.
+
+Choose the entries in the order they will be popped. Compare distance first and vertex label second, using the comparator from the simulation. For each pop, decide whether its distance still matches the table. A stale entry is removed normally, then rejected by the check in the algorithm.
+
+The important distinction is between **removing an entry** and **processing a vertex’s outgoing edges**. Only a current entry triggers those edge checks. After this exercise, explain why keeping stale entries is safe even though it uses extra heap space.
+
+<CourseExercise exercise="graphs-ii-42" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/initialize-shortest-distance-records) · [Next page](/docs/trees-and-graphs/graph-algorithms/interpret-the-result-and-analyze-the-cost)

@@ -1,0 +1,106 @@
+---
+title: "Zigzag level order"
+---
+
+## Zigzag level order
+
+**Problem.** Return level order, but alternate direction each level. Level 0 goes left to right, level 1 right to left, level 2 left to right, and so on. For the tree [3, 9, 20, null, null, 15, 7] the answer is [[3], [20, 9], [15, 7]].
+
+### Do not change the traversal
+
+One approach is to enqueue children right-then-left on alternating levels. Do not do this. It works, but it doubles the number of places an error can occur and makes the code harder to explain.
+
+Instead keep the standard left-to-right BFS untouched and reverse the collected list on odd levels. The queue logic is identical to LC 102, and there is exactly one new line.
+
+The boolean flag reads better than the counter and modulo, and it means you never have to remember whether levels are numbered from 0 or from 1.
+
+```python
+if level_number % 2 == 1:
+    level.reverse()
+
+# or, more readably, with a flag flipped once per level:
+if not left_to_right:
+    level.reverse()
+left_to_right = not left_to_right
+```
+
+```javascript
+if (levelNumber % 2 === 1)
+  level.reverse();
+
+// or, more readably, with a flag flipped once per level:
+if (!leftToRight) level.reverse();
+leftToRight = !leftToRight;
+```
+
+```java
+if (levelNumber % 2 == 1)
+  Collections.reverse(level);
+
+// or, more readably, with a flag flipped once per level:
+if (!leftToRight) Collections.reverse(level);
+leftToRight = !leftToRight;
+```
+
+<TreeBfsSimulator mode="zigzag" />
+
+## Zigzag level order, one line at a time
+
+The **Collected** row is the raw left-to-right traversal order; the committed levels show the result after any reversal. On even levels the two rows are identical. On odd levels they differ, and the arrow above them shows the direction the level is being committed in.
+
+The thing to take away is that the **collected** row is always in plain left-to-right order, on every level, without exception. The traversal never changes direction.
+
+<TreeBfsSimulator mode="zigzag" />
+
+## Zigzag without reversing
+
+You can also build each level in a deque and append to whichever end you need, which avoids the extra pass.
+
+<table><tbody>
+    <tr><th>Approach</th><th>Cost per level</th><th>Reads as</th></tr>
+    <tr><td>Collect, then reverse()</td><td>O(k)</td><td>Simple and obvious</td></tr>
+    <tr><td>appendleft on a deque</td><td>No extra pass</td><td>Slightly harder to read</td></tr>
+  </tbody></table>
+
+Both are O(n) overall, and neither is meaningfully faster in practice, because reverse is a tight in-place operation on contiguous memory. Note also that the JavaScript unshift version is not actually free: it shifts the array on every call.
+
+Interview advice
+
+Write the reverse version first. It is easier to explain and easier to get right under pressure. Mention the deque version as an optimisation if you are asked. Starting with the shorter version is how off-by-one errors get introduced into a problem that was already solved.
+
+```python
+from collections import deque
+
+level = deque()
+...
+    if left_to_right:
+        level.append(node.val)        # add to the back
+    else:
+        level.appendleft(node.val)    # add to the front
+...
+result.append(list(level))
+```
+
+```javascript
+const level = [];
+...
+if (leftToRight) level.push(node.val);      // add to the back
+else             level.unshift(node.val);   // add to the front
+...
+result.push(level);
+```
+
+```java
+Deque<Integer> level = new ArrayDeque<>();
+...
+if (leftToRight) level.addLast(node.val);   // add to the back
+else             level.addFirst(node.val);  // add to the front
+...
+result.add(new ArrayList<>(level));
+```
+
+<TreeBfsSimulator mode="zigzag" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/minimum-depth-and-the-early-exit) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/choosing-a-traversal)

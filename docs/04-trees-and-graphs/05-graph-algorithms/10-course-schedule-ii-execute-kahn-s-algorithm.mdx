@@ -1,0 +1,50 @@
+---
+title: "Course Schedule II: execute Kahn’s algorithm"
+---
+
+## Course Schedule II: execute Kahn’s algorithm
+
+**Course Schedule II** uses the same course labels and `[course, prerequisite]` pairs as Course Schedule. It asks for one valid order of all courses. Return an empty list if no such order exists.
+
+Step through graph construction and indegree counting before running the queue loop. Watch the difference between the queue, which contains ready courses, and the output, which contains courses already processed.
+
+At the update from 2 to 1 for course 3, confirm that 3 stays out of the queue. At the update from 1 to 0, confirm that it enters exactly once. The final check compares the output length with `num_courses`.
+
+Try the cyclic example. An empty queue only means no more vertices are ready. It does not by itself mean that every course was processed. The final count distinguishes a completed order from a blocked graph.
+
+<GraphAlgorithmsSimulator mode="kahn" />
+
+## Why Kahn’s algorithm can stop early
+
+In this example, courses 0 and 4 initially have indegree zero. Processing them leaves courses 1, 2, and 3 unprocessed. The queue is empty, but the output contains only two of the five vertices, so the algorithm must report failure.
+
+Vertices 1 and 2 form the directed cycle `1 → 2 → 1`. Each still requires the other, so neither becomes ready. Vertex 3 is also blocked because it depends on 2, although 3 is not itself on a cycle. Do not assume every unprocessed vertex belongs to a cycle.
+
+Why does an early stop prove that some cycle exists? Every remaining vertex has at least one incoming edge from another remaining vertex; otherwise, it would be ready. Repeatedly follow those incoming edges. Because only finitely many vertices remain, some vertex must repeat, forming a directed cycle.
+
+Both DFS topological sorting and Kahn’s algorithm take O(V + E) time and O(V) additional space beyond the adjacency list. DFS detects an edge to ACTIVE work and reverses finish order. Kahn processes zero-indegree vertices and checks whether its output includes every vertex. Either can solve Course Schedule II.
+
+| Method | How it builds an order | How it detects failure |
+| --- | --- | --- |
+| DFS | Append on finish, then reverse. | An edge reaches an ACTIVE vertex. |
+| Kahn | Append each zero-indegree vertex removed from the queue. | The queue empties before all vertices are processed. |
+
+<GraphAlgorithmsSimulator mode="kahn" initialExample={1} />
+
+## Lecture 1 checkpoint
+
+Before moving to weighted paths, explain the four rules below in your own words. Use a concrete edge or vertex state in each explanation. The goal is to justify the algorithm’s decision, not only remember its name.
+
+**Undirected cycles:** why does an edge to the parent not prove a cycle, while an edge to another visited vertex does under our simple-graph contract?
+
+**Directed cycles:** why is an ACTIVE destination evidence of a cycle, while a DONE destination is not?
+
+**DFS topological sorting:** why is a vertex appended after its outgoing neighbors, and why is the finish list reversed?
+
+**Kahn’s algorithm:** what does remaining indegree count, and why does processing fewer than V vertices prove that a complete order is impossible?
+
+We have used the graph’s structure to detect cycles and satisfy prerequisites. In the second half, the requested result changes. We will compare path costs, start searches from several sources, and maintain connected groups as edges arrive. The state and processing order will change to match each question.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/predict-the-dfs-finish-order) · [Next page](/docs/trees-and-graphs/graph-algorithms/weighted-paths-answer-a-different-question)

@@ -1,0 +1,58 @@
+---
+title: "Find a representative and shorten the pointers"
+---
+
+## Find a representative and shorten the pointers
+
+`find(x)` follows parent pointers until it reaches a root. For the chain `4 → 3 → 1`, with `parent[1] = 1`, the representative of 4 is 1. Repeated queries would waste work if they always followed the full chain.
+
+The code uses **path halving**, one form of path compression. While the current vertex is not a root, set its parent to its grandparent: `parent[x] = parent[parent[x]]`. Then move to that updated parent. Here, vertex 4 changes its parent from 3 to 1, and the next step reaches the root.
+
+This shortens future searches without changing which set any vertex belongs to. The root remains 1, and no original graph edge is added or removed. Path halving may leave some intermediate pointers unchanged; it does not promise that one call makes every vertex in the entire set point directly to the root.
+
+| Step | Current vertex | Change |
+| --- | --- | --- |
+| Start | 4 | parent[4] is 3 |
+| Halve the path | 4 | parent[4] = parent[3] = 1 |
+| Move | 1 | Vertex 1 is a root; return 1 |
+
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
+
+## Union roots by rank
+
+To merge the sets containing `a` and `b`, first find their roots. If the roots are equal, the vertices already share a component. Return `false` to report that no merge occurred. Otherwise, connect one root to the other root, rather than connecting arbitrary endpoint vertices.
+
+**Union by rank** chooses which root should remain the representative. Rank starts at 0 and is an upper bound on pointer depth, not a count of members. Attach the lower-rank root below the higher-rank root. If the ranks are equal, choose one root consistently and increase only that surviving root’s rank by 1.
+
+For example, the components rooted at 1 and 3 each have rank 1 after merging pairs &#123;1,2&#125; and &#123;3,4&#125;. Joining them can set `parent[3] = 1` and raise `rank[1]` to 2. Later path compression can shorten the structure, so rank need not equal its current height. The code does not decrease ranks after compression.
+
+| Root relationship | Parent update | Rank update |
+| --- | --- | --- |
+| Same root | None | None |
+| rank A > rank B | parent[B] = A | None |
+| rank A < rank B | parent[A] = B | None |
+| Equal ranks; choose A | parent[B] = A | rank[A] += 1 |
+
+<GraphAlgorithmsSimulator mode="union-find" initialExample={1} />
+
+## Check component membership
+
+The arrows in this exercise are parent pointers. They are the internal Union-Find structure, not the input network. Follow each vertex’s pointers until you reach a root. A root is the vertex whose parent is itself.
+
+Select every vertex in the same component as vertex 4, including vertex 4. Compare representatives rather than comparing immediate parents. In this example, vertices 2 and 4 do not have the same immediate parent, but their pointer chains reach the same root.
+
+After checking, trace `find(4)` and identify the pointer that path halving would shorten. That pointer change does not move vertex 4 to another component. It provides a shorter way to obtain the representative it already had. Vertex 5 remains separate until a union operation connects its component to another one.
+
+| Vertex | Parent |
+| --- | --- |
+| 1 | 1 |
+| 2 | 1 |
+| 3 | 1 |
+| 4 | 3 |
+| 5 | 5 |
+
+<CourseExercise exercise="graphs-ii-54" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/handle-spread-boundaries-explicitly) · [Next page](/docs/trees-and-graphs/graph-algorithms/redundant-connection-identify-the-removable-edge)

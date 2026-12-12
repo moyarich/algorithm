@@ -1,0 +1,58 @@
+---
+title: "Predict the DFS finish order"
+---
+
+## Predict the DFS finish order
+
+The graph below uses a fixed DFS order: the outer loop considers vertices `0,1,2,3`, and each adjacency list is read in increasing order. Starting from 0, select vertices in the order their DFS calls finish.
+
+Do not click a vertex merely because DFS reaches it. Wait until you have mentally checked all of its outgoing neighbors. A DONE neighbor needs no new call. After you finish the sequence, reverse it to obtain the corresponding topological order.
+
+This exercise has one expected finish sequence because the traversal order is specified. That differs from the earlier task-order exercise, which accepted any sequence satisfying the prerequisites.
+
+<CourseExercise exercise="graphs-ii-25" />
+
+## Indegree measures unfinished prerequisites
+
+The **indegree** of a vertex is the number of edges directed into it. In a prerequisite graph, its initial indegree counts its direct prerequisites. In the diamond, the indegrees are `[0,1,1,2]`: course 3 has two incoming requirements.
+
+**Kahn’s algorithm** builds a topological order by repeatedly selecting a vertex with no remaining incoming requirements. Begin with a queue containing every vertex whose indegree is zero. Those vertices are ready to be placed next in the order.
+
+Remove one ready vertex from the queue and append it to the output. For each outgoing edge from that vertex, subtract one from the dependent’s stored indegree. That prerequisite has now been placed in the order. If a dependent’s indegree becomes zero, add it to the queue.
+
+During the algorithm, the stored value is a **remaining indegree**: it counts incoming requirements from vertices not yet processed. The original graph does not need to be physically edited. Decreasing the counters records the effect of removing completed vertices and their outgoing edges.
+
+The queue contains ready work. It does not contain every vertex encountered along an edge. A dependent enters only after all of its prerequisites have been processed.
+
+| Course | Initial indegree | Ready initially? |
+| --- | --- | --- |
+| 0 | 0 | Yes |
+| 1 | 1 | No; waits for 0 |
+| 2 | 1 | No; waits for 0 |
+| 3 | 2 | No; waits for 1 and 2 |
+
+<GraphAlgorithmsSimulator mode="kahn" />
+
+## Release a dependent after all prerequisites finish
+
+Process course 0 first. Append 0 to the output, then handle its outgoing edges. The remaining indegrees of 1 and 2 each decrease from 1 to 0, so both enter the queue. With increasing neighbor order, the queue becomes `[1,2]`.
+
+Next process course 1. Its edge to 3 decreases `indegree[3]` from 2 to 1. Course 3 is still waiting for course 2, so it must not enter the queue yet. Discovering a dependent is not the same as making it ready.
+
+Process course 2 next. Its edge decreases `indegree[3]` from 1 to 0. Now every prerequisite of 3 has been processed, so 3 enters the queue. Processing it completes the order `[0,1,2,3]`.
+
+If several vertices are ready, selecting any of them preserves correctness. A normal queue gives one valid order based on the initial scan and adjacency-list order. A problem that specifically requires the smallest available label would need a minimum-priority structure; that is an additional ordering requirement.
+
+| After processing | Ready queue | Remaining indegree of 3 | Output |
+| --- | --- | --- | --- |
+| Nothing | [0] | 2 | [] |
+| 0 | [1,2] | 2 | [0] |
+| 1 | [2] | 1 | [0,1] |
+| 2 | [3] | 0 | [0,1,2] |
+| 3 | [] | 0 | [0,1,2,3] |
+
+<GraphAlgorithmsSimulator mode="kahn" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/recognize-when-topological-sorting-applies) · [Next page](/docs/trees-and-graphs/graph-algorithms/course-schedule-ii-execute-kahn-s-algorithm)

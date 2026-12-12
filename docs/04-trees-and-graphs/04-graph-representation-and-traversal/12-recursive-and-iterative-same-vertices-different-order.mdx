@@ -1,0 +1,68 @@
+---
+title: "Recursive and iterative: same vertices, different order"
+---
+
+## Recursive and iterative: same vertices, different order
+
+Both are valid depth-first searches. Both visit every reachable vertex exactly once. They visit in different orders.
+
+recursive  A B D C E  iterative  A C D E B  
+
+Recursion dives into the **first** neighbour immediately. The stack pushes all neighbours and then pops the **last** one pushed, because a stack is LIFO. To make the iterative version match the recursive order, push the neighbours in reverse. The simulator on the previous slide has this as its second option.
+
+### Two questions students ask
+
+1. *Why check visited after popping if I already check before pushing?* Because a vertex can be pushed twice, by two different neighbours, before it is ever popped. The pre-push check is an optimisation. The post-pop check is required for correctness.
+
+1. *Can I mark visited when I push instead?* Yes. Then you do not need the post-pop check. That variant is exactly what BFS does in Lecture 2. For DFS, marking on pop is the more common textbook form.
+
+<table>
+    <tr><th></th><th>Recursive DFS</th><th>Iterative DFS</th></tr>
+    <tr><td>Uses</td><td>The call stack</td><td>An explicit list as a stack</td></tr>
+    <tr><td>Code length</td><td>Shorter</td><td>Slightly longer</td></tr>
+    <tr><td>Risk</td><td>RecursionError on deep graphs, about 1000 frames in Python</td><td>None</td></tr>
+    <tr><td>Order</td><td>First neighbour first</td><td>Last pushed first, unless reversed</td></tr>
+  </table>
+
+<GraphWalkSimulator mode="iterative" compare />
+
+## DFS time and space
+
+every vertex visited at most once → **O(V)** 
+every edge examined at most twice, once from each end → **O(E)** 
+total **O(V + E)** 
+
+Why not  O(V × E)  or  O(V²) ? Because the visited check stops any vertex from being processed twice. The loop  for nbr in graph[node]  runs once per vertex, and the loop bodies summed over all vertices total  sum(deg) = 2E .
+
+<table>
+    <tr><th>Representation</th><th>DFS time</th><th>Why</th></tr>
+    <tr><td>Adjacency list</td><td>O(V + E)</td><td>Each neighbour loop is O(deg)</td></tr>
+    <tr><td>Adjacency matrix</td><td>O(V²)</td><td>Each vertex scans a full row of V cells</td></tr>
+    <tr><td>Grid, R × C</td><td>O(R · C)</td><td>V = RC and E ≈ 2RC</td></tr>
+  </table>
+
+**Space** is  O(V)  for the visited set, plus  O(V)  for the stack or recursion depth in the worst case, which is a long chain where every vertex is on the stack at once.
+
+<GraphWalkSimulator mode="recursive" compare />
+
+## Lecture 1 recap
+
+1. **Graph = vertices + edges.** Every tree is a graph; not every graph is a tree.
+
+1. **Vocabulary:** degree, path, cycle, component, directed, weighted. Path length counts edges.
+
+1. **Representation:** the edge list is the input; the adjacency list is the working form. Use a matrix only for dense graphs.
+
+1. **Undirected edges go in twice.** Directed edges go in once. The total for undirected is  2|E| .
+
+1. **Grids are graphs.** Cells are vertices; compute neighbours with a direction array and a bounds check, bounds first.
+
+1. **The visited set** is what makes graph DFS different from tree DFS. Without it, any cycle means an infinite loop.
+
+1. **Recursive and iterative DFS** visit the same vertices in possibly different orders. Check visited *after* popping.
+
+1. **DFS is O(V + E).**
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/recursive-dfs-on-a-graph) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/lecture-1-practice)

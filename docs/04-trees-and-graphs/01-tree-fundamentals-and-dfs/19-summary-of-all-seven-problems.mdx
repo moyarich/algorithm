@@ -1,0 +1,84 @@
+---
+title: "Summary of all seven problems"
+---
+
+## Summary of all seven problems
+
+Compare the entries in the "combine" column. That column contains the only substantial difference between the seven problems.
+
+<table><tbody>
+    <tr><th>Problem</th><th>Order</th><th>Base case</th><th>Returns</th><th>Combine</th><th>Time / space</th></tr>
+    <tr><td><strong>Max depth</strong></td><td>post</td><td>0</td><td>node count of longest path</td><td>1 + max(l, r)</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Same tree</strong></td><td>pre</td><td>both null → T · one null → F</td><td>bool</td><td>vals equal and l and r</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Invert</strong></td><td>either</td><td>None</td><td>the node (mutates)</td><td>swap the two children</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Path sum</strong></td><td>pre</td><td>null → F · <b>leaf → target == 0</b></td><td>bool</td><td>l or r</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Symmetric</strong></td><td>pre</td><td>both null → T · one null → F</td><td>bool</td><td>vals equal and mirror(a.l, b.r) and mirror(a.r, b.l)</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Balanced</strong></td><td>post</td><td>0</td><td>height, or −1</td><td>-1 if either child is −1, or abs(l-r) &gt; 1</td><td>O(n) / O(h)</td></tr>
+    <tr><td><strong>Diameter</strong></td><td>post</td><td>-1</td><td><b>height</b>, which is not the answer</td><td>best = max(best, l + r + 2)</td><td>O(n) / O(h)</td></tr>
+  </tbody></table>
+
+Every problem is O(n) in time and O(h) in space, and every one uses the same three-part template. Four of them have a combine step of one line.
+
+### The decision framework
+
+Four questions determine four structures. Placing a problem on this chart determines the signature, the traversal order and the location of the answer, which is most of the solution.
+
+<CourseExercise exercise="trees-patterns" />
+
+## Eight common errors in tree code
+
+1
+
+#### No null base case
+
+Symptom: AttributeError on the empty-tree test case. Write if not root: return … as the first line unless there is a specific reason not to.
+
+2
+
+#### Reading root.left.val without checking root.left
+
+This expression performs two dereferences with one check. Pass the child to the recursive call and let the base case handle it, rather than inspecting grandchildren directly.
+
+3
+
+#### Using a leaf base case where a null base case is required, or the reverse
+
+Symptom of a leaf-only base case: an error on the empty tree. Symptom of a null-only base case in a root-to-leaf problem: paths that terminate at an absent child are counted, which is the minimum-depth error.
+
+4
+
+#### Forgetting to pop when backtracking
+
+Symptom: results that are too long and contain nodes from unrelated branches. There must be one undo per modification. Count them if the code is not clearly correct.
+
+5
+
+#### Appending a mutable list instead of a copy
+
+Symptom: the correct number of results, all identical or all empty. Every entry references the same list object, which continues to be modified.
+
+6
+
+#### Confusing nodes with edges
+
+Height, depth and diameter can each be measured in nodes or in edges, and the two results differ by one. Choose a convention, state it, and apply it consistently within a function.
+
+7
+
+#### Comparing traversal output instead of structure
+
+Two different trees can produce the same traversal sequence. If a problem concerns structure, as in same tree, symmetric tree and subtree problems, compare positions using a two-parameter recursion rather than comparing flattened output.
+
+8
+
+#### Assuming the answer passes through the root
+
+The answers to diameter, maximum path sum and deepest imbalance can be located at any node. If the answer can be at any node, it must be accumulated in a variable declared outside the recursion.
+
+Six of these eight errors involve either None or mutation. The two main sources of difficulty in tree code are the n + 1 empty references and state shared between frames.
+
+<CourseExercise exercise="trees-errors" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-propagation-of-the-1-sentinel) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/categories-of-tree-problems)

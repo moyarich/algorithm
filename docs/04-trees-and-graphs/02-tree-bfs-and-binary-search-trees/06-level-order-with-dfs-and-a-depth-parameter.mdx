@@ -1,0 +1,92 @@
+---
+title: "Level order with DFS and a depth parameter"
+---
+
+## Level order with DFS and a depth parameter
+
+The same problem and the same expected output, [[3], [9, 20], [15, 7]], with the queue replaced by the call stack.
+
+The inline call-stack display uses the same tree model as Trees I. Each frame shows the depth it was called with, which is the only extra state this solution carries.
+
+The step to watch is the one where **node 20 is visited**. It is the third node visited in this example; its children are added to the depth-2 bucket. The badge on each node is its visit order, and by the end the badges are plainly not in level order — yet every bucket is correct.
+
+<TreeBfsSimulator mode="dfs-levels" />
+
+## Adapting the template to other problems
+
+Almost every level problem is the LC 102 template with a different line in one of three positions.
+
+<table><tbody>
+    <tr><th>Problem</th><th>What changes</th></tr>
+    <tr><td>Level order · LC 102</td><td>A: level = [] · B: level.append(val) · C: result.append(level)</td></tr>
+    <tr><td>Right side view · LC 199</td><td>B: if i == level_size - 1: result.append(val)</td></tr>
+    <tr><td>Left side view</td><td>B: if i == 0: result.append(val)</td></tr>
+    <tr><td>Largest value per level · LC 515</td><td>A: best = -inf · B: best = max(best, val) · C: append best</td></tr>
+    <tr><td>Average of levels · LC 637</td><td>A: total = 0 · B: total += val · C: append total / level_size</td></tr>
+    <tr><td>Level sums</td><td>A: total = 0 · B: total += val · C: append total</td></tr>
+    <tr><td>Maximum depth</td><td>Count the outer iterations. Nothing else.</td></tr>
+    <tr><td>Minimum depth · LC 111</td><td>B: if leaf: return depth</td></tr>
+    <tr><td>Zigzag · LC 103</td><td>C: reverse level on odd levels</td></tr>
+    <tr><td>Bottom-up level order · LC 107</td><td>C: append as usual, then return result[::-1]</td></tr>
+    <tr><td>Count nodes per level</td><td>C: result.append(level_size)</td></tr>
+  </tbody></table>
+
+Learn the template once and most of these become a two-line edit. One detail matters: write for i in range(level_size) rather than for _ in range(level_size) whenever position within the level might be relevant. The side-view problems on the next two slides need that index.
+
+```python
+while queue:
+    level_size = len(queue)
+    # A: set up a per-level accumulator
+    for i in range(level_size):
+        node = queue.popleft()
+        # B: per-node work · both i and level_size are available here
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    # C: commit the level result
+```
+
+```javascript
+while (queue.length) {
+  const levelSize = queue.length;
+  // A: set up a per-level accumulator
+  for (let i = 0; i < levelSize; i++) {
+    const node = queue.shift();
+    // B: per-node work · both i and levelSize are available here
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  // C: commit the level result
+}
+```
+
+```java
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();
+  // A: set up a per-level accumulator
+  for (int i = 0; i < levelSize; i++) {
+    TreeNode node = queue.poll();
+    // B: per-node work · both i and levelSize are available here
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  // C: commit the level result
+}
+```
+
+<TreeBfsSimulator variants />
+
+## Right side view
+
+**Problem.** Imagine standing to the right of the tree and looking at it. Return the values you can see, ordered top to bottom.
+
+The distinction in that figure is the whole problem. Node 7 is a **left** child, and its parent node 4 is also a left child. Neither has a right child anywhere in its ancestry. But 7 is the only node on level 3, so it is the last node on its level, and it is visible.
+
+Following node.right from the root gives [1, 3, 6], which is wrong. Taking the last node of each level gives [1, 3, 6, 7], which is right.
+
+With the level template this is one condition inside the inner loop: keep the node where i == level_size - 1.
+
+<TreeBfsSimulator mode="right" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/binary-tree-level-order-traversal) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/right-side-view-one-line-at-a-time)

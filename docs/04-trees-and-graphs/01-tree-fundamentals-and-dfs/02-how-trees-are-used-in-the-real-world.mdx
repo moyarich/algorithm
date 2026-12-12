@@ -1,0 +1,75 @@
+---
+title: "How trees are used in the real world"
+---
+
+## How trees are used in the real world
+
+Hierarchical data is common in software. A tree is the appropriate structure whenever one item contains other items of the same kind. The table below lists systems that are built on trees.
+
+<table><tbody>
+    <tr><th>Where</th><th>What forms the tree</th><th>Why a tree beats a flat list</th></tr>
+    <tr><td><strong>Your file system</strong></td><td>A directory holds files and directories</td><td>"Delete this folder" is one recursive call. In a flat list it is a filtered scan of everything</td></tr>
+    <tr><td><strong>Every web page</strong></td><td>The DOM: an element holds child elements</td><td>Styling and layout are inherited downward, which is a preorder pass over the tree</td></tr>
+    <tr><td><strong>React and every UI framework</strong></td><td>A component tree, rebuilt on each render</td><td>Comparing two trees ("what changed?") is the Same Tree problem on slide ⟦r:sameTree⟧</td></tr>
+    <tr><td><strong>Database indexes</strong></td><td>A B-tree: each node holds many keys and many children</td><td>Height stays near log n, so a lookup is a handful of disk reads instead of a table scan</td></tr>
+    <tr><td><strong>Compilers and JSON parsers</strong></td><td>An abstract syntax tree: 2 * (3 + 4) becomes a node with two children</td><td>Operator precedence is encoded as depth, and evaluation is a postorder traversal, which processes children first</td></tr>
+    <tr><td><strong>Autocomplete</strong></td><td>A trie: one node per character, children keyed by next letter</td><td>All words with a prefix are one subtree, so the search cost depends on the word, not the dictionary</td></tr>
+    <tr><td><strong>Git history</strong></td><td>Each commit references its parent</td><td>"What changed between these two commits" is a lowest-common-ancestor question</td></tr>
+    <tr><td><strong>Game AI and decision models</strong></td><td>Each node is a position, children are the legal moves</td><td>The whole search space is generated on demand by recursion, never stored flat</td></tr>
+  </tbody></table>
+
+The third column describes two recurring requirements: **apply an operation to an item and everything it contains**, or **locate the single position where an item belongs**. Trees are used for those two tasks.
+
+The examples in this lesson use small trees of integers because the algorithms depend on the shape of the tree, not on the data stored in it. In production the stored value may be a directory entry, a DOM element or a database page. The algorithms are the same.
+
+## A tree is a linked list that branches
+
+Four things you already have are the whole toolkit for this lesson.
+
+<table><tbody>
+    <tr><th>From</th><th>What transfers</th><th>Where it shows up today</th></tr>
+    <tr><td><strong>Linked lists</strong></td><td>A node is an object holding a value and references. The references <em>are</em> the structure</td><td>Every diagram in this lesson. root is a variable, exactly like head was</td></tr>
+    <tr><td><strong>Recursion</strong></td><td>A base case, a smaller subproblem, and a combine step</td><td>Every algorithm here. The template on slide ⟦r:template⟧ is the whole lesson</td></tr>
+    <tr><td><strong>Stacks</strong></td><td>Last in, first out</td><td>Depth-first search <em>is</em> a stack. The recursion uses the call stack; the iterative version uses your own</td></tr>
+    <tr><td><strong>Big-O</strong></td><td>Counting work, and counting space separately</td><td>Every traversal is O(n) time and O(h) space, and the difference between those two letters is the point</td></tr>
+  </tbody></table>
+
+### From one reference to two
+
+The structural change is small enough to write on one line: add a second reference field.
+
+That is the only difference in the data. The terminology, the traversal orders and the recursive algorithms all follow from one fact: a node now has **two** positions to move to instead of one, so there is no single next node.
+
+<TreeLearningSimulator mode="construct" />
+
+## The formal definition
+
+A **tree** is a set of nodes connected by edges such that there is one root, no cycles, and exactly one path between any two nodes.
+
+For an undirected connected graph, acyclicity is equivalent to a unique simple path between every pair of nodes. Choosing a root orients the parent-child relationships. Each condition has a direct consequence for the code you write.
+
+1
+
+#### One root, and every other node has exactly one parent
+
+A node therefore has one position in the structure and one route to it. Every node is reachable from the root by following child references, so a reference to root is a reference to the entire structure.
+
+2
+
+#### No cycles
+
+A traversal therefore terminates without recording which nodes have been visited. Graph algorithms require a visited set. Tree algorithms do not, which is the main reason tree code is shorter than graph code.
+
+3
+
+#### Exactly one path between any two nodes
+
+The path from the root to a given node is therefore unique, and a tree with n nodes has exactly **n − 1 edges**. Adding an edge creates a cycle. Removing an edge disconnects the structure into two parts.
+
+Formally, a tree is a **connected acyclic graph**, so every algorithm in this lesson is a special case of a graph algorithm. The special case is treated separately because these three restrictions are what make recursion valid and O(h) space sufficient.
+
+<TreeLearningSimulator mode="inspect" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/trees-i) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/terminology-i-relationships-between-nodes)

@@ -1,0 +1,59 @@
+---
+title: "Directed, weighted, integer vertices"
+---
+
+## Directed, weighted, integer vertices
+
+Three small edits to  build_graph  cover the input formats you will meet.
+
+### 1 · Directed: record the edge once
+
+### 2 · Weighted: store (neighbour, weight) pairs
+
+### 3 · Integer vertices 0..n−1: a list of lists
+
+The third form is the one to reach for whenever the problem says "n nodes labelled 0 to n−1". Indexing a list is faster than hashing, and isolated vertices are handled for free.
+
+<GraphRepresentationSimulator mode="build-list" />
+
+## Terminology and representation reference
+
+<table>
+    <tr><th>Term</th><th>Meaning</th><th>In Graph G</th></tr>
+    <tr><td>Vertex, node</td><td>An object</td><td>A, B, …, G</td></tr>
+    <tr><td>Edge</td><td>A connection between two vertices</td><td>A–B</td></tr>
+    <tr><td>Adjacent, neighbour</td><td>Joined by an edge</td><td>A and B</td></tr>
+    <tr><td>Degree</td><td>Number of edges at a vertex</td><td>deg(D) = 3</td></tr>
+    <tr><td>In-degree, out-degree</td><td>Arrows in and out, directed graphs only</td><td>—</td></tr>
+    <tr><td>Path</td><td>Sequence of vertices, consecutive pairs joined by edges</td><td>A → B → D → E</td></tr>
+    <tr><td>Path length</td><td>Number of edges in the path</td><td>3</td></tr>
+    <tr><td>Reachable</td><td>Some path exists</td><td>E from A: yes · F from A: no</td></tr>
+    <tr><td>Distance</td><td>Length of the shortest path</td><td>dist(A, E) = 3</td></tr>
+    <tr><td>Cycle</td><td>A path that returns to its start</td><td>A → B → D → C → A</td></tr>
+    <tr><td>Connected</td><td>Exactly one component</td><td>Not G</td></tr>
+    <tr><td>Connected component</td><td>A maximal set of mutually reachable vertices</td><td>&#123;F, G&#125;</td></tr>
+    <tr><td>Directed</td><td>Edges have a direction</td><td>—</td></tr>
+    <tr><td>Weighted</td><td>Edges carry a cost</td><td>—</td></tr>
+    <tr><td>|V|, |E|</td><td>Vertex count, edge count</td><td>7, 6</td></tr>
+    <tr><td>Edge list</td><td>List of (u, v) pairs · the input</td><td>[(A,B), (A,C), …]</td></tr>
+    <tr><td>Adjacency list</td><td>vertex → list of neighbours · O(V + E)</td><td>&#123;A: [B, C], …&#125;</td></tr>
+    <tr><td>Adjacency matrix</td><td>V × V table of 0/1 · O(V²)</td><td>matrix[0][1] = 1</td></tr>
+  </table>
+
+## Why tree DFS breaks on graphs
+
+Your tree DFS from an earlier lesson, adapted to a neighbour list:
+
+Trees never revisit a node because every edge points down, away from the root. A graph has no "down". B's neighbour list contains A, the vertex we just came from, and the code follows it straight back. The simulator runs this with the visited check disabled and stops after 12 visits, so the repeated calls can be examined safely.
+
+There are two problems with one cause. **Cycles** cause infinite loops. **Multiple paths** to the same vertex cause duplicate work: in Graph G, D can be reached through B and through C.
+
+**The fix is a  visited  set.** Before processing a vertex, check whether it is in the set. If it is, stop. If not, add it and continue. Select **with visited** in the toolbar and run the same graph again: four vertices are printed and the recursion ends.
+
+This single check is the difference between tree traversal and graph traversal. Everything else in DFS and BFS is code you have already written.
+
+<GraphWalkSimulator mode="recursive" initialBroken />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/exercise-a-directed-graph) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/recursive-dfs-on-a-graph)

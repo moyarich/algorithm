@@ -1,0 +1,41 @@
+---
+title: "Degree"
+---
+
+## Degree
+
+The **degree** of a vertex is the number of edges that touch it. In Graph G,  deg(D) = 3  and  deg(E) = 1 .
+
+**Handshake fact.** Every edge touches two vertices, so it contributes 2 to the total degree. Therefore  sum of all degrees = 2 × |E| . This is a useful check: if you build an adjacency list for an undirected graph, the total number of entries must be exactly  2|E| .
+
+In a **directed** graph (slide ⟦r:directed⟧) the degree splits in two. The **in-degree** counts edges pointing in; the **out-degree** counts edges pointing out. A vertex with in-degree 0 is a **source**; one with out-degree 0 is a **sink**.
+
+<GraphRepresentationSimulator mode="inspect" />
+
+## Path, reachability, distance
+
+A **path** is a sequence of vertices in which each consecutive pair is joined by an edge. Its **length** is the number of edges, not the number of vertices.
+
+- A **simple path** does not repeat a vertex. In this course "path" means simple path unless stated otherwise.
+
+- Y is **reachable** from X if some path runs from X to Y. In Graph G, E is reachable from A and F is not.
+
+- The **distance** between two vertices in an unweighted graph is the length of the shortest path between them.  dist(A, E) = 3 . If no path exists the distance is infinite.
+
+There can be many paths between two vertices. A to E has A–B–D–E and A–C–D–E, both of length 3, and A–B–D–C is another path of length 3 that goes somewhere else. Lecture 2 shows how BFS finds the shortest one without listing them all.
+
+<GraphWalkSimulator mode="path" />
+
+## Cycle
+
+A **cycle** is a path that starts and ends at the same vertex. In an undirected graph it must use at least three distinct vertices, so that going along an edge and straight back does not count.
+
+Cycles are why graph traversal needs memory. A traversal that follows edges without checking where it has been can go A, B, D, C, A, B, D, C for ever. Slide ⟦r:whyBreaks⟧ makes this happen on purpose.
+
+A graph with no cycles is **acyclic**. A connected undirected acyclic graph is a tree, which closes the loop with slide ⟦r:treeIsGraph⟧: trees do not need a visited set because they have no cycles to protect against.
+
+<GraphWalkSimulator mode="recursive" initialBroken />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/why-graphs) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/connected-component)

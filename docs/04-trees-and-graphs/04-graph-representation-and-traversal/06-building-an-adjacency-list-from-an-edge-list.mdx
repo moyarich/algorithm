@@ -1,0 +1,47 @@
+---
+title: "Building an adjacency list from an edge list"
+---
+
+## Building an adjacency list from an edge list
+
+**Goal.** Convert the six edges of Graph G into the dictionary from the previous two slides. A  defaultdict(list)  creates an empty list the first time a key is used, so no vertex needs to be registered in advance.
+
+Each undirected edge produces two  append  calls, one under each endpoint. At the end there are 12 entries for 6 edges. Enable the **Directed edges** checkbox to see one adjacency entry per edge. Every vertex is registered explicitly, so even vertices with no outgoing edges retain an empty row.
+
+Isolated vertices 
+
+A vertex with no edges never appears as a key, because nothing is ever appended under it. If the problem states the number of vertices  n , create every key first:  graph = &#123;i: [] for i in range(n)&#125; . Otherwise  for v in graph  skips the isolated vertices, and any count of vertices or components will be wrong.
+
+<GraphRepresentationSimulator mode="build-list" />
+
+## Exercise: build the adjacency list
+
+An inline five-vertex graph and editable adjacency list are shown below. Select a row, then click the vertices that belong in it. Each click is checked: a vertex that is not a neighbour is rejected with the reason.
+
+When every row is complete, the entry count is displayed. They are there to make the  2 × |E|  rule concrete: 5 edges, 10 entries.
+
+Then switch to the **directed** version. Same five edges as arrows:  A → B, B → C, C → A, B → D, D → E . Vertex E has no outgoing edges, so its list is empty, and the entry count halves.
+
+<GraphAssessment mode="adjacency" />
+
+## The adjacency matrix
+
+The third representation is a  |V| × |V|  table. Entry  matrix[u][v]  is 1 if there is an edge between u and v and 0 otherwise. Vertices must first be assigned indices 0 to  |V| − 1 ; here A is 0, B is 1, and so on.
+
+<table>
+    <tr><th>Operation</th><th>Cost</th><th>Why</th></tr>
+    <tr><td>Is there an edge u–v?</td><td>O(1)</td><td>Read one cell</td></tr>
+    <tr><td>List all neighbours of u</td><td>O(V)</td><td>Scan the whole row, including every 0</td></tr>
+    <tr><td>Add or remove an edge</td><td>O(1)</td><td>Write one or two cells</td></tr>
+    <tr><td>Space</td><td>O(V²)</td><td>Every cell exists whether or not there is an edge</td></tr>
+  </table>
+
+An undirected graph gives a symmetric matrix. A weighted graph stores the weight in place of 1 and uses 0,  None  or infinity to mean "no edge".
+
+The matrix is the right choice for **dense** graphs, in which most of the possible edges are present, and for problems that ask "is u adjacent to v?" many times. It is a poor choice for **sparse** graphs. A social network with a million users would need a matrix of a trillion cells to record a few hundred million friendships.
+
+<GraphRepresentationSimulator mode="matrix" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/the-edge-list) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/building-and-querying-an-adjacency-matrix)

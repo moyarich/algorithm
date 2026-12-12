@@ -1,0 +1,144 @@
+---
+title: "Path Sum II: the append, recurse, undo cycle"
+---
+
+## Path Sum II: the append, recurse, undo cycle
+
+**Return every root-to-leaf path that sums to the target**, rather than whether such a path exists. The change to the problem statement is small, and it introduces the one new mechanism in this lecture.
+
+The path itself must now be recorded, not only the remaining total. A list is the natural structure for this, and a list is **mutable**, so the automatic backtracking described on slide ⟦r:templates⟧ no longer applies. Every frame shares one list object, so every frame must undo its own modification.
+
+Two errors are common in this problem.
+
+- **Omitting the pop.** The list then retains nodes from earlier branches, so later saved paths can contain unrelated nodes. The symptom is paths that are too long and contain nodes from unrelated branches.
+
+- **Appending the list itself instead of a copy.** out then holds several references to the same list object. The subsequent pop operations empty that list, so every entry in the result is empty. The symptom is a result of the correct length containing incorrect contents.
+
+The append and pop counters show the invariant: **the number of appends equals the number of pops when the traversal finishes**. One undo per modification. This is the definition of backtracking, and it is the mechanism used in permutation generation, N-queens, sudoku solvers and maze search.
+
+time **O(n·h)** · visiting is O(n), copying one path is O(h)
+space **O(h)** plus the size of the output
+
+The related problem Path Sum III counts paths that may begin and end at any node, not only root-to-leaf paths. It requires a prefix-sum hash map and belongs with the hashing material in Trees II. It is not a direct variation of this solution.
+
+```python
+def path_sum(root, target, path, out):
+    if not root:
+        return
+    path.append(root.val)                     # DO
+    target -= root.val
+    if not root.left and not root.right and target == 0:
+        out.append(path.copy())               # a COPY, not the list itself
+    path_sum(root.left, target, path, out)    # RECURSE
+    path_sum(root.right, target, path, out)
+    path.pop()                                # UNDO: required
+```
+
+```javascript
+function pathSum(root, target, path, out) {
+  if (!root) return;
+  path.push(root.val);                        // DO
+  target -= root.val;
+  if (!root.left && !root.right && target === 0) {
+    out.push([...path]);                      // a COPY
+  }
+  pathSum(root.left, target, path, out);      // RECURSE
+  pathSum(root.right, target, path, out);
+  path.pop();                                 // UNDO: required
+}
+```
+
+```java
+void pathSum(TreeNode root, int target,
+             List<Integer> path, List<List<Integer>> out) {
+  if (root == null) return;
+  path.add(root.val);                         // DO
+  target -= root.val;
+  if (root.left == null && root.right == null && target == 0) {
+    out.add(new ArrayList<>(path));           // a COPY
+  }
+  pathSum(root.left, target, path, out);      // RECURSE
+  pathSum(root.right, target, path, out);
+  path.remove(path.size() - 1);               // UNDO: required
+}
+```
+
+<TreePathSimulator mode="paths" />
+
+## Symmetric Tree
+
+**Return whether a binary tree is a mirror image of itself** about its root.
+
+The second tree demonstrates the main point of this problem. Both sides contain a 2 and a 3, and reading the values level by level gives a matching sequence. A mirror reflects position, however, and both 3 nodes are right children. A reflection would place one of them on the left, so the tree is not symmetric.
+
+### Two incorrect approaches
+
+✗
+
+#### Compare the inorder traversal with its own reverse
+
+A palindromic traversal sequence does not imply symmetry. Both trees above can produce sequences that appear correct, because a traversal discards the structure, and the structure is what is being tested. The second diagram is the counterexample.
+
+✗
+
+#### Check at each node that its own two children are equal
+
+This test is local and much weaker. Symmetry is not a property of an individual node. It is a **relationship between two different subtrees**, and no test on a single node can express it.
+
+The correct approach is therefore to recurse on a **pair of nodes**. This is the structure used by Same Tree on slide ⟦r:sameTree⟧, which takes two parameters and advances two positions, with one modification.
+
+### The mirror rule
+
+The outer function performs almost no work, which is typical of pair problems. A single node is its own mirror, so the question concerns only its two subtrees. Note also that is_mirror does not examine the root again, because it does not need to.
+
+```python
+def is_symmetric(root):
+    if not root:
+        return True
+    return is_mirror(root.left, root.right)
+
+def is_mirror(a, b):
+    if not a and not b:
+        return True
+    if not a or not b:
+        return False
+    return (a.val == b.val
+            and is_mirror(a.left, b.right)     # outer
+            and is_mirror(a.right, b.left))    # inner
+```
+
+```javascript
+function isSymmetric(root) {
+  if (!root) return true;
+  return isMirror(root.left, root.right);
+}
+
+function isMirror(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  return a.val === b.val
+      && isMirror(a.left, b.right)      // outer
+      && isMirror(a.right, b.left);     // inner
+}
+```
+
+```java
+boolean isSymmetric(TreeNode root) {
+  if (root == null) return true;
+  return isMirror(root.left, root.right);
+}
+
+boolean isMirror(TreeNode a, TreeNode b) {
+  if (a == null && b == null) return true;
+  if (a == null || b == null) return false;
+  return a.val == b.val
+      && isMirror(a.left, b.right)      // outer
+      && isMirror(a.right, b.left);     // inner
+}
+```
+
+<TreePathSimulator mode="symmetric" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-two-positions-advancing-in-mirror-image)

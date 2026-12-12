@@ -1,0 +1,65 @@
+---
+title: "Building and querying an adjacency matrix"
+---
+
+## Building and querying an adjacency matrix
+
+**Goal.** Build the matrix for Graph G from its edge list, then list the neighbours of D. The expected result is  [1, 2, 4] , the indices of B, C and E.
+
+Two things to watch. Each edge is written **twice**, once in each direction, because the graph is undirected. And the neighbour query scans an entire row: it examines all 7 cells to find 3 neighbours, whereas the adjacency list on slide ⟦r:simAdj⟧ read exactly 3 entries.
+
+Change the inline query vertex and run the simulation again. The number of cells scanned never changes.
+
+<GraphRepresentationSimulator mode="build-matrix" />
+
+## Choosing a representation
+
+<table>
+    <tr><th></th><th>Edge list</th><th>Adjacency list</th><th>Adjacency matrix</th></tr>
+    <tr><td>Space</td><td>O(E)</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Neighbours of u</td><td>O(E)</td><td>O(deg u)</td><td>O(V)</td></tr>
+    <tr><td>Edge u–v exists?</td><td>O(E)</td><td>O(deg u), or O(1) with sets</td><td>O(1)</td></tr>
+    <tr><td>DFS or BFS, total</td><td>O(V · E)</td><td><strong>O(V + E)</strong></td><td>O(V²)</td></tr>
+    <tr><td>Role</td><td>Input format</td><td>Working form for almost everything</td><td>Dense graphs, small V, many edge lookups</td></tr>
+  </table>
+
+**The adjacency list is the default.** Road networks, social networks, the web and dependency graphs are all sparse: their number of edges is a small multiple of their number of vertices, nowhere near  V² . Convert the edge list to an adjacency list, and reach for a matrix only when the graph is dense or the problem is dominated by edge-existence queries.
+
+<GraphRepresentationSimulator mode="inspect" />
+
+## Graphs hiding in grids
+
+A two-dimensional grid is a graph. Every cell is a vertex. Two cells that share a side, up, down, left or right, are joined by an edge.
+
+- A vertex is a coordinate pair  (row, col) .
+
+- The neighbours of  (r, c)  are  (r−1, c) ,  (r+1, c) ,  (r, c−1)  and  (r, c+1) : the four directions. Some problems add the four diagonals for eight.
+
+- Nothing is stored about the edges. Neighbours are **computed on demand** from the coordinates. This is an **implicit** graph: the fourth representation, in which the adjacency rule replaces the adjacency data.
+
+- Walls, water and obstacles are vertices to be skipped, or equivalently edges that do not exist.
+
+- A grid with R rows and C columns has  V = R · C  vertices and roughly  E ≈ 2 · R · C  edges.
+
+### A grid is not an adjacency matrix
+
+The two are both rectangular tables of cells, and they are easy to confuse. They are entirely different objects.
+
+<table>
+    <tr><th></th><th>Adjacency matrix</th><th>Grid</th></tr>
+    <tr><td>A cell is</td><td>an <strong>edge</strong>: matrix[u][v] says whether vertex u is joined to vertex v</td><td>a <strong>vertex</strong>: grid[r][c] is a place, holding its own value (a wall, a colour, a height)</td></tr>
+    <tr><td>Rows and columns are</td><td>the vertices, listed twice</td><td>coordinates: a vertex is one row <em>and</em> one column</td></tr>
+    <tr><td>Size</td><td>|V| × |V|</td><td>R × C, which is |V| itself</td></tr>
+    <tr><td>Where the edges are</td><td>written down, one per cell</td><td>nowhere; implied by which cells are next to each other</td></tr>
+    <tr><td>Neighbours of a vertex</td><td>read along a row</td><td>computed: the four cells around it</td></tr>
+  </table>
+
+The comparison below makes the difference concrete. A 3 × 3 grid has 9 vertices. Its adjacency matrix, if anyone built it, would be 9 × 9, with one row and one column for every cell of the grid; its 24 ones record the 12 edges between side-by-side cells. The grid stores none of this, because the rule "cells that share a side are adjacent" says it all.
+
+Because the edges are implicit, the code for a grid never builds a dictionary or a matrix. It needs only a function that, given  (r, c) , returns the neighbouring cells that exist and are passable. The next slide writes that function; the slide after it uses it to recolour an image.
+
+<GridGraphSimulator mode="compare" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/building-an-adjacency-list-from-an-edge-list) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/grid-neighbours)

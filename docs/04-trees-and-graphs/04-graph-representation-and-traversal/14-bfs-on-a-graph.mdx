@@ -1,0 +1,54 @@
+---
+title: "BFS on a graph"
+---
+
+## BFS on a graph
+
+**Goal.** Visit every vertex reachable from A in distance order. Expected:  [A, B, C, D, E] .
+
+Compare with iterative DFS from slide ⟦r:simDfsIter⟧. The code differs in three places:  popleft  instead of  pop , the start is marked visited before the loop, and the mark happens at  append  time. Everything else is the same.
+
+<table>
+    <tr><th>Queue (front on left)</th><th>Pop</th><th>New neighbours enqueued</th><th>Order</th></tr>
+    <tr><td>[A]</td><td>A</td><td>B, C</td><td>A</td></tr>
+    <tr><td>[B, C]</td><td>B</td><td>D · A is visited</td><td>A B</td></tr>
+    <tr><td>[C, D]</td><td>C</td><td>— · A and D visited</td><td>A B C</td></tr>
+    <tr><td>[D]</td><td>D</td><td>E · B and C visited</td><td>A B C D</td></tr>
+    <tr><td>[E]</td><td>E</td><td>— · D is visited</td><td>A B C D E</td></tr>
+  </table>
+
+D is discovered by B and then rejected when C tries to add it. Because D was marked at enqueue time, it enters the queue exactly once. When the run ends, the rings on the graph show the distance layers: A · B C · D · E.
+
+deque  is not optional in Python.  list.pop(0)  shifts every remaining element and is O(n); over a whole traversal that makes BFS O(V²). The JavaScript version uses a head index for the same reason.
+
+<GraphWalkSimulator mode="bfs" />
+
+## Exercise: click the BFS order
+
+The same six-vertex graph as the DFS exercise on slide ⟦r:dfsTrainer⟧, same adjacency list, same initial start vertex A. This time click in BFS order.
+
+Rejections are explained in terms of the queue: what is at the front, and which vertices are waiting behind it. **Show the queue** draws it if you need it. The start selector also offers the other vertices.
+
+<GraphAssessment mode="bfs" />
+
+## Mark on enqueue, not on dequeue
+
+A version of BFS that marks a vertex when it leaves the queue, and guards with a  continue , is still correct in the sense that it terminates and visits every vertex once. It is not the same algorithm.
+
+<table>
+    <tr><th></th><th>Mark on enqueue (correct)</th><th>Mark on dequeue</th></tr>
+    <tr><td>Enqueues on Graph G</td><td>5</td><td>13</td></tr>
+    <tr><td>Peak queue size</td><td>2</td><td>5</td></tr>
+    <tr><td>Queue space</td><td>O(V)</td><td>O(E)</td></tr>
+    <tr><td>Distances computed from the queue</td><td>Correct</td><td>Can be wrong: a vertex can be enqueued from a farther vertex first</td></tr>
+  </table>
+
+Late marking allows every edge to push its far endpoint into the queue. The visited check then catches those copies as they are popped, so the output is right, but the work and space are proportional to E instead of V. Slide ⟦r:trackDistance⟧ shows why it also breaks distance calculation.
+
+Rule: in BFS, the line  visited.add(nbr)  goes directly before  queue.append(nbr) . Always.
+
+<GraphWalkSimulator mode="bfs" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/lecture-1-practice) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/the-infinite-loop-on-purpose)

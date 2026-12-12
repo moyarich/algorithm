@@ -1,0 +1,42 @@
+---
+title: "Lecture 2 practice"
+---
+
+## Lecture 2 practice
+
+1. **Count components** from  n  and an edge list. Isolated vertices count.
+
+1. **Largest component.** Return its size.
+
+1. **Shortest path length** between two vertices in an unweighted undirected graph, or −1.
+
+1. **Number of islands**, with the rule that the grid may not be modified.
+
+1. **Knight's moves.** On an 8 × 8 board, the fewest knight moves from one square to another. The graph is implicit: eight neighbour offsets instead of four.
+
+1. **Word ladder** *(stretch)*. Given a word list, transform one word into another one letter at a time through valid words, in the fewest steps. The vertices are words and the edges are one-letter differences.
+
+1. **Bipartite check** *(stretch)*. Colour the graph with two colours so no edge joins two vertices of the same colour, using BFS. Return whether it is possible.
+
+Problems 3, 5 and 6 are the same BFS with a different  get_neighbors . Write the traversal so that the neighbour function is the only thing you change.
+
+## What comes next
+
+Everything in Graphs II is DFS or BFS with more bookkeeping.
+
+<table>
+    <tr><th>Graphs II topic</th><th>Built from</th></tr>
+    <tr><td>Cycle detection in directed graphs</td><td>DFS with three vertex states instead of two: unvisited, in progress, finished</td></tr>
+    <tr><td>Topological sort</td><td>DFS finish order, or BFS by in-degree (Kahn's algorithm)</td></tr>
+    <tr><td>Dijkstra's algorithm</td><td>BFS with a priority queue, for weighted shortest paths</td></tr>
+    <tr><td>Union-Find</td><td>A different way to track connected components, fast under edge insertions</td></tr>
+    <tr><td>Minimum spanning trees</td><td>Greedy algorithms on weighted undirected graphs</td></tr>
+  </table>
+
+Before Graphs II, be able to write the following without looking anything up:  build_graph , recursive DFS with a visited set, BFS with a queue, the outer loop for components, and BFS shortest path with parent reconstruction. Every one of them is on a slide in this lesson.
+
+The single most important habit from these two lectures: whenever you write a traversal, ask where the visited mark goes. For DFS, before you process. For BFS, before you enqueue.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/complexity-summary)

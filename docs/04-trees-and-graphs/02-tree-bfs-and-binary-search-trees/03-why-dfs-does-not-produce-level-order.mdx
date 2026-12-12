@@ -1,0 +1,133 @@
+---
+title: "Why DFS does not produce level order"
+---
+
+## Why DFS does not produce level order
+
+In Trees I every traversal was depth-first. The three orders differed only in where the visit happened relative to the two recursive calls.
+
+This lecture solves a different kind of problem: **print each level of the tree on its own line**. For the tree below the required answer is [[1], [2, 3], [4, 5, 6], [7]].
+
+Run preorder DFS on that tree and record which level each value came from.
+
+All seven values are produced, but not grouped by level. The output order is 1, 2, 4, 7, 5, 3, 6, and the levels those come from are 0, 1, 2, 3, 2, 1, 2. Level 3 is reached before level 1 has finished.
+
+This happens because DFS follows one branch to its end before backtracking. It has no reason to finish a level, because a level is not something it tracks.
+
+### Two ways to fix it
+
+1. **Pass the depth down as a parameter** and append each value to result[depth]. Values still arrive out of order, but each one knows which list it belongs in. This works, and slide ⟦r:dfsLevels⟧ builds it.
+
+1. **Use a traversal that finishes each level before starting the next.** That traversal is breadth-first search, and it is the subject of the next four slides.
+
+The second is the standard approach, because a problem stated in terms of levels is easier to solve with a traversal that produces levels.
+
+```python
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+```javascript
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+```java
+preorder  = node, left, right
+inorder   = left, node, right
+postorder = left, right, node
+```
+
+<TreeBfsSimulator mode="dfs-levels" initialExample={1} />
+
+## Breadth-first search visits by distance
+
+Breadth-first search visits nodes in order of **distance from the root**. It reaches everything one step away, then everything two steps away, then three. Within a level it goes left to right.
+
+One property follows directly, and it is the reason BFS exists as a separate tool:
+
+**BFS reaches every node at the smallest possible depth first.**
+
+That is what makes BFS the right answer for minimum-depth problems and for shortest-path problems on unweighted graphs. Depth-first search has no such guarantee: the first leaf DFS finds may be the deepest one in the tree.
+
+### DFS and BFS compared
+
+Take the same tree and stop each search after it has processed three nodes. The set of nodes still under consideration — the **frontier** — has a different shape in each case.
+
+<table><tbody>
+    <tr><th></th><th>Depth-first</th><th>Breadth-first</th></tr>
+    <tr><td><strong>Data structure</strong></td><td>Stack, or the call stack</td><td>Queue</td></tr>
+    <tr><td><strong>Explores</strong></td><td>Deepest discovered node first</td><td>Nearest discovered node first</td></tr>
+    <tr><td><strong>Extra space</strong></td><td>O(h)</td><td>O(w)</td></tr>
+    <tr><td><strong>Natural for</strong></td><td>Paths, subtree answers, depth, symmetry</td><td>Levels, minimum depth, nearest</td></tr>
+    <tr><td><strong>Recursion friendly</strong></td><td>Yes</td><td>No — use an explicit queue</td></tr>
+  </tbody></table>
+
+Here h is the height of the tree and w is the maximum number of nodes on any one level. These two quantities move in opposite directions, which slide ⟦r:bfsCost⟧ makes precise.
+
+<TreeBfsSimulator initialExample={3} />
+
+## Using a queue to traverse level by level
+
+You already know queues from the stacks and queues module. A queue is **first in, first out**: the oldest item leaves next.
+
+The body of a tree or graph search is the same four steps regardless of which order it produces:
+
+Swap the structure and you swap the traversal. Nothing else changes.
+
+### Why a queue produces level order
+
+Suppose every node on level k is in the queue and nothing else is. Processing them appends their children, which are exactly the nodes on level k+1, to the **back**. Because the queue is FIFO, none of those children can leave until every node on level k has left.
+
+So if the queue starts holding exactly one level, it continues to hold exactly one level at the top of every iteration. That invariant is what the next two slides depend on.
+
+### Tracing the queue by hand
+
+The tree from the previous slide, one dequeue at a time.
+
+<table><tbody>
+    <tr><th>Step</th><th>Dequeue</th><th>Enqueue</th><th>Queue afterwards</th><th>Output</th></tr>
+    <tr><td>0</td><td>—</td><td>1</td><td>[1]</td><td>[]</td></tr>
+    <tr><td>1</td><td>1</td><td>2, 3</td><td>[2, 3]</td><td>[1]</td></tr>
+    <tr><td>2</td><td>2</td><td>4, 5</td><td>[3, 4, 5]</td><td>[1, 2]</td></tr>
+    <tr><td>3</td><td>3</td><td>6</td><td>[4, 5, 6]</td><td>[1, 2, 3]</td></tr>
+    <tr><td>4</td><td>4</td><td>7</td><td>[5, 6, 7]</td><td>[1, 2, 3, 4]</td></tr>
+    <tr><td>5</td><td>5</td><td>—</td><td>[6, 7]</td><td>[1, 2, 3, 4, 5]</td></tr>
+    <tr><td>6</td><td>6</td><td>—</td><td>[7]</td><td>[1, 2, 3, 4, 5, 6]</td></tr>
+    <tr><td>7</td><td>7</td><td>—</td><td>[]</td><td>[1, 2, 3, 4, 5, 6, 7]</td></tr>
+  </tbody></table>
+
+Two things to notice. Every node is enqueued once and dequeued once, which gives the O(n) time bound. And the queue never held more than three nodes, which is the widest level of this tree.
+
+Implementation warning
+
+In Python use collections.deque and popleft(). Using a list and list.pop(0) shifts every remaining element on each call, which costs O(n) and turns an O(n) traversal into O(n²). In Java use ArrayDeque. In JavaScript an array with shift() has the same problem in principle, though engines optimise small cases.
+
+```python
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+```javascript
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+```java
+1. take a node out of the structure
+2. process it
+3. put its children into the structure
+4. repeat until the structure is empty
+```
+
+<TreeBfsSimulator initialExample={3} />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/how-bfs-and-bsts-are-used-in-the-real-world) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/breadth-first-traversal-one-line-at-a-time)

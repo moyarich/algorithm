@@ -1,0 +1,109 @@
+---
+title: "The binary search tree property"
+---
+
+## The binary search tree property
+
+For **every** node n in the tree:
+
+1. All values in the **left subtree** of n are **less than** n.val.
+
+1. All values in the **right subtree** of n are **greater than** n.val.
+
+1. Both subtrees are themselves valid binary search trees.
+
+Three points cause most of the bugs in BST code.
+
+1
+
+#### It is about whole subtrees, not just children
+
+A node three levels down on the left must still be smaller than the root. This is the single most common misunderstanding, and the rest of this slide plus slides ⟦r:validWrong⟧ and ⟦r:bounds⟧ are built around it.
+
+2
+
+#### The condition is strict
+
+No duplicates in the standard definition. Real implementations pick a convention — put equal values to the right, or store a count on the node. Ask about duplicates in an interview rather than assuming.
+
+3
+
+#### The property is recursive
+
+Which is why recursion is the natural tool here, and why a correct base case matters as much as it did in Trees I.
+
+### Comparing a valid and an invalid tree
+
+In both trees below, every parent-child pair on its own is correct.
+
+In the second tree, node 4 sits in the right subtree of 5, so it must be greater than 5. Its parent 7 is perfectly happy with it, because 4 &lt; 7. The constraint that 4 violates was set two levels above it.
+
+A node is not constrained by its parent. It is constrained by **every ancestor above it**. Hold on to that — it becomes the validation algorithm.
+
+<BstSimulator mode="bounds" />
+
+## Searching a binary search tree
+
+Lecture 2 uses one tree throughout, so that you build a single mental model rather than six. It holds nine values with height 4.
+
+The search procedure is the whole reason the structure exists. At each node, compare the target with the value stored there and go left or right accordingly. You never backtrack and you never compare against the same node twice.
+
+<table><tbody>
+    <tr><th>Searching for 7</th><th>Searching for 5</th></tr>
+    <tr><td>at 8: 7 &lt; 8 → left</td><td>at 8: 5 &lt; 8 → left</td></tr>
+    <tr><td>at 3: 7 &gt; 3 → right</td><td>at 3: 5 &gt; 3 → right</td></tr>
+    <tr><td>at 6: 7 &gt; 6 → right</td><td>at 6: 5 &lt; 6 → left</td></tr>
+    <tr><td>at 7: found</td><td>at 4: 5 &gt; 4 → right, which is None</td></tr>
+  </tbody></table>
+
+Each search examined **four nodes**: three comparisons redirected it downward, and the fourth either matched or ran off the bottom. The path is a single straight line from the root, so the work is bounded by the height of the tree rather than by the number of nodes in it.
+
+Notice where the failed search ends: at the empty slot below node 4. That is exactly where the value 5 would go if you inserted it, which is the whole of the insert algorithm on slide ⟦r:bstInsert⟧.
+
+<BstSimulator mode="search" />
+
+## Search, one comparison at a time
+
+Two versions are worth knowing. Learn the **iterative** one: it uses O(1) space, and it maps directly onto insert, delete and lowest common ancestor.
+
+The **eliminated** counter is the point of this simulator. Each comparison fades an entire subtree, and the running total tells you how much of the tree you have ruled out without looking at it. Searching for 7 examines four nodes and eliminates five, and none of those five is ever compared against anything.
+
+Run target = 8 as well. The root matches immediately, so one node is examined and nothing is eliminated — the best case is O(1), not O(log n), and it is worth knowing that the bound is an upper bound.
+
+Run at least one target that is present and one that is not. On a miss, the loop ends when node becomes None, and the simulator draws the empty slot where the value would have been.
+
+The recursion here is **tail recursion**: nothing happens after the recursive call returns. That is exactly the case a loop replaces with no loss, which is why the iterative version is preferred.
+
+```python
+# the recursive version · same logic, O(h) stack space
+def searchBST(root, target):
+    if not root or root.val == target:
+        return root
+    if target < root.val:
+        return searchBST(root.left, target)
+    return searchBST(root.right, target)
+```
+
+```javascript
+// the recursive version · same logic, O(h) stack space
+function searchBST(root, target) {
+  if (!root || root.val === target) return root;
+  if (target < root.val) return searchBST(root.left, target);
+  return searchBST(root.right, target);
+}
+```
+
+```java
+// the recursive version · same logic, O(h) stack space
+TreeNode searchBST(TreeNode root, int target) {
+  if (root == null || root.val == target) return root;
+  if (target < root.val) return searchBST(root.left, target);
+  return searchBST(root.right, target);
+}
+```
+
+<BstSimulator mode="search" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/choosing-a-traversal) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-cost-of-bst-operations)

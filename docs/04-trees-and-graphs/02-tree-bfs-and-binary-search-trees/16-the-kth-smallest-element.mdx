@@ -1,0 +1,131 @@
+---
+title: "The kth smallest element"
+---
+
+## The kth smallest element
+
+**Problem.** Given the root of a BST and an integer k, return the kth smallest value, counting from 1.
+
+Slide ⟦r:inorderKey⟧ already solved this. Inorder gives sorted order, so the answer is the kth value of the inorder sequence.
+
+### Option 1: collect the whole sequence
+
+Collect the full inorder list and return list[k-1]. Correct, and it always costs O(n) time and O(n) space regardless of k.
+
+### Option 2: stop after k pops
+
+Use the **iterative** inorder from slide ⟦r:simInorder⟧ and stop as soon as you have popped k values. The rest of the tree is never touched.
+
+Two different things are being skipped here, and they are worth separating. **Four** of the nine nodes are never touched. Nodes 8 and 6 are pushed on the way down, because you cannot reach the minimum without passing through them, but they are never popped and their values are never emitted. Only the four in the right-hand region are genuinely untouched.
+
+The h in O(h + k) is the dive down the left spine to reach the minimum, and it happens once. The k is the number of pops. When k = n this degrades to O(n), which is the upper bound.
+
+This is why the iterative traversal was worth learning. The recursive version cannot pause cleanly without a flag or an exception.
+
+```python
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 == k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+```javascript
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 === k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+```java
+k = 3 on the reference tree:
+
+    push 8, 3, 1        (the dive to the minimum)
+    pop 1  ->  count 1
+    pop 3  ->  count 2  ->  push 6, 4
+    pop 4  ->  count 3 == k  ->  RETURN 4
+
+    nodes 7, 10, 13, 14 are never touched at all
+    nodes 8 and 6 are pushed but never popped
+    time: O(h + k), not O(n)
+```
+
+<BstSimulator mode="kth" />
+
+## Kth smallest, step by step
+
+The trace displays the popped values, count / k, and separate counts for nodes never pushed and nodes pushed but not popped.
+
+### Change k and run it again
+
+This is the point of the simulator. At k = 1 the traversal dives down the left spine, pops once and returns: three nodes touched out of nine. At k = 9 the whole tree is walked. Watching the visited region grow with k makes O(h + k) concrete in a way the formula does not.
+
+<BstSimulator mode="kth" />
+
+## Optimising for repeated kth-smallest queries
+
+This is the standard LC 230 follow-up, and interviewers ask it often.
+
+The BST is modified frequently — inserts and deletes — and you must find the kth smallest many times. How do you optimise?
+
+O(h + k) per query is fine for one query. It is poor for thousands, and k can be as large as n.
+
+### Augment each node with a subtree count
+
+Store on each node the number of nodes in its own subtree, including itself.
+
+Now find the kth smallest by walking down, exactly like a binary search:
+
+<table><tbody>
+    <tr><th>Approach</th><th>Query</th><th>Insert / delete</th><th>Extra space</th></tr>
+    <tr><td>Inorder with an early stop</td><td>O(h + k)</td><td>O(h)</td><td>O(h)</td></tr>
+    <tr><td>Augmented subtree counts</td><td>O(h)</td><td>O(h)</td><td>O(n) for the fields</td></tr>
+  </tbody></table>
+
+Maintaining the counts is cheap: an insert or a delete only changes the counts along one root-to-node path, which is O(h) updates.
+
+This structure is called an **order-statistic tree**. It is used in databases and in leaderboard systems, where "what is the 500th highest score" is a constant query.
+
+```python
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k == L + 1    ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+```javascript
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k === L + 1   ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+```java
+at a node whose left subtree holds L nodes:
+    k <= L        ->  the answer is in the left subtree · go left
+    k == L + 1    ->  this node IS the answer
+    k >  L + 1    ->  go right, and set k = k - (L + 1)
+
+each step drops one level · query cost O(h)
+```
+
+<BstSimulator mode="rank" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/validate-by-bounds-one-call-at-a-time) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/lowest-common-ancestor)

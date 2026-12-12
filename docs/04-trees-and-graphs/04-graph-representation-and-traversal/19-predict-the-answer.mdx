@@ -1,0 +1,57 @@
+---
+title: "Predict the answer"
+---
+
+## Predict the answer
+
+A fresh maze, same function. Work out the shortest number of moves from S to E before running anything. Choose your answer in the prediction selector; the simulation unlocks once you have committed.
+
+Common wrong answers: 8, from counting cells instead of moves; and −1, from missing the single corridor at (1, 2).
+
+**Bonus.** After the run, enable corridor-wall editing and click an open corridor cell to turn it into a wall so that the answer becomes −1. The search re-runs from the start each time you change the maze.
+
+<GridGraphSimulator mode="predict" />
+
+## Why DFS does not give shortest paths
+
+DFS follows one route as far as it can. The first route it finds to a vertex is whichever route the neighbour order happened to produce, and there is no reason for it to be the shortest.
+
+With the adjacency list  A: [C, B], C: [A, D], D: [C, B], B: [D, A] , DFS from A dives A → C → D → B and records B at depth 3. B is adjacent to A: its distance is 1. BFS finds it in the first layer.
+
+DFS can be fixed by trying every path and keeping the shortest, but that is exponential in the worst case. BFS gets the right answer in  O(V + E)  because it processes vertices in distance order.
+
+Any time the words "shortest", "fewest" or "minimum number of steps" appear in an unweighted graph problem, the answer is BFS.
+
+<GraphWalkSimulator mode="recursive" initialExample={1} compare />
+
+## Choosing between DFS and BFS
+
+Both visit every reachable vertex once in  O(V + E) . When the task only asks for reachability or a component, either works. The choice matters when the *order* matters or when memory matters.
+
+<table>
+    <tr><th>Task</th><th>Use</th><th>Why</th></tr>
+    <tr><td>Is there a path from u to v?</td><td>Either</td><td>Any traversal from u answers it</td></tr>
+    <tr><td>Shortest path, fewest hops</td><td><strong>BFS</strong></td><td>Only BFS visits in distance order</td></tr>
+    <tr><td>Count or label components</td><td>Either</td><td>Outer loop plus any traversal</td></tr>
+    <tr><td>Flood fill, islands</td><td>Either · DFS is shorter</td><td>Recursion maps onto the grid naturally</td></tr>
+    <tr><td>Does a path with property P exist? Backtracking, puzzles</td><td><strong>DFS</strong></td><td>Explores one full path at a time and can undo it</td></tr>
+    <tr><td>Cycle detection, topological order</td><td><strong>DFS</strong></td><td>Needs the finish order of vertices (Graphs II)</td></tr>
+    <tr><td>Target is probably near the start</td><td>BFS</td><td>Finds close things first</td></tr>
+    <tr><td>Graph is very deep, recursion limit is a concern</td><td>Iterative DFS or BFS</td><td>Recursive DFS overflows around 1000 frames in Python</td></tr>
+    <tr><td>Graph is very wide, memory is a concern</td><td>DFS</td><td>The BFS queue holds an entire layer at once</td></tr>
+  </table>
+
+<table>
+    <tr><th></th><th>DFS</th><th>BFS</th></tr>
+    <tr><td>Structure</td><td>Stack or recursion</td><td>Queue</td></tr>
+    <tr><td>Order</td><td>Deep first</td><td>Near first</td></tr>
+    <tr><td>Time</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+    <tr><td>Extra space</td><td>O(V) · at most the longest path</td><td>O(V) · at most the widest layer</td></tr>
+    <tr><td>Shortest paths</td><td>No</td><td>Yes, unweighted</td></tr>
+  </table>
+
+<GraphWalkSimulator compare />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/bfs-distances) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/complexity-summary)

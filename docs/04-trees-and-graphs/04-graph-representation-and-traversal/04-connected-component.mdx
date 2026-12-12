@@ -1,0 +1,43 @@
+---
+title: "Connected component"
+---
+
+## Connected component
+
+A **connected component** is a group of vertices in which every vertex can reach every other vertex, and which cannot be made any larger. Nothing inside the group has an edge to anything outside it.
+
+- A graph with exactly one component is **connected**. Graph G has two components, so it is **disconnected**.
+
+- An isolated vertex, with degree 0, is a component of size 1 on its own.
+
+- A traversal started at any vertex finds exactly that vertex's component and nothing else. Finding all components requires starting a traversal in each one; slide ⟦r:outerLoop⟧ shows how.
+
+Real examples: friend groups that never overlap, islands on a map, sub-networks that cannot talk to each other.
+
+<GraphWalkSimulator mode="components-bfs" />
+
+## Knowledge check: terminology
+
+Match six graph concepts to their definitions, then check your answers.
+
+The next section connects these definitions to the adjacency-list representation.
+
+<CourseExercise exercise="representation-terms" />
+
+## Representing a graph in code
+
+A drawing is not a data structure. For a program to work with a graph, one question above all must be answerable quickly: **given a vertex, what are its neighbours?** Every traversal in this lesson asks it repeatedly. There are three standard ways to store a graph, and they answer the question with very different efficiency.
+
+1. **Edge list**: the pairs of vertices that are joined, and nothing else. This is the form in which graph data is usually supplied.
+
+1. **Adjacency list**: for each vertex, the list of its neighbours. This is the form in which almost every algorithm runs.
+
+1. **Adjacency matrix**: a  |V| × |V|  table with a 1 wherever two vertices are joined. Compact to reason about, expensive in space.
+
+The following slides take the three in order of increasing structure: the edge list first, because it is the input; then the adjacency list, because it is what the edge list is converted into; then the matrix, as the alternative for dense graphs.
+
+<GraphRepresentationSimulator mode="inspect" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/degree) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/the-edge-list)

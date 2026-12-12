@@ -1,0 +1,35 @@
+---
+title: "Exercise: a directed graph"
+---
+
+## Exercise: a directed graph
+
+An inline six-vertex directed graph is shown below. Click any vertex to see the arrows that leave it and the arrows that enter it; the inspection panel reports its in-degree and out-degree. Six questions follow.
+
+The last two questions make the essential point. In an undirected graph, if E can be reached from A then A can be reached from E. Here E is reachable from A but A is not reachable from E, and no traversal that starts anywhere other than A or F can ever visit them. This asymmetry is what makes directed graphs harder to reason about, and it is the subject of Graphs II.
+
+<GraphAssessment mode="directed" />
+
+<CourseExercise exercise="representation-directed" />
+
+## Weighted and unweighted graphs
+
+In an **unweighted** graph every edge is equivalent: traversing it costs one step. In a **weighted** graph each edge carries a number, its weight, which may represent distance, time, cost, capacity or any other quantity that accumulates along a path.
+
+Weights separate two notions of "shortest". The paths A–B–D–E and A–C–D–E both have three edges, but their total weights are 14 and 6. Breadth-first search, developed in Lecture 2, counts edges and therefore finds the path with the fewest hops; it is correct for shortest paths only in unweighted graphs. Shortest paths by weight require Dijkstra's algorithm, which is covered in Graphs II.
+
+For storage, an adjacency-list entry becomes a  (neighbour, weight)  pair and a matrix cell holds the weight instead of 1. Slide ⟦r:variations⟧ gives the code. **This lesson otherwise treats only unweighted graphs.**
+
+<GraphRepresentationSimulator mode="weighted" />
+
+## Exercise: fewest edges is not lowest cost
+
+The weighted graph from the previous slide is on the right. Build a path from A to E by clicking one neighbour at a time; the panel keeps a running count of edges and of total weight. There are two tasks: first find a path with the fewest edges, then find the cheapest path.
+
+Both tasks have three-edge answers, but only one of them has weight 6. An algorithm that counts edges cannot distinguish them, which is why the shortest-path method of Lecture 2 is stated for unweighted graphs only. The simulator totals the weight of each selected edge and displays the running path cost.
+
+<GraphRepresentationSimulator mode="weighted" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/grid-neighbours) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/directed-weighted-integer-vertices)

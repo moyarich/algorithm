@@ -1,0 +1,50 @@
+---
+title: "Complexity summary"
+---
+
+## Complexity summary
+
+<table>
+    <tr><th>Operation</th><th>Adjacency list</th><th>Adjacency matrix</th></tr>
+    <tr><td>Build from edge list</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Edge exists?</td><td>O(deg) · O(1) with sets</td><td>O(1)</td></tr>
+    <tr><td>Iterate neighbours</td><td>O(deg)</td><td>O(V)</td></tr>
+    <tr><td>DFS or BFS, full traversal</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Connected components</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>BFS shortest path, unweighted</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Space</td><td>O(V + E)</td><td>O(V²)</td></tr>
+  </table>
+
+**Grids.** With R rows and C columns,  V = RC  and  E ≈ 2RC , so every traversal above is  O(R · C) .
+
+**Why V + E and not V × E.** The neighbour loop runs once per vertex; the bodies of all those loops together run  sum(deg) = 2E  times. The visited set is what guarantees "once per vertex".
+
+**The sparse case.** Most real graphs have  E  close to a small constant times  V , so  O(V + E)  is effectively linear in the number of vertices, while  O(V²)  is not.
+
+## Common mistakes
+
+Match each symptom to its correction.
+
+<CourseExercise exercise="representation-errors" />
+
+## Lecture 2 recap
+
+1. **BFS = queue + visited set.** It visits vertices in distance order. Mark on enqueue.
+
+1. **Cycles** without a visited set mean an infinite loop, in BFS exactly as in DFS.
+
+1. **Disconnected graphs** need an outer loop over all vertices with one shared visited set. Each launch is one component.
+
+1. **Connected components**: count the launches, or record a label per vertex. Islands is the grid version.
+
+1. **BFS gives shortest paths** in unweighted graphs. Record  dist  for the length and  parent  for the route; walk back and reverse.
+
+1. **DFS does not** give shortest paths.
+
+1. **Choose:** BFS for shortest and nearest; DFS for exhaustive search, backtracking, and the ordering algorithms of Graphs II; either for reachability and components.
+
+1. **Everything here is O(V + E).**
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/predict-the-answer) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/lecture-2-practice)

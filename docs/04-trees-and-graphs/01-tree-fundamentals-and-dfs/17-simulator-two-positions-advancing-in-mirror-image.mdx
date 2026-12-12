@@ -1,0 +1,140 @@
+---
+title: "Simulator: two positions advancing in mirror image"
+---
+
+## Simulator: two positions advancing in mirror image
+
+One tree is traversed as two. The diagram highlights both nodes currently being compared. The two positions move in **opposite** directions: when a moves left, b moves right.
+
+Run the symmetric tree first, then select the second tree. In the second case the mismatch is detected by the **structural** base case, not a or not b, before any value comparison is performed. This demonstrates that comparing values alone is not sufficient.
+
+time **O(n)** · every node appears in exactly one pair
+space **O(h)**
+
+### Three problems with the same structure
+
+<table><tbody>
+    <tr><th>Problem</th><th>The recursive calls</th></tr>
+    <tr><td>Same Tree</td><td>f(p.left, q.left) and f(p.right, q.right)</td></tr>
+    <tr><td>Symmetric Tree</td><td>f(a.left, b.right) and f(a.right, b.left)</td></tr>
+    <tr><td>Merge Two Binary Trees</td><td>the same pairing as Same Tree, constructing a new node from each pair rather than comparing them</td></tr>
+  </tbody></table>
+
+<TreePathSimulator mode="symmetric" />
+
+## Balanced Binary Tree
+
+**Return whether a binary tree is height-balanced.** A tree is height-balanced if, for every node, the heights of its two subtrees differ by at most 1.
+
+The significant word is **every**. Balance is not a property of the root alone. The common misreading, which tests only the two subtree heights at the root, accepts trees that are unbalanced further down.
+
+### The naive solution and its cost
+
+The direct approach traverses the tree and calls a separate height function on both children at every node.
+
+This solution is correct and performs a large amount of repeated work. The call to height at the root traverses the whole tree, the calls at each child traverse their subtrees again, and so on. The total is **O(n) work at each of n nodes**, which is O(n log n) on a balanced tree and O(n²) on a skewed tree. The depth of each leaf is recomputed once per ancestor.
+
+### A single-pass solution using −1 as a sentinel
+
+The naive version computes the required value twice. A single postorder pass can return a height and also report a violation, provided one otherwise impossible value is reserved to mean "already unbalanced".
+
+**Note why height counts nodes in this function.** Slide ⟦r:termDepth⟧ counts edges, which makes the height of an empty tree −1. Under that convention the sentinel value would collide with a legitimate result, and every empty subtree would be reported as a violation. Counting nodes makes the height of an empty tree 0 and leaves −1 permanently available as a sentinel. The technique is to choose a convention under which an impossible value exists, and it applies beyond tree problems.
+
+The alternative implementation avoids the sentinel by returning (height, is_balanced) from every call and combining both fields at each node. It requires slightly more code and reserves no value. Both implementations are standard.
+
+```python
+def is_balanced_naive(root):
+    if not root:
+        return True
+    if abs(height(root.left) - height(root.right)) > 1:
+        return False
+    return (is_balanced_naive(root.left)
+            and is_balanced_naive(root.right))
+
+def height(node):                 # a FULL traversal, called at every node
+    if not node:
+        return 0
+    return 1 + max(height(node.left), height(node.right))
+```
+
+```javascript
+function isBalancedNaive(root) {
+  if (!root) return true;
+  if (Math.abs(height(root.left) - height(root.right)) > 1) return false;
+  return isBalancedNaive(root.left)
+      && isBalancedNaive(root.right);
+}
+
+function height(node) {           // a FULL traversal, at every node
+  if (!node) return 0;
+  return 1 + Math.max(height(node.left), height(node.right));
+}
+```
+
+```java
+boolean isBalancedNaive(TreeNode root) {
+  if (root == null) return true;
+  if (Math.abs(height(root.left) - height(root.right)) > 1) return false;
+  return isBalancedNaive(root.left)
+      && isBalancedNaive(root.right);
+}
+
+int height(TreeNode node) {       // a FULL traversal, at every node
+  if (node == null) return 0;
+  return 1 + Math.max(height(node.left), height(node.right));
+}
+```
+
+```python
+def is_balanced(root):
+    return height(root) != -1
+
+def height(node):
+    if not node:
+        return 0                        # counts NODES, not edges
+    left = height(node.left)
+    if left == -1: return -1            # a child already failed
+    right = height(node.right)
+    if right == -1: return -1
+    if abs(left - right) > 1:
+        return -1                       # THIS node is the violation
+    return 1 + max(left, right)
+```
+
+```javascript
+function isBalanced(root) {
+  return height(root) !== -1;
+}
+
+function height(node) {
+  if (!node) return 0;                  // counts NODES, not edges
+  const left = height(node.left);
+  if (left === -1) return -1;           // a child already failed
+  const right = height(node.right);
+  if (right === -1) return -1;
+  if (Math.abs(left - right) > 1) return -1;   // THIS node fails
+  return 1 + Math.max(left, right);
+}
+```
+
+```java
+boolean isBalanced(TreeNode root) {
+  return height(root) != -1;
+}
+
+int height(TreeNode node) {
+  if (node == null) return 0;           // counts NODES, not edges
+  int left = height(node.left);
+  if (left == -1) return -1;            // a child already failed
+  int right = height(node.right);
+  if (right == -1) return -1;
+  if (Math.abs(left - right) > 1) return -1;   // THIS node fails
+  return 1 + Math.max(left, right);
+}
+```
+
+<TreeDfsSimulator mode="balance" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum-ii-the-append-recurse-undo-cycle) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-propagation-of-the-1-sentinel)

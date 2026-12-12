@@ -1,0 +1,108 @@
+---
+title: "Simulator: constructing a tree and accessing its nodes"
+---
+
+## Simulator: constructing a tree and accessing its nodes
+
+The trace demonstrates how Tree A is constructed and accessed. Six assignments build the tree; subsequent steps resolve reference chains and read values. Focus on the following three points.
+
+- **Nodes are added when references are assigned.** The tree is constructed incrementally. Each assignment adds a reference to the existing structure.
+
+- **The reference table does not represent a call stack in this example.** The code does not call any functions, so no stack frames are created. Instead the pane records each reference assignment, then resolves each expression one field at a time. Accessing a node at depth 2 requires following two references.
+
+- **The final statement causes an error.** root.left.left refers to a leaf node, so root.left.left.left evaluates to None. Accessing .val on None is invalid.
+
+<TreeLearningSimulator mode="construct" />
+
+## Self-similarity: a tree is a root plus two trees
+
+A tree consists of a root plus two subtrees. Each of those subtrees consists of a root plus two subtrees. The decomposition continues until it reaches the empty tree, which has no root and no subtrees.
+
+This decomposition determines the structure of the code.
+
+#### The data is recursive
+
+A TreeNode contains references to TreeNode objects. The type is defined in terms of itself.
+
+#### The function is therefore recursive
+
+A function that processes a TreeNode can call itself on root.left, because the argument has the same type.
+
+A linked list has the same recursive structure, but it is usually traversed with a loop such as while cur:. A tree cannot be traversed this way, because at every node the traversal divides in two and the branch not taken must be recorded somewhere. **The call stack provides that record**, and recursion allocates it automatically.
+
+For the same reason, iterative tree code requires an explicit stack (slide ⟦r:iterDfs⟧). Removing the recursion does not remove the bookkeeping. It transfers responsibility for the bookkeeping to the programmer.
+
+<TreeDfsSimulator mode="preorder" />
+
+## The three-part recursive template
+
+Almost every function in this lesson and in Trees II has the same three parts. Once the structure is known, solving a problem consists of determining two of the three parts.
+
+1
+
+#### 1. Base case: usually the empty tree
+
+Determine the correct answer for a tree with no nodes. The depth of an empty tree is 0. The sum of an empty tree is 0. Two empty trees are identical, so the answer is True. This case handles the empty-tree input and also terminates every branch of the recursion, because every downward path in a tree ends at a None reference.
+
+2
+
+#### 2. Recurse: the same question, one level down
+
+Make two calls, one per child. The internal behavior of those calls is not relevant at this point.
+
+3
+
+#### 3. Combine: the problem-specific step
+
+Given the two returned values and the current node's value, produce the answer for the current node. **This step is the problem.** If the combine step is correct, the recursion applies it correctly to a tree of any size.
+
+### Using the result of a recursive call
+
+**When writing left = solve(root.left), assume that the call returns the correct answer for the left subtree.** Do not trace its execution. The only requirement is that, given a correct left result and a correct right result, the function produces a correct result for the current node.
+
+This assumption is justified by **induction**. If the base case is correct, and every combine step converts correct results from the children into a correct result for the current node, then the result at the root is correct. Tracing the recursion verifies the induction. It is not the method used to write the code.
+
+Attempting to track every stack frame manually is the main source of difficulty in tree problems, and it is not necessary. The simulators in this lesson perform the trace so that the code can be written from the template instead.
+
+```python
+def solve(root):
+    if not root:              # 1 · BASE CASE
+        return base_value     #      what is the answer for an empty tree?
+
+    left = solve(root.left)   # 2 · RECURSE
+    right = solve(root.right) #      trust these completely
+
+    return combine(left,      # 3 · COMBINE
+                   right,     #      what does THIS node add?
+                   root.val)
+```
+
+```javascript
+function solve(root) {
+  if (!root) {                    // 1 · BASE CASE
+    return baseValue;             //      answer for an empty tree
+  }
+  const left = solve(root.left);   // 2 · RECURSE
+  const right = solve(root.right); //      trust these completely
+
+  return combine(left, right, root.val);  // 3 · COMBINE
+}
+```
+
+```java
+int solve(TreeNode root) {
+  if (root == null) {             // 1 · BASE CASE
+    return baseValue;             //      answer for an empty tree
+  }
+  int left = solve(root.left);     // 2 · RECURSE
+  int right = solve(root.right);   //      trust these completely
+
+  return combine(left, right, root.val);  // 3 · COMBINE
+}
+```
+
+<TreeDfsSimulator mode="depth" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/shape-determines-performance) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/two-traversal-strategies-depth-first-and-breadth-first)

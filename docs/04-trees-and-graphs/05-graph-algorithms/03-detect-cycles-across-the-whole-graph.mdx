@@ -1,0 +1,48 @@
+---
+title: "Detect cycles across the whole graph"
+---
+
+## Detect cycles across the whole graph
+
+Use one visited set for the entire graph. The outer loop considers every vertex as a possible start. If a vertex is unseen, mark it visited and begin a stack with `(start, -1)`. The parent value `-1` means that no vertex discovered this component’s starting vertex.
+
+While the stack is not empty, pop `(node, parent)` and inspect the current vertex’s neighbors. Skip the parent. If another neighbor is already visited, return `true`: a cycle exists. Otherwise, mark that neighbor visited before pushing `(neighbor, node)`. Each vertex is added to the stack at most once.
+
+Marking on push matters. The visited set includes vertices waiting in the stack as well as vertices already processed. Their discovery edges already connect them to the component. An extra edge between discovered vertices, other than the arrival edge, closes a cycle.
+
+When a component’s stack becomes empty, continue the outer loop. Return `false` only after every component has been checked. This implementation uses an explicit stack; it makes no recursive calls.
+
+**Input contract:** vertices are numbered `0` through `n−1`, with no self-loops or repeated edges. For parallel edges, comparing only the parent vertex would skip both copies. That version needs edge identifiers to skip only the exact arrival edge.
+
+| State | Purpose |
+| --- | --- |
+| visited | Record each vertex when it is added to the stack. |
+| stack of (node, parent) pairs | Keep discovered vertices waiting to be processed. |
+| parent in each stack entry | Identify the arrival edge for that vertex. |
+| outer loop over all vertices | Start a search in every unseen component. |
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+## Execute undirected cycle detection
+
+Step through the full program with the triangle example. Watch vertex 0 discover 1 and 2. Both enter the visited set when they are pushed. The stack then pops `(2,0)`, so the current vertex is 2 and its parent is 0.
+
+Vertex 2 first inspects neighbor 1. Although 1 is still waiting in the stack, it is already visited and is not the parent. Follow `2–0–1` and the inspected edge `2–1` to identify the cycle. The function returns `true` at this point.
+
+Compare the triangle with the two acyclic components and the graph whose later component contains a cycle. The outer loop continues after a component finishes safely. An empty stack means that component is finished, not that every component has been checked.
+
+Follow the explicit stack entries, the current `node` and `parent`, and the visited set. Use Back to compare a neighbor before and after it is marked visited and pushed.
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" />
+
+## Find the edge that closes the cycle
+
+The simulation has processed vertex 0, which discovered 1 and 2. Both were marked visited when they were pushed. The stack has now popped `(2,0)`, leaving vertex 1 waiting. The current vertex is 2, its parent is 0, and vertex 3 is unseen.
+
+Click the edge that makes the algorithm report a cycle when inspected from vertex 2. Use the visited set and parent value to explain your choice. The question concerns this exact point in the trace, so selecting any edge of the triangle is not enough.
+
+<CourseExercise exercise="graphs-ii-9" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/what-does-a-cycle-tell-us) · [Next page](/docs/trees-and-graphs/graph-algorithms/a-disconnected-graph-can-contain-a-cycle)

@@ -1,0 +1,89 @@
+---
+title: "Graphs I"
+---
+
+Imagine a map of towns connected by roads. Towns are vertices and roads are edges. A graph records these connections, and traversal means exploring towns without repeatedly visiting the same ones.
+
+## Graphs I
+
+A graph is a mathematical structure for describing relationships. It consists of a set of objects, called **vertices**, and a set of connections between pairs of those objects, called **edges**. A graph with vertex set V and edge set E is written G = (V, E).
+
+Nothing more is assumed. A vertex may be connected to any number of others, connections may form loops, and the structure may fall into several separate pieces. Because so little is assumed, an enormous range of situations can be described as graphs. The diagram below illustrates graph connectivity; the links between web pages, the dependencies between software packages, the legal moves in a board game and the pixels of an image are others.
+
+The structures studied earlier in this course are graphs with additional restrictions. A linked list is a graph in which every vertex connects to at most one successor. A tree is a graph that is connected and contains no cycles.
+
+Removing these restrictions raises two difficulties that the tree algorithms never had to face. A graph has no root, so a traversal must be told where to begin, and it discovers only what is reachable from there. A graph may contain cycles, so a traversal that does not record where it has been will revisit the same vertices without end. The central technical idea of this lesson, the **visited set**, deals with the second difficulty. Almost every algorithm in these two lectures is a familiar tree algorithm with that one addition.
+
+Three questions are asked of graphs again and again, and the lesson answers all three.
+
+### The two lectures
+
+1 
+
+#### Describing and storing a graph; depth-first search
+
+- Learn the vocabulary needed to talk precisely about a graph: degree, path, cycle, connected component, directed and weighted edges.
+
+- See why a drawing is not a data structure, and store a graph in three ways: as an edge list, as an adjacency list, and as an adjacency matrix. Understand the cost of asking "what are the neighbours of v?" in each.
+
+- Recognise a grid as a graph whose edges are computed rather than stored.
+
+- Watch the tree traversal fail on a graph with a cycle, repair it with a visited set, and obtain depth-first search, both recursively and with an explicit stack.
+
+2 
+
+#### Breadth-first search and what it can answer
+
+- Replace the stack with a queue and obtain breadth-first search, which visits vertices in order of distance from the start.
+
+- Handle graphs that are not connected: why a single traversal is not enough, and how an outer loop finds and labels every connected component, including islands in a grid.
+
+- Use the distance-ordering of breadth-first search to compute shortest paths in unweighted graphs, and reconstruct the path itself, including through a maze.
+
+- Decide, for a given problem, whether depth-first or breadth-first search is the appropriate tool, and state the cost of each in terms of V and E.
+
+### The running example
+
+One graph is used on most slides. It has seven vertices, labelled A to G, and six edges. It is not connected: A, B, C, D and E form one piece, and F and G form another. It contains one cycle, A–B–D–C–A. These features are chosen so that every phenomenon discussed in the lesson can be seen on a single small picture. The vertices are drawn in the same positions on every slide, so successive states of an algorithm can be compared directly.
+
+### Prerequisites
+
+Recursion, linked lists, stacks and queues, trees (including depth-first and level-order traversal) and asymptotic time complexity. You should be able to write a recursive tree traversal and a queue-based level-order traversal from memory.
+
+### How to use this lesson
+
+- A slide with a **simulator** loads it into the panes on the right. **Step** executes one line of the program; **Back** returns to the previous state; **Restart** begins again. The status bar at the foot of the page explains each step.
+
+- Most simulators have a selector in the toolbar: a different start vertex, a different query, or an incorrect version of the program beside the correct one.
+
+- Several slides are **exercises**. The graph in the right-hand pane is clickable, and each selection is checked as it is made.
+
+- Questions marked  and  conceal their answers. Decide on an answer before revealing one.
+
+- Every program can be displayed in **Python, JavaScript or Java**; the choice applies to the whole lesson.
+
+<GraphRepresentationSimulator mode="inspect" />
+
+## You already know most of this
+
+Every tool in this lesson is a tool from an earlier lesson with one addition.
+
+<table>
+    <tr><th>You learned</th><th>It appears in graphs as</th></tr>
+    <tr><td>Trees</td><td>A tree is a special kind of graph</td></tr>
+    <tr><td>Tree DFS (recursion)</td><td>Graph DFS: recursion plus a <strong>visited set</strong></td></tr>
+    <tr><td>Tree BFS (queue)</td><td>Graph BFS: a queue plus a <strong>visited set</strong></td></tr>
+    <tr><td>Stacks and queues</td><td>The engines of iterative DFS and BFS</td></tr>
+    <tr><td>Linked lists</td><td>An adjacency list is a list of neighbours per vertex</td></tr>
+    <tr><td>Time complexity</td><td>Everything here is analysed as O(V + E)</td></tr>
+  </table>
+
+The one idea that is new: **a graph can have cycles, so a traversal must remember where it has been.** The visited set is that memory. Nearly every bug on the mistakes slide (⟦r:mistakes⟧) comes from forgetting it or placing it wrongly.
+
+### Plan
+
+**Lecture 1** covers vocabulary, the three representations, grids and DFS. **Lecture 2** covers BFS, disconnected graphs, connected components, shortest paths and the choice between DFS and BFS.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/why-graphs)

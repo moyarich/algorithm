@@ -1,0 +1,59 @@
+---
+title: "Trees II"
+---
+
+Imagine visiting rooms floor by floor rather than following one staircase all the way up. Breadth-first search visits nearby nodes first. A binary search tree also gives you a rule for choosing which branch to search: smaller values go left and larger values go right.
+
+## Trees II
+
+Trees I covered structure and depth-first traversal. Every algorithm there was recursive, followed one branch to a leaf before backtracking, and used O(h) space on the call stack. This lesson covers the two topics that complete the subject.
+
+1
+
+#### Breadth-first search
+
+Walk a tree one level at a time using a queue. This answers questions about **rows** of a tree rather than paths through it: print each level, find the shallowest leaf, read the tree from the side.
+
+2
+
+#### Binary search trees
+
+Add a single rule about where values are allowed to live. Search drops from O(n) to O(h), and inorder traversal produces sorted output, which reduces about a dozen problems to one traversal.
+
+Both halves reuse what you already have. BFS is the same loop as iterative DFS with a queue in place of the stack. The BST material is the recursion from Trees I with one invariant added.
+
+### Prerequisites
+
+Recursion, Big-O notation, linked lists, stacks and queues, and Trees I. In particular you should already be able to write a recursive traversal and say what one call returns.
+
+### Learning objectives
+
+- Write a BFS traversal with a queue from memory
+
+- Group a traversal into levels using the level-size snapshot, and explain why the snapshot is taken before the inner loop
+
+- Solve side-view, minimum-depth and zigzag problems as edits to one template
+
+- State the binary search tree property in terms of subtrees rather than children
+
+- Search, insert into and validate a BST, and find the kth smallest node and the lowest common ancestor
+
+- Explain why tree height decides BST performance, and why O(h) is not automatically O(log n)
+
+### How to use this lesson
+
+- Each interactive simulator is embedded directly in the lesson. Use **Step**, **Back**, and **Reset** to explore the trace.
+
+- Most simulators have inline selectors. Use it to run the same code on a different tree, a different target value, or a different k.
+
+- Two slides are **trainers**. The tree is clickable, you select nodes in order, and each selection is checked as you make it. A wrong selection is rejected and the reason is stated.
+
+- Interactive checkpoints include answer feedback.
+
+- Code examples are provided in Python, JavaScript and Java where available.
+
+Lecture 1 is thirteen slides on breadth-first search and the problems it solves. Lecture 2 is the binary search tree. The two are independent: BFS does not require an ordering, and the BST material does not require a queue.
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/how-bfs-and-bsts-are-used-in-the-real-world)

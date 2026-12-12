@@ -1,0 +1,111 @@
+---
+title: "Simulator: propagation of the −1 sentinel"
+---
+
+## Simulator: propagation of the −1 sentinel
+
+Return heights appear at the nodes as frames return; a value of −1 identifies an unbalanced subtree. Note the behavior at node **2**. It returns −1, and from that point the traversal performs no further measurement. The entire right subtree of the root is never visited.
+
+Run the balanced tree as well. Every node satisfies the condition, every return value is an actual height, and the value returned at the root is a height rather than the sentinel.
+
+<table><tbody>
+    <tr><th></th><th>Naive</th><th>One pass with sentinel</th></tr>
+    <tr><td>Time, balanced tree</td><td>O(n log n)</td><td>O(n)</td></tr>
+    <tr><td>Time, skewed tree</td><td>O(n²)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(h)</td><td>O(h)</td></tr>
+    <tr><td>Number of traversals</td><td>one per node</td><td>one in total</td></tr>
+  </tbody></table>
+
+**The general technique:** when a recursive function calls a second recursive helper at every node, the same values are being computed repeatedly. Determine whether the helper can return the additional information instead. Applying that question here reduces O(n²) to O(n), and the same question is what converts naive recursion into dynamic programming.
+
+<TreeDfsSimulator mode="balance" initialExample={5} />
+
+## Diameter of Binary Tree
+
+**Return the length of the longest path between any two nodes in the tree**, measured in edges. The path is not required to pass through the root.
+
+Two points in the problem statement must be clarified first.
+
+- **The length is measured in edges, not nodes.** The highlighted path contains 5 nodes and 4 edges, so the answer is 4. The LeetCode version of this problem counts edges. A single node has diameter 0. Using the wrong convention produces an off-by-one error on every test case.
+
+- **The path may join any two nodes.** It is not restricted to root-to-leaf paths, although its endpoints have degree at most one in the underlying undirected tree. The path may turn at any node in the tree.
+
+### The key property
+
+Every path has exactly one highest node, which is the node at which the path stops ascending and begins to descend. The problem can therefore be stated in terms of nodes rather than paths.
+
+**For each node, the longest path whose highest node is that node equals left height + right height + 2 edges.** Compute this value at every node and take the maximum. Every path is counted exactly once, at its own highest node.
+
+Each node therefore requires the **heights** of its children, while the answer is a **maximum over all nodes**. These are two different values, so the problem uses the "return one thing, track another" pattern from slide ⟦r:trackAnother⟧.
+
+**Compare this solution with Balanced.** Both are postorder height functions with one additional line. Balanced tests the two heights and returns a sentinel. Diameter combines the two heights into a candidate value and retains the maximum. The structure is identical and only the additional line differs. Binary Tree Maximum Path Sum uses the same structure with sums in place of heights.
+
+```python
+def diameter_of_binary_tree(root):
+    best = 0
+
+    def height(node):
+        nonlocal best
+        if not node:
+            return -1                              # edges: empty is -1
+        left = height(node.left)
+        right = height(node.right)
+        best = max(best, left + right + 2)         # TRACK the answer
+        return 1 + max(left, right)                # RETURN the height
+
+    height(root)
+    return best
+```
+
+```javascript
+function diameterOfBinaryTree(root) {
+  let best = 0;
+
+  function height(node) {
+    if (!node) return -1;                          // edges: empty is -1
+    const left = height(node.left);
+    const right = height(node.right);
+    best = Math.max(best, left + right + 2);       // TRACK the answer
+    return 1 + Math.max(left, right);              // RETURN the height
+  }
+
+  height(root);
+  return best;
+}
+```
+
+```java
+class Solution {
+  int best = 0;
+
+  int diameterOfBinaryTree(TreeNode root) {
+    height(root);
+    return best;
+  }
+
+  int height(TreeNode node) {
+    if (node == null) return -1;                   // edges: empty is -1
+    int left = height(node.left);
+    int right = height(node.right);
+    best = Math.max(best, left + right + 2);       // TRACK the answer
+    return 1 + Math.max(left, right);              // RETURN the height
+  }
+}
+```
+
+<TreeDfsSimulator mode="diameter" initialExample={6} />
+
+## Simulator: the returned value differs from the answer
+
+At each node the trace reports the candidate path length and updates the **best so far** when the candidate exceeds it. Note that the value returned along each edge is a **height**. The answer is held only in the accumulator.
+
+At the end of the run, compare the winning path with the candidate at the root. The candidate at the root is shorter, so a function that examined only the root would return an incorrect answer. Such a function still returns the correct answer on a symmetric test tree, which is why this error is often not detected by testing.
+
+time **O(n)** · one height computed per node
+space **O(h)** plus one integer accumulator
+
+<TreeDfsSimulator mode="diameter" initialExample={6} />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-two-positions-advancing-in-mirror-image) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/summary-of-all-seven-problems)

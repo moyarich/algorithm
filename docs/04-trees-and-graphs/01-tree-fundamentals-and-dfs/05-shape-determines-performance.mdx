@@ -1,0 +1,121 @@
+---
+title: "Shape determines performance"
+---
+
+## Shape determines performance
+
+The full-tree traversals visit every node, so their time complexity is O(n) for any shape. Shape affects **space** complexity, because the recursion holds one stack frame per node on the current path from the root. The length of that path is the height of the tree.
+
+<table><tbody>
+    <tr><th>n</th><th>Height if perfect</th><th>Height if skewed</th><th>What that means for the stack</th></tr>
+    <tr><td>7</td><td>2</td><td>6</td><td>both fine</td></tr>
+    <tr><td>1,000</td><td>9</td><td>999</td><td>still fine in most languages</td></tr>
+    <tr><td>10,000</td><td>13</td><td>9,999</td><td>Python raises RecursionError at about 1,000 frames</td></tr>
+    <tr><td>1,000,000</td><td>19</td><td>999,999</td><td>stack overflow in any language</td></tr>
+  </tbody></table>
+
+The difference between the second and third columns is the reason balanced trees exist. A height of 19 against a height of one million is not a constant factor.
+
+**Every tree algorithm in this lesson is O(n) in time and O(h) in space, where h is between log₂n and n − 1.** State both complexities when reporting the cost of an algorithm. The claim "O(log n) space" is correct only if the tree is guaranteed to be balanced, and a binary tree carries no such guarantee.
+
+Slide ⟦r:stackDepthSim⟧ measures this directly. The same preorder function is run on Tree C and on Tree B, with a counter showing the maximum stack depth reached in each case.
+
+<TreeLearningSimulator mode="shape" />
+
+## The TreeNode class
+
+The complete data structure is one class with three fields. It is the direct equivalent of the ListNode class from the previous module.
+
+Note which fields are absent: there is no parent reference, no size, no depth and no list of children. **This lesson defines no BinaryTree class at all**, because a single reference to the root is sufficient to access the whole structure. This follows from the definition: there is one root, and exactly one path from it to every node.
+
+Two consequences are used repeatedly in this lesson.
+
+- **Upward movement is not possible.** Without a parent field, a node cannot access its parent. A problem that requires information from above must either pass that information down through parameters (slide ⟦r:twoDirections⟧) or record the path on the call stack (slide ⟦r:pathSum2⟧).
+
+- **A node and a tree have the same type.** root.left is a TreeNode, and a TreeNode is a tree. This is the code-level statement of the subtree property from slide ⟦r:termSubtree⟧.
+
+### Constructing a tree
+
+Constructing a tree consists of assigning references, one at a time.
+
+The result is Tree A: six objects, five reference assignments and no enclosing container. The next slide covers reading those references, including one read past the end of the structure.
+
+```python
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+```
+
+```javascript
+class TreeNode {
+  constructor(val, left = null, right = null) {
+    this.val = val;
+    this.left = left;
+    this.right = right;
+  }
+}
+```
+
+```java
+class TreeNode {
+  int val;
+  TreeNode left, right;
+
+  TreeNode(int val) {
+    this.val = val;
+  }
+}
+```
+
+```python
+root = TreeNode(1)
+root.left = TreeNode(2)
+root.right = TreeNode(3)
+root.left.left = TreeNode(4)
+root.left.right = TreeNode(5)
+root.right.right = TreeNode(6)
+```
+
+```javascript
+const root = new TreeNode(1);
+root.left = new TreeNode(2);
+root.right = new TreeNode(3);
+root.left.left = new TreeNode(4);
+root.left.right = new TreeNode(5);
+root.right.right = new TreeNode(6);
+```
+
+```java
+TreeNode root = new TreeNode(1);
+root.left = new TreeNode(2);
+root.right = new TreeNode(3);
+root.left.left = new TreeNode(4);
+root.left.right = new TreeNode(5);
+root.right.right = new TreeNode(6);
+```
+
+<TreeLearningSimulator mode="construct" />
+
+## Level-order input notation and reference chains
+
+Problem sets specify a tree as a flat array. This array is input notation, not the storage layout. The notation is **level-order**: the nodes are listed top to bottom and left to right, with null written wherever a child is absent.
+
+There are two practical consequences. First, draw the tree from the array before writing any code, because an incorrectly read input leads to a solution to a different problem. Second, because the array is not the storage layout, the parent of index i cannot be computed arithmetically as it can in a heap. A TreeNode has no index.
+
+### Accessing a node
+
+Every access is a chain of field reads. The chain of fields is the route through the tree.
+
+**root** the whole tree
+**root.left** one step down and left
+**root.left.right** down and left, then down and right
+
+This leads to the rule that prevents most errors in tree code. The expression root.left.left reads the left field of the object returned by root.left. If root.left is None, the expression fails. **Do not dereference two levels down unless the intermediate node is known to exist.**
+
+<TreeLearningSimulator mode="construct" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-identifying-nodes-by-definition) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-constructing-a-tree-and-accessing-its-nodes)

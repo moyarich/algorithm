@@ -1,0 +1,81 @@
+---
+title: "Exercise: identifying nodes by definition"
+---
+
+## Exercise: identifying nodes by definition
+
+This exercise contains eight tasks across three trees. The tasks ask you to identify every leaf, every ancestor of a given node, every node in a given subtree, every node at a given depth, and every node of a given height.
+
+The inline tree diagram is clickable, and each selection is checked immediately. Selection order does not matter in this exercise; only the set of selected nodes matters.
+
+- A node that satisfies the task is highlighted and added to the answer.
+
+- A node that does not satisfy the task is **rejected immediately**. It is marked in red and the caption states the reason, for example "5 has two children, so it is not a leaf" or "3 sits at depth 1, not 2". The node is not added, so the answer contains only correct nodes at all times.
+
+- Selecting a node that is already in the answer removes it.
+
+- When all required nodes are selected, the task is complete. The caption states the rule the task demonstrates, and a **Next task** button appears below the diagram.
+
+The height tasks are the most frequently answered incorrectly. Compute height from the leaves upward rather than from the root downward.
+
+```python
+# the two definitions the tasks lean on
+
+def is_leaf(node):
+    return not node.left and not node.right
+
+# depth: edges from the ROOT down to a node
+# height: edges from a node down to its
+#         deepest leaf  (a leaf has height 0)
+
+def height(node):
+    if not node:
+        return -1
+    return 1 + max(height(node.left),
+                   height(node.right))
+
+# ancestors of X: every node on the path
+#   from the root down to X, X excluded
+# subtree of X: X and every descendant
+#   of X  (X included)
+```
+
+<TreeLearningSimulator mode="terms" />
+
+## Structures that are not trees
+
+The three diagrams below show structures that look like trees but are not trees. Each structure violates one condition in the definition of a tree. Each violation causes a different part of your code to fail.
+
+<table><tbody>
+    <tr><th>Structure</th><th>Effect on your code</th></tr>
+    <tr><td><strong>A cycle</strong></td><td>The recursion does not terminate and raises RecursionError. Tree algorithms contain no guard against this case, which is why graph algorithms maintain a visited set</td></tr>
+    <tr><td><strong>Disconnected</strong></td><td>A reference to one root reaches only one component. A set of disconnected trees is called a <strong>forest</strong>, and processing it requires a loop over the roots rather than a single call</td></tr>
+    <tr><td><strong>A node with two parents</strong></td><td>Traversal terminates, but the shared subtree is visited twice, so any count or sum is incorrect. This structure is a <strong>directed acyclic graph</strong>. To count distinct reachable nodes, use a visited set. Memoization is useful for repeated subproblem computations</td></tr>
+  </tbody></table>
+
+The invariant to remember is **n nodes, n − 1 edges, connected**. For an undirected graph, connectivity together with exactly n − 1 edges guarantees a tree. If a structure violates any of them, the algorithms in this lesson do not apply to it.
+
+<TreeStructureExamples mode="invalid" />
+
+## Binary trees and their standard shapes
+
+A **binary tree** is a tree in which every node has **at most two children**, and in which **left and right are distinguishable**. The two children are stored in separate named fields, so exchanging them produces a different tree.
+
+### Standard shapes
+
+<table><tbody>
+    <tr><th>Shape</th><th>Definition</th><th>Height of n nodes</th></tr>
+    <tr><td><strong>Full</strong></td><td>Every node has either 0 or 2 children, never exactly 1</td><td>varies</td></tr>
+    <tr><td><strong>Complete</strong></td><td>Every level filled except possibly the last, which fills left to right</td><td>⌊log₂ n⌋</td></tr>
+    <tr><td><strong>Perfect</strong></td><td>Every internal node has 2 children and all leaves are at the same depth</td><td>log₂(n+1) − 1</td></tr>
+    <tr><td><strong>Degenerate / skewed</strong></td><td>Every node has at most one child, so the structure is equivalent to a linked list</td><td>n − 1</td></tr>
+    <tr><td><strong>Balanced</strong></td><td>For every node, the two subtree heights differ by at most 1</td><td>O(log n)</td></tr>
+  </tbody></table>
+
+The **complete** shape is the one most used in practice. It is the shape maintained by a binary heap, and it is what allows a heap to be stored in a flat array with no references. The **perfect** shape is the best case used for comparison. The **skewed** shape is the worst case, and it is the shape to use when asked for the worst-case behavior of an algorithm.
+
+<TreeLearningSimulator mode="shape" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/terminology-i-relationships-between-nodes) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/shape-determines-performance)

@@ -1,0 +1,77 @@
+---
+title: "Lowest common ancestor"
+---
+
+## Lowest common ancestor
+
+**Definition.** The lowest common ancestor of nodes p and q is the deepest node that has both p and q as descendants. **A node counts as a descendant of itself**, which matters more than it sounds like it should.
+
+For a **general binary tree** this needs a full DFS, because you have no ordering information and may have to search everywhere. That is LC 236, and it costs O(n).
+
+For a **BST** you can do much better: the values tell you which way to go, so no searching is required at all.
+
+### Find the split point
+
+Start at the root and compare **both** targets with the current node.
+
+**Why the split point is the answer.** If p and q go to different sides of a node, then no node below it can contain both of them — one target is on each side. And if the current node equals p or q, that node is an ancestor of itself and nothing deeper can contain both.
+
+<table><tbody>
+    <tr><th>Query on the reference tree</th><th>Answer</th><th>Why</th></tr>
+    <tr><td>LCA(1, 6)</td><td>3</td><td>Both go left from 8; at 3 they split</td></tr>
+    <tr><td>LCA(1, 14)</td><td>8</td><td>They split immediately at the root</td></tr>
+    <tr><td>LCA(3, 6)</td><td>3</td><td>3 is one of the targets, and a node is its own descendant</td></tr>
+    <tr><td>LCA(4, 7)</td><td>6</td><td>Both go left from 8, right from 3, then split at 6</td></tr>
+    <tr><td>LCA(13, 14)</td><td>14</td><td>14 is one of the targets</td></tr>
+  </tbody></table>
+
+One node per level, no backtracking, no recursion needed: **O(h) time and O(1) space.**
+
+<BstSimulator mode="lca" />
+
+## Lowest common ancestor, one comparison at a time
+
+The selected targets remain visible and each comparison is reported with actual values, because the algorithm is entirely the question *do the two comparisons agree?* When they agree, the walk continues; when they disagree, the current node is the answer.
+
+The highlighted nodes show the single descent path, without visiting discarded subtrees.
+
+### Run all five cases
+
+That is the important one. When node.val == p.val, *neither* the "both smaller" nor the "both larger" branch is taken, because 3 &lt; 3 and 3 &gt; 3 are both false. Control falls through to else and the node is returned. **The definition "a node is its own descendant" is handled with no special-case code at all.**
+
+<BstSimulator mode="lca" />
+
+## Balance and its effect on cost
+
+**Definition.** A binary tree is height-balanced when, for every node, the heights of its two subtrees differ by at most 1. You proved this in Trees I with LC 110.
+
+For a BST, balance is what makes the structure worth using. Without it, every cost figure quoted in this lecture degrades to O(n).
+
+### Bounds on height
+
+best case **h = floor(log₂ n) + 1**
+random insertion order **expected h = Θ(log n)**
+worst case **h = n**
+
+Random insertion order gives expected logarithmic height, but does not guarantee balance. Sorted insertion order gives n. Real data is often already sorted, so production systems do not depend on the input order being favourable.
+
+### Comparison with other structures
+
+<table><tbody>
+    <tr><th>Operation</th><th>Balanced BST</th><th>Degenerate BST</th><th>Sorted array</th><th>Linked list</th></tr>
+    <tr><td>Search</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(1) *</td></tr>
+    <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(1) *</td></tr>
+    <tr><td>Minimum / maximum</td><td>O(log n)</td><td>O(n)</td><td>O(1)</td><td>O(1) / O(n)</td></tr>
+    <tr><td>Ordered listing</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+* given a pointer to the node.
+
+Read the degenerate column against the linked-list column. It is worse or equal on every row, and it uses more memory per element. **A BST with no balance guarantee can be worse than the simple structure it was meant to beat.**
+
+<BstSimulator mode="insert" initialExample={1} />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-kth-smallest-element) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/self-balancing-trees-and-where-bsts-are-used)

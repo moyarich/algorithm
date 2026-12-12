@@ -1,0 +1,50 @@
+---
+title: "Interpret the result and analyze the cost"
+---
+
+## Interpret the result and analyze the cost
+
+After the heap is empty, `dist[1:]` contains the shortest arrival times for the real vertices. If its maximum is infinity, at least one vertex is unreachable and the answer is `−1`. Otherwise, that maximum is the time needed to reach all vertices. For one vertex and no edges, the answer is 0.
+
+Building the adjacency list takes `O(V + E)` time and space. This implementation keeps old heap proposals. Every successful relaxation inserts one new proposal, so the heap can hold `O(E)` entries. Distance records use `O(V)` space. Total storage, including the graph, is `O(V + E)`.
+
+For a simple graph, the usual time bound is `O((V + E) log V)`. More generally, the lazy heap implementation takes `O(V + E + (E + 1) log(E + 2))`, since heap size depends on proposals. The distinction matters when an input permits many parallel edges. Skipping stale entries prevents repeated scans of a vertex’s outgoing edges.
+
+| Case | Result | Reason |
+| --- | --- | --- |
+| All four example vertices reachable | 4 | Largest shortest arrival |
+| Some vertex remains at ∞ | −1 | Not every vertex receives the signal |
+| One vertex, source is that vertex | 0 | No travel required |
+| All reachable routes have zero cost | 0 | Zero-weight edges are permitted |
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Multi-source BFS starts every source together
+
+Suppose a city grid contains several clinics, and moving between adjacent open cells always takes one step. To find each location’s distance to its **nearest clinic**, we need the minimum distance from any clinic, not from one chosen clinic.
+
+**Multi-source BFS** starts by placing every source in the same queue with distance 0. Then it performs the usual BFS expansion. A cell’s first discovery gives its minimum number of steps from the closest source. Two sources can reach a cell equally soon; either discovery gives the same distance.
+
+The sources do not take turns running complete searches. They expand together: first all distance-0 cells, then distance-1 cells, then distance-2 cells. This computes all nearest-source distances in one traversal. It applies when every move has equal cost, such as one minute of spread between adjacent cells. Different travel costs require a weighted shortest-path method instead.
+
+<GraphAlgorithmsSimulator mode="spread" />
+
+## Keep one time layer separate from the next
+
+When BFS models elapsed time, each **layer** contains cells reached at the same time. At the start of an iteration, save `layer_size = len(queue)`. Remove exactly that many entries. Cells discovered during this work belong to the next layer, even though they are appended to the same queue.
+
+After processing the saved layer, increase the minute counter once. Without the fixed size, newly discovered cells could spread again during the same iteration. A chain several cells long would then be treated as if it were reached in one minute.
+
+Mark a cell as discovered when it is enqueued. If two sources are adjacent to the same fresh cell, the first discovery changes its state and schedules it once. The second source sees that it is already scheduled. This keeps the queue and the count of remaining fresh cells correct while preserving simultaneous spread.
+
+| Moment | Queue meaning |
+| --- | --- |
+| Start of minute | Save the number of entries already in the queue |
+| During the layer | Append newly discovered cells for the following layer |
+| End of the layer | Increase elapsed time by one |
+
+<GraphAlgorithmsSimulator mode="spread" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/network-delay-time-the-required-result) · [Next page](/docs/trees-and-graphs/graph-algorithms/rotting-oranges-model-simultaneous-spread)

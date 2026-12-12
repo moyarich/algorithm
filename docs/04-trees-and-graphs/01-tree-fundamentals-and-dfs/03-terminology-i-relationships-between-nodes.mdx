@@ -1,0 +1,73 @@
+---
+title: "Terminology I: relationships between nodes"
+---
+
+## Terminology I: relationships between nodes
+
+Tree terminology is taken from family trees. Problem statements are written in these terms, so the definitions must be precise. Misreading one of these terms produces an incorrect solution regardless of the code.
+
+<table><tbody>
+    <tr><th>Term</th><th>What it means</th><th>On Tree A</th></tr>
+    <tr><td><strong>Root</strong></td><td>The single node with no parent</td><td>1</td></tr>
+    <tr><td><strong>Parent</strong></td><td>The node one edge above</td><td>The parent of 5 is 2</td></tr>
+    <tr><td><strong>Child</strong></td><td>A node one edge below</td><td>The children of 2 are 4 and 5</td></tr>
+    <tr><td><strong>Sibling</strong></td><td>Another child of the same parent</td><td>4 and 5 are siblings; 5 and 6 are not</td></tr>
+    <tr><td><strong>Edge</strong></td><td>One parent-child link</td><td>Five of them, for six nodes</td></tr>
+    <tr><td><strong>Ancestor</strong></td><td>Any node on the path up to the root</td><td>The ancestors of 5 are 2 and 1</td></tr>
+    <tr><td><strong>Descendant</strong></td><td>Any node reachable going down</td><td>The descendants of 2 are 4 and 5</td></tr>
+  </tbody></table>
+
+Two rules follow from the definitions above.
+
+- **Every node except the root has exactly one parent.** The path from a node to the root is therefore unique, and a tree with n nodes has n − 1 edges.
+
+- **A node is not its own ancestor.** Some problem statements define lowest common ancestor so that a node may be its own ancestor, which changes the expected answer. Confirm the definition before solving such a problem.
+
+<TreeLearningSimulator mode="inspect" />
+
+## Terminology II: leaf, internal node, subtree
+
+- **Leaf:** a node with no children. In code, not root.left and not root.right.
+
+- **Internal node:** a node with at least one child.
+
+- **Subtree:** a node together with all of its descendants.
+
+The third definition is the basis of every algorithm in this lesson.
+
+**Every node is the root of its own subtree.** The node currently being processed has no special status. A child reference is not a node inside a larger tree. It is a complete and valid tree, and the same function can be applied to it.
+
+This is why a four-line function handles a tree of any shape. max_depth(root.left) is not a special case and not a partial computation. It is the same question applied to a smaller tree. Slide ⟦r:template⟧ examines this property in detail.
+
+<TreeLearningSimulator mode="inspect" />
+
+## Terminology III: depth, height, level
+
+Depth and height are frequently confused. They are measured from different reference points.
+
+#### Depth of a node
+
+The number of edges from **the root down to that node**. It is measured from a fixed point, the root, which has depth 0.
+
+#### Height of a node
+
+The number of edges from **that node down to its deepest leaf**. It is measured from the node itself. A leaf has height 0.
+
+The **height of the tree** is the height of its root. A **level** is the set of all nodes at the same depth.
+
+Three conventions to pin down, because different sources disagree and the difference is always exactly one:
+
+<table><tbody>
+    <tr><th>Case</th><th>Height in <em>edges</em></th><th>Height in <em>nodes</em></th></tr>
+    <tr><td>Empty tree</td><td>−1</td><td>0</td></tr>
+    <tr><td>Single node</td><td>0</td><td>1</td></tr>
+    <tr><td>Tree A</td><td>2</td><td>3</td></tr>
+  </tbody></table>
+
+**This lesson counts edges** unless a slide states otherwise, which is the standard textbook convention. Two exceptions appear later. LeetCode's *Maximum Depth of Binary Tree* counts **nodes**, and the balanced-tree solution on slide ⟦r:balanced⟧ counts nodes so that −1 can be used as a sentinel value. Neither convention is incorrect. State which convention you are using before writing the code.
+
+<TreeLearningSimulator mode="inspect" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/how-trees-are-used-in-the-real-world) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-identifying-nodes-by-definition)

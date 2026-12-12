@@ -1,0 +1,152 @@
+---
+title: "Trees I"
+---
+
+Imagine a family tree or folders inside folders. Each branch leads to smaller groups. Depth-first search means following one branch as far as possible before coming back to explore another.
+
+## Trees I
+
+A **tree** is a data structure that organizes data into a **hierarchy**. An array or a linked list stores items in a straight line. A tree instead connects items through **parent-child relationships**. Each item stores a value and references to the items directly beneath it. The structure of the tree is defined entirely by those references.
+
+A file system is a tree. It begins with a **root directory** that contains files and other directories. Those directories can contain further directories. There is no fixed limit on the number of levels, and different branches can have different depths.
+
+### Terminology
+
+Each item in a tree is called a **node**. A node stores data and references to other nodes. The table below defines the terms used throughout this lesson.
+
+<table><tbody>
+    <tr><th>Term</th><th>What it means</th><th>On the chart above</th></tr>
+    <tr><td><strong>node</strong></td><td>One item in the tree, holding data and links to other nodes</td><td>all five circles</td></tr>
+    <tr><td><strong>root</strong></td><td>The topmost node. It has no parent</td><td>Company</td></tr>
+    <tr><td><strong>parent</strong></td><td>A node with nodes directly beneath it</td><td>Company, Engineering</td></tr>
+    <tr><td><strong>child</strong></td><td>A node directly beneath another</td><td>Frontend is a child of Engineering</td></tr>
+    <tr><td><strong>leaf</strong></td><td>A node with no children</td><td>Sales, Frontend, Backend</td></tr>
+    <tr><td><strong>edge</strong></td><td>The connection between a parent and a child</td><td>the four lines. A tree with n nodes has n − 1 edges</td></tr>
+    <tr><td><strong>subtree</strong></td><td>A node together with all of its descendants</td><td>Engineering + Frontend + Backend</td></tr>
+    <tr><td><strong>depth</strong></td><td>A node's distance from the root, counted in edges</td><td>Frontend is at depth 2</td></tr>
+    <tr><td><strong>height</strong></td><td>The length of the longest downward path from a node</td><td>this tree's height is 2</td></tr>
+  </tbody></table>
+
+### The conditions that define a tree
+
+A structure is a tree if it satisfies all four of the following conditions.
+
+- It has a **single root**, which is the one node with no parent. A reference to the root is sufficient to reach every other node.
+
+- Every node except the root has **exactly one parent**, so the position of every node is unambiguous.
+
+- A node may have **zero or more children**.
+
+- It contains **no cycles**. Following references downward never returns to a node that has already been visited.
+
+These four conditions imply the property that every algorithm in this lesson depends on: **there is exactly one path from the root to any node**. Because no node can be reached twice, tree traversal does not require the visited set that graph traversal requires.
+
+### Representation in code
+
+A node is an object that stores a value and references to its children. No array, no index and no enclosing Tree class is required. The implementation consists of node objects that reference other node objects, plus one variable named root.
+
+The file system and the organization chart above are **general trees**, in which a node may have any number of children. This lesson covers the **binary tree**, in which every node has **at most two** children, named left and right. Most tree problems in technical interviews, and most tree implementations in libraries and databases, use binary trees.
+
+one **root**
+no **cycles**
+exactly **one path** from the root to any node
+n nodes ⇒ exactly **n − 1** edges
+
+### Recursion, and why shape matters
+
+Consider node 2 and the two nodes below it, ignoring the rest of the diagram. That group is not a fragment of a tree. It is a complete and valid tree with node 2 as its root. The same is true of node 5 on its own, and of the absent left child of node 3, which is an empty tree.
+
+**Every subtree of a tree is itself a tree.** A function written to process a tree therefore processes each of its children without modification. This is the reason the algorithms in this lesson are short and recursive.
+
+To **traverse** a tree is to visit every node. There are two strategies. **Depth-first** traversal follows one branch to its end before backtracking. **Breadth-first** traversal visits nodes one level at a time using a queue. Lectures 1 and 2 cover depth-first traversal. Breadth-first traversal is covered in Trees II.
+
+The shape of a tree determines the cost of operating on it. A balanced binary search tree finds a value in O(log n) time, so doubling the amount of data adds approximately one comparison. This property is not automatic. A badly unbalanced tree behaves like a linked list, and a search then costs O(n). **The shape of a tree is often as important as the values stored in it.**
+
+Tree problems are common in technical interviews for this reason. The data structure itself is simple, consisting of three fields. What is being tested is whether you can write a function that **correctly uses the result of its own recursive call**, and state precisely what a single call returns.
+
+This lesson presents each algorithm in two forms. Every algorithm is executed one line at a time with the **call stack displayed next to the tree**, because determining which stack frame holds which value is the main difficulty in recursive tree code. Where traversal order matters, **you select the nodes yourself** and the lesson identifies the first selection that is incorrect.
+
+### How to use this lesson
+
+- Each slide that contains a **simulator** loads it into the panes on the right. Press **Step** to execute one line of code. Press **Back** to return to the previous state, and **Restart** to begin again.
+
+- Several simulators include a selector in the toolbar. Use it to run the same code on a **balanced** tree and then on a **skewed** tree, or on a pair of trees that match and a pair that does not.
+
+- Two slides are **trainers**, in which the tree is clickable. You select nodes and each selection is checked immediately. An incorrect selection is rejected and the reason is stated.
+
+- Questions marked **** and **** hide their answers. Commit to an answer before opening one.
+
+- The panes can be resized and collapsed. Every code panel can be displayed in **Python, JavaScript or Java**.
+
+### Learning objectives
+
+- Use the vocabulary precisely: root, parent, child, leaf, subtree, depth, height, level
+
+- State how the shape of a binary tree affects cost, and why every algorithm in this lesson uses O(h) space
+
+- Write the three-part recursion template from memory: base case, recurse, combine
+
+- Produce preorder, inorder and postorder by hand, and say which one a given problem needs
+
+- Trace the call stack through a traversal, and explain why its depth equals the current path length rather than the node count
+
+- Derive the solutions to maximum depth, same tree and invert tree from the template rather than recalling them
+
+Lecture 1 covers structure and depth-first traversal. Lecture 2 covers the recursive patterns behind path, symmetry, balance and diameter problems. BFS, binary search trees, and tree construction are Trees II.
+
+```python
+# a general tree: any number of children
+class TreeNode:
+    def __init__(self, value):
+        self.value = value
+        self.children = []      # a list
+
+# a BINARY tree: at most two, and they are
+# named, so left and right are different places
+class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+```
+
+```javascript
+// a general tree: any number of children
+class TreeNode {
+  constructor(value) {
+    this.value = value;
+    this.children = [];         // an array
+  }
+}
+
+// a BINARY tree: at most two, and they are
+// named, so left and right are different places
+class TreeNode {
+  constructor(val) {
+    this.val = val;
+    this.left = null;
+    this.right = null;
+  }
+}
+```
+
+```java
+// a general tree: any number of children
+class TreeNode {
+  int value;
+  List<TreeNode> children = new ArrayList<>();
+}
+
+// a BINARY tree: at most two, and they are
+// named, so left and right are different places
+class TreeNode {
+  int val;
+  TreeNode left, right;
+}
+```
+
+<TreeLearningSimulator mode="inspect" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/how-trees-are-used-in-the-real-world)

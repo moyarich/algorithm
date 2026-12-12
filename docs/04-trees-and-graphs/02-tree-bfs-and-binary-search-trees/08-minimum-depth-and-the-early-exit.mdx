@@ -1,0 +1,127 @@
+---
+title: "Minimum depth and the early exit"
+---
+
+## Minimum depth and the early exit
+
+**Problem.** Return the number of nodes on the shortest path from the root down to the nearest **leaf**. A leaf is a node with no children at all.
+
+Maximum depth requires the whole tree. There is no way to know the deepest leaf without examining every node. Minimum depth is different, and the reason is the property from slide ⟦r:bfsIdea⟧: BFS reaches nodes in order of increasing depth.
+
+Therefore the **first leaf BFS dequeues is the shallowest leaf**. The moment you dequeue a node with no children you are finished. Return the current level number and stop.
+
+The worst case for BFS is still O(n). On a perfect tree every leaf sits on the bottom level, so BFS dequeues all n nodes before it meets one. But on unbalanced trees the saving is large, and it costs nothing to obtain.
+
+<table><tbody>
+    <tr><th>Approach</th><th>Best case</th><th>Worst case</th></tr>
+    <tr><td>BFS with an early return</td><td>Stops at the first leaf</td><td>O(n)</td></tr>
+    <tr><td>DFS</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+Use BFS, and be able to say why: it has the same worst case as DFS and a better average case, because the first leaf it reaches is guaranteed to be the shallowest.
+
+<TreeBfsSimulator mode="minimum" initialExample={2} />
+
+## Minimum depth, step by step
+
+Expected output on the five-node tree: 2, by the path 1 → 3.
+
+The trace separately counts discovered and processed nodes. That is deliberately not the same as processing it, and the difference is worth being precise about.
+
+On the default tree, BFS dequeues three nodes and returns. Node 4 was **enqueued** by node 2 and then abandoned — it was discovered but never dequeued, so its children were never examined. Node 5 was never reached at all. Both are inside the box at the moment of return, because neither was ever processed, but only one of them was ever looked at.
+
+That distinction is what the saving actually consists of. Discovering a node costs one pointer test and one append. Processing it is what costs you its whole subtree.
+
+The leaf test on line 15 is shown with both child slots written out, because the case that catches people is node 2: it has one child, so it is **not** a leaf, and BFS must keep going. That distinction is the whole of the next slide.
+
+### Run it both ways
+
+Switch the **method** selector to dfs and step through the recursive version on the same tree. The answer is identical — 2 — and the node count is not: DFS visits all five. Then switch the **tree** selector to the perfect tree and run BFS again. There the early exit saves almost nothing, because every leaf sits on the bottom level, so BFS has to dequeue everything above them first.
+
+<TreeBfsSimulator mode="minimum" initialExample={2} />
+
+## A common bug in the DFS solution
+
+If you solve minimum depth with DFS, this is the version almost everyone writes first, because it mirrors the correct maxDepth solution exactly.
+
+Test it on the tree 1 with children 2 and 3, where 2 has a single left child 4. The correct answer is 2, by the path 1 → 3.
+
+- minDepth(2) = 1 + min(minDepth(4), minDepth(None)) = 1 + min(1, 0) = 1
+
+- minDepth(3) = 1
+
+- minDepth(1) = 1 + min(1, 1) = 2
+
+That happens to be correct. Now delete node 3, leaving the chain 1 → left 2 → left 4. The correct answer is 3.
+
+- minDepth(None) = 0
+
+- minDepth(1) = 1 + min(minDepth(2), 0) = 1 + 0 = 1
+
+The function returns **1**, which would mean the root itself is a leaf. It is not.
+
+### Why it breaks
+
+None is not a leaf. A missing child returns 0, and min takes that 0 as if it were a path to a leaf. The empty side wins every comparison.
+
+maxDepth never had this problem, because max ignores the 0 from the empty side. The asymmetry between min and max here is why minimum depth is a harder problem than it looks.
+
+### Handling the one-child case
+
+The BFS solution never needs any of this, because its leaf test asks the right question directly: are *both* children absent?
+
+```python
+def minDepth(root):                                   # WRONG
+    if not root:
+        return 0
+    return 1 + min(minDepth(root.left), minDepth(root.right))
+```
+
+```javascript
+function minDepth(root) {                              // WRONG
+  if (!root) return 0;
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```java
+int minDepth(TreeNode root) {                          // WRONG
+  if (root == null) return 0;
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```python
+def minDepth(root):
+    if not root:
+        return 0
+    if not root.left:                  # only a right subtree exists
+        return 1 + minDepth(root.right)
+    if not root.right:                 # only a left subtree exists
+        return 1 + minDepth(root.left)
+    return 1 + min(minDepth(root.left), minDepth(root.right))
+```
+
+```javascript
+function minDepth(root) {
+  if (!root) return 0;
+  if (!root.left)  return 1 + minDepth(root.right);   // only a right subtree
+  if (!root.right) return 1 + minDepth(root.left);    // only a left subtree
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+```java
+int minDepth(TreeNode root) {
+  if (root == null) return 0;
+  if (root.left == null)  return 1 + minDepth(root.right);
+  if (root.right == null) return 1 + minDepth(root.left);
+  return 1 + Math.min(minDepth(root.left), minDepth(root.right));
+}
+```
+
+<TreeStructureExamples mode="minimum-depth" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/right-side-view-one-line-at-a-time) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/zigzag-level-order)

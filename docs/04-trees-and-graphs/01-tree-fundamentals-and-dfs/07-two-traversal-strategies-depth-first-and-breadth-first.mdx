@@ -1,0 +1,57 @@
+---
+title: "Two traversal strategies: depth-first and breadth-first"
+---
+
+## Two traversal strategies: depth-first and breadth-first
+
+Both strategies visit every node exactly once. They differ in the order in which nodes are completed.
+
+The two algorithms are the same loop with a different container. In both cases, a node is removed from the container, visited, and its children are added to the container. Removing from a **stack** produces depth-first order. Removing from a **queue** produces breadth-first order. That is the only difference between them.
+
+<table><tbody>
+    <tr><th>Use DFS when</th><th>Use BFS when</th></tr>
+    <tr><td>The problem concerns a path, a subtree, or a value computed from the children: depth, sum, balance, diameter</td><td>The problem concerns levels or distance: level order, right-side view, shortest path, nearest matching node</td></tr>
+    <tr><td>A short recursive function is sufficient</td><td>An explicit queue and a loop are required</td></tr>
+    <tr><td>The tree may be wide, since width does not affect O(h) space</td><td>The tree may be deep, since depth does not affect O(width) space</td></tr>
+  </tbody></table>
+
+**The remainder of Trees I covers depth-first traversal only.** Breadth-first search, level-order traversal and the problems that require them are covered in Trees II, which applies the queue from the earlier module.
+
+<TreeStructureExamples mode="frontier" />
+
+## Preorder, inorder and postorder
+
+The three depth-first orders differ in exactly one respect: **when the current node is processed relative to the two recursive calls**. All other behavior is identical, including which nodes are visited and the total work performed.
+
+The prefix in each name indicates the position of the **root** in the output. **Pre**order places it first, **in**order places it in the middle, and **post**order places it last. In Tree A the root value 1 appears at the start, in the middle, and at the end of the three sequences respectively.
+
+All three orders are depth-first, all three are O(n) in time and O(h) in space, and all three call the function on every None reference. The choice between them is not a performance decision. It depends on **whether the work at a node must occur before or after the work at its children**.
+
+<table><tbody>
+    <tr><th>Order</th><th>Use it when</th><th>Classic examples</th></tr>
+    <tr><td><strong>Preorder</strong></td><td>The work at the parent must occur before the work at the children, usually because a value is passed downward</td><td>Copy or serialize a tree, print an outline, propagate a running sum or a depth</td></tr>
+    <tr><td><strong>Inorder</strong></td><td>The left subtree must be completed before the current node</td><td>On a binary search tree, inorder produces the values <strong>in sorted order</strong>. Used extensively in Trees II</td></tr>
+    <tr><td><strong>Postorder</strong></td><td>The current node requires results from both children</td><td>Height, node count, subtree sum, balance, diameter, freeing a tree, evaluating an expression</td></tr>
+  </tbody></table>
+
+**Postorder is the most frequently used of the three.** Every problem in Lecture 2 except Path Sum uses postorder, because most tree problems require a value computed from the children. Preorder is used when information must travel downward.
+
+<TreeDfsSimulator compareOrders />
+
+## Preorder: node → left → right
+
+Process the node, then recurse on the left child, then recurse on the right child. The output on Tree A is **1 2 4 5 3 6**.
+
+preorder1 → 2 → 4 → 5 → 3 → 6
+
+The defining property is that **a node always appears before every node in its subtree**. This is why preorder is the order used for serialization: if the parent is written first, a reader can reconstruct the tree from the top down as it reads. JSON.stringify and tree-copy functions operate this way.
+
+In the simulator, compare the step at which a node is **reached** with the step at which it is **processed**. In preorder these are the same step, which makes preorder the simplest of the three orders to follow.
+
+Run the simulator on Tree A, then select Tree B. On the skewed tree the output is 1 2 3 4, which is the same result as traversing a linked list, and the stack reaches a depth of four frames.
+
+<TreeDfsSimulator mode="preorder" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-constructing-a-tree-and-accessing-its-nodes) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/inorder-left-node-right)

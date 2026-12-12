@@ -1,0 +1,37 @@
+---
+title: "Redundant Connection: identify the removable edge"
+---
+
+## Redundant Connection: identify the removable edge
+
+The input is an undirected connected graph formed by taking a connected, acyclic graph and adding one extra edge between distinct vertices. The original connected, acyclic graph is called a tree in the problem statement. Here, that term is only an input guarantee: the resulting graph has exactly one cycle.
+
+Return an edge whose removal leaves the graph connected and acyclic. If several edges qualify, return the one appearing last in the input list. Every edge on the single cycle qualifies; an edge outside that cycle does not, because removing it disconnects part of the graph.
+
+For `[[1,2], [1,3], [2,3]]`, all three edges lie on the cycle. The required answer is `[2,3]`, the last one listed. Process edges in input order with Union-Find. When an edge’s endpoints already share a representative, there is already a path between them, so adding this edge closes the cycle.
+
+<GraphAlgorithmsSimulator mode="union-find" />
+
+## Execute Redundant Connection using Union-Find
+
+Keep the original graph and the Union-Find parent structure distinct while stepping through the code. Input edges describe network connections. Parent pointers record component membership and may change during `find` even when no graph edge is added.
+
+In the triangle example, the first two edges merge separate components. For edge `[2,3]`, both endpoints have representative 1. The attempted union returns false, and the outer function returns the original edge `[2,3]`. The root labels explain the decision but are not the requested answer.
+
+Then use the path-halving example: `[[1,2], [3,4], [1,3], [2,4], [1,5]]`. Watch `find(4)` change its parent from 3 to 1 before the union fails. The returned edge is `[2,4]`, even though another edge appears later in the input.
+
+<GraphAlgorithmsSimulator mode="union-find" />
+
+## Find the redundant edge in input order
+
+Process the edges in this order: `[1,2], [3,4], [1,3], [2,4], [1,5]`. The first three edges connect vertices 1, 2, 3, and 4 into one component. Vertex 5 is still separate at that point.
+
+Click the edge that the algorithm returns. Test each edge at the moment it is processed: do its endpoints belong to different components, or is there already a path between them? The answer must be an edge on the cycle.
+
+The problem’s tie rule says the last qualifying edge in input order, not the last edge in the whole list. Removing `[1,5]` would isolate vertex 5. It is later in the list, but it is not a valid removal. After checking, trace the preexisting path between the endpoints of your chosen edge.
+
+<CourseExercise exercise="graphs-ii-57" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/find-a-representative-and-shorten-the-pointers) · [Next page](/docs/trees-and-graphs/graph-algorithms/union-find-costs-and-limits)

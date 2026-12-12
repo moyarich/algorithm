@@ -1,0 +1,41 @@
+---
+title: "The infinite loop, on purpose"
+---
+
+## The infinite loop, on purpose
+
+Here is BFS with the visited set removed entirely, and a step counter so the page survives. This is the most common graph bug; watching it once is enough to recognise it later.
+
+Repeated vertices enter the queue when the visited check is disabled. The trace stops after 12 processed entries, before the queue grows without bound. Without the cap the process runs until memory is exhausted.
+
+Uncheck **Omit visited check**. Two lines are added:  visited = &#123;start&#125;  and the check before the append. Five steps, queue empty, done.
+
+<GraphWalkSimulator mode="bfs" initialBroken />
+
+## One start vertex is not enough
+
+A traversal from A finds A, B, C, D and E. It cannot find F or G, because no edge leads to them. Every traversal so far has silently ignored the second component.
+
+The fix is a loop over every vertex. If a vertex has not been visited by any traversal so far, it must belong to a component nobody has explored yet: start a new traversal there.
+
+- The visited set is created **outside** the loop. Creating it inside would launch a traversal from every vertex and re-explore the same component seven times.
+
+- The outer loop costs  O(V)  set lookups. The traversals together still touch each vertex and edge once, so the total stays  O(V + E) . It is not seven traversals' worth of work.
+
+- The number of times the  if  is true is the number of connected components.
+
+The next slide steps through this. The slide after that turns the count into a labelling.
+
+<GraphWalkSimulator mode="components-dfs" />
+
+## The outer loop in action
+
+**Goal.** Visit all seven vertices of Graph G. A  "|"  marker is written each time a new traversal starts, so the output shows where the components begin:  [|, A, B, D, C, E, |, F, G] .
+
+The trace records the outer-loop decisions and displays the recursive stack inside each traversal. Only A and F launch. B, C, D, E and G are already in the shared set when the outer loop reaches them.
+
+<GraphWalkSimulator mode="components-dfs" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/bfs-on-a-graph) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/counting-connected-components)

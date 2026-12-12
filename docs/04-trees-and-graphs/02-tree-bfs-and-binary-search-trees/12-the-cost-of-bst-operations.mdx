@@ -1,0 +1,96 @@
+---
+title: "The cost of BST operations"
+---
+
+## The cost of BST operations
+
+Every one of these operations on a BST costs O(h):
+
+search **O(h)**insert **O(h)**
+delete **O(h)**find min **O(h)**
+find max **O(h)**predecessor **O(h)**
+successor **O(h)**
+
+The minimum is found by following left until it is None, and the maximum by following right. Neither requires a traversal.
+
+O(h) is **not** the same as O(log n). It is O(log n) only when the tree is balanced.
+
+At one million nodes the difference is 20 steps against a million. This is why production systems never use a plain BST: they use a self-balancing variant, which slide ⟦r:selfBal⟧ names.
+
+Interview phrasing
+
+Say O(h) first, then explain when h is log n. Saying O(log n) without the balance caveat is exactly the answer interviewers probe, because it suggests you have memorised the result rather than understood it.
+
+<BstSimulator mode="search" />
+
+## Inserting into a binary search tree
+
+Insert reuses the search you have just written. Search for the value; it is not there, so you fall off the bottom of the tree; attach the new node exactly where you fell off.
+
+Two facts are worth stating explicitly, because both have consequences.
+
+1
+
+#### A plain BST insert always creates a leaf
+
+It never restructures the tree and never moves an existing node. That is what makes it O(h) with O(1) extra space.
+
+2
+
+#### Therefore insertion order decides the shape
+
+The same set of values can build a well-balanced tree or a straight line, depending only on the order they arrive in. Slide ⟦r:sortedInput⟧ is about this.
+
+<BstSimulator mode="insert" />
+
+## Insert, and building a tree from a list of values
+
+The **run** selector offers three things.
+
+- insert 5 — the single insert, line by line. The trace records each comparison, followed reference, and newly attached leaf.
+
+- build 8,3,10,1,6,14,4,7,13 — the nine values of the reference tree, inserted into an empty tree in an order that produces a well-shaped result.
+
+- build 1,3,4,6,7,8,10,13,14 — **the same nine values, sorted**. Watch the height readout.
+
+Run the two build sequences one after the other and compare the final height and search cost figures. Same nine values, same nine nodes, heights of 4 and 9.
+
+The recursive version is shorter, and the reassignment root.left = insertIntoBST(root.left, val) is what makes it work: on the way back up, every node re-attaches the subtree the call returned. On all but one of those nodes the subtree is unchanged, so the assignment is a no-op.
+
+```python
+# the recursive version · shorter, O(h) stack
+def insertIntoBST(root, val):
+    if not root:
+        return TreeNode(val)
+    if val < root.val:
+        root.left = insertIntoBST(root.left, val)
+    else:
+        root.right = insertIntoBST(root.right, val)
+    return root
+```
+
+```javascript
+// the recursive version · shorter, O(h) stack
+function insertIntoBST(root, val) {
+  if (!root) return new TreeNode(val);
+  if (val < root.val) root.left  = insertIntoBST(root.left, val);
+  else                root.right = insertIntoBST(root.right, val);
+  return root;
+}
+```
+
+```java
+// the recursive version · shorter, O(h) stack
+TreeNode insertIntoBST(TreeNode root, int val) {
+  if (root == null) return new TreeNode(val);
+  if (val < root.val) root.left  = insertIntoBST(root.left, val);
+  else                root.right = insertIntoBST(root.right, val);
+  return root;
+}
+```
+
+<BstSimulator mode="insert" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-binary-search-tree-property) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/inserting-sorted-values-produces-a-chain)

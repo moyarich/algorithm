@@ -1,0 +1,134 @@
+---
+title: "Same Tree"
+---
+
+## Same Tree
+
+**Given the roots of two binary trees, return whether they are identical.** Two trees are identical if they have the same structure and the same values in the same positions.
+
+This problem introduces a new structure: **two trees traversed in parallel using two parameters**. There are two positions instead of one, and they always advance together. The same pattern is used by React reconciliation, by git diff on syntax trees, and, with one change, by the Symmetric Tree problem on slide ⟦r:symmetric⟧.
+
+### Three base cases, in a required order
+
+1
+
+#### Both None → True
+
+Two absent subtrees are identical. This case must be tested first. Otherwise the next case would report two absent subtrees as a mismatch.
+
+2
+
+#### One None → False
+
+One tree has a node where the other has none, so the structures differ. Reaching this line means exactly one of the two is None, because case 1 has already handled the situation where both are.
+
+3
+
+#### Values differ → False
+
+Both arguments are nodes at this point, so reading .val on both is safe. **Placing the null checks before the value comparison is what prevents the error.**
+
+Run the simulator on both pairs. The second pair contains **identical values in a different shape**: the same four values, with one child moved from left to right. The mismatch is detected by the structural base case, before any value comparison is performed.
+
+### Complexity and short-circuit evaluation
+
+time **O(n)** · n is the size of the smaller tree
+space **O(h)**
+
+The expression left_ok and right_ok **short-circuits**. If the left subtree returns False, the right subtree is not examined, and that False propagates to the top without further work. This reduces the running time on typical inputs and does not change the worst case, because two identical trees require every node to be compared.
+
+A related problem is **Subtree of Another Tree**. Call is_same_tree(node, sub) at every node of the larger tree, which costs O(n·m). The solution consists of this function with a traversal around it.
+
+```python
+def is_same_tree(p, q):
+    if not p and not q:
+        return True
+    if not p or not q:
+        return False
+    if p.val != q.val:
+        return False
+    return (is_same_tree(p.left, q.left)
+            and is_same_tree(p.right, q.right))
+```
+
+```javascript
+function isSameTree(p, q) {
+  if (!p && !q) return true;
+  if (!p || !q) return false;
+  if (p.val !== q.val) return false;
+  return isSameTree(p.left, q.left)
+      && isSameTree(p.right, q.right);
+}
+```
+
+```java
+boolean isSameTree(TreeNode p, TreeNode q) {
+  if (p == null && q == null) return true;
+  if (p == null || q == null) return false;
+  if (p.val != q.val) return false;
+  return isSameTree(p.left, q.left)
+      && isSameTree(p.right, q.right);
+}
+```
+
+<TreePathSimulator mode="same" />
+
+## Invert Binary Tree
+
+**Given the root of a binary tree, produce its mirror image.** The left and right children of every node are exchanged.
+
+Every other problem in this lesson measures the tree. This problem **modifies** it. The difference is visible in the code: there is no meaningful return value, and the work is performed by an assignment.
+
+Two details follow from this code. Python evaluates both sides of a tuple assignment before performing either write, so no temporary variable is required. JavaScript and Java require one, and omitting it leaves both fields referencing the same subtree. The returned root is provided for convenience only, because the caller already holds that reference and the tree is modified in place.
+
+### Traversal order does not affect this problem
+
+Moving the swap below the two recursive calls produces the same result. Preorder and postorder both give the correct answer. The reason is that **the swap at a node and the swaps inside its subtrees do not interact**. Exchanging the two references at a node does not change the contents of either subtree, and inverting a subtree does not change which side of the parent it is attached to.
+
+The general test is therefore: **does this node read any value that a child might modify?** For this problem the answer is no, so the order is unconstrained. For the problems in Lecture 2 the answer is yes, and postorder is required.
+
+time **O(n)** · one swap per node
+space **O(h)**
+writes **2n** reference assignments
+
+In 2015 the author of Homebrew reported that Google rejected him after asking him to invert a binary tree on a whiteboard, and the problem became a common example in discussions of interview practice. The relevant observation for this lesson is that the problem takes about ninety seconds to solve when the template is familiar, and cannot be started when it is not. That is what the question tests.
+
+```python
+def invert_tree(root):
+    if not root:
+        return None
+    root.left, root.right = root.right, root.left
+    invert_tree(root.left)
+    invert_tree(root.right)
+    return root
+```
+
+```javascript
+function invertTree(root) {
+  if (!root) return null;
+  const temp = root.left;
+  root.left = root.right;
+  root.right = temp;
+  invertTree(root.left);
+  invertTree(root.right);
+  return root;
+}
+```
+
+```java
+TreeNode invertTree(TreeNode root) {
+  if (root == null) return null;
+  TreeNode temp = root.left;
+  root.left = root.right;
+  root.right = temp;
+  invertTree(root.left);
+  invertTree(root.right);
+  return root;
+}
+```
+
+<TreeDfsSimulator mode="invert" />
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/iterative-depth-first-traversal-with-an-explicit-stack) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/lecture-1-summary)
