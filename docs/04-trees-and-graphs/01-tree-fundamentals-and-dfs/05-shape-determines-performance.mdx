@@ -2,6 +2,12 @@
 title: "Shape determines performance"
 ---
 
+## Count steps down a branch
+
+Imagine finding a file in two folder layouts. One places eight folders inside each other. Another divides folders into two branches at each level. The deepest file in the first layout needs many more steps.
+
+A chain of seven nodes has height six when height counts edges. A perfect binary tree of seven nodes has height two. Shape matters for operations that follow one root-to-leaf path; a traversal of all seven nodes still visits seven nodes.
+
 ## Shape determines performance
 
 The full-tree traversals visit every node, so their time complexity is O(n) for any shape. Shape affects **space** complexity, because the recursion holds one stack frame per node on the current path from the root. The length of that path is the height of the tree.
@@ -115,6 +121,16 @@ Every access is a chain of field reads. The chain of fields is the route through
 This leads to the rule that prevents most errors in tree code. The expression root.left.left reads the left field of the object returned by root.left. If root.left is None, the expression fails. **Do not dereference two levels down unless the intermediate node is known to exist.**
 
 <TreeLearningSimulator mode="construct" />
+
+
+## Check your understanding
+
+Does a shallow tree make visiting every node constant time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Visiting every node still takes O(n) work.</p>
+</details>
 
 ---
 

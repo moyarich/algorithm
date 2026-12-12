@@ -2,6 +2,12 @@
 title: "How trees are used in the real world"
 ---
 
+## Branch instead of following one chain
+
+Imagine a library divided into Fiction and Nonfiction, each with smaller categories. A linked list can point to one next item; a tree can branch into multiple children.
+
+School → Math → Homework is one path. School → Science → Projects is another. The paths share School, then branch. A binary tree restricts each node to at most two children.
+
 ## How trees are used in the real world
 
 Hierarchical data is common in software. A tree is the appropriate structure whenever one item contains other items of the same kind. The table below lists systems that are built on trees.
@@ -69,6 +75,16 @@ The path from the root to a given node is therefore unique, and a tree with n no
 Formally, a tree is a **connected acyclic graph**, so every algorithm in this lesson is a special case of a graph algorithm. The special case is treated separately because these three restrictions are what make recursion valid and O(h) space sufficient.
 
 <TreeLearningSimulator mode="inspect" />
+
+
+## Check your understanding
+
+Does a tree node have to contain a number?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A node can hold a folder name, a number, or another kind of data.</p>
+</details>
 
 ---
 

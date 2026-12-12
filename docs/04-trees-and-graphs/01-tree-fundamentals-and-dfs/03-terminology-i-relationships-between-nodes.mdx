@@ -2,6 +2,12 @@
 title: "Terminology I: relationships between nodes"
 ---
 
+## Give each relationship a name
+
+Imagine the folder tree School, with Math and Science directly inside it. Math contains Homework. The words parent, child, sibling and ancestor describe the positions, not the contents.
+
+School is the parent of Math and Science. Math and Science are siblings. Homework is a descendant of School. With root depth zero, Homework has depth two; Math has height one if Homework is its only child.
+
 ## Terminology I: relationships between nodes
 
 Tree terminology is taken from family trees. Problem statements are written in these terms, so the definitions must be precise. Misreading one of these terms produces an incorrect solution regardless of the code.
@@ -67,6 +73,16 @@ Three conventions to pin down, because different sources disagree and the differ
 **This lesson counts edges** unless a slide states otherwise, which is the standard textbook convention. Two exceptions appear later. LeetCode's *Maximum Depth of Binary Tree* counts **nodes**, and the balanced-tree solution on slide ⟦r:balanced⟧ counts nodes so that −1 can be used as a sentinel value. Neither convention is incorrect. State which convention you are using before writing the code.
 
 <TreeLearningSimulator mode="inspect" />
+
+
+## Check your understanding
+
+Are Math and Homework siblings?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Math is the parent of Homework.</p>
+</details>
 
 ---
 

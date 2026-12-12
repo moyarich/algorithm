@@ -2,6 +2,12 @@
 title: "Exercise: identifying nodes by definition"
 ---
 
+## Recognize the shape before naming it
+
+Imagine organizing six folders so each nonroot folder belongs to exactly one parent. If a folder points back to its ancestor, the connections form a cycle, not a tree.
+
+A binary tree permits up to two children. A full binary tree gives every node zero or two children. A complete binary tree fills each level from left to right, except the last may be incomplete. A perfect binary tree fills every level.
+
 ## Exercise: identifying nodes by definition
 
 This exercise contains eight tasks across three trees. The tasks ask you to identify every leaf, every ancestor of a given node, every node in a given subtree, every node at a given depth, and every node of a given height.
@@ -75,6 +81,16 @@ A **binary tree** is a tree in which every node has **at most two children**, an
 The **complete** shape is the one most used in practice. It is the shape maintained by a binary heap, and it is what allows a heap to be stored in a flat array with no references. The **perfect** shape is the best case used for comparison. The **skewed** shape is the worst case, and it is the shape to use when asked for the worst-case behavior of an algorithm.
 
 <TreeLearningSimulator mode="shape" />
+
+
+## Check your understanding
+
+Can a binary tree contain a node with only one child?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. That is allowed in a binary tree, although not in a full binary tree.</p>
+</details>
 
 ---
 

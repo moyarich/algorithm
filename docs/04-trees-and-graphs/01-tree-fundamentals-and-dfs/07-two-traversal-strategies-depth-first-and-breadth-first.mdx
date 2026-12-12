@@ -2,6 +2,12 @@
 title: "Two traversal strategies: depth-first and breadth-first"
 ---
 
+## Choose how to explore the folders
+
+Imagine exploring School with children Math and Science; Math contains Homework and Tests. One way is to finish everything under Math before going to Science. Another is to visit all folders at the current level first.
+
+Depth-first preorder visits School, Math, Homework, Tests, Science. Breadth-first visits School, Math, Science, Homework, Tests. A stack supports depth-first work; a queue supports breadth-first work.
+
 ## Two traversal strategies: depth-first and breadth-first
 
 Both strategies visit every node exactly once. They differ in the order in which nodes are completed.
@@ -51,6 +57,16 @@ In the simulator, compare the step at which a node is **reached** with the step 
 Run the simulator on Tree A, then select Tree B. On the skewed tree the output is 1 2 3 4, which is the same result as traversing a linked list, and the stack reaches a depth of four frames.
 
 <TreeDfsSimulator mode="preorder" />
+
+
+## Check your understanding
+
+Which traversal is suitable for finding the nearest matching node in an unweighted tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Breadth-first search, because it visits nodes by increasing distance from the root.</p>
+</details>
 
 ---
 

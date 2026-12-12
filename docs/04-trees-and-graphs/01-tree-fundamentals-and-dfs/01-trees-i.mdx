@@ -2,7 +2,20 @@
 title: "Trees I"
 ---
 
-Imagine a family tree or folders inside folders. Each branch leads to smaller groups. Depth-first search means following one branch as far as possible before coming back to explore another.
+## A folder can contain more folders
+
+Imagine a school folder containing Math and Science folders. Math contains Homework and Tests. Science contains Projects. You can draw those relationships as a tree, starting with one folder at the top.
+
+```text
+School
+├── Math
+│   ├── Homework
+│   └── Tests
+└── Science
+    └── Projects
+```
+
+Each folder is a node; each connection is an edge. School is the root. Homework, Tests and Projects have no children in this example.
 
 ## Trees I
 
@@ -94,6 +107,9 @@ This lesson presents each algorithm in two forms. Every algorithm is executed on
 
 Lecture 1 covers structure and depth-first traversal. Lecture 2 covers the recursive patterns behind path, symmetry, balance and diameter problems. BFS, binary search trees, and tree construction are Trees II.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 # a general tree: any number of children
 class TreeNode:
@@ -109,6 +125,9 @@ class TreeNode:
         self.left = None
         self.right = None
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 // a general tree: any number of children
@@ -130,6 +149,9 @@ class TreeNode {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 // a general tree: any number of children
 class TreeNode {
@@ -145,7 +167,20 @@ class TreeNode {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeLearningSimulator mode="inspect" />
+
+
+## Check your understanding
+
+Which folders are leaves?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Homework, Tests and Projects, because none has a child.</p>
+</details>
 
 ---
 
