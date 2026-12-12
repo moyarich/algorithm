@@ -1,0 +1,8 @@
+.graph-flow-diagram { width: 100%; min-width: 0; height: 300px; }
+.graph-flow-node { position: relative; display: grid; justify-items: center; width: 44px; min-height: 44px; }
+.graph-flow-value { width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; background: Canvas; color: CanvasText; font-weight: 600; }
+.graph-flow-value[data-active="true"] { background: #2563eb; border-color: #2563eb; color: white; }
+.graph-flow-annotation { position: absolute; top: 40px; white-space: nowrap; font-size: 11px; color: CanvasText; background: Canvas; }
+.graph-flow-node .react-flow__handle { opacity: 0; pointer-events: none; }
+.graph-flow-select { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+.graph-flow-select button[aria-pressed="true"] { outline: 2px solid #2563eb; }
