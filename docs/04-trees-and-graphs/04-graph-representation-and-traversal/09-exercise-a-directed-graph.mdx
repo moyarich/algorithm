@@ -2,6 +2,12 @@
 title: "Exercise: a directed graph"
 ---
 
+## Follow the arrows, not just the lines
+
+Imagine one-way roads A → B, B → C and A → D. You can reach C from A through B, but cannot drive back to A unless other roads permit it.
+
+Write the outgoing neighbors: A: B,D; B: C; C: none; D: none. Starting from C, no other town can be reached.
+
 ## Exercise: a directed graph
 
 An inline six-vertex directed graph is shown below. Click any vertex to see the arrows that leave it and the arrows that enter it; the inspection panel reports its in-degree and out-degree. Six questions follow.
@@ -29,6 +35,16 @@ The weighted graph from the previous slide is on the right. Build a path from A 
 Both tasks have three-edge answers, but only one of them has weight 6. An algorithm that counts edges cannot distinguish them, which is why the shortest-path method of Lecture 2 is stated for unweighted graphs only. The simulator totals the weight of each selected edge and displays the running path cost.
 
 <GraphRepresentationSimulator mode="weighted" />
+
+
+## Check your understanding
+
+Does a road from A to B guarantee a road from B to A?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A directed edge describes only its stated direction.</p>
+</details>
 
 ---
 

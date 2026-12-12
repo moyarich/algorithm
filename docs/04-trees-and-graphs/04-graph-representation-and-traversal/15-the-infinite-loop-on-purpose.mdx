@@ -2,6 +2,12 @@
 title: "The infinite loop, on purpose"
 ---
 
+## Avoid walking around the same loop forever
+
+Imagine three towns joined in a triangle. A traveler who always follows the next road without marking visited towns can return to the same town endlessly.
+
+For A—B—C—A, mark A before exploring B, then mark B before exploring C. When C encounters A again, skip it. The visited set is a record of discovered vertices.
+
 ## The infinite loop, on purpose
 
 Here is BFS with the visited set removed entirely, and a step counter so the page survives. This is the most common graph bug; watching it once is enough to recognise it later.
@@ -35,6 +41,16 @@ The next slide steps through this. The slide after that turns the count into a l
 The trace records the outer-loop decisions and displays the recursive stack inside each traversal. Only A and F launch. B, C, D, E and G are already in the shared set when the outer loop reaches them.
 
 <GraphWalkSimulator mode="components-dfs" />
+
+
+## Check your understanding
+
+Does preventing immediate backtracking alone stop every graph cycle?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A cycle can return to a previously visited vertex through a different route.</p>
+</details>
 
 ---
 

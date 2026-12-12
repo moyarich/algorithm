@@ -2,6 +2,12 @@
 title: "Recursive and iterative: same vertices, different order"
 ---
 
+## Keep unexplored places on a stack
+
+Imagine replacing a guide who remembers unfinished branches with a pile of destination cards. Pop a card, mark the place if needed, and add its unexplored neighbors.
+
+Starting at A with neighbors B and C, pushing C then B makes B the next popped vertex. Different neighbor orders can produce different valid DFS traversals.
+
 ## Recursive and iterative: same vertices, different order
 
 Both are valid depth-first searches. Both visit every reachable vertex exactly once. They visit in different orders.
@@ -62,6 +68,16 @@ Why not  O(V × E)  or  O(V²) ? Because the visited check stops any vertex from
 1. **Recursive and iterative DFS** visit the same vertices in possibly different orders. Check visited *after* popping.
 
 1. **DFS is O(V + E).**
+
+
+## Check your understanding
+
+Must recursive and iterative DFS always produce identical visit orders?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The order depends on how neighbors are processed and how the stack is managed.</p>
+</details>
 
 ---
 

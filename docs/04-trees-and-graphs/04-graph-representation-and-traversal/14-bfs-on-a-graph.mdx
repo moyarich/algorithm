@@ -2,6 +2,12 @@
 title: "BFS on a graph"
 ---
 
+## Visit nearby places first
+
+Imagine delivering a message to neighboring houses. Tell all houses one road away before those two roads away. A queue preserves the order of discovery.
+
+For A—B, A—C, B—D, start with queue [A]. Remove A and append B,C; remove B and append D; remove C; remove D. The visit order is A,B,C,D.
+
 ## BFS on a graph
 
 **Goal.** Visit every vertex reachable from A in distance order. Expected:  [A, B, C, D, E] .
@@ -48,6 +54,16 @@ Late marking allows every edge to push its far endpoint into the queue. The visi
 Rule: in BFS, the line  visited.add(nbr)  goes directly before  queue.append(nbr) . Always.
 
 <GraphWalkSimulator mode="bfs" />
+
+
+## Check your understanding
+
+Why mark a vertex when enqueuing it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>To prevent multiple neighbors from placing the same vertex in the queue.</p>
+</details>
 
 ---
 

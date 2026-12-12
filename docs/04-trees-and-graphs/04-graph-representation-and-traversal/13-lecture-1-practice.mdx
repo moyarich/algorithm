@@ -2,6 +2,12 @@
 title: "Lecture 1 practice"
 ---
 
+## Draw the graph before writing code
+
+Use four towns A, B, C, D with roads A—B, B—C and C—A, leaving D isolated. Practice translating this map into a data structure and tracing a traversal.
+
+There are four vertices, three edges, and two connected components. The adjacency list for D must exist even though it is empty. Starting DFS at A reaches A, B and C but not D.
+
 ## Lecture 1 practice
 
 In increasing order of difficulty. Each one is a short function.
@@ -58,6 +64,16 @@ This is exactly level-order traversal of a tree, with two changes: the graph is 
 The visited-set rule for BFS: **mark a vertex when you put it in the queue**, not when you take it out. Slide ⟦r:markOnEnqueue⟧ shows what goes wrong otherwise.
 
 <GraphWalkSimulator mode="bfs" />
+
+
+## Check your understanding
+
+How many adjacency entries are stored for the three undirected roads?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Six, assuming each road is represented once in each direction.</p>
+</details>
 
 ---
 

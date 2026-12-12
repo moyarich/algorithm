@@ -2,6 +2,12 @@
 title: "Recursive DFS on a graph"
 ---
 
+## Explore a road until you cannot go farther
+
+Imagine exploring an unfamiliar town using a map and marking places you have visited. Take the first unvisited road, explore that branch completely, then return.
+
+For A—B, A—C, B—D, with neighbors in alphabetical order, recursive DFS visits A, B, D, C. The visited set prevents returning indefinitely along the same road.
+
 ## Recursive DFS on a graph
 
 **Goal.** Print every vertex reachable from A, once each. The expected output is  A B D C E . F and G are never printed.
@@ -54,6 +60,16 @@ Recursion uses the call stack. The same traversal can use a stack you manage you
 **B appears in the stack twice.** It was pushed by A and again by D, before either copy was popped. That is normal, and it is why the check  if node in visited: continue  after popping is required. The check before pushing is only an optimisation.
 
 <GraphWalkSimulator mode="iterative" />
+
+
+## Check your understanding
+
+When should a recursive DFS mark a vertex visited?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When entering it, before recursively exploring its neighbors.</p>
+</details>
 
 ---
 

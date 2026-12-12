@@ -2,6 +2,12 @@
 title: "Directed, weighted, integer vertices"
 ---
 
+## Give roads a cost
+
+Imagine traveling between towns where each road has a travel time. Going directly from A to B costs 9 minutes; going through C costs 2 + 3 minutes.
+
+Represent each outgoing road as a pair containing its destination and cost. The route A → C → B costs 5, even though it uses two edges rather than one.
+
 ## Directed, weighted, integer vertices
 
 Three small edits to  build_graph  cover the input formats you will meet.
@@ -53,6 +59,16 @@ There are two problems with one cause. **Cycles** cause infinite loops. **Multip
 This single check is the difference between tree traversal and graph traversal. Everything else in DFS and BFS is code you have already written.
 
 <GraphWalkSimulator mode="recursive" initialBroken />
+
+
+## Check your understanding
+
+Does the fewest-edge route always have the lowest total cost?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Edge weights may differ.</p>
+</details>
 
 ---
 
