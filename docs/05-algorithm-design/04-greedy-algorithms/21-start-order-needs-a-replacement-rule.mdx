@@ -2,6 +2,12 @@
 title: "Start order needs a replacement rule"
 ---
 
+## Replace the current choice when it blocks more time
+
+Imagine sorting reservations by start time. You may encounter a long booking before a shorter booking that overlaps it. To preserve future possibilities, keep the booking that ends earlier.
+
+For [1,7), [2,3), [3,5), [5,6), initially keep [1,7). When [2,3) arrives, replace the long booking with it and count one removal. Then [3,5) and [5,6) both fit.
+
 ## Start order needs a replacement rule
 
 We can also scan intervals by start time. The important difference is that a later input may finish earlier than the interval we most recently kept. On an overlap, we must consider replacing that last interval.
@@ -56,6 +62,16 @@ An in-place API mutates the input; it does not guarantee constant auxiliary memo
 - Return the number *removed* when that is what the problem requests.
 
 <IntervalSimulator compare initialExample={1} />
+
+
+## Check your understanding
+
+Why is sorting only by start time insufficient without a replacement rule?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The first booking may end much later than an overlapping alternative and unnecessarily block future bookings.</p>
+</details>
 
 ---
 

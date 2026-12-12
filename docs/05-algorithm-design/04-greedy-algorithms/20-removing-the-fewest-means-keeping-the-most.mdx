@@ -2,6 +2,12 @@
 title: "Removing the fewest means keeping the most"
 ---
 
+## Keep as many activities as possible
+
+Imagine a school fair where every activity counts equally. Select the earliest-finishing activity among those compatible with the schedule so far.
+
+For A: 1–5, B: 2–3, C: 3–4, D: 4–6, keep B, C, D and remove A. Since all four activities are accounted for, minimum removals equals four minus maximum kept.
+
 ## Removing the fewest means keeping the most
 
 Given a list of intervals, remove the **fewest** so that the remaining intervals do not overlap. Touching endpoints are allowed.
@@ -116,6 +122,16 @@ Predict: can [3,5) now be kept?
 Yes. It starts exactly at the retained end, 3. Touching requests are compatible. The complete example keeps four intervals and removes two.
 
 <IntervalSimulator compare />
+
+
+## Check your understanding
+
+Why does finishing earlier preserve more possibilities?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An earlier finish never leaves less time for future compatible activities than a later finish.</p>
+</details>
 
 ---
 

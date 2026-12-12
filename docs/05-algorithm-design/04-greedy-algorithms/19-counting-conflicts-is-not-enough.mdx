@@ -2,6 +2,12 @@
 title: "Counting conflicts is not enough"
 ---
 
+## Conflicts are not the same as removals
+
+Imagine a long meeting from 1 to 7 overlapping three short meetings: 1–3, 3–5, and 5–7. The short meetings do not overlap each other.
+
+There are three conflicting pairs, but removing the single long meeting resolves every conflict. Counting conflicting pairs does not tell us how many intervals to remove.
+
 ## Counting conflicts is not enough
 
 Another proposed rule is to accept the request that overlaps the fewest others. A **conflict** here means that two requests cannot both use the resource.
@@ -83,6 +89,16 @@ Optional: compare the schedules after every accepted request
 This alternative is called a **stays-ahead argument**. Compare greedy’s k-th accepted interval with the k-th interval of any valid schedule. The first greedy end is smallest. Inductively, the competing k-th interval is available after greedy’s previous interval, so greedy’s k-th end is no larger. If another schedule accepted more intervals, its next interval would also be available to greedy, a contradiction.
 
 <IntervalSimulator compare />
+
+
+## Check your understanding
+
+Why can one removal resolve multiple conflicts?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A single interval may overlap many other intervals.</p>
+</details>
 
 ---
 

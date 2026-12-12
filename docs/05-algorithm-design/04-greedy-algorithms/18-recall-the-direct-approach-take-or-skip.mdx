@@ -2,6 +2,12 @@
 title: "Recall the direct approach: take or skip"
 ---
 
+## Try taking and skipping before looking for a shortcut
+
+Imagine choosing activities from a timetable where you cannot attend overlapping events. For each activity, decide to attend it or skip it.
+
+For A: 1–4, B: 1–2, C: 2–3, D: 3–4, taking A blocks all three others. Skipping A allows B,C,D. Exhaustively testing choices works for small inputs but may explore exponentially many subsets.
+
 ## Recall the direct approach: take or skip
 
 Sort by start and let `best(i, prev_end)` be the largest number we can still accept from position `i`, given that the previous accepted interval ends at `prev_end`. This is the include/exclude structure used in backtracking.
@@ -67,6 +73,16 @@ Duration measures how long a request lasts. It does not describe which other req
 One valid counterexample is enough to disprove a proposed greedy rule.
 
 <IntervalSimulator mode="duration" initialExample={3} compare />
+
+
+## Check your understanding
+
+Why is the decision to take or skip an activity not independent of the other choices?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Taking an activity can make overlapping activities unavailable.</p>
+</details>
 
 ---
 

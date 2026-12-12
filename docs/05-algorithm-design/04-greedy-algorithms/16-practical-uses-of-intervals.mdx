@@ -2,6 +2,12 @@
 title: "Practical uses of intervals"
 ---
 
+## Draw reservations on a timeline
+
+Imagine a music room available throughout the day. Each reservation has a start and an end. Drawing reservations as bars makes conflicts visible before writing any code.
+
+For reservations A: 9–11, B: 10–12, C: 11–13, A and B overlap, but A and C can use the same room if the end time is available immediately. State the endpoint convention before comparing intervals.
+
 ## Practical uses of intervals
 
 An interval can represent time, distance, or another ordered quantity. The important step is to identify the question being asked about those ranges.
@@ -41,6 +47,16 @@ Non-overlapping Intervals and Meeting Rooms II allow touching intervals. Minimum
 Write the endpoint convention before writing the overlap comparison. This determines whether equality belongs in the test.
 
 <IntervalSimulator mode="overlap" initialExample={9} />
+
+
+## Check your understanding
+
+Can two reservations share a room when one ends exactly as the other begins?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes under the usual half-open interval convention, assuming no turnaround time.</p>
+</details>
 
 ---
 

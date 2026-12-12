@@ -2,6 +2,12 @@
 title: "Meeting Rooms II: every request must fit"
 ---
 
+## Schedule every meeting instead of rejecting one
+
+Imagine a community center that must host every requested meeting. Overlapping meetings need different rooms. The goal is to minimize the number of rooms, not the number of accepted meetings.
+
+For [9,11), [10,12), [11,13), the first two meetings overlap, so two rooms are necessary. The third can reuse the first room. Two rooms are sufficient.
+
 ## Meeting Rooms II: every request must fit
 
 Now **every meeting must take place**. Given half-open meeting intervals, find the minimum number of rooms needed. A room is available immediately when its meeting ends.
@@ -92,6 +98,16 @@ class Solution {
 ```
 
 <IntervalSimulator mode="count" initialExample={5} />
+
+
+## Check your understanding
+
+Why is earliest-finish interval selection not the full solution here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It would reject meetings, but the problem requires every meeting to be hosted.</p>
+</details>
 
 ---
 

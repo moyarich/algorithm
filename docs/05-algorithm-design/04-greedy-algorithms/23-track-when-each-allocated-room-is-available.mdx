@@ -2,6 +2,12 @@
 title: "Track when each allocated room is available"
 ---
 
+## Keep the earliest available room at the top
+
+Imagine a receptionist tracking room availability. Each room has a note showing when its current booking finishes. Look at the earliest finish before assigning the next meeting.
+
+Process [1,4), [2,5), [4,6), [6,7). Room end times start at 4, then 4 and 5. At time 4, reuse the room ending at 4 and update it to 6. At time 6, reuse the room ending earliest. Only two rooms are required.
+
 ## Track when each allocated room is available
 
 Process meetings in start order. At each arrival, ask whether any allocated room is free. We only need to check the room whose latest meeting ends earliest: if even that room is busy, all allocated rooms are busy.
@@ -81,6 +87,16 @@ When do we still need the original pairs?
 The separate arrays answer how many rooms are needed. To output each meeting’s room assignment, preserve the meeting records and use room identifiers with the availability heap.
 
 <IntervalSimulator mode="sweep" initialExample={5} />
+
+
+## Check your understanding
+
+What does a min-heap of room end times make easy?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Checking whether at least one allocated room is available for the next meeting.</p>
+</details>
 
 ---
 
