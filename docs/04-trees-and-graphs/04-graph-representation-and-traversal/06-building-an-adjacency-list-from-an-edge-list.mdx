@@ -2,6 +2,19 @@
 title: "Building an adjacency list from an edge list"
 ---
 
+## Give every town a list of nearby towns
+
+Imagine a directory that lists which roads leave each town. You can look up A directly instead of scanning the entire road inventory.
+
+| Town | Neighbors |
+| --- | --- |
+| A | B, C |
+| B | A, D |
+| C | A |
+| D | B |
+
+For an undirected road, add both directions. Initialize every vertex, even one with no neighbors.
+
 ## Building an adjacency list from an edge list
 
 **Goal.** Convert the six edges of Graph G into the dictionary from the previous two slides. A  defaultdict(list)  creates an empty list the first time a key is used, so no vertex needs to be registered in advance.
@@ -41,6 +54,16 @@ An undirected graph gives a symmetric matrix. A weighted graph stores the weight
 The matrix is the right choice for **dense** graphs, in which most of the possible edges are present, and for problems that ask "is u adjacent to v?" many times. It is a poor choice for **sparse** graphs. A social network with a million users would need a matrix of a trillion cells to record a few hundred million friendships.
 
 <GraphRepresentationSimulator mode="matrix" />
+
+
+## Check your understanding
+
+How many adjacency entries do three ordinary undirected edges create?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Six, because each edge is recorded at both endpoints.</p>
+</details>
 
 ---
 

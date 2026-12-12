@@ -2,6 +2,17 @@
 title: "Grid neighbours"
 ---
 
+## Treat each floor tile as a vertex
+
+Imagine walking on a tiled floor with walls. You can step up, down, left or right when a neighboring tile is inside the floor and not blocked.
+
+```text
+S . #
+. . G
+```
+
+From the top-left tile S, the legal neighbors are the tile to its right and the tile below it. Generate those neighbors from coordinates rather than storing every road explicitly.
+
 ## Grid neighbours
 
 **Goal.** Compute the neighbours of one cell in a 3 × 3 grid with two walls. The expected result for  (1, 0)  is  [(0, 0), (2, 0)] : the cell to the right is a wall and the cell to the left is off the grid.
@@ -48,6 +59,16 @@ A vertex with in-degree 0 is called a **source**; one with out-degree 0 is a **s
 The traversal algorithms in this lesson are identical for directed and undirected graphs. The only difference is the single line in  build_graph  that records the reverse edge, which is dropped for a directed graph. The exercise on the next slide asks you to work with a directed graph directly.
 
 <GraphRepresentationSimulator mode="directed" />
+
+
+## Check your understanding
+
+Why check the row and column bounds before accessing a neighbor?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A move may leave the grid, and that position is not a valid vertex.</p>
+</details>
 
 ---
 

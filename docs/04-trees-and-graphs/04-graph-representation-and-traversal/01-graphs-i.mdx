@@ -2,7 +2,15 @@
 title: "Graphs I"
 ---
 
-Imagine a map of towns connected by roads. Towns are vertices and roads are edges. A graph records these connections, and traversal means exploring towns without repeatedly visiting the same ones.
+## Draw a map of places and connections
+
+Imagine four houses A, B, C and D. Roads connect A to B, A to C, and B to D. A graph is a way to record the houses and roads without needing a geographic map.
+
+```text
+C — A — B — D
+```
+
+Houses are vertices; roads are edges. Unlike a tree, a graph can also contain loops or separate groups of vertices.
 
 ## Graphs I
 
@@ -83,6 +91,16 @@ The one idea that is new: **a graph can have cycles, so a traversal must remembe
 ### Plan
 
 **Lecture 1** covers vocabulary, the three representations, grids and DFS. **Lecture 2** covers BFS, disconnected graphs, connected components, shortest paths and the choice between DFS and BFS.
+
+
+## Check your understanding
+
+If a fifth house has no road, is it still a vertex?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. It is an isolated vertex.</p>
+</details>
 
 ---
 

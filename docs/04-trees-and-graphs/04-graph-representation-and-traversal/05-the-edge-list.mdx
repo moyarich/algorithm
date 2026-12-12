@@ -2,6 +2,12 @@
 title: "The edge list"
 ---
 
+## Write the roads as pairs
+
+Imagine making a simple road inventory. Instead of drawing the map, write one pair of endpoints for every road.
+
+For roads A—B, A—C and B—D, the edge list is `[(A,B), (A,C), (B,D)]`. To find every neighbor of A using only this list, inspect every edge. Keep the vertex collection separately so isolated vertices are not lost.
+
 ## The edge list
 
 The simplest representation is a list of pairs. Each pair names the two endpoints of one edge. Graph G has six edges, so its edge list has six entries. This is how graph data arrives in practice: as rows in a file, rows in a database table, or the input of a programming problem.
@@ -35,6 +41,16 @@ An undirected edge appears twice, once under each endpoint. The total number of 
 The neighbour loop reads exactly  deg(D) = 3  entries. The degree of a vertex is the length of its list. The membership test  "D" in graph["A"]  scans A's list, which costs  O(deg(A)) ; if the values were sets rather than lists the test would be  O(1) .
 
 <GraphRepresentationSimulator mode="query" />
+
+
+## Check your understanding
+
+Why cannot an edge list alone identify isolated vertices?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>They never appear as endpoints of any edge.</p>
+</details>
 
 ---
 

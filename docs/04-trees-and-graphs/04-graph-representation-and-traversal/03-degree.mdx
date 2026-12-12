@@ -2,6 +2,12 @@
 title: "Degree"
 ---
 
+## Count roads entering and leaving
+
+Imagine a junction A with roads to B, C and D. Its degree is three when the roads are undirected. With one-way streets, count incoming and outgoing roads separately.
+
+For A → B, A → C and D → A, A has out-degree two and in-degree one. A path A → B exists, but B → A is not guaranteed.
+
 ## Degree
 
 The **degree** of a vertex is the number of edges that touch it. In Graph G,  deg(D) = 3  and  deg(E) = 1 .
@@ -35,6 +41,16 @@ Cycles are why graph traversal needs memory. A traversal that follows edges with
 A graph with no cycles is **acyclic**. A connected undirected acyclic graph is a tree, which closes the loop with slide ⟦r:treeIsGraph⟧: trees do not need a visited set because they have no cycles to protect against.
 
 <GraphWalkSimulator mode="recursive" initialBroken />
+
+
+## Check your understanding
+
+What does out-degree zero mean?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>There are no outgoing edges from that vertex.</p>
+</details>
 
 ---
 

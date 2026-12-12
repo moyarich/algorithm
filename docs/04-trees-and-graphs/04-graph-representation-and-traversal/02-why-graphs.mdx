@@ -2,6 +2,12 @@
 title: "Why graphs"
 ---
 
+## Choose the information the map needs
+
+Imagine a bus network, a social network and a list of tasks that depend on other tasks. All three describe objects and relationships, but the relationships mean different things.
+
+A two-way road is an undirected edge. A one-way road is directed. A road with travel time has a weight. Choose the graph model that matches the question.
+
 ## Why graphs
 
 Graphs model relationships between things. If you can say "X is connected to Y", you have a graph. The things are **vertices** and the connections are **edges**.
@@ -48,6 +54,16 @@ The notation  G = (V, E)  means "the graph G is the vertex set V together with t
 In complexity analysis  V  and  E  are used as the sizes directly: an algorithm that is  O(V + E)  does work proportional to the number of vertices plus the number of edges.
 
 <GraphRepresentationSimulator mode="inspect" />
+
+
+## Check your understanding
+
+Can a graph be directed and weighted at the same time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. A one-way road can also have a travel cost.</p>
+</details>
 
 ---
 
