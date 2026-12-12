@@ -32,6 +32,11 @@ describe("edgeGeometry", () => {
     expect(large.label[1]).toBeLessThan(small.label[1]);
   });
 
+  it("does not draw a loop for distinct nodes at the same position", () => {
+    expect(edgeGeometry([10, 20], [10, 20], 18, true, 0, false))
+      .toEqual({ path: "", label: [10, 20] });
+  });
+
   it("clamps offsets outside the node radius", () => {
     expect(edgeGeometry([0, 0], [100, 0], 10, false, 100).path)
       .toBe("M 0 10 L 100 10");
