@@ -2,6 +2,12 @@
 title: "Choosing a traversal"
 ---
 
+## Choose the traversal based on the question
+
+Imagine searching a building for its nearest exit, counting every room, or recording rooms after inspecting their contents.
+
+BFS finds the nearest exit in an equal-cost setting. DFS can count every room. Postorder DFS can process contents before their containing room.
+
 ## Choosing a traversal
 
 Slide ⟦r:whereUsed⟧ listed where level order is used. Two of those uses generalise past trees, and they are worth naming now because they are the next module.
@@ -86,6 +92,16 @@ The catch is h. Slides ⟦r:bstH⟧ and ⟦r:balance⟧ cover what happens when 
 1. Why balance decides whether a BST is fast or useless
 
 <BstSimulator mode="search" />
+
+
+## Check your understanding
+
+Does BFS always require less memory than DFS?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. BFS memory depends on frontier width; recursive DFS memory depends on depth.</p>
+</details>
 
 ---
 

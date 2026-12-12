@@ -2,6 +2,12 @@
 title: "The binary search tree property"
 ---
 
+## Every branch has a permitted range
+
+Imagine numbered storage bins arranged so all smaller labels belong on the left and all larger labels belong on the right.
+
+Root 8 has left child 4 and right child 12. A node 10 placed under 4 violates the rule because the entire left subtree must contain values below 8.
+
 ## The binary search tree property
 
 For **every** node n in the tree:
@@ -74,6 +80,9 @@ Run at least one target that is present and one that is not. On a miss, the loop
 
 The recursion here is **tail recursion**: nothing happens after the recursive call returns. That is exactly the case a loop replaces with no loss, which is why the iterative version is preferred.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 # the recursive version · same logic, O(h) stack space
 def searchBST(root, target):
@@ -84,6 +93,9 @@ def searchBST(root, target):
     return searchBST(root.right, target)
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 // the recursive version · same logic, O(h) stack space
 function searchBST(root, target) {
@@ -92,6 +104,9 @@ function searchBST(root, target) {
   return searchBST(root.right, target);
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 // the recursive version · same logic, O(h) stack space
@@ -102,7 +117,20 @@ TreeNode searchBST(TreeNode root, int target) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <BstSimulator mode="search" />
+
+
+## Check your understanding
+
+Is comparing each node only with its immediate children enough to validate a BST?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Ancestor restrictions apply to every descendant.</p>
+</details>
 
 ---
 

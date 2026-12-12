@@ -2,6 +2,12 @@
 title: "The cost of BST operations"
 ---
 
+## Count the comparisons along a path
+
+Imagine finding a numbered record by following signs that send you left for smaller numbers and right for larger ones.
+
+In a balanced tree with root 8, children 4 and 12, and leaves 2, 6, 10, 14, searching for 10 visits 8, 12, 10. A seven-node chain may require seven visits.
+
 ## The cost of BST operations
 
 Every one of these operations on a BST costs O(h):
@@ -57,6 +63,9 @@ Run the two build sequences one after the other and compare the final height and
 
 The recursive version is shorter, and the reassignment root.left = insertIntoBST(root.left, val) is what makes it work: on the way back up, every node re-attaches the subtree the call returned. On all but one of those nodes the subtree is unchanged, so the assignment is a no-op.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 # the recursive version · shorter, O(h) stack
 def insertIntoBST(root, val):
@@ -69,6 +78,9 @@ def insertIntoBST(root, val):
     return root
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 // the recursive version · shorter, O(h) stack
 function insertIntoBST(root, val) {
@@ -78,6 +90,9 @@ function insertIntoBST(root, val) {
   return root;
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 // the recursive version · shorter, O(h) stack
@@ -89,7 +104,20 @@ TreeNode insertIntoBST(TreeNode root, int val) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <BstSimulator mode="insert" />
+
+
+## Check your understanding
+
+What determines the worst-case cost of a search in a particular BST?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Its height, not simply the number of nodes.</p>
+</details>
 
 ---
 
