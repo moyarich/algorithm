@@ -2,6 +2,12 @@
 title: "Composing three techniques: the palindrome check"
 ---
 
+## Start with the idea
+
+Imagine checking whether a row of cards reads the same forward and backward. Fold the row in half mentally, then compare matching positions. A linked list cannot jump backward, so reversing part of it makes this comparison easier.
+
+For 1 → 2 → 2 → 1, find the middle, reverse the second half, and compare it with the first. Restore the links afterward if the original list must remain unchanged. For a sublist reversal, keep track of both attachment points.
+
 ## Composing three techniques: the palindrome check
 
 **The scenario.** A travel app stores a booking as a chain of flight segments. A true round trip should read the same forwards and backwards — you end where you started, retracing the same hubs. Verify that a booking is symmetric, **without allocating a second copy of it**.
@@ -114,6 +120,16 @@ def reverse_between(head, m, n):
 ```
 
 <LinkedListOperations mode="sublist" />
+
+
+## Check your understanding
+
+What could go wrong if you reverse a middle segment without remembering its boundaries?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The reversed segment may become disconnected from the nodes before or after it.</p>
+</details>
 
 ---
 

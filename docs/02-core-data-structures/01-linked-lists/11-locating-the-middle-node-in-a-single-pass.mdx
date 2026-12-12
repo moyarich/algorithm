@@ -2,6 +2,12 @@
 title: "Locating the middle node in a single pass"
 ---
 
+## Start with the idea
+
+Imagine two walkers following the same trail, one moving twice as fast as the other. When the faster walker reaches the end, the slower one is near the middle. If the trail loops, the faster walker eventually catches the slower one.
+
+On five nodes, the slow walker visits positions 1, 2, 3 while the fast walker visits 1, 3, 5. To find a node a fixed distance from the end, start one walker ahead by that distance and then move both at the same speed.
+
 ## Locating the middle node in a single pass
 
 **The scenario.** That delivery route is too long for one driver. Dispatch wants to split it in half and hand the second half to someone else. You need the midpoint — and you would rather not walk the route twice to find it.
@@ -137,6 +143,16 @@ def delete_nth_from_end(head, n):
 ```
 
 <LinkedListOperations mode="nth" />
+
+
+## Check your understanding
+
+Why can two walkers detect a cycle without saving every visited node?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Inside a cycle, the faster walker gains one position per round relative to the slower walker until they meet.</p>
+</details>
 
 ---
 

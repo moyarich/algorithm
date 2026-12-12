@@ -2,6 +2,12 @@
 title: "Checkpoint questions"
 ---
 
+## Start with the idea
+
+Before moving on, picture a chain of three clue cards. Can you explain how to reach the last card, insert a new card, and remove the middle card without looking at code?
+
+Draw A → B → C. Remove B by redirecting A to C. Add B again by first pointing B at C and then pointing A at B.
+
 ## Checkpoint questions
 
 Answer all five before opening anything. Three or fewer, and it is worth rereading Modules 2–3 — Module 7 assumes this is solid.
@@ -17,6 +23,16 @@ Answer all five before opening anything. Three or fewer, and it is worth rereadi
 1. The playlist is sorted alphabetically. Why can you not binary search it?
 
 <CourseExercise exercise="linked-lists-25" />
+
+
+## Check your understanding
+
+Why not set A.next to B before deciding where B.next should point?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>You may lose the original reference to C unless you have already saved it.</p>
+</details>
 
 ---
 

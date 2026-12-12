@@ -2,6 +2,12 @@
 title: "Other languages"
 ---
 
+## Start with the idea
+
+Different programming languages write directions differently, but the underlying idea is the same: a node holds a value and a way to reach another node.
+
+Python uses None for a missing reference; Java and JavaScript commonly use null. Draw the arrows first, then translate each change into the language you are using.
+
 ## Other languages
 
 <table><tbody>
@@ -47,6 +53,16 @@ You are building the undo system for a text editor. Array or linked list? Name t
 Today you learned to hold a reference and follow it. Next module, each node gets **two** references — left and right — and instead of a line you get a **tree**.
 
 Everything here transfers directly: picture the pointer state before coding, save before overwriting, handle the empty case, and watch for the node with no predecessor. **Linked lists were the simplest possible place to learn to think in references. Trees are where it starts paying off.**
+
+
+## Check your understanding
+
+What should stay the same when translating an insertion algorithm into another language?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The order of reference updates, the resulting chain, and the behavior on edge cases.</p>
+</details>
 
 ---
 

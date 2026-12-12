@@ -2,6 +2,12 @@
 title: "Summary and self-assessment"
 ---
 
+## Start with the idea
+
+Imagine debugging a treasure hunt that stopped working. Instead of rereading every instruction at once, start at the first clue and check whether each arrow leads to the intended next card.
+
+For a broken A → B → C chain, draw the expected arrows and the actual arrows after each assignment. Check whether a missing node, unintended loop, or incorrect head caused the difference.
+
 ## Summary and self-assessment
 
 1
@@ -145,6 +151,16 @@ static String show(Node head) {
     <tr><td><strong>Cache locality</strong></td><td>Whether data accessed together sits together in memory. Arrays: good. Linked lists: poor</td></tr>
     <tr><td><strong>Amortised O(1)</strong></td><td>Usually constant, occasionally expensive (e.g. array resizing), constant on average</td></tr>
   </tbody></table>
+
+
+## Check your understanding
+
+What should you test besides a list with several nodes?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An empty list, a single node, changes at either end, duplicate values, and missing targets.</p>
+</details>
 
 ---
 

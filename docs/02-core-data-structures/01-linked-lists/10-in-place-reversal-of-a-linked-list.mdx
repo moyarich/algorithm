@@ -2,6 +2,12 @@
 title: "In-place reversal of a linked list"
 ---
 
+## Start with the idea
+
+Imagine reversing a treasure hunt so that the last clue becomes the first. Each arrow must point back toward the clue you just visited.
+
+Start with A → B → C. Save B before changing A.next to None. Then save C before making B point to A. Finally make C point to B and set head to C.
+
 ## In-place reversal of a linked list
 
 Everything so far has been one operation on one playlist. This module is different: each technique is a *pattern* you will recognise in problems you have not seen, and each comes with a worked example in a completely different domain — so you see the pattern, not the playlist.
@@ -84,6 +90,16 @@ static Node reverseRecursive(Node head) {
 ```
 
 <LinkedListOperations mode="reverse-bug" />
+
+
+## Check your understanding
+
+Why must you save the next node before reversing each arrow?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>After rewriting the arrow, it no longer leads to the unprocessed part of the list.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Merging two sorted lists by relinking"
 ---
 
+## Start with the idea
+
+Imagine merging two lines of cards already sorted by number. Look at the first available card in each line, pick the smaller, and repeat. You never need to sort the entire collection again.
+
+Merge 1 → 4 and 2 → 3. Choose 1, then 2, then 3, then attach 4. For adjacent duplicates in a sorted list, keep one card and skip the next when its value is equal.
+
 ## Merging two sorted lists by relinking
 
 **The scenario.** Two web servers each wrote a log, and each log is already sorted by timestamp. You need one combined timeline for debugging an incident.
@@ -77,6 +83,16 @@ def remove_duplicates(head):
 Most linked list interview questions are one of these five, **or two of them composed** — which is exactly what Module 8 is.
 
 <CourseExercise exercise="linked-lists-35" />
+
+
+## Check your understanding
+
+Why is comparing only the first available node of each sorted list enough?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every later node in either list is at least as large as its first available node.</p>
+</details>
 
 ---
 

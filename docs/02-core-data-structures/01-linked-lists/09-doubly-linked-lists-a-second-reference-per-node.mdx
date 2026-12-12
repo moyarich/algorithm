@@ -2,6 +2,12 @@
 title: "Doubly linked lists: a second reference per node"
 ---
 
+## Start with the idea
+
+Imagine a walking trail with signs pointing both toward the next stop and back toward the previous stop. That is a doubly linked list. A circular list is like a trail that loops back to its beginning.
+
+In A ⇄ B ⇄ C, removing B requires A to point forward to C and C to point backward to A. In A → B → C → A, there is no None link to signal the end.
+
 ## Doubly linked lists: a second reference per node
 
 Module 5 ended on a frustration: even holding a node, you cannot remove it in O(1), because you cannot reach its predecessor. The fix is direct. **The feature that demands it: your browser's back and forward buttons.**
@@ -68,6 +74,16 @@ The one thing to remember: **while cur is not None never terminates here.** Ther
 You will see a cycle drawn as an actual loop in 7.3, where the loop is a *bug* rather than a design choice — a chain that was never meant to close.
 
 <ListStructureSimulator mode="circular" />
+
+
+## Check your understanding
+
+How can you stop walking a circular list?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Remember the starting node and stop when you reach it again, or use a known count.</p>
+</details>
 
 ---
 
