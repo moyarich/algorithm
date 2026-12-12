@@ -2,6 +2,12 @@
 title: "Follow a Combination Sum branch"
 ---
 
+## Spend an exact budget with reusable choices
+
+Imagine buying items priced 2 and 3 with exactly 7 coins, where each item may be purchased repeatedly.
+
+Choose 2, then 2, then 3 to reach 7. A start index prevents counting 3,2,2 as a new combination. Reusing an item means the next call may start at the same index.
+
 ## Follow a Combination Sum branch
 
 Read each node as a complete description of the remaining choices, not just as the next number in a sequence. In `backtrack(start, remaining)`, start restricts eligible indices, remaining states how much is still needed, and the shared path records how the call was reached.
@@ -135,6 +141,16 @@ class Solution {
 Depth d = ⌊target / min(candidates)⌋. A loose bound is O(d · n^(d+1)) time and O(d) auxiliary space, excluding output and sorting.
 
 <BacktrackingSimulator mode="combination-sum" />
+
+
+## Check your understanding
+
+Why not always advance the index after taking an item?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The problem permits taking the same candidate more than once.</p>
+</details>
 
 ---
 

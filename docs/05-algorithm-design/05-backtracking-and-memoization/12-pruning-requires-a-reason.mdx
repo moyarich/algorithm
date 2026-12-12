@@ -2,6 +2,12 @@
 title: "Pruning requires a reason"
 ---
 
+## Do not discard a branch without proof
+
+Imagine filling a bag to an exact weight. With only positive weights, exceeding the target makes further additions useless.
+
+For weights 2,3,5 and target 4, a partial total of 5 cannot be repaired by adding more. If −1 is allowed, 5 plus −1 could reach 4.
+
 ## Pruning requires a reason
 
 **Pruning** skips a choice or stops a branch when we can prove that further exploration cannot contribute a required answer. It changes how much of the search is explored while preserving the result. A prune is a logical condition, not a prediction that a branch will probably fail.
@@ -67,6 +73,16 @@ A zero remainder means the selected values add to the target, so record a copy a
 Strict positivity also establishes termination. Every recursive choice reduces remaining by at least the smallest candidate. Allowing zero with unlimited reuse could repeat a call without progress; allowing negatives would invalidate both the depth bound and the oversized-value prune.
 
 <BacktrackingSimulator mode="combination-sum" />
+
+
+## Check your understanding
+
+What assumption makes overshoot pruning safe?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Future additions never decrease the total.</p>
+</details>
 
 ---
 

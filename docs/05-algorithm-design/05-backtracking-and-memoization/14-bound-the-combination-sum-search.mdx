@@ -2,6 +2,12 @@
 title: "Bound the Combination Sum search"
 ---
 
+## Estimate how deep the search can go
+
+Imagine spending a budget of 10 using positive prices 2 and 3. Every purchase reduces the remaining budget.
+
+The longest possible chain contains five purchases because the smallest price is 2. The number of branches also depends on how many choices are available at each step.
+
 ## Bound the Combination Sum search
 
 Let `T` be the target, `m` the smallest positive candidate, and `n` the number of candidates. Every choice uses at least m of the remaining amount, so a path has at most `D = ⌊T/m⌋` values. This bound depends on numeric values as well as input length.
@@ -102,6 +108,16 @@ Subsets advance past the chosen position. Permutations may return to earlier unu
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-34" />
+
+
+## Check your understanding
+
+What if a reusable candidate costs zero?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The remaining budget may never decrease, so the usual termination argument fails.</p>
+</details>
 
 ---
 

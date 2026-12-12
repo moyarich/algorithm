@@ -2,6 +2,12 @@
 title: "Permutations preserve order"
 ---
 
+## Order matters when arranging cards
+
+Imagine seating three friends in three chairs. ABC and BAC are different arrangements.
+
+Choose A first, then B or C, giving ABC and ACB. Repeat for B and C as the first choice. Six arrangements result.
+
 ## Permutations preserve order
 
 A **permutation** is an arrangement containing every input element exactly once. Changing the order produces a different answer: `[1,2,3]` and `[2,1,3]` are distinct permutations. We assume distinct input values here; repeated values require additional rules to avoid duplicate arrangements.
@@ -153,6 +159,16 @@ class Solution {
 Time O(n · n!); auxiliary space O(n), excluding output.
 
 <BacktrackingSimulator mode="permutations" />
+
+
+## Check your understanding
+
+Why track which cards have already been used?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Each card may occupy only one position.</p>
+</details>
 
 ---
 

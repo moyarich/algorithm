@@ -2,6 +2,12 @@
 title: "Combinations: prune by remaining capacity"
 ---
 
+## Count how many empty seats remain
+
+Imagine picking three students from five. If you have selected one student and only one candidate remains, you cannot finish.
+
+With A,B,C,D,E and target size 3, selecting D first leaves only E. That branch can stop immediately.
+
 ## Combinations: prune by remaining capacity
 
 This simulation generates all size-`k` combinations from `1..n`, using `n = 4` and `k = 2`. A call `backtrack(start)` explores the completions of the current path using only values at least start. The expected output contains six pairs.
@@ -114,6 +120,16 @@ For combinations with unlimited reuse, choosing the value 2 must allow another 2
 Start is a restriction on input indices, not necessarily on numeric values. Increasing indices produce increasing values only when the input itself is sorted.
 
 <BacktrackingSimulator compare />
+
+
+## Check your understanding
+
+Why is this pruning safe?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Even choosing every remaining candidate cannot reach the required group size.</p>
+</details>
 
 ---
 

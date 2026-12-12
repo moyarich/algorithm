@@ -2,6 +2,12 @@
 title: "When recursive search is a useful starting point"
 ---
 
+## Start with a correct small search
+
+Imagine comparing several possible weekend plans. First write down the choices and rules, then decide whether repeated work can be avoided.
+
+For two days with two independent activities each, there are four plans. A direct search verifies the expected result before introducing a faster method.
+
 ## When recursive search is a useful starting point
 
 Backtracking is a useful starting point when a solution is built through a sequence of choices and the problem asks for many distinct results or imposes constraints on partial choices. The method is especially natural when the required output itself is large.
@@ -106,6 +112,16 @@ Check the quantity that should move toward a base case: index, remainder, or num
 Symptoms depend on the exact code. A missing undo does not always cause an exception or infinite recursion; trace where the intended state first stops matching the actual state.
 
 <BacktrackingSimulator mode="permutations" initialBroken />
+
+
+## Check your understanding
+
+Why build a small exhaustive baseline?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It helps test an optimized algorithm on inputs where all possibilities can be checked.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Change what the search returns"
 ---
 
+## Change the answer without changing the choices
+
+Imagine selecting items to reach a target. Sometimes you want to know if it is possible; sometimes you want the count or actual selections.
+
+For distinct cards 2,3,5 and target 5, valid subsets are [2,3] and [5]. A boolean search may stop at the first; a counting search returns two; enumeration returns both lists.
+
 ## Change what the search returns
 
 A recursive search can list solutions, count them, find a best value, or decide whether any exist. The choices may be the same, but the information produced by a completed branch and the way child results are combined must match the question.
@@ -99,6 +105,16 @@ Level j has 2ʲ nodes. The leaves number 2⁴ = 16; all levels together contain 
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-37" />
+
+
+## Check your understanding
+
+Can a counting search stop at its first valid selection?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No, unless the question only asks whether a solution exists.</p>
+</details>
 
 ---
 

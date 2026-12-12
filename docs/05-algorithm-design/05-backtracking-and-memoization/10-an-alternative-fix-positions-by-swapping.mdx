@@ -2,6 +2,12 @@
 title: "An alternative: fix positions by swapping"
 ---
 
+## Swap a card into the next seat
+
+Imagine three cards on a table. Fix the first seat by swapping one card into it, then arrange the remaining seats.
+
+Start ABC. Swap A and B to get BAC; explore both orders of the last two cards. Swap back before choosing C for the first seat.
+
 ## An alternative: fix positions by swapping
 
 An alternative permutation algorithm builds the arrangement inside the input array itself. At entry to `visit(k)`, positions before `k` are fixed for this branch. Positions from `k` onward contain the values still available. The next decision chooses which remaining value occupies position `k`.
@@ -120,6 +126,16 @@ Among the candidates shown, choose every valid size-2 combination from 1..4 writ
 </details>
 
 <BacktrackingSimulator mode="combinations" />
+
+
+## Check your understanding
+
+What goes wrong if you forget the swap back?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The next branch starts from the wrong arrangement.</p>
+</details>
 
 ---
 
