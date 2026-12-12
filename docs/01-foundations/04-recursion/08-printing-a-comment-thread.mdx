@@ -2,6 +2,12 @@
 title: "Printing a comment thread"
 ---
 
+## Start with the idea
+
+Imagine an online conversation with replies, replies to those replies, and further replies. Each comment can be displayed using the same rule, regardless of its depth.
+
+Print a comment, then visit each of its replies using one additional level of indentation. When a comment has no replies, the loop over its replies does nothing.
+
 ## Printing a comment thread
 
 The base case here has **no if statement at all**: a leaf's replies list is empty, so the for loop body never runs and the recursion stops on its own. This implicit form is common, so it is useful to recognize.
@@ -134,6 +140,16 @@ class Solution {
 ```
 
 <RecursionSimulator mode="fibonacci" />
+
+
+## Check your understanding
+
+Why is recursion a natural fit for nested comments?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Every reply can itself have replies, so the same procedure works at each level.</p>
+</details>
 
 ---
 

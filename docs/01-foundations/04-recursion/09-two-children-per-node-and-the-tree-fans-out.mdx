@@ -2,6 +2,12 @@
 title: "Two children per node, and the tree fans out"
 ---
 
+## Start with the idea
+
+Imagine a branching trail where each junction leads to two more junctions. Following one branch is a small job, but exploring both branches repeatedly can create many jobs.
+
+A full binary call tree with three levels contains 1 + 2 + 4 = 7 calls. Adding another full level gives 15. Not every two-call recurrence produces a full tree; the stopping conditions matter.
+
 ## Two children per node, and the tree fans out
 
 Step it once at n = 4, then run it at 5 and 6 and compare the two live numbers. **Nodes** go 9 → 15 → 25: roughly doubling. **Deepest frames** go 4 → 5 → 6: growing by one.
@@ -92,6 +98,16 @@ Anything recursive can in principle be rewritten as a loop; the two are equally 
   </tbody></table>
 
 **Rule of thumb:** if the data is flat and the accumulation fits in a line or two, use a loop; it is cheaper and no less clear. Use recursion when *the problem's own definition is recursive*, and when you do, ask what the tree's **height** could be on your worst realistic input. That number is your space budget.
+
+
+## Check your understanding
+
+Does making two recursive calls always mean exponential time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Count the actual calls and the work per call; for example, dividing the input in half twice can produce a very different growth rate from reducing it by one twice.</p>
+</details>
 
 ---
 

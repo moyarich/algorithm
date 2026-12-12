@@ -2,6 +2,12 @@
 title: "Every person in the company"
 ---
 
+## Start with the idea
+
+Imagine a company where each manager knows only their direct reports. To count everyone, each manager asks their reports to count their own teams.
+
+A manager with two reports, each with no reports of their own, counts one for themselves and one for each report, giving three. Larger teams follow the same rule.
+
 ## Every person in the company
 
 The org chart comes back as JSON: one person at the top, and each person may manage a team of more people, who may manage teams of their own, **to a depth nobody can tell you in advance**. You need a flat list of **everyone**.
@@ -106,6 +112,16 @@ class Comment {
 ```
 
 <RecursiveTreeSimulator mode="comments" />
+
+
+## Check your understanding
+
+What does the procedure return when a person has no reports?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>One, if the task counts the person themselves as well as their descendants.</p>
+</details>
 
 ---
 

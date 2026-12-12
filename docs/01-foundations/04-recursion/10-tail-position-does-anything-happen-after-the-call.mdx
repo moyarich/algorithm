@@ -2,6 +2,12 @@
 title: "Tail position: does anything happen after the call?"
 ---
 
+## Start with the idea
+
+Imagine handing a task to someone else. If there is nothing left for you to do once they finish, you can simply pass their answer along. If you still need to add something to the answer, your task remains unfinished.
+
+Returning a recursive call directly is a tail call. Returning one plus the result of that call is not, because the addition must happen afterward. Python does not automatically eliminate tail-recursive stack frames.
+
 ## Tail position: does anything happen after the call?
 
 A recursive call is in **tail position** when it is the very last action the function performs. Nothing happens after it returns except handing that same value straight up.
@@ -128,6 +134,16 @@ Bug #2 is easy to write because of the point from slide 16: the work after a rec
 There is a third bug to note: **an accidentally expensive node.** Slicing, string concatenation, or an in check on a list inside a recursive case does not change the tree's shape, so the function still *looks* linear while the work per node has become O(n). That was slide 22.
 
 <RecursionExamples mode="overflow" />
+
+
+## Check your understanding
+
+Does tail recursion guarantee constant stack space in Python?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Tail-call elimination depends on the language and runtime.</p>
+</details>
 
 ---
 

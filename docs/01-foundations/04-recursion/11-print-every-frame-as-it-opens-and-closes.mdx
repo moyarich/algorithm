@@ -2,6 +2,12 @@
 title: "Print every frame as it opens and closes"
 ---
 
+## Start with the idea
+
+Imagine keeping a diary of when each unfinished question starts and when it finally receives an answer. This helps you see the order in which recursive calls open and close.
+
+For a countdown beginning at 2, the calls open at 2, 1 and 0. After the stopping condition at 0, they close at 0, 1 and 2. Indentation can show which call is inside another.
+
 ## Print every frame as it opens and closes
 
 A small decorator turns the invisible stack into something you can read: the execution tree, printed sideways, every time you run.
@@ -77,6 +83,16 @@ Every recursive function produces one of these three shapes, and you can predict
 - Use recursion when **the problem's own definition is recursive**, as with nested data and trees, and check the height before you ship.
 
 <RecursionSimulator mode="fibonacci" />
+
+
+## Check your understanding
+
+What might a trace reveal if the same call keeps opening without ever closing?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The stopping condition may be missing or unreachable, or the recursive step may not be making progress.</p>
+</details>
 
 ---
 
