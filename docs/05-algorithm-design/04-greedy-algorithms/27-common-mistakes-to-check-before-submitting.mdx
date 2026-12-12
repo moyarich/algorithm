@@ -2,6 +2,12 @@
 title: "Common mistakes to check before submitting"
 ---
 
+## Try to break your rule
+
+Before submitting an interval solution, test touching endpoints, duplicate ranges, one long range containing several short ones, and an empty input if allowed.
+
+For [1,5), [2,3), [3,4), selecting the earliest start keeps only one interval, while earliest finish keeps two. For closed ranges [1,2] and [2,3], one marker at 2 covers both.
+
 ## Common mistakes to check before submitting
 
 1 
@@ -101,6 +107,16 @@ Translate the rule directly. Include sorting and data-structure costs in the com
 Greedy is useful when we can justify committing to one local choice. Some DP problems can be simplified this way; many cannot. The proof determines which case we have.
 
 <CourseExercise exercise="greedy-safe" />
+
+
+## Check your understanding
+
+Why test touching endpoints separately?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Whether touching counts as overlap depends on the problem's endpoint convention.</p>
+</details>
 
 ---
 

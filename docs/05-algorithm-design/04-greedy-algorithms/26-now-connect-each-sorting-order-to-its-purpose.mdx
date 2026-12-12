@@ -2,6 +2,12 @@
 title: "Now connect each sorting order to its purpose"
 ---
 
+## Match sorting order to the goal
+
+Imagine organizing activity bookings, room reservations and inspection ranges. Each uses endpoints, but the decisions differ.
+
+Sort by finish time when maximizing compatible activities or choosing markers at right endpoints. Sort by start time when assigning rooms as bookings arrive. A sweep can sort starts and ends independently.
+
 ## Now connect each sorting order to its purpose
 
 The sort key should support the decision we need to make. A correct sort key still needs a correct rule inside the loop.
@@ -59,6 +65,16 @@ Before coding, answer three questions:
 This guide proposes a starting point. A modified objective, such as maximizing total payment, can invalidate the earliest-finish selection rule.
 
 <CourseExercise exercise="greedy-objective" />
+
+
+## Check your understanding
+
+Is there one sorting order that solves all interval problems?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Choose the order that supports the invariant and objective.</p>
+</details>
 
 ---
 

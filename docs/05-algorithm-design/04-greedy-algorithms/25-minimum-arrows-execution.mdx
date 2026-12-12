@@ -2,6 +2,12 @@
 title: "Minimum arrows: execution"
 ---
 
+## Find one position that covers several ranges
+
+Imagine placing inspection markers along a road. Each closed range needs at least one marker inside it. One marker can cover several overlapping ranges.
+
+For [1,3], [2,4], [5,6], place a marker at 3 to cover the first two ranges and at 6 for the third. Two markers suffice. Choosing the earliest right endpoint leaves the greatest opportunity to cover later ranges.
+
 ## Minimum arrows: execution
 
 ### What the scan remembers
@@ -51,6 +57,16 @@ All three use sorted intervals and a summary of previous decisions. Their object
 State the meaning of the frontier in a sentence. A variable named `end` is not enough to tell whether it represents a chosen interval, a room’s availability, or an arrow position.
 
 <IntervalSimulator compare initialExample={1} />
+
+
+## Check your understanding
+
+Do closed ranges [1,3] and [3,5] share a possible marker?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. Both include position 3.</p>
+</details>
 
 ---
 
