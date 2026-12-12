@@ -11,11 +11,13 @@ export function edgeGeometry(
   radius = 18,
   directed = true,
   offset = 0,
+  selfLoop = true,
 ): EdgeGeometry {
   const [x, y] = from;
   const [u, v] = to;
   const length = Math.hypot(u - x, v - y);
   if (length === 0) {
+    if (!selfLoop) return { path: "", label: from };
     const r = Math.max(1, radius);
     const a = r * Math.SQRT1_2;
     return {
