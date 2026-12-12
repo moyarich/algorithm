@@ -1,0 +1,109 @@
+---
+title: "Stack or queue? Deciding from the problem statement"
+---
+
+## Stack or queue? Deciding from the problem statement
+
+This slide is the Lecture 2 counterpart to the recognition slide in Module 4.
+
+<table><tbody>
+    <tr><th>The problem cares about…</th><th>Structure</th><th>Tell-tale phrasing</th></tr>
+    <tr><td>The <strong>most recent</strong> item</td><td>Stack</td><td>"innermost", "last", "undo", "matching", "nearest previous"</td></tr>
+    <tr><td>The <strong>earliest</strong> item</td><td>Queue</td><td>"in order", "level by level", "fewest steps", "in the order received"</td></tr>
+    <tr><td>Going <strong>deep</strong> first</td><td>Stack (or recursion)</td><td>"all paths", "explore fully", "any path", "does a path exist"</td></tr>
+    <tr><td>Going <strong>wide</strong> first</td><td>Queue</td><td>"shortest path", "minimum number of moves", "nearest", "fewest transfers"</td></tr>
+    <tr><td><strong>Reversing</strong></td><td>Stack</td><td>"reverse", "backwards", "in the opposite order"</td></tr>
+    <tr><td><strong>Preserving</strong> order</td><td>Queue</td><td>"streaming", "as they arrive", "the last k"</td></tr>
+  </tbody></table>
+
+### The rule
+
+**DFS uses a stack. BFS uses a queue.** If a problem asks for the shortest path, or for the minimum number of steps, on an unweighted structure, use BFS, and therefore a queue.
+
+This rule decides a large part of graph and grid problems. Module 10 explains the reasoning behind it. The word "unweighted" is important: if the edges have different costs, BFS is no longer correct, and you need the Dijkstra algorithm.
+
+```text
+   [1, [2, 3], [4, [5]], 6]        the list from simulators 7 and 16
+
+   DFS (a stack): 1 2 3 4 5 6      dives into a sublist on sight
+   BFS (a queue): 1 6 2 3 4 5      finishes a depth before going deeper
+                                   grouped: [[1,6], [2,3,4], [5]]
+
+   same list · same items · same O(n) time · ONE line different
+   the order the container hands items back answers different questions
+```
+
+Compare the two output lines. **The queue hands items back in order of increasing depth.** The stack does not: it reaches 5, nested three deep, before it reaches 6, which sits at depth 1, because it follows a sublist all the way down before it comes back. This is why only the queue version can answer "how far away is the nearest X", and why only it can group the values by depth.
+
+## Two stacks make a queue
+
+This is a common interview question. It is also the clearest example of amortized analysis in this lesson.
+
+**The puzzle.** Build first-in, first-out (FIFO) behavior when the only structure available is a last-in, first-out (LIFO) stack.
+
+### The key idea
+
+**Two reversals restore the original order.** One stack reversal gives LIFO order. Two reversals give FIFO order.
+
+### The design
+
+- in_stack receives every push. Nothing reads from it except a transfer.
+
+- out_stack serves every pop and peek.
+
+- When out_stack is empty and a pop arrives, **pour all of in_stack into out_stack**. This reverses the order and puts the oldest element on top.
+
+### The one rule that makes it correct
+
+**Only pour when out_stack is empty.**
+
+This rule is about correctness, not speed. If you pour early, new elements land on top of older elements that still wait in out_stack, and the next pop returns the newest element. That is LIFO order, not FIFO order. The if not out_stack guard is what keeps the order correct. The simulator below runs an operation sequence that reaches the state where the guard matters.
+
+```text
+   push 1, 2, 3                    then pop()  →  1
+   ──────────────                  ─────────────────────────────
+   in_stack   out_stack            POUR (out_stack was empty):
+   ┌───┐      ┌ ─ ┐                  pop 3 from in → push to out
+   │ 3 │        ·                     pop 2 from in → push to out
+   │ 2 │        ·                     pop 1 from in → push to out
+   │ 1 │        ·
+   └───┘      └ ─ ┘                in_stack   out_stack
+                                   ┌ ─ ┐      ┌───┐
+                                     ·        │ 1 │ ← top = the OLDEST  ✓
+                                     ·        │ 2 │
+                                     ·        │ 3 │
+                                   └ ─ ┘      └───┘
+                                   pop() → 1   correct FIFO
+```
+
+### Why it is amortized O(1)
+
+A single pop can be O(n): the pour in the diagram moves three elements. Now count the operations that one element goes through in its whole lifetime:
+
+pushed to **in** → popped from **in** → pushed to **out** → popped from **out**
+
+Each element takes part in four constant-time operations, and no more. So n pushes and n pops cost O(n) time together, and the average cost per operation is constant. This is the same argument used for the array resize and for the monotonic stack: count the total work across the whole run, not the worst case of one call.
+
+<QueuePatternSimulator mode="two-stacks" />
+
+## Implement Queue Using Stacks
+
+The operation sequence reaches one specific state: both stacks hold data at the same time. In that state, an implementation that always pours returns the wrong element, and the guard prevents the error.
+
+The pour is split into three frames, so that you can see each element move. The operation counter ends at four primitive stack operations per element in the correct trace, matching the amortized analysis above.
+
+### Four bugs
+
+- **Pouring on every pop, whatever the state of out_stack.** This breaks FIFO order as soon as a push occurs between two pops.
+
+- **Transferring in push instead of pop.** This version is correct, but push becomes O(n) and pop becomes O(1). Whether that is a problem depends on the stated constraints. It is a trade-off, not a bug.
+
+- **empty() checks only one stack.** It reports an empty queue while elements wait in the other stack.
+
+- **peek() does not call _transfer first.** It reads from an empty out_stack and crashes, although the queue still holds items.
+
+<QueuePatternSimulator mode="two-stacks" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list) · [Next page](/docs/core-data-structures/stacks-and-queues/queues-for-streams-and-windows)

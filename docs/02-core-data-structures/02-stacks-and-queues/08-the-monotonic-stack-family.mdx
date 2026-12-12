@@ -1,0 +1,187 @@
+---
+title: "The monotonic stack family"
+---
+
+## The monotonic stack family
+
+Six problems in this family. For each one, ask the same question: **what does the stack hold?**
+
+1
+
+#### Next Greater Element I / II
+
+The canonical form. Version II adds a circular array. Handle it by **scanning the array twice** and recording answers only on the first pass. The idiom is for i in range(2 * n) with i % n indexing.
+
+2
+
+#### Daily Temperatures
+
+Next greater, where the answer is the distance rather than the value. This is the reason to store indices.
+
+3
+
+#### Stock Span
+
+Previous greater: the mirror of the canonical form. The loop is the same, but you read the answer off the surviving element instead of the popped element.
+
+4
+
+#### Largest Rectangle in Histogram: the hardest of the family
+
+An increasing stack. Each pop computes an area whose width comes from the new stack top, because that top is the nearest shorter bar to the left. The patterns from the other five problems are necessary here, but they are not sufficient.
+
+5
+
+#### Trapping Rain Water
+
+A decreasing stack, where each pop bounds a basin between two walls. There is also a two-pointer solution that uses O(1) space. Learn both solutions and the trade-off between them.
+
+6
+
+#### Remove K Digits · Remove Duplicate Letters
+
+Greedy monotonic construction. The shape is different here: **the stack is the output string.** Pop while the top is worse than the incoming character and you still have removals available. The answer is the content of the stack at the end.
+
+### Picking the variant: two questions, four answers
+
+```text
+   You want…            Scan direction     Pop while the stack top is…
+   ─────────────────    ───────────────    ───────────────────────────
+   next greater         left → right       SMALLER than current
+   next smaller         left → right       GREATER than current
+   previous greater     left → right       SMALLER  (read the SURVIVOR)
+   previous smaller     left → right       GREATER  (read the SURVIVOR)
+
+   "next X"     reads the answer off the element being POPPED
+   "previous X" reads it off the element still ON TOP afterwards
+                                     same loop: different read
+```
+
+All four variants scan left to right. The two choices are the pop condition and which element you read the answer from. **Confusing those two choices is the most common way to write a monotonic solution that is nearly correct.** To check, decide whether the answer belongs to the element you just popped or to the element now visible beneath it.
+
+## Lecture 1: what to keep
+
+### The objectives, revisited
+
+- Explain LIFO and the five operations, and name the two operations a stack does not support
+
+- Implement a stack on an array and on a linked list, and justify the choice with cache locality and worst-case latency
+
+- Recognize the four signals that a problem needs a stack, and the three anti-signals
+
+- Replace recursion with an application stack using the four-step recipe, and say why work on the way back up is harder
+
+- Apply a monotonic stack and prove it is O(n) with the total-operations argument
+
+### The cheat sheet
+
+**push / pop / peek / is_empty / size**: all O(1)
+array: O(1) **amortized** · linked: O(1) **worst case**
+space O(n): measure the **maximum depth**
+
+signal 1 · **most recent**
+signal 2 · **nesting**
+signal 3 · **reversal / undo**
+signal 4 · **pairing**
+
+pattern A · **matching**: the stack holds unmatched openers
+pattern B · **augmented state**: each entry carries derived data
+pattern C · **recursion replacement**: the stack holds pending work
+pattern D · **monotonic**: the stack holds sorted elements awaiting an answer
+
+### The five most common stack bugs
+
+1. **No empty check before peek or pop**: the check must come before the access
+
+1. **Forgetting the final emptiness check**: a loop that ends without an error is not the same as a correct result
+
+1. **&lt; versus &lt;=**: the choice depends on whether the problem says "strictly"
+
+1. **if instead of while**: when several entries resolve on one step, only a loop handles all of them
+
+1. **Storing values when you needed indices**: if the answer is a distance, store indices, because a value cannot give a distance
+
+### Practice, in this order
+
+1. **Valid Parentheses**: easy, and it is the pattern A template. Do this one first.
+
+1. **Min Stack**: a design problem. The &lt;= detail is the whole problem.
+
+1. **Daily Temperatures**: the monotonic pattern. This is the hardest of the three, so do it last.
+
+**Lecture 2** changes exactly one thing: items leave from the other end. Breadth-first search is one consequence of that change.
+
+## FIFO: first-in, first-out
+
+A queue differs from a stack in one way: **you remove items from the other end.** Breadth-first search is one consequence of that change.
+
+A queue is a line. You join at the rear and leave from the front. The item that was added first is removed first. This order is called first-in, first-out (FIFO), and sometimes LILO, last-in, last-out. The examples are as common as the stack examples: a checkout line, a printer spool, a support ticket backlog, requests waiting for a web-server worker, and processes waiting for a CPU.
+
+```text
+   dequeue ←  ┌─────┬─────┬─────┬─────┐  ← enqueue
+   (leaves)   │  A  │  B  │  C  │  D  │   (joins)
+              └─────┴─────┴─────┴─────┘
+              front                rear
+
+   STACK vs QUEUE: same input A, B, C, D
+   ───────────────────────────────────────
+   stack out:  D  C  B  A      reversed
+   queue out:  A  B  C  D      preserved
+```
+
+### The fairness guarantee
+
+FIFO order gives a queue a second property: **fairness**. No item can be starved.
+
+Every item that joins a queue reaches the front eventually, because every item ahead of it is removed. A stack gives no such guarantee. In the plate example, the plate at the bottom of the pile can stay unwashed. This is why a task scheduler uses a queue and not a stack. Under sustained load, a stack-based scheduler lets the oldest job wait forever while newly arrived work goes ahead of it.
+
+### The ADT
+
+<table><tbody>
+    <tr><th>Operation</th><th>What it does</th><th>Returns</th><th>Cost</th></tr>
+    <tr><td>enqueue(x) / offer</td><td>Add at the rear</td><td>—</td><td>O(1)</td></tr>
+    <tr><td>dequeue() / poll</td><td>Remove from the front</td><td>The removed item</td><td>O(1)</td></tr>
+    <tr><td>front() / peek</td><td>Look at the front without removing</td><td>The front item</td><td>O(1)</td></tr>
+    <tr><td>is_empty()</td><td>—</td><td>A boolean</td><td>O(1)</td></tr>
+    <tr><td>size()</td><td>—</td><td>An integer</td><td>O(1)</td></tr>
+  </tbody></table>
+
+**Three vocabularies, two operations.** enqueue/dequeue is the textbook naming, offer/poll is the Java naming, and append/popleft is the naming used by the Python deque. All three pairs name the same two operations.
+
+A queue is missing the same operations as a stack: there is no indexing and no search. You must also make the same underflow decision for an empty queue.
+
+### The two pointers
+
+```text
+   enqueue('E')                          dequeue() → 'A'
+   ─────────────                         ────────────────
+   ┌───┬───┬───┬───┬───┐                 ┌───┬───┬───┬───┐
+   │ A │ B │ C │ D │ E │                 │ B │ C │ D │ E │
+   └───┴───┴───┴───┴───┘                 └───┴───┴───┴───┘
+     ▲               ▲                     ▲           ▲
+   front           rear                  front       rear
+   (only rear moved)                     (only front moved)
+
+   EMPTY: front == rear  (or size == 0)   → dequeue() → ERROR
+   FULL in a naive ring:  front == rear   → ambiguous: see slide 28
+```
+
+A queue tracks two pointers instead of one. That is the only structural difference from a stack, and it causes every implementation problem that follows. When queue code is wrong, the fastest diagnostic question is: which pointer moved, and should it have moved?
+
+### What Lecture 2 will cover
+
+- FIFO and the core operations, and why the obvious array implementation is broken
+
+- The circular buffer, the linked queue, and the deque that subsumes both
+
+- Deciding between a stack and a queue from the problem statement alone
+
+- Building a queue out of two stacks, and explaining its amortized cost
+
+- Processing data level by level, and writing BFS on a nested structure and on a grid
+
+<SequenceSimulator mode="queue" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/pattern-d-the-monotonic-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack)

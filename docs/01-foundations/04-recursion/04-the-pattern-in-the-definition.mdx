@@ -1,0 +1,96 @@
+---
+title: "The pattern in the definition"
+---
+
+## The pattern in the definition
+
+5! = 5 × (4 × 3 × 2 × 1). But (4 × 3 × 2 × 1) is exactly 4!. So:
+
+```text
+5! = 5 × 4!
+4! = 4 × 3!
+3! = 3 × 2!          written generally, for any n greater than 0:
+2! = 2 × 1!
+1! = 1 × 0!                     n! = n × (n-1)!
+```
+
+In other words, **the mathematical definition of factorial is already recursive**: each factorial is defined in terms of a smaller factorial. That is why it is the standard first example. You don't need to invent a recursive strategy, only translate one.
+
+### Why 0! = 1?
+
+The chain has to stop somewhere. By convention 0! is 1 rather than 0, so that the pattern keeps working all the way down without a special case at the bottom. Check it: 1! = 1 × 0! = 1 × 1 = 1. ✓
+
+**0! is our base case**, the one value we can state as a fact with no computation. And n! = n × (n-1)! is our recursive case.
+
+<RecursionSimulator mode="factorial" />
+
+## Translating the definition into code
+
+**Step 1: what is the base case?** 0! = 1. A fact we can state directly, with no computation and no further recursion.
+
+**Step 2: what is the recursive case?** For n > 0, n! = n × (n-1)!. In words: multiply n by the factorial of n - 1, and per the leap of faith we *assume* that comes back correct.
+
+Now, and only now, write it as code:
+
+- if n == 0: return 1: the one fact we're allowed to simply *state*.
+
+- return n * factorial(n - 1): "assume factorial(n - 1) gives me (n-1)!; my answer is n times that."
+
+That is the entire function, and there is **no accumulator variable** anywhere. Each call's own n plays that role, and the accumulation happens as answers pass back up through the returns.
+
+There's a quick way to check a function like this by hand, without running it: start with the call you want, say factorial(4), and repeatedly **replace** each factorial(k) with what the definition says it equals — k × factorial(k-1) — writing one new line per replacement, and multiplying nothing, until you reach the base case. Then multiply your way back up. The next slide walks through exactly this, for factorial, step by step.
+
+Recursion often replaces **"a variable you update step by step"** with **"a chain of return values."** The next two slides show that chain twice: first as algebra, then as an execution tree.
+
+```python
+def factorial(n):
+    if n == 0:                    # base case: 0! is 1, by definition, no computation needed
+        return 1
+    return n * factorial(n - 1)   # recursive case: n! = n × (n-1)!
+```
+
+```javascript
+function factorial(n) {
+  if (n === 0) {                  // base case: 0! is 1, by definition, no computation needed
+    return 1;
+  }
+  return n * factorial(n - 1);    // recursive case: n! = n × (n-1)!
+}
+```
+
+```java
+class Solution {
+  static long factorial(int n) {
+    if (n == 0) {                 // base case: 0! is 1, by definition, no computation needed
+      return 1;
+    }
+    return n * factorial(n - 1);  // recursive case: n! = n × (n-1)!
+  }
+}
+```
+
+<RecursionSimulator mode="factorial" />
+
+## Tracing factorial by hand
+
+Factorial is the running example for a reason: there's nothing extra to keep track of, no data structure and no accumulator, just one number shrinking by one on every call. That means an entire run can be traced by hand, using the same rule from a few slides back (n! = n × (n-1)!): replace each factorial(k) with what the definition says it equals, one call at a time, without multiplying anything until the replacing stops. That's exactly what happens below.
+
+Notice what the **longest line** tells you. To finish, the machine has to be holding n × (n-1) × … × 1, and every one of those pending multiplications has to live somewhere. That line *is* the memory cost: O(n) space. And the number of rewrites (down, then back up) is O(n) time.
+
+If you ever need to check a recursive function by hand, this is the fastest way: write one rewrite per line and see whether it collapses.
+
+<RecursionSimulator mode="factorial" />
+
+## The tree of calls, and the stack beside it
+
+Same run, now with the execution tree and the live stack panel side by side. The **tree** records every call that happens, which is time. The **strip** holds only the calls still unfinished, which is space. Because factorial makes exactly one recursive call, its tree is a straight line, so those two numbers are equal here. They will not always be.
+
+Stop at the moment fact(0) returns and read it: every node is drawn, every frame is alive, and **not one multiplication has happened yet**. Then watch the frames pop one at a time while the nodes stay on screen. The nodes record what happened; the frames show what is still in memory.
+
+**The work a recursive function does after its recursive call has not happened yet at the moment that call is made.** It happens on the way back up.
+
+<RecursionSimulator mode="factorial" />
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/a-line-of-people-and-one-question-passed-backwards) · [Next page](/docs/foundations/recursion/what-stack-depth-costs)

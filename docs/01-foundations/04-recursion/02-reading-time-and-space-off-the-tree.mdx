@@ -1,0 +1,140 @@
+---
+title: "Reading time and space off the tree"
+---
+
+## Reading time and space off the tree
+
+Two facts turn the drawing into an analysis: **width is time, height is space.**
+
+### Time = how many nodes there are
+
+Every call happens exactly once, so the total work is **the number of nodes × the work inside one call**, where "work inside one call" means everything *except* its recursive calls (those are their own nodes).
+
+TIME ≈ (number of nodes) × (work per call, excluding its recursive calls)
+
+### Space = how tall it gets
+
+This is the less obvious of the two. A tree with a thousand nodes does *not* mean a thousand calls sitting in memory at once, because **a call only occupies memory while it's still open**, paused and waiting on something deeper. At any single instant, the only open calls are the ones on **one root-to-leaf path**: the path from the top down to whatever is running right now.
+
+SPACE ≈ (height of the tree) × (memory one open call holds) + anything you keep on the side
+
+That "on the side" matters: a memo dictionary, an output list, or a copied slice all add to space beyond the open calls themselves. You'll see all three in this lesson.
+
+### Worked example, using the two trees from the last slide
+
+<table><tbody>
+    <tr><th></th><th>nodes → time</th><th>height → space</th></tr>
+    <tr><td>factorial(n)</td><td>n + 1 nodes → O(n)</td><td>height n → O(n)</td></tr>
+    <tr><td>fib(n)</td><td>≈2ⁿ nodes → O(2ⁿ)</td><td>height n → O(n)</td></tr>
+  </tbody></table>
+
+So naive Fibonacci is very expensive in *time* and cheap in *space*, a distinction that only appears once you separate the two questions. Every simulator from here on shows both numbers live, and states the verdict when the run ends.
+
+<RecursionSimulator mode="fibonacci" />
+
+## Stack frames and the call stack
+
+A call that's **paused**, waiting on another call it made, doesn't just vanish — something has to hold onto exactly where it was, so it can pick back up correctly once that value comes back. Here's the vocabulary for what gets held onto.
+
+Whenever a function is called, recursive or not, the machine has to write down three things somewhere: **the arguments and local variables of that particular call**, **which line it is currently on**, and **where to jump back to** when it finishes. That bundle of notes, for one single call, is a **stack frame**.
+
+Frames are kept in a pile, like trays in a cafeteria. A new call's frame is placed on the **top** of the pile, which is called *pushing*. When a call finishes, its frame comes off the **top**, which is called *popping*. Never from the middle. That pile is the **call stack**, and **how many frames are in it is what "space" means** for a recursive function.
+
+```text
+what the code does            the pile afterwards      (newest frame on the right)
+────────────────────────────  ──────────────────────────────────────────────────────
+factorial(3) is called        #1 factorial(3)
+  it calls factorial(2)       #1 factorial(3)   #2 factorial(2)
+    it calls factorial(1)     #1 factorial(3)   #2 factorial(2)   #3 factorial(1)
+    factorial(1) returns 1    #1 factorial(3)   #2 factorial(2)        ← #3 popped
+  factorial(2) returns 2      #1 factorial(3)                          ← #2 popped
+factorial(3) returns 6        (empty)                                 ← #1 popped
+```
+
+Two consequences, both of which come up repeatedly:
+
+- **A caller's frame does not go away while the call it made is running.** It sits there, paused mid-line, still holding its own variables, waiting for a value.
+
+- **Every frame's variables are private.** Three open frames of factorial means three separate copies of n, and none of them can see the others.
+
+### Reading the stack panel
+
+Every simulator in this lesson shows the stack in the same panel, built by the same code that runs the example. Here is a real still from factorial(3), frozen at the moment the base case answers:
+
+call stack — all frames and their variables
+the first call sits on the floor · new frames are pushed on top and popped from the top
+
+#1factorial(3)⏸ paused, line 3
+n3owes× 3, after the call
+#2factorial(2)⏸ paused, line 3
+n2owes× 2, after the call
+#3factorial(1)⏸ paused, line 3
+n1owes× 1, after the call
+#4factorial(0)returns 1
+n0returns1
+
+frames open now: 4 · deepest so far: 4
+nodes so far**4**frames open (space)**4**deepest**4**
+**TIME** · 4 calls → O(n)**SPACE** · peak 4 frames → O(n)
+
+- **#1 … #4, position in the pile.** #1 sits on the **floor**: it is the oldest call, the one that started everything. The highest number is on **top** and is the call running *right now*. Frames are pushed onto the top and popped off the top, like a stack of trays, so the pile grows **upward** and the bottom frame never moves.
+
+- **The name and its argument**, such as factorial(2), so you can tell four frames of the same function apart.
+
+- **The status, on the right.** running · ⏸ paused, line 3 (it made a call and is waiting) · returns 1 · base case · dead after a crash.
+
+- **The variable rows** are that frame's own locals: real ones like n, i, lst, lo, hi and depth. This lesson adds three labels of its own to make the invisible part visible: owes (work still to do *after* the inner call returns), got back (the value the inner call just handed over), and returns (this frame's own answer).
+
+- **Color.** Indigo and bright = the frame running now. Dim with ⏸ = open but waiting on the frame below it. Sky blue = it has an answer (a base case, or about to pop). Red = killed by a stack overflow.
+
+- **The footer.** frames open now is the space cost *at this instant*. deepest so far is the peak, and the peak is the number that ends up in the Big-O verdict.
+
+- **The strip underneath** holds the running counters and, when a run finishes, the TIME and SPACE verdicts. The two formulas behind them come a few slides from now.
+
+Most examples pair this panel with a second one: the **real thing** being walked (folders, JSON, a receipt, a queue, an index) or the **execution tree**. The stack panel never changes its meaning, so once you can read it here you can read it everywhere.
+
+Nothing in these panels animates. Each step is a still image, and ← Back returns you to the previous still exactly as it was.
+
+<RecursionSimulator mode="factorial" />
+
+## Three ways of seeing it
+
+The simulators in this lesson illustrate execution step by step. What sits next to the code depends on what the code is doing:
+
+1
+
+#### The real thing
+
+When the recursion walks something real (folders on disk, an org chart, a comment thread, a sorted index, a queue of people), you watch **that**, in sync with the code.
+
+2
+
+#### The execution tree
+
+When there is no real-world object, as with factorial and fib, you watch the **tree of calls** draw itself, with the live stack beside it. The tree is also the tool for working out cost.
+
+3
+
+#### Algebra
+
+For anything defined mathematically, the clearest picture is **substitution**: one rewrite per line, the way you would simplify on paper. No diagrams required.
+
+### Time and space cost, throughout
+
+The simulations show **calls made** and **live stack frames**; the surrounding explanations relate these measurements to Big-O. By the end you'll be able to look at a recursive function and read both costs off its shape.
+
+Press **Step** to advance, **Back** to review a previous state, or **Reset** to start again. Use **Play** for automatic playback. Next slide: an ordinary call, shown as a receipt with a blank line on it.
+
+## An ordinary call, and the two frames it uses
+
+No recursion here: a checkout routine calls a tax helper. The receipt stands for the caller's frame, its private workspace. The moment it needs a value it cannot compute itself, it leaves a blank and stops.
+
+Two things to carry forward. **The receipt never disappeared** while tax() ran: an unfinished caller has to be kept somewhere, and that somewhere costs memory. And **the total was computed last**, because work written after a call only runs once that call has returned.
+
+Cost here is fixed: always 2 calls, never more than 2 frames, so both time and space are O(1).
+
+<RecursionExamples mode="ordinary" />
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/recursion) · [Next page](/docs/foundations/recursion/a-line-of-people-and-one-question-passed-backwards)

@@ -1,0 +1,69 @@
+---
+title: "Last Stone Weight"
+---
+
+## Last Stone Weight
+
+The operation needs the two largest weights repeatedly. A max-priority queue gives those values without re-sorting all remaining stones.
+
+### What remains true
+
+At the start of every round, the heap contains exactly the remaining stones. Popping twice and optionally inserting the difference models one round.
+
+### What to watch
+
+Python stores negative weights. The tree can show real weights while the array shows the literal stored values.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="stones" />
+
+## Kth Largest: the problem
+
+Given an array and an integer k, return the kth value in descending sorted order. **Duplicates count as separate positions.**
+
+For nums = [3, 2, 1, 5, 6, 4] and k = 2, the answer is 5.
+
+**6** 1st   **5** 2nd ← answer   **4** 3rd   **3** 4th   **2** 5th   **1** 6th   
+
+For [3, 2, 3, 1, 2, 4, 5, 5, 6] and k = 4, descending order begins 6, 5, 5, 4. The answer is 4, not the fourth distinct value.
+
+Assume 1 ≤ k ≤ n. This is Kth Largest Element in an Array (LeetCode 215).
+
+<PriorityQueueSimulator mode="kth-min" />
+
+## Kth Largest: compare the approaches
+
+<table><thead><tr><th>Approach</th><th>Time</th><th>Extra storage</th></tr></thead><tbody><tr><td>Sort descending, read index k−1</td><td>O(n log n)</td><td>Depends on sorting implementation</td></tr><tr><td>Build a max-heap, pop k−1 times</td><td>O(n + k log n) with O(n) heapify</td><td>O(n) if copying input</td></tr><tr><td>Keep the k largest in a min-heap</td><td>O(n log(k+1))</td><td>O(k)</td></tr></tbody></table>
+
+We will trace both heap approaches. The full max-heap removes larger values until the answer reaches the root. The bounded min-heap removes values that do not belong in the top k.
+
+You may also see quickselect used for this problem. It is outside the scope of this lesson.
+
+The Java full-heap simulation uses repeated insertion with a reverse comparator; its build cost is O(n log n).
+
+<HeapStructureSimulator mode="cost" />
+
+## Kth Largest: a full max-heap
+
+Place every value in a max-heap. Remove k−1 values; the next maximum is the kth largest. Duplicate values occupy separate ranks.
+
+### What remains true
+
+After r removals, the heap contains every original value except the r largest occurrences.
+
+### What to watch
+
+Compare the discarded tray with the root. Java uses repeated offer calls for setup; Python and the supplied JavaScript class use bottom-up heapify.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="kth-max" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-heap-problems) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-a-bounded-min-heap)

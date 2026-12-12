@@ -1,0 +1,69 @@
+---
+title: "Build a heap in O(n)"
+---
+
+## Build a heap in O(n)
+
+An existing array already describes a complete tree. We can repair it **bottom up**: sift down the last parent at n//2−1, then each earlier parent, ending at the root.
+
+Each repair begins with child subtrees that are already heaps. This is the condition sift down needs.
+
+**Why O(n), rather than O(n log n)?** About half the nodes are leaves and do no work. About a quarter can move down one level, an eighth two levels, and so on. The total work is bounded by a constant times n.
+
+Building by n independent pushes takes O(n log n) in the worst case. Bottom-up heapify takes O(n).
+
+<HeapSimulator mode="build" />
+
+## Check: Complexity Check
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-30" />
+
+## Python: functions on a list
+
+The Python `heapq` module operates on a plain list. The classic functions implement a min-heap; the root is `heap[0]`.
+
+This section is a Python API reference. The interactive examples model the same heap operations independently of language.
+
+```text
+import heapq
+heap = []
+heapq.heappush(heap, 5)
+heapq.heappush(heap, 1)
+heapq.heappush(heap, 3)
+minimum = heap[0]                 # 1; does not remove
+removed = heapq.heappop(heap)     # 1
+nums = [9, 5, 7, 2, 8]
+heapq.heapify(nums)               # O(n), modifies nums
+heapq.heappushpop(heap, 4)        # insert, then remove minimum
+heapq.heapreplace(heap, 4)        # remove minimum, then insert
+```
+
+`heappushpop` can return the incoming value. `heapreplace` always removes the old root and requires a nonempty heap. These operations are not interchangeable.
+
+`nlargest(k, items)` and `nsmallest(k, items)` provide selection helpers. Their implementations can use a scan, a bounded heap, or sorting depending on k and the input size. The general small-k bound is O(n log k).
+
+## Python: representing a max-heap
+
+To simulate a max-heap with the classic min-heap API, store each value with its sign reversed. The largest original value becomes the smallest stored value.
+
+**3** original   **1** original   **4** original   **1** original   **5** original     **-3** stored   **-1** stored   **-4** stored   **-1** stored   **-5** stored   
+
+```text
+import heapq
+heap = [-x for x in [3, 1, 4, 1, 5]]
+heapq.heapify(heap)
+largest = -heap[0]                # 5, without removal
+removed = -heapq.heappop(heap)    # 5
+```
+
+**Negate on insertion and negate on removal.** For records such as `(-score, name)`, negate only the field whose ordering you need to reverse.
+
+Python 3.14 also introduced public max-heap functions, including `heapify_max`, `heappush_max`, and `heappop_max`. This lesson uses negation for compatibility with earlier versions.
+
+<PriorityQueueSimulator mode="negate" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/trace-a-removal) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/built-in-priority-queues-java-priorityqueue)

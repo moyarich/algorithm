@@ -1,0 +1,147 @@
+---
+title: "Recursion"
+---
+
+Imagine opening a box and finding a smaller box inside. You keep opening boxes until you find one with a toy instead of another box. Recursion solves a problem by asking the same question about a smaller problem, until it reaches a stopping point.
+
+## Recursion
+
+Recursion has a reputation for being confusing. It mostly isn't — what's confusing is that people jump straight to code before establishing one simple fact:
+
+**A function calling itself is not a new or special mechanism.** It's the exact same "call a function, wait for it to finish, use its return value" mechanism you already use constantly — it's just that the function being called happens to be the one currently running.
+
+Think about what happens, mechanically, every time you call *any* function:
+
+1. Your current code **pauses**.
+
+1. The function you called **runs, using its own fresh set of local variables**.
+
+1. When it finishes, it **hands back a value**.
+
+1. Your original code **resumes, picking up exactly where it left off**, now with that return value in hand.
+
+None of that changes if the function you're calling happens to be *yourself*. Your currently-running call pauses, a new call starts fresh (with **its own separate copy of the parameters and local variables** — this is important and we'll come back to it), and when that new call finishes and returns a value, your original call resumes with that value.
+
+The only thing that feels new is that there can be **several of "you" paused at once**, each waiting on the one below it. We'll make that fully concrete with a diagram in a few sections — for now, just hold onto this: nothing magical is happening. It's ordinary function-calling, layered on top of itself.
+
+## Base case and recursive case
+
+**Recursion is a function that solves a problem by calling itself on a smaller version of the same problem.**
+
+Two ingredients make this work:
+
+1
+
+#### Base case
+
+The smallest version of the problem, one you can answer **directly**, with no further recursion. This is the "just me, that's 1" moment. Every recursive function needs at least one, and it is what eventually **stops the chain of calls**.
+
+2
+
+#### Recursive case
+
+A rule for turning a general input into **(a)** a smaller version of the *same* problem, plus **(b)** a way to use that answer to build your own. This is "ask the next person the same question, then add 1 for yourself."
+
+As code — a function that counts how many people are in a line, from a given person to the end (counting that person too):
+
+- if nobody_is_behind(person): return 1: the base case. No further calls, just the "that's 1" answer.
+
+- count_line(person_behind) then + 1: the recursive case. Ask the smaller version of the same question, then use its answer to build yours.
+
+If a function is missing the base case, or has one that can never be reached, the chain never stops, like everyone in line refusing to answer "that's 1." In real code "forever" is not possible; a later slide shows what happens instead.
+
+```python
+def count_line(person):
+    if nobody_is_behind(person):        # base case: the smallest version, answered directly
+        return 1
+    behind = count_line(person_behind)  # recursive case (a): a smaller version of the same problem
+    return behind + 1                   # recursive case (b): use that answer to build your own
+```
+
+```javascript
+function countLine(person) {
+  if (nobodyIsBehind(person)) {             // base case: the smallest version, answered directly
+    return 1;
+  }
+  const behind = countLine(personBehind);   // recursive case (a): a smaller version of the same problem
+  return behind + 1;                        // recursive case (b): use that answer to build your own
+}
+```
+
+```java
+class Solution {
+  static int countLine(Person person) {
+    if (nobodyIsBehind(person)) {            // base case: the smallest version, answered directly
+      return 1;
+    }
+    int behind = countLine(personBehind);    // recursive case (a): a smaller version of the same problem
+    return behind + 1;                       // recursive case (b): use that answer to build your own
+  }
+}
+```
+
+<RecursionSimulator mode="count" />
+
+## Trusting the recursive call
+
+One common early approach is to mentally simulate *every single call, all the way down*, before believing the function is correct. That works for tiny examples and breaks down quickly: by 4 or 5 levels it is hard to track, and for functions that branch there is no fixed depth to simulate.
+
+A better approach mirrors the count_line example from the last slide. When count_line asks the next person the same question, it doesn't trace the rest of the line itself. It trusts that call to correctly answer *its own*, smaller version, and its job shrinks to one small, checkable step.
+
+**Assume the recursive call already works correctly and returns the right answer for its (smaller) input.** Your only remaining job is: (a) is this the base case? and (b) if not, how do I use that assumed-correct return value to produce my own correct answer?
+
+You extend your own function the same trust you already extend to len() or sorted(), on two conditions you verify **separately**: the **base case is correct**, and every recursive call moves **toward** it.
+
+The leap of faith is for writing and reading code. For reasoning about *cost*, you need one more tool, which is the next two slides.
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## The execution tree
+
+An **execution tree** (also called a recursion tree or call tree) is the simplest complete picture of a recursive run. The rules are short:
+
+- **One node per call.** Not per function, per *call*. Ten calls means ten nodes, even if they're all the same function.
+
+- **A node's children are the calls it makes.** One recursive call per invocation → every node has one child, so the tree is a straight line. Two calls → the tree branches.
+
+- **A leaf is a base case**: a call that answers without calling anything.
+
+- **Depth** is how far a node sits from the top. The tree's **height** is the depth of its deepest leaf.
+
+Here is factorial(3), which makes one call per invocation, so its tree is a chain:
+
+```text
+    fact(0)     ← depth 3   a LEAF — the base case, answers directly
+       │
+    fact(1)     ← depth 2
+       │
+    fact(2)     ← depth 1
+       │
+    fact(3)     ← depth 0   the call you made — it sits on the floor
+
+    4 nodes · height 3
+```
+
+Chains are drawn this way up throughout the lesson, with **the first call on the floor and each deeper call stacked on top** — the same layout used later on for showing which calls are still open and waiting. Branching trees (next) keep the conventional root-at-top layout, because there only *one path* through the tree is ever open at once.
+
+And here is fib(4), which makes two calls per invocation, so it branches:
+
+```text
+                fib(4)                    ← depth 0
+              /        \
+        fib(3)          fib(2)            ← depth 1
+        /    \          /    \
+   fib(2)  fib(1)   fib(1)  fib(0)        ← depth 2
+   /    \
+fib(1) fib(0)                             ← depth 3
+
+    9 nodes · height 3
+```
+
+Same height, very different node counts. **Those two numbers are the two costs.** The next slide turns them into an analysis.
+
+<RecursionSimulator mode="factorial" />
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Next page](/docs/foundations/recursion/reading-time-and-space-off-the-tree)

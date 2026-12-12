@@ -1,0 +1,49 @@
+---
+title: "Check: Valid Min-Heap?"
+---
+
+## Check: Valid Min-Heap?
+
+Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
+
+<CourseExercise exercise="heaps-priority-queues-13" />
+
+## The Shape Rule: Complete Binary Trees
+
+A **complete binary tree** has every level full except possibly its last. Its last level fills from left to right, with no gaps.
+
+Imagine seats filled row by row. You fill the current row from its first seat before opening the next row. Heap positions follow that same rule.
+
+### Complete
+
+min heap: [&#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;]
+
+### Not complete · a gap at index 5
+
+min heap: [&#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, &#x27;•&#x27;, None, &#x27;•&#x27;]
+
+“Complete” does not require every node to have two children. A tree with only a root and a left child is complete. A root with only a right child is not.
+
+<HeapStructureSimulator mode="shape" />
+
+## Why the Shape Rule Matters
+
+A complete tree remains short. With n ≥ 1 nodes, its height is **⌊log₂ n⌋**, counting edges from the root to the deepest leaf.
+
+Push and pop repair order along one path. Keeping that path short keeps the repair efficient.
+
+<table><thead><tr><th>Nodes n</th><th>Height</th></tr></thead><tbody><tr><td>1</td><td>0</td></tr><tr><td>3</td><td>1</td></tr><tr><td>7</td><td>2</td></tr><tr><td>15</td><td>3</td></tr><tr><td>1,000,000</td><td>19</td></tr><tr><td>1,000,000,000</td><td>29</td></tr></tbody></table>
+
+Completeness also removes gaps from a level-order representation. The tree can be stored in a compact array; parent and child positions come from index formulas.
+
+<HeapStructureSimulator mode="height" />
+
+## Check: Complete or Not?
+
+Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
+
+<CourseExercise exercise="heaps-priority-queues-16" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/what-is-a-binary-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/one-heap-two-representations)

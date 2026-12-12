@@ -1,0 +1,66 @@
+---
+title: "Dijkstra: the heap in detail"
+---
+
+## Dijkstra: the heap in detail
+
+With nonnegative edges, process the smallest valid distance candidate. Relax its outgoing edges: update a neighbor only when the proposed distance is smaller.
+
+### What remains true
+
+The distance map records the best known values. A candidate with a larger distance than the map is stale and must not expand neighbors.
+
+### What to watch
+
+In the shared graph example, watch vertex 2 change from 4 to 3 and vertex 4 from 6 to 4. The old entries remain visible until they are popped and skipped.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Lazy deletion: skip outdated entries
+
+An ordinary heap does not store a direct lookup from an item to its array position. Finding an arbitrary item can cost O(n), so updating its priority in place is inconvenient.
+
+**Lazy deletion** keeps authoritative state outside the heap. Insert a new candidate after a priority change. When an older candidate reaches the root, check whether it still matches the authoritative state.
+
+<table><thead><tr><th>Event</th><th>Heap entry</th><th>Distance map</th></tr></thead><tbody><tr><td>Initial discovery</td><td>(4, B)</td><td>B → 4</td></tr><tr><td>Shorter path found</td><td>Add (3, B); keep (4, B)</td><td>B → 3</td></tr><tr><td>Later remove (4, B)</td><td>4 &gt; 3, so skip it</td><td>B → 3</td></tr></tbody></table>
+
+The heap may contain more than one entry per graph node. Dijkstra with this technique can use O(V+E) space and O(V + E log(E+1)) time. For a simple graph, log E = O(log V), giving the usual O((V+E) log V) bound.
+
+Other applications may need version numbers or active flags to identify obsolete entries.
+
+<PriorityQueueSimulator mode="lazy" />
+
+## When Sorting Is Simpler and Good Enough
+
+Heaps are powerful, but they&#x27;re not always the right answer. **If sorting gives a clean O(n log n) solution that&#x27;s fast enough, sorting is often the better choice.** It&#x27;s simpler to write, easier to debug, and usually faster in practice for small inputs (sorting is very cache-friendly and highly optimized).
+
+**Prefer sorting when:**
+
+- All the data is available **up front** and **nothing is inserted later**.
+- You need **all** (or most) of the items in order, not just the best few.
+- **k is close to n** (O(n log k) ≈ O(n log n) anyway).
+- Constraints are small (e.g., n ≤ 10⁴): either approach passes, so write the clearer one.
+- You need the items in order **once**, not repeatedly as the data changes. 
+
+**Prefer a heap when:**
+
+- Items **arrive or are created during** processing (streams, simulations, Dijkstra, Last Stone Weight).
+- You need only the **top k of n** with **k ≪ n**, or memory is limited.
+- You need the best item **repeatedly** from a **changing** pool.
+- You&#x27;re merging **multiple sorted sources**. 
+
+Example of sorting being enough: &quot;Return the k closest points&quot; with n = 100 and k = 50. Sort by distance and slice. One line, totally fine.
+
+## Check: Heap or Sort?
+
+Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
+
+<CourseExercise exercise="heaps-priority-queues-88" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/meeting-rooms-ii-availability-times) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/choose-a-structure-from-the-operations)

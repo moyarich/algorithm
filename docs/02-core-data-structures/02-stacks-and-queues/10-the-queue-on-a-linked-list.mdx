@@ -1,0 +1,134 @@
+---
+title: "The queue on a linked list"
+---
+
+## The queue on a linked list
+
+This structure is simulator 3 with **one extra pointer**, and that pointer adds two edge cases. In both cases, one operation causes the damage and a later operation exposes it.
+
+- **Enqueue onto an empty queue** must move both pointers, because with one item the front and the rear are the same node. If the code skips this branch, self.tail.next dereferences None.
+
+- **Dequeue of the last item** leaves tail pointing at a node that has been removed. The queue reports empty, is_empty() returns True, and nothing crashes. The next enqueue then links a new node to the removed node, where no other node can reach it. Enable the broken variant to observe the dangling tail; disable it to compare the corrected trace.
+
+### Why the tail pointer matters
+
+Without the tail pointer, enqueue must walk from head to the end of the list on every call, which is **O(n) per enqueue**. A BFS built on that queue takes O(n²) time. This is the same quadratic cost as the pop(0) problem, from a different cause.
+
+Compare the two implementations:
+
+<table><tbody>
+    <tr><th></th><th>Circular array</th><th>Linked list</th></tr>
+    <tr><td>enqueue / dequeue</td><td>O(1) worst case</td><td>O(1) worst case</td></tr>
+    <tr><td>Capacity</td><td>Fixed at construction</td><td>Unbounded</td></tr>
+    <tr><td>Memory per item</td><td>Just the value</td><td>Value + a pointer</td></tr>
+    <tr><td>Cache locality</td><td>Excellent</td><td>Poor</td></tr>
+    <tr><td>Edge cases to get right</td><td>Wraparound, and empty-vs-full</td><td>Empty enqueue, and the dangling tail</td></tr>
+    <tr><td>Use it when</td><td>The memory budget must be fixed, or speed matters most</td><td>The maximum size is not known</td></tr>
+  </tbody></table>
+
+In a timed interview, use the deque from the standard library. Learn these two implementations so that you can describe what the deque does internally, which is the real question behind "implement a queue".
+
+<QueuePatternSimulator mode="linked-queue" />
+
+## The deque: operations at both ends
+
+A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. All four run in O(1) time.
+
+**A deque is a superset of the stack and the queue.** Use one end only, and it behaves as a stack. Use opposite ends, and it behaves as a queue. For this reason, collections.deque in Python and ArrayDeque in Java are the recommended implementation of both.
+
+```text
+   push_front ↓                              ↓ push_back
+              ┌─────┬─────┬─────┬─────┐
+   pop_front ↑│  B  │  C  │  D  │  E  │↑ pop_back
+              └─────┴─────┴─────┴─────┘
+
+   use only the right end     → STACK
+   push right, pop left       → QUEUE
+   use both, conditionally    → MONOTONIC DEQUE (sliding window maximum)
+```
+
+There are two implementations: a doubly linked list, the variant from the linked list lesson, or a circular array that manages both ends. Both give O(1) operations at both ends. The array version has better cache locality, for the reasons given earlier.
+
+### Where a deque is required
+
+In these four cases, a stack alone or a queue alone cannot do the job:
+
+1
+
+#### Sliding window maximum: the monotonic deque
+
+The two ends do two different jobs. Pop from the back to maintain the monotonic order, as in the monotonic stack from Lecture 1. Pop from the front to remove elements that have left the window. A stack cannot remove from the far end, and a queue cannot maintain the order. The algorithm is the monotonic stack pattern plus removal from the front.
+
+2
+
+#### Palindrome checking
+
+Compare and remove items from both ends at the same time. Each step needs one pop at each end.
+
+3
+
+#### Undo and redo in one structure · work-stealing schedulers
+
+In a work-stealing scheduler, the owning thread takes work from one end and other threads take work from the other end. This reduces contention, because the two ends rarely meet.
+
+4
+
+#### 0-1 BFS
+
+When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. Plain BFS then handles a weighted graph.
+
+<SequenceSimulator mode="deque" />
+
+## One structure, three behaviors
+
+The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
+
+<QueuePatternSimulator mode="deque" />
+
+## The queue you already have, and what a queue is not
+
+<table><tbody>
+    <tr><th>Language</th><th>Use</th><th>Avoid, and why</th></tr>
+    <tr><td><strong>Python</strong></td><td>collections.deque</td>
+        <td>append() and popleft(), both O(1). <strong>Never a list with pop(0)</strong>. That call is O(n), and it is the most common cause of accidental O(n²) BFS code</td></tr>
+    <tr><td><strong>Python</strong></td><td>queue.Queue</td>
+        <td>Thread-safe, with locking overhead on every call. Use it for concurrency only, never for algorithms</td></tr>
+    <tr><td><strong>Java</strong></td><td>ArrayDeque</td>
+        <td>offer() / poll(). LinkedList also implements Queue but has far worse locality</td></tr>
+    <tr><td><strong>JavaScript</strong></td><td>An array with two indices, or a deque library</td>
+        <td>push() plus shift() works, but shift() is O(n). Fine for small n. For large n, keep a head index and do not remove the element</td></tr>
+    <tr><td><strong>C++</strong></td><td>std::queue / std::deque</td><td>—</td></tr>
+  </tbody></table>
+
+**The line to say in an interview:** "I will use a deque, so that both ends are O(1)." That one sentence states the requirement and avoids the pop(0) problem.
+
+### Three things that are called queues and are not
+
+1
+
+#### A priority queue is not a queue
+
+A priority queue is a **heap**. It removes the highest-priority item, not the earliest item, and it ignores insertion order. Its operations are O(log n), not O(1). Use it when a problem says "smallest so far", "k largest", or "most urgent". It gives up the FIFO fairness guarantee, so a low-priority item can wait forever.
+
+2
+
+#### A monotonic deque is not a plain queue
+
+A monotonic deque keeps an ordering invariant on every insertion. It is used to find the maximum or minimum in a sliding window. It is the monotonic stack from Lecture 1, plus expiry from the front.
+
+3
+
+#### A message queue is a distributed system, not a data structure
+
+Kafka, SQS, and RabbitMQ take the name and the FIFO ordering, and then add durability, partitioning, at-least-once delivery, and consumer groups. The FIFO ordering carries over from this lesson. The O(1) cost analysis does not.
+
+### One line each
+
+**stack**: the most recent item
+**queue**: the earliest item
+**priority queue**: the most extreme item
+**monotonic deque**: the most extreme item within a window
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement)

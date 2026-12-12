@@ -1,0 +1,33 @@
+---
+title: "Choose a structure from the operations"
+---
+
+## Choose a structure from the operations
+
+Use the questions below to connect the required operations to a suitable structure. This is a starting point for reasoning, not a substitute for checking constraints.
+
+<CourseExercise exercise="heap-89" />
+
+## Pattern Catalog
+
+<table><thead><tr><th>Pattern</th><th>Heap holds</th><th>Heap type</th><th>Size</th><th>Complexity</th><th>Problems</th></tr></thead><tbody><tr><td><strong>Repeated extract + reinsert</strong></td><td>All items</td><td>Depends on rule</td><td>n</td><td>O(n log n)</td><td>Last Stone Weight, Connect Ropes</td></tr><tr><td><strong>K-th / Top-K (static)</strong></td><td>The k best so far</td><td>Opposite of goal</td><td>k</td><td>O(n log k)</td><td>Kth Largest, K Closest, Top K Frequent</td></tr><tr><td><strong>K-th / Top-K (stream)</strong></td><td>The k best so far, persisted</td><td>Opposite of goal</td><td>k</td><td>O(log k) per item</td><td>Kth Largest in a Stream</td></tr><tr><td><strong>Count then rank</strong></td><td>(count, item) pairs</td><td>Min for top-k</td><td>k</td><td>O(n + m log k)</td><td>Top K Frequent, Top K Frequent Words</td></tr><tr><td><strong>K-way merge</strong></td><td>One frontier item per input</td><td>Min</td><td>k</td><td>O(N log k)</td><td>Merge K Sorted Lists, Kth Smallest in Sorted Matrix</td></tr><tr><td><strong>Scheduling / resources</strong></td><td>Busy resources or ready tasks</td><td>Min on time</td><td>varies</td><td>O(n log n)</td><td>Meeting Rooms II, Single-Threaded CPU</td></tr><tr><td><strong>Greedy next-best</strong></td><td>Available choices</td><td>Depends</td><td>varies</td><td>O(n log n)</td><td>IPO, Task Scheduler, Reorganize String</td></tr><tr><td><strong>Shortest path / MST</strong></td><td>(distance, node) candidates</td><td>Min</td><td>O(E)</td><td>O((V+E) log V)</td><td>Dijkstra, Prim, Network Delay Time</td></tr></tbody></table>
+
+## Common Mistakes in Pattern Problems
+
+<table><thead><tr><th>Mistake</th><th>Example</th><th>Fix</th></tr></thead><tbody><tr><td>Using the &quot;natural&quot; heap for size-k</td><td>Max-heap of size k for k <strong>largest</strong> → evicts the biggest, which is what you wanted to keep</td><td>Evict the worst: <strong>min</strong>-heap for k largest</td></tr><tr><td>Forgetting to cap the heap</td><td>Push everything, never pop → O(n log n) time, O(n) space</td><td><code>if len(heap) &gt; k: pop</code></td></tr><tr><td>Wrong tuple order</td><td><code>(num, freq)</code> ranks by value, not frequency</td><td>Priority first: <code>(freq, num)</code></td></tr><tr><td>Comparing payloads on ties</td><td><code>(val, node)</code> in Merge K → <code>TypeError</code></td><td><code>(val, i, node)</code></td></tr><tr><td>Pushing all nodes in Merge K up front</td><td>Heap grows to N → O(N log N)</td><td>Push only the frontier; refill from the same list</td></tr><tr><td>Updating priorities in place</td><td>Changing a value already in the heap</td><td>Lazy deletion: push new, skip stale</td></tr><tr><td>Re-sorting per stream item</td><td><code>nums.append(x); nums.sort()</code></td><td>Persistent size-k heap</td></tr><tr><td>Assuming the heap&#x27;s contents are sorted</td><td>Returning <code>heap</code> when the problem wants sorted output</td><td>Pop k times, or sort the k results (O(k log k))</td></tr><tr><td>Over-engineering</td><td>Writing a heap for n = 10 static items</td><td>Sort, or scan</td></tr></tbody></table>
+
+<CourseExercise exercise="heap-40" />
+
+## Complexity Cheat Sheet
+
+<table><thead><tr><th>Operation</th><th>Time</th></tr></thead><tbody><tr><td>Peek</td><td>O(1)</td></tr><tr><td>Push / pop</td><td>O(log n); append amortized</td></tr><tr><td>Combined push-pop / replacement</td><td>O(log n)</td></tr><tr><td>Bottom-up heapify</td><td>O(n)</td></tr><tr><td>Search / remove arbitrary item</td><td>O(n) without a position map</td></tr></tbody></table>
+
+<table><thead><tr><th>Problem</th><th>Time</th><th>Extra space</th></tr></thead><tbody><tr><td>Last Stone Weight</td><td>O(n log n)</td><td>O(n)</td></tr><tr><td>Kth Largest / K Closest</td><td>O(n log(k+1))</td><td>O(k)</td></tr><tr><td>Top K Frequent</td><td>O(n + m log(k+1))</td><td>O(m+k)</td></tr><tr><td>Kth Largest stream</td><td>O(log(k+1)) per add</td><td>O(k)</td></tr><tr><td>Merge K Sorted Lists</td><td>O(k + N log(k+1))</td><td>O(k), reusing nodes</td></tr><tr><td>Meeting Rooms II</td><td>O(n log n)</td><td>O(n)</td></tr><tr><td>Dijkstra with stale entries</td><td>O(V + E log(E+1))</td><td>O(V+E)</td></tr></tbody></table>
+
+Here n is input size, m is distinct-value count, N is total merged node count, k is the retention size or source count, and V/E are graph vertices/edges. For simple graphs, Dijkstra is commonly written O((V+E) log V). The merge bound includes scanning k heads, even when many lists are empty.
+
+<CourseExercise exercise="heap-92" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/dijkstra-the-heap-in-detail) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/lecture-2-recap)

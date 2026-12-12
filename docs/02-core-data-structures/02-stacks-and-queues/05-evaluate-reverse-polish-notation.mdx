@@ -1,0 +1,139 @@
+---
+title: "Evaluate Reverse Polish Notation"
+---
+
+## Evaluate Reverse Polish Notation
+
+**The problem.** Evaluate an expression written in postfix form: ["2","1","+","3","*"] means (2 + 1) * 3 and should give 9.
+
+Postfix puts the operator *after* its operands. This removes all parentheses and all precedence rules from the problem. One left-to-right scan remains. **Run the 3 4 - input**: that trace shows the operand-order bug described below.
+
+### The operand-order bug
+
+A stack returns the *most recent* item first. In "3 4 -" the tokens push 3 and then 4. The first pop therefore returns **4**, which was written on the right. The second pop returns 3, the left operand. So:
+
+b = pop()   ← the RIGHT operand
+a = pop()   ← the LEFT operand
+result = a **op** b
+
+Swap them and "3 4 -" gives 1 instead of −1. Addition and multiplication are commutative, so the bug does not show on them. Subtraction and division are not commutative. A test suite that uses only + therefore passes while the submission fails.
+
+### Two more errors in this problem
+
+- **Forgetting to convert the token to a number.** In Python, '2' + '1' is '21', not 3, and no error is raised. In JavaScript, '2' * '1' works on strings, so the bug appears only on addition.
+
+- **Integer division rounding direction.** LeetCode specifies truncation *toward zero*, so -7 / 2 is −3. The Python operator // rounds down instead, giving −4. Use int(a / b) in Python and plain / in Java. This is a difference between the languages.
+
+<StackPatternSimulator mode="rpn" />
+
+## Pattern B: stacks that carry extra state
+
+**The problem.** Support push, pop, top and get_min, all four in O(1) time. Scanning the stack for its minimum takes O(n) time. The goal is O(1).
+
+### Why a single min variable is not enough
+
+A single min variable works until the first pop. If the item removed was the minimum, you need the previous minimum. A single variable does not store it. Recovering it by scanning takes O(n) time.
+
+**The minimums form a sequence that unwinds in last-in, first-out (LIFO) order.** The most recent minimum is the first one to discard. A stack stores values in exactly that order, so keep the minimums in a second stack.
+
+### Two correct designs
+
+1
+
+#### Pair stack: each entry is (value, min_so_far)
+
+On push, store the value together with the smaller of the value and the minimum in the current top entry. get_min reads the second field of the top entry. **This design has no tie-handling to get wrong.** It costs one extra number per element. Give this design first in an interview.
+
+2
+
+#### Auxiliary min stack: a second stack that records only new minimums
+
+Push to the second stack only when the value is **less than or equal to** the current minimum. Pop from it only when the value leaving the main stack equals its top. The second stack is usually shorter than the main stack. It has one edge case, which the simulator below demonstrates.
+
+```text
+   push 5, 3, 7, 3
+
+   Design 1 · pairs                Design 2 · two stacks
+   ┌──────────────┐                 main        mins
+   │ (3, 3)  top  │                 ┌───┐      ┌───┐
+   │ (7, 3)       │                 │ 3 │      │ 3 │ ← pushed on the TIE
+   │ (3, 3)       │                 │ 7 │      │ 3 │
+   │ (5, 5)       │                 │ 3 │      │ 5 │
+   └──────────────┘                 │ 5 │      └───┘
+   get_min → read top's 2nd field   └───┘   get_min → read mins' top
+
+   mins is SHORTER than main, and that is expected:
+   it only records values that were ever a minimum.
+```
+
+<StackPatternSimulator mode="min-stack" />
+
+## Min Stack
+
+The simulator shows the main stack and minimum-history stack. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
+
+Then enable the broken strict comparison and run the same trace. Compare the step where get_min returns the wrong value.
+
+### Three bugs in this design
+
+- **&lt; instead of &lt;=**: shown above. Duplicated minimums are not recorded.
+
+- **Popping mins unconditionally on every pop.** This is the opposite error. It discards minimums that are still valid, so get_min again reports a value that is too large.
+
+- **Comparing by identity rather than by value.** In Java, Integer objects outside the cached −128…127 range are not interned, so val == mins.peek() can be false for two boxed 1000s. Use .equals(), or keep primitives. This bug passes small test inputs and fails on large ones.
+
+<StackPatternSimulator mode="min-stack" />
+
+## Pattern C: recursion is a stack
+
+Recursion is not a new technique here. Every recursive function already uses a stack.
+
+Every function call pushes a **frame** onto a stack that the runtime maintains. A frame holds the arguments, the local variables, and the return address, which is the point to resume at when the call finishes. Returning pops the frame and jumps back to that address. The structure is a stack because the call that started most recently must finish first.
+
+```text
+   factorial(4)                      THE CALL STACK  (drawn growing down)
+   ─────────────                     ┌────────────────────────────┐
+   returns 4 * factorial(3)          │ factorial(4)   n=4         │
+     returns 3 * factorial(2)        │ factorial(3)   n=3         │
+       returns 2 * factorial(1)      │ factorial(2)   n=2         │
+         returns 1  ◀── base case    │ factorial(1)   n=1   ◀──── │ top
+   ─────────────                     └────────────────────────────┘
+   unwind: 1 → 2 → 6 → 24            frames pop as values return
+
+   four frames are alive at once. This is the O(depth)
+   space cost of recursion.
+```
+
+### Three consequences
+
+1
+
+#### Why recursion uses O(depth) memory
+
+The memory used is the height of the call stack: n frames for factorial(n), and d frames for a structure nested d levels deep. The call stack is where recursion spends that memory.
+
+2
+
+#### Any recursive algorithm can be rewritten with an application stack, and vice versa
+
+The two forms are equivalent in power. The explicit version keeps in its own stack the data that the runtime keeps in the call stack. The recursive version is shorter and clearer. The iterative version avoids the recursion depth limit and lets you inspect the pending work.
+
+3
+
+#### Walking a nested structure always uses a stack
+
+Whenever you step into a part of a structure and still owe work to the part you came from, that debt is held in a stack. The recursive version keeps it on the call stack. The iterative version keeps it in a stack you allocate. On graphs and trees this walk has a name, **depth-first search**, and it arrives next week; the mechanism is the one on the next slide.
+
+### Why interviewers ask you to convert
+
+There are two reasons:
+
+- **The conversion shows that you understand the mechanism** and not only the pattern. To write the explicit version, you have to state what a single frame holds.
+
+- **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
+
+<NestedTraversalSimulator mode="flatten" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem) · [Next page](/docs/core-data-structures/stacks-and-queues/recursion-and-an-application-stack-stepped-together)

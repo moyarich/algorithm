@@ -1,0 +1,63 @@
+---
+title: "Custom Comparators in Each Language"
+---
+
+## Custom Comparators in Each Language
+
+A **comparator** specifies how two entries are ordered. For patients, compare urgency first and arrival number second. Lower urgency wins; earlier arrival breaks a tie.
+
+```text
+# Arrival is a unique sequence number.
+heapq.heappush(pq, (urgency, arrival, name))
+```
+
+```text
+const pq = new PriorityQueue((a, b) =>
+  a.urgency - b.urgency || a.arrival - b.arrival);
+pq.push({ name: "Ben", urgency: 1, arrival: 2 });
+```
+
+```text
+PriorityQueue<Patient> pq = new PriorityQueue<>(
+    Comparator.comparingInt((Patient p) -> p.urgency)
+              .thenComparingInt(p -> p.arrival));
+```
+
+In Java and JavaScript, return a negative value if a comes first, a positive value if b comes first, or zero for a tie. In Java, use comparison helpers such as `Integer.compare` to avoid overflow from subtraction.
+
+<PriorityQueueSimulator mode="records" />
+
+## Use an explicit tie-breaker
+
+If Python tuple priorities tie, comparison continues to the next field. Two dictionaries or ListNode objects usually have no ordering operation, so `(priority, payload)` may raise `TypeError`.
+
+Insert a unique integer before the payload. Then comparison is settled before reaching the object.
+
+**priority** compare first   **sequence** break ties   **payload** not compared   
+
+```text
+import itertools
+counter = itertools.count()
+heapq.heappush(pq, (1, next(counter), {"name": "Ana"}))
+heapq.heappush(pq, (1, next(counter), {"name": "Ben"}))
+```
+
+Increasing sequence numbers also give first-in, first-out behavior among equal priorities. A heap is not automatically stable: specify this rule when it matters.
+
+<PriorityQueueSimulator mode="records" />
+
+## Check: What Pops First?
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-39" />
+
+## Common Pitfalls
+
+<table><thead><tr><th>Pitfall</th><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td>Treating the heap list as sorted</td><td><code>heap[1]</code> assumed to be the 2nd smallest (it&#x27;s not!)</td><td>Only <code>heap[0]</code> is guaranteed to be the minimum; pop to get the next</td></tr><tr><td>Forgetting one negation (Python max-heap)</td><td>Answers come out negative or in the wrong order</td><td>Negate in, negate out</td></tr><tr><td>Popping an empty heap</td><td><code>IndexError</code> (Python) / <code>null</code> → NPE (Java) / an exception (this lesson’s JS class)</td><td>Check <code>if heap:</code> / <code>!pq.isEmpty()</code> first</td></tr><tr><td>Uncomparable tie (Python)</td><td><code>TypeError</code> on push/pop</td><td>Add a counter or index as tie-breaker</td></tr><tr><td><code>a - b</code> comparator overflow (Java)</td><td>Wrong order on extreme values</td><td><code>Integer.compare(a, b)</code></td></tr><tr><td>Printing/iterating a <code>PriorityQueue</code></td><td>&quot;Unsorted&quot; output</td><td>Expected. Only polling yields sorted order</td></tr><tr><td>Modifying an item&#x27;s priority in place</td><td>Heap silently breaks</td><td>Push a new entry and skip stale ones later (&quot;lazy deletion&quot;, Slide 86)</td></tr><tr><td>Sorting a JS array on every insert</td><td>O(n log n) per push → TLE</td><td>Use a real heap</td></tr></tbody></table>
+
+<CourseExercise exercise="heap-40" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/built-in-priority-queues-java-priorityqueue) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-heap-problems)

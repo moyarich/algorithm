@@ -1,0 +1,67 @@
+---
+title: "Kth Largest: a bounded min-heap"
+---
+
+## Kth Largest: a bounded min-heap
+
+Keep only the k largest values seen so far. Insert the current value, then remove the smallest if the heap exceeds k entries.
+
+### What remains true
+
+After overflow is removed, the heap contains the largest min(k, items seen) values. With k entries, the minimum is the kth largest.
+
+### What to watch
+
+A newly inserted value may immediately be removed. The invariant applies after repair, not during the temporary k+1 state.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="kth-min" />
+
+## K Closest Points: the problem
+
+Given points [x, y] and k, return the k points closest to the origin (0, 0), in any order. The squared distance is **x² + y²**.
+
+For [[1,3], [−2,2], [5,8], [0,1]], k = 2, the answer contains [−2,2] and [0,1]. This is K Closest Points to Origin (LeetCode 973).
+
+The distance squares are 10, 8, 89, and 1. Comparing these values gives the same ordering as comparing their square roots. Assume 1 ≤ k ≤ the number of points.
+
+<PriorityQueueSimulator mode="closest" />
+
+## K Closest Points: keep the farthest at the root
+
+To keep the k closest points, remove the farthest retained point whenever the heap exceeds k entries. A **max-heap on squared distance** puts that point at the root.
+
+In Python’s classic min-heap, use (−distance², x, y). The most negative first field represents the farthest point.
+
+The square-root function preserves the ordering of nonnegative values, so computing square roots is unnecessary.
+
+<table><thead><tr><th>Goal</th><th>Remove on overflow</th><th>Bounded heap</th></tr></thead><tbody><tr><td>k closest / smallest</td><td>Largest distance / value</td><td>Max-heap</td></tr><tr><td>k largest</td><td>Smallest value</td><td>Min-heap</td></tr></tbody></table>
+
+Process each point once: O(n log(k+1)) time and O(k) heap space. The common shorthand is O(n log k); writing log(k+1) also handles k = 1.
+
+<PriorityQueueSimulator mode="closest" />
+
+## K Closest Points
+
+Rank points by squared distance x²+y². Keep a max-heap of at most k points, removing the farthest when the heap overflows.
+
+### What remains true
+
+After each completed iteration, every retained point is among the k closest processed points. Ties at the cutoff may be resolved consistently in either valid way.
+
+### What to watch
+
+The boundary circle appears only when k points are retained. During overflow, the diagram labels the temporary state instead of claiming a kth boundary.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="closest" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/last-stone-weight) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/lecture-1-recap)

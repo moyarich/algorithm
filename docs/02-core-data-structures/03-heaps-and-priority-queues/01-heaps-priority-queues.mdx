@@ -1,0 +1,65 @@
+---
+title: "Heaps & Priority Queues"
+---
+
+Imagine a hospital waiting room where the most urgent patient is seen first, even if someone else arrived earlier. A priority queue lets a computer choose what matters most next. A heap is one way to keep that choice efficient.
+
+## Heaps & Priority Queues
+
+You have used trees to describe parent–child relationships, arrays to store values, and queues to process items in arrival order. In Dijkstra’s algorithm, you also used a **priority queue** to choose the closest candidate.
+
+This lesson explains how that priority queue works. A **binary heap** keeps the smallest or largest item easy to reach while values are added and removed. It uses a complete binary tree stored in an array.
+
+We will first learn the structure and its operations, then apply it to selecting top-k results, handling streams, merging sorted lists, and scheduling.
+
+min heap: [1, 3, 2, 7, 4, 5]
+
+The root of the tree and the first array cell represent the same item.    **1** 0   **3** 1   **2** 2   **7** 3   **4** 4   **5** 5      1 
+
+#### Lecture 1 · Structure and operations
+
+Learn priority queues, heap order, array indexing, sift up, sift down, and three problem applications.
+
+2 
+
+#### Lecture 2 · Reusable patterns
+
+Use bounded heaps, frequency maps, streams, frontier nodes, and changing priorities.
+
+<HeapStructureSimulator mode="peek" />
+
+## Connections to earlier lessons
+
+A heap combines ideas you already know. The new part is the relationship between **partial order** and efficient updates: we require each parent to have priority over its children, but do not sort the entire collection.
+
+<table><thead><tr><th>Earlier topic</th><th>Connection in this lesson</th></tr></thead><tbody><tr><td>Trees and BFS</td><td>A complete tree has levels. Reading those levels from left to right gives the heap array.</td></tr><tr><td>Arrays</td><td>Index arithmetic finds parents and children without explicit pointers.</td></tr><tr><td>Queues</td><td>The interface still supports adding and removing items; priority decides what leaves next.</td></tr><tr><td>Greedy algorithms</td><td>A heap can implement a selection rule efficiently. The rule still needs its own correctness argument.</td></tr><tr><td>Dijkstra</td><td>The frontier uses distance as its priority. We will inspect insertions and stale entries.</td></tr></tbody></table>
+
+Backtracking and dynamic programming explore or combine alternatives. A heap does not choose an overall problem-solving strategy: it efficiently manages the candidates that another algorithm needs.
+
+## Learning Objectives (Lecture 1)
+
+By the end of this lecture you will be able to:
+
+1. Explain what a priority queue is and why it is useful.
+1. Distinguish min-heaps from max-heaps.
+1. State the **heap property** and the **complete binary tree** shape rule.
+1. Map a heap between its tree form and its **array form** using index formulas.
+1. Implement **push**, **pop**, and **peek** using **heapify up** and **heapify down**.
+1. Justify the costs: **O(log n)** push/pop, **O(1)** peek, **O(n)** build.
+1. Use standard priority queues in **Python and Java**, and a comparator-based implementation in **JavaScript**.
+1. Recognize problems that need repeated access to the smallest or largest element.
+1. Decide between a heap and plain sorting.
+
+## Priority can differ from arrival order
+
+Consider a simplified emergency-room waiting list. Each patient has an assigned urgency number; **a lower number means higher priority**. For this example, priorities are already assigned.
+
+Ana arrives before Ben. If Ben has a higher assigned priority, Ben is selected first. New patients may arrive while others are being treated, so the next choice can change.
+
+Try serving the waiting patients. Notice how the selection differs from a first-in, first-out queue.
+
+<PriorityQueueSimulator mode="priority" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/the-priority-queue-interface)

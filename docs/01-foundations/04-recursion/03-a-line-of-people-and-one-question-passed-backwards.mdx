@@ -1,0 +1,85 @@
+---
+title: "A line of people, and one question passed backwards"
+---
+
+## A line of people, and one question passed backwards
+
+Imagine you're the first person in a line, and your phone rings. Whoever's calling asks: *"How many people are in that line right now?"* That count needs to include **you**, since you're standing in it too. You can't see past the person directly behind you, so you don't know the total outright. Here is what you do:
+
+1. You turn around and ask the person directly behind you: *"Counting yourself and everyone behind you, how many people is that?"*
+
+1. You then **stop and wait.** You've asked a question and can't do anything else until you get an answer back. You are not calculating anything yet; you are paused.
+
+1. That person does the exact same thing: they turn around, ask the *identical* question to the person behind *them*, and they also pause and wait.
+
+This repeats down the line, each person asking and then pausing, until it reaches the very last person. That person is in a **different situation from everyone else**: there's nobody behind them to ask. So instead of asking and waiting, they answer immediately: **"Just me back here. That's 1."**
+
+This is the moment the waiting stops and the answering starts. From here the same rule holds at every link: **each person only ever talks to two people**, whoever asked *them* and whoever *they* asked. The answer travels back one link at a time, and at every link the same small step happens: *take the number you were told, add 1 for yourself, report it back.*
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## Counting the line, one person per step
+
+Run it at 3 people, then at 5. The rule never changes, but two numbers grow with the line. **Questions asked** is the time cost: one per link in the line, so O(n). **People frozen at once** is the space cost: at the deepest moment every single person is stuck mid-question, so also O(n).
+
+The space cost is the easier of the two to overlook. Those frozen people are not free: in real code each one is a frame the machine has to remember.
+
+<RecursionSimulator mode="count" />
+
+## The same count, as a transcript
+
+Say the line has exactly three people: **Alice** at the front, **Bob** in the middle, and **Carol** at the back, last in line with nobody behind her. Alice's phone rings.
+
+```text
+Caller: Alice, how many people are in that line right now?
+
+Alice:  Not sure — let me check. [turns around]
+Alice:  Bob — counting you and everyone behind you, how many is that?
+Alice:  [pauses here, waiting — does nothing else until Bob answers]
+
+  Bob:  Not sure either — hold on. [turns around]
+  Bob:  Carol — counting you and everyone behind you, how many is that?
+  Bob:  [pauses here, waiting — does nothing else until Carol answers]
+
+  Carol: Just me back here. That's 1.
+         [Carol didn't need to ask anyone — she answers immediately]
+
+  Bob:  [Bob's wait is over — he has Carol's answer: 1]
+  Bob:  [Bob adds 1, to count himself: 1 + 1 = 2]
+  Bob:  [turns back around to Alice] That's 2, counting me.
+
+Alice:  [Alice's wait is over — she has Bob's answer: 2]
+Alice:  [Alice adds 1, to count herself: 2 + 1 = 3]
+Alice:  [back on the phone] There are 3 people in line.
+```
+
+**Carol never asked anyone.** She is the base case, the one person who can answer directly, because "counting yourself and everyone behind you" is 1 when nobody is behind you.
+
+**Bob asked Carol and then did nothing else** until she replied; the instant she did, his job shrank to one small step. **Alice did the same thing** one link up. Nobody had to think about the whole line at once. Alice never needed to know anything about Carol. She only knew about Bob, and trusted the number Bob gave her.
+
+<RecursiveTreeSimulator mode="people-line" />
+
+## What a factorial is
+
+Before writing any recursive code, the *problem itself* needs to be clear, independent of recursion.
+
+The **factorial** of a non-negative whole number n, written n!, is defined as: multiply together every whole number from n down to 1.
+
+```text
+5! = 5 × 4 × 3 × 2 × 1 = 120
+4! = 4 × 3 × 2 × 1     = 24
+3! = 3 × 2 × 1         = 6
+2! = 2 × 1             = 2
+1! = 1                 = 1
+0! = 1     (defined this way by convention; more on why below)
+```
+
+You'll most often meet factorials in **counting problems**: n! is the number of distinct orderings of n distinct items. There are 3! = 6 ways to arrange 3 books on a shelf, 4! = 24 ways for 4, and 10! = 3,628,800 for ten.
+
+We are not using it for that reason, though. We are using it because of a detail visible directly in the definition above.
+
+<RecursionSimulator mode="factorial" />
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/reading-time-and-space-off-the-tree) · [Next page](/docs/foundations/recursion/the-pattern-in-the-definition)

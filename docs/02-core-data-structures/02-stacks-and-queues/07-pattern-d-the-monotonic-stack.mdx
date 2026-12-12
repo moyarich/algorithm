@@ -1,0 +1,137 @@
+---
+title: "Pattern D: the monotonic stack"
+---
+
+## Pattern D: the monotonic stack
+
+A monotonic stack turns a family of O(n²) problems into O(n) problems. It is the highest-value stack pattern for interviews. Interviewers listen for the argument that explains why the algorithm is O(n).
+
+### The problem shape
+
+**"For each element, find the next (or previous) element that is greater (or smaller)."**
+
+The brute force is two nested loops: for each element, walk forward until you find one that qualifies. That runs in O(n²) time and repeats a large amount of work. The walk from index 5 re-examines almost every element that the walk from index 4 already examined.
+
+### The trick
+
+**Keep the stack sorted**, either always decreasing or always increasing. Before you push a new element, pop every entry that would violate that order. Each pop resolves the answer for one element. If the new element breaks the order for an entry on the stack, the new element is the answer for that entry.
+
+### The invariant
+
+**The stack holds exactly the elements that are still waiting for an answer, and they are in monotonic order.**
+
+The invariant for Pattern A was "the openers still waiting for a partner". It has the same form with a different noun. **In both patterns, the stack holds the unresolved items, and the LIFO order guarantees that the next element resolves the correct one.**
+
+### Why the algorithm is O(n)
+
+The code has a while loop inside a for loop, which looks like O(n²). The total cost is O(n).
+
+**Each element is pushed exactly once, and popped at most once.**
+So total pushes ≤ n and total pops ≤ n. **Total work ≤ 2n = O(n).**
+
+One outer iteration might trigger five pops. Those five elements are then gone and can never be popped again. **Count the total number of operations across the whole run, not the worst case of a single iteration.** This is the same amortized argument as the array resize in Module 3.
+
+### Store indices, not values
+
+If the answer involves a distance or a position, such as "how many days until" or "the width of the rectangle", a stored value does not carry the information you need. Store the index instead, and read the value with temps[stack[-1]]. The extra indexing is harder to read, but it is what makes these variants solvable.
+
+```text
+   temps = [73, 74, 75, 71, 69, 72, 76, 73]
+   goal: for each day, how many days until a warmer one?
+
+   the stack holds INDICES, and their temperatures decrease bottom→top
+
+   i=0  73          push 0             stack(idx): [0]        temps: [73]
+   i=1  74 > 73     pop 0 → ans[0]=1   stack: [1]             temps: [74]
+   i=2  75 > 74     pop 1 → ans[1]=1   stack: [2]             temps: [75]
+   i=3  71          push 3             stack: [2,3]           temps: [75,71]
+   i=4  69          push 4             stack: [2,3,4]         temps: [75,71,69]
+   i=5  72 > 69     pop 4 → ans[4]=1
+        72 > 71     pop 3 → ans[3]=2   stack: [2,5]           temps: [75,72]
+   i=6  76 > 72     pop 5 → ans[5]=1
+        76 > 75     pop 2 → ans[2]=4   stack: [6]             temps: [76]
+   i=7  73          push 7             stack: [6,7]           temps: [76,73]
+
+   leftover indices 6 and 7 never found a warmer day → they keep 0
+   answer: [1, 1, 4, 2, 1, 1, 0, 0]
+
+   total pops in this trace: six, not 8² = 64.
+```
+
+<StackPatternSimulator mode="temperatures" />
+
+## Daily Temperatures
+
+**The problem.** Given a list of daily temperatures, return for each day the number of days you must wait for a warmer one. If no warmer day comes, the answer is 0.
+
+Bar height is the temperature. The simulator highlights unresolved indices, records each resolved pair, and updates the answer array as warmer days arrive.
+
+**Run the other two inputs.** Strictly increasing: every day resolves the day before it immediately, and the stack never holds more than one entry. Strictly decreasing: no day resolves, the stack grows to the full length, and every answer stays 0. Both extremes still run in O(n) time.
+
+### Five bugs, each with a different wrong answer
+
+<table><tbody>
+    <tr><th>The bug</th><th>What goes wrong</th></tr>
+    <tr><td>Storing temperatures instead of indices</td><td>You cannot compute i - j, so the distance is lost</td></tr>
+    <tr><td>&lt;= instead of &lt; in the while condition</td><td>An equal temperature counts as "warmer". 70, 70 reports a wait of 1</td></tr>
+    <tr><td>if instead of while</td><td>Only one pending day resolves per step; every multi-pop step loses answers</td></tr>
+    <tr><td>Pushing i before the while loop instead of after</td><td>The element is compared against itself and immediately popped</td></tr>
+    <tr><td>Initializing ans with −1 when the problem says 0</td><td>Every unresolved day is wrong. This is the difference between this problem and Next Greater Element</td></tr>
+  </tbody></table>
+
+```python
+# previous greater: read the SURVIVOR, not the popped
+def previous_greater(nums):
+    ans = [-1] * len(nums)
+    stack = []                          # indices, values decreasing
+    for i, v in enumerate(nums):
+        while stack and nums[stack[-1]] <= v:
+            stack.pop()                 # popped, but NOT recorded
+        if stack:
+            ans[i] = i - stack[-1]      # the survivor IS the answer
+        stack.append(i)
+    return ans
+```
+
+```javascript
+// previous greater: read the SURVIVOR, not the popped
+function previousGreater(nums) {
+  const ans = new Array(nums.length).fill(-1);
+  const stack = [];                     // indices, values decreasing
+  for (let i = 0; i < nums.length; i++) {
+    while (stack.length && nums[stack[stack.length - 1]] <= nums[i]) {
+      stack.pop();                      // popped, but NOT recorded
+    }
+    if (stack.length) {
+      ans[i] = i - stack[stack.length - 1];   // the survivor IS the answer
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+```
+
+```java
+// previous greater: read the SURVIVOR, not the popped
+int[] previousGreater(int[] nums) {
+  int[] ans = new int[nums.length];
+  Arrays.fill(ans, -1);
+  Deque<Integer> stack = new ArrayDeque<>();   // indices, values decreasing
+  for (int i = 0; i < nums.length; i++) {
+    while (!stack.isEmpty() && nums[stack.peek()] <= nums[i]) {
+      stack.pop();                             // popped, but NOT recorded
+    }
+    if (!stack.isEmpty()) {
+      ans[i] = i - stack.peek();               // the survivor IS the answer
+    }
+    stack.push(i);
+  }
+  return ans;
+}
+```
+
+<StackPatternSimulator mode="temperatures" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/recursion-and-an-application-stack-stepped-together) · [Next page](/docs/core-data-structures/stacks-and-queues/the-monotonic-stack-family)

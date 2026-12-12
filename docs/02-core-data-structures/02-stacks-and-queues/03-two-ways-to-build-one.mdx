@@ -1,0 +1,82 @@
+---
+title: "Two ways to build one"
+---
+
+## Two ways to build one
+
+A stack is an abstract data type (ADT), so it has more than one implementation. Two implementations are common: a dynamic array and a linked list.
+
+<table><tbody>
+    <tr><th></th><th>Dynamic array</th><th>Linked list</th></tr>
+    <tr><td>push</td><td>O(1) amortized</td><td>O(1) worst case</td></tr>
+    <tr><td>pop</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Memory per item</td><td>Just the value</td><td>Value + a pointer</td></tr>
+    <tr><td>Cache locality</td><td>Excellent: one contiguous run</td><td>Poor: nodes scattered</td></tr>
+    <tr><td>Growth cost</td><td>An occasional O(n) copy</td><td>Never copies</td></tr>
+    <tr><td>Unused memory</td><td>Up to half the array after a growth</td><td>None</td></tr>
+    <tr><td>Practical default</td><td><strong>✓ this one</strong></td><td>When worst-case latency matters</td></tr>
+  </tbody></table>
+
+**The array version is faster in almost all cases, and the reason is cache locality.** The CPU prefetches the next cache line, and a linked list defeats prefetching, because its nodes are not contiguous. The resize copy is O(n) but happens rarely. A cache miss is O(1) but happens on every access.
+
+The linked version is the better choice in two situations:
+
+- **No single operation can be slow.** Amortized O(1) means the average cost is constant, not that every call is constant. A real-time audio thread that must produce a sample every 22 microseconds cannot afford one push that copies a million elements, even if that push is rare.
+
+- **The size has no upper bound,** and a doubling array could exceed the memory available.
+
+**A short summary answer:** "I would use a dynamic array for cache locality and amortized O(1) push. I would switch to a linked list if worst-case push latency mattered, for example in real-time or hard-deadline code, because amortized O(1) still contains one slow call."
+
+The answer names the cost trade-off, and it separates amortized cost from worst-case cost.
+
+## A stack on a fixed-length array
+
+This code uses an explicit _resize instead of the built-in Python list, because a built-in list hides the doubling copy. The capacity slots are drawn as dashed cells for the same reason.
+
+The important frame is the fifth push. The array is full, so the code allocates a second block, copies four elements across one at a time, and drops the old block. All of this work happens inside a single push call.
+
+### Three common bugs in this class
+
+- **Off-by-one between size and the last index.** The write goes to data[size]. The read comes from data[size - 1]. Reversing the two either skips a slot or overwrites the top.
+
+- **Resizing after the write instead of before it.** The capacity check must run first. If the write runs first, every growth raises an index-out-of-bounds error.
+
+- **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
+
+<StackPatternSimulator mode="array-stack" />
+
+## The same stack on a linked list
+
+This is the diagram from the linked list lesson with one name changed: **the head of the list is the top of the stack.** Push inserts a node at the head. Pop advances the head to the next node.
+
+The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
+
+<StackPatternSimulator mode="linked-stack" />
+
+## The stack you already have
+
+Every major language ships a stack in its standard library. **In a timed interview, use the built-in one** and state why it is the right choice.
+
+<table><tbody>
+    <tr><th>Language</th><th>Use</th><th>Avoid, and why</th></tr>
+    <tr><td><strong>Python</strong></td><td>list</td>
+        <td>append() and pop() are both amortized O(1). <strong>Avoid pop(0)</strong>: it is O(n), and it is a queue operation.</td></tr>
+    <tr><td><strong>Python</strong></td><td>collections.deque</td>
+        <td>Also works and is O(1) at both ends, but list is the idiomatic stack and needs no import.</td></tr>
+    <tr><td><strong>Java</strong></td><td>ArrayDeque</td>
+        <td>Has push, pop, and peek. Avoid java.util.Stack: it is legacy, it is synchronized on every call, and it is backed by Vector.</td></tr>
+    <tr><td><strong>JavaScript</strong></td><td>Array</td>
+        <td>Use push() and pop(). Avoid shift(): it is O(n). Note that pop() on an empty array returns undefined instead of throwing an error.</td></tr>
+    <tr><td><strong>C++</strong></td><td>std::stack</td>
+        <td>Wraps std::deque by default. std::vector as the backing container is often faster.</td></tr>
+  </tbody></table>
+
+**A short summary answer:** "I will use a list as a stack. append and pop are both amortized O(1), because the array doubles."
+
+The second sentence states the reason for the choice.
+
+One warning about the Python entry. **list.pop(0) and list.pop() look almost identical, and their costs differ by a factor of n.** pop() removes the last element in constant time. pop(0) removes the first element and shifts every remaining element down one slot. In a loop, that one character turns an O(n) algorithm into an O(n²) algorithm. The output is still correct, so there is no warning. Lecture 2 covers this case again for BFS.
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/lifo-last-in-first-out) · [Next page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem)

@@ -1,0 +1,83 @@
+---
+title: "Lecture 1 recap"
+---
+
+## Lecture 1 recap
+
+1 
+
+#### Structure
+
+A binary heap has a complete shape and parent–child priority order. It is stored in level order in an array.
+
+2 
+
+#### Operations
+
+Peek reads index 0. Push appends and sifts up. Pop replaces the root with the last value and sifts down. Bottom-up heapify builds in O(n).
+
+3 
+
+#### Ordering records
+
+Use priority fields and explicit tie-breakers. Do not assume heap iteration is sorted.
+
+4 
+
+#### Applications
+
+Last Stone Weight removes the largest. Kth Largest keeps the k largest with a min-heap. K Closest keeps the k smallest distances with a max-heap.
+
+<table><thead><tr><th>Parent</th><th>Left child</th><th>Right child</th></tr></thead><tbody><tr><td><code>(i−1)//2</code> if i&gt;0</td><td><code>2i+1</code></td><td><code>2i+2</code></td></tr></tbody></table>
+
+## Lecture 1 Check-In Quiz
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-54" />
+
+## Lecture 2 · Priority queue patterns
+
+In Lecture 1, we learned how a heap keeps its root correct during updates. We also used a bounded min-heap to retain the largest k values.
+
+In this lecture, we will identify what belongs in the heap for several common patterns. Sometimes it holds the best results so far. Sometimes it holds only the next available candidate from each source.
+
+1 
+
+#### Top-k and streams
+
+Retain a small set as more data arrives.
+
+2 
+
+#### Counting and merging
+
+Combine a heap with frequency maps or the current front of sorted lists.
+
+3 
+
+#### Scheduling and shortest paths
+
+Choose the next available item and handle priorities that change.
+
+## Bridge from Lecture 1 & Objectives
+
+In Lecture 1 you built a heap from scratch, used built-in heaps in three languages, and saw a surprising trick: **a min-heap of size k finds the k-th largest element.**
+
+This lecture turns that trick, and a few others, into **reusable patterns**.
+
+By the end of this lecture you will be able to:
+
+1. Recognize Kth largest/smallest and Top-K problems on sight.
+1. Apply the **size-K heap** template and choose min-heap vs max-heap correctly.
+1. Explain why Top-K is **O(n log k)** instead of O(n log n).
+1. Combine heaps with **hash maps** (count first, then rank).
+1. Process **streaming data** with a persistent heap.
+1. **Merge K sorted inputs** with a heap of &quot;frontier&quot; elements.
+1. Use priority queues for **scheduling** and **&quot;next-best candidate&quot;** selection.
+1. Connect all of this back to **Dijkstra&#x27;s algorithm**.
+1. Recognize when **plain sorting is simpler and good enough**.
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-a-bounded-min-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-top-k-problems)

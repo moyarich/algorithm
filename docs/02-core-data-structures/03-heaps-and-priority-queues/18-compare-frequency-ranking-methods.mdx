@@ -1,0 +1,61 @@
+---
+title: "Compare frequency ranking methods"
+---
+
+## Compare frequency ranking methods
+
+<table><thead><tr><th>Method after counting</th><th>Total time</th><th>Extra storage</th></tr></thead><tbody><tr><td>Sort m values by count</td><td>O(n + m log m)</td><td>O(m), plus sort workspace</td></tr><tr><td>Size-k heap</td><td>O(n + m log(k+1))</td><td>O(m+k)</td></tr><tr><td>Buckets indexed by frequency</td><td>O(n)</td><td>O(n)</td></tr></tbody></table>
+
+A value cannot appear more than n times. Place each distinct value in the bucket for its frequency, then visit buckets from high to low until k results have been collected.
+
+**∅** freq 0   **3** freq 1   **2** freq 2   **1** freq 3   **4** freq 4   
+
+For counts &#123;1:3, 2:2, 3:1, 4:4&#125;, read value 4 from bucket 4 and value 1 from bucket 3.
+
+The heap method generalizes to other ranking keys. However, **streaming frequencies change over time**: the simple count-then-rank algorithm is a batch algorithm. Maintaining exact live frequency rankings requires updating counts and handling changed priorities; the numeric stream pattern on the next slides does not solve that automatically.
+
+<PriorityQueueSimulator mode="frequent" />
+
+## Processing a numeric stream
+
+A **stream** provides data one item at a time. You may not know its final length, and it may be too large to store.
+
+For a numeric top-k query, each item’s value stays fixed. Keep the k largest seen so far in a heap that persists across calls.
+
+**7** arrival 1   **2** 2   **9** 3   **4** 4   **11** 5   **3** 6   
+
+The stream above has top three values &#123;7, 9, 11&#125;. A min-heap exposes 7, the third largest.
+
+Each insertion costs O(log(k+1)); querying a valid kth result costs O(1); storage stays O(k). Until k values have arrived, the kth result is undefined.
+
+<PriorityQueueSimulator mode="stream" />
+
+## Kth Largest in a Stream: the problem
+
+Implement a class `KthLargest(k, nums)` and an `add(val)` method. Each add inserts a new value and reports the kth largest value seen so far, including duplicates.
+
+For k = 3 and initial values [4, 5, 8, 2]:
+
+<table><thead><tr><th>Call</th><th>Returns</th></tr></thead><tbody><tr><td>add(3)</td><td>4</td></tr><tr><td>add(5)</td><td>5</td></tr><tr><td>add(10)</td><td>5</td></tr><tr><td>add(9)</td><td>8</td></tr><tr><td>add(4)</td><td>8</td></tr></tbody></table>
+
+The problem guarantees at least k values by the time a live answer is requested. The simulation also shows an explicit “not ready” return for earlier constructor calls. This is Kth Largest Element in a Stream (LeetCode 703).
+
+<PriorityQueueSimulator mode="stream" />
+
+## Keep the same heap across calls
+
+Store a min-heap as an instance field. It must survive between calls to `add`.
+
+1. The constructor records k and creates the heap. It feeds the initial values through add.
+1. Each add inserts the new value, removes the minimum if size exceeds k, then reads the root.
+1. If fewer than k values have arrived, return an explicit missing-result value instead of claiming a kth result.
+
+After an add completes, the heap holds the largest min(k, values seen) values. Once it has k entries, the root is the kth largest.
+
+<table><thead><tr><th>Approach</th><th>Per add</th><th>Storage</th></tr></thead><tbody><tr><td>Keep all values sorted</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Sort all values after each add</td><td>O(n log n)</td><td>O(n)</td></tr><tr><td>Persistent size-k heap</td><td>O(log(k+1))</td><td>O(k)</td></tr></tbody></table>
+
+<PriorityQueueSimulator mode="stream" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/count-first-then-rank) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-in-a-stream)

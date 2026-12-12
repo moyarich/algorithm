@@ -1,0 +1,83 @@
+---
+title: "Print every frame as it opens and closes"
+---
+
+## Print every frame as it opens and closes
+
+A small decorator turns the invisible stack into something you can read: the execution tree, printed sideways, every time you run.
+
+```text
+def trace(func):
+    depth = [0]
+    def wrapper(*args, **kwargs):
+        print("  " * depth[0] + f"→ {func.__name__}{args}")
+        depth[0] += 1
+        result = func(*args, **kwargs)
+        depth[0] -= 1
+        print("  " * depth[0] + f"← {func.__name__}{args} = {result}")
+        return result
+    return wrapper
+```
+
+Read it as two columns: every → has a matching ← at the same indent. **Unmatched arrows continuing to the right** means bug #1. **Matched arrows with wrong numbers** means bug #2. And **the furthest indent is your measured space cost**, which you can check against the height you predicted from the tree.
+
+### Your debugger does this too
+
+**The call stack panel** lists every currently open frame with the arguments it was called with. For a recursive function that panel *is* the live-stack strip from these simulators, generated automatically while the program is paused.
+
+<RecursionSimulator mode="factorial" />
+
+## Every example in this lesson, costed
+
+Read the middle two columns as slide 4's two formulas applied: **nodes × work-per-node** for time, **height + extras** for space.
+
+<table><tbody>
+    <tr><th>function</th><th>tree shape</th><th>time</th><th>space</th><th>the reason</th></tr>
+    <tr><td>checkout / tax</td><td>2 nodes, height 1</td><td>O(1)</td><td>O(1)</td><td>fixed number of calls, no recursion</td></tr>
+    <tr><td>count_line (queue)</td><td>chain, n nodes</td><td>O(n)</td><td>O(n)</td><td>one call per person; all frozen at the deepest moment</td></tr>
+    <tr><td>factorial</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>one call per level, each owing a multiplication</td></tr>
+    <tr><td>factorial_iterative</td><td>no tree, 1 frame</td><td>O(n)</td><td>O(1)</td><td>one frame, one accumulator overwritten in place</td></tr>
+    <tr><td>sum_list(arr[1:])</td><td>chain, n+1 nodes</td><td>O(n²)</td><td>O(n²)</td><td>work per node is O(n): every call copies the rest, and all copies stay alive</td></tr>
+    <tr><td>sum_list(arr, i)</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>O(1) per node; only the frames cost memory</td></tr>
+    <tr><td>all_people</td><td>the org chart's own shape</td><td>O(n)</td><td>O(depth) + O(names)</td><td>one call per person or team; "name" keys answered on the spot</td></tr>
+    <tr><td>list_all_files</td><td>the folder tree</td><td>O(entries)</td><td>O(depth)</td><td>breadth is free; only nesting occupies the stack</td></tr>
+    <tr><td>print_thread</td><td>the comment tree</td><td>O(comments)</td><td>O(thread depth)</td><td>10,000 flat replies cost two frames</td></tr>
+    <tr><td>binary search</td><td>chain, log n nodes</td><td>O(log n)</td><td>O(log n)</td><td>each call discards half the input</td></tr>
+    <tr><td>fib (naive)</td><td>binary, ≈2ⁿ nodes</td><td>O(2ⁿ)</td><td>O(n)</td><td>a wide tree drives time; only one path is open at a time, which caps space</td></tr>
+    <tr><td>fib_memo</td><td>pruned to ≈2n nodes</td><td>O(n)</td><td>O(n) + notebook</td><td>each distinct subproblem computed once</td></tr>
+    <tr><td>factorial_tail (Python)</td><td>chain, n+1 nodes</td><td>O(n)</td><td>O(n)</td><td>no pending work, but Python keeps the frames anyway</td></tr>
+    <tr><td>factorial_tail (Scheme)</td><td>chain, reused frame</td><td>O(n)</td><td>O(1)</td><td>TCO reuses the frame, so height is free</td></tr>
+  </tbody></table>
+
+Three habits follow from this table: count the nodes, check the work *inside* one node, and ask how tall the tree can get on your worst realistic input.
+
+## Three tree shapes, and the cost of each
+
+Every recursive function produces one of these three shapes, and you can predict both costs from the shape alone. **Click a chip below to isolate one shape.**
+
+<table><tbody>
+    <tr><th>shape</th><th>examples</th><th>time</th><th>space</th><th>what to watch for</th></tr>
+    <tr><td>Chain: one call per level</td><td>factorial · sum_list · gcd · binary search</td><td>O(nodes)</td><td>O(height)</td><td>height <em>is</em> the node count, so a loop is often the better tool</td></tr>
+    <tr><td>Branching: 2+ calls per level</td><td>naive fib · subsets · permutations</td><td>O(2ⁿ) / O(n!)</td><td>O(height)</td><td>memoize if subproblems overlap; otherwise the cost really is exponential</td></tr>
+    <tr><td>Data-shaped: one call per node</td><td>all_people · file walk · DOM · AST</td><td>O(nodes in the data)</td><td>O(nesting depth)</td><td>nothing to memoize; only depth is a risk</td></tr>
+  </tbody></table>
+
+### Summary
+
+- Recursion is **ordinary function calling, layered on itself**: pause, run a fresh frame, get a value, resume.
+
+- Every recursive function is a **base case** plus a **recursive case**. A missing or unreachable base case is the most common bug.
+
+- **Trust the inner call.** Handle the base case, handle the combine step, and separately confirm the input shrinks.
+
+- The work after a recursive call happens **on the way back up**.
+
+- **Draw the execution tree.** Nodes × work-per-node gives time; height plus anything you keep on the side gives space.
+
+- Use recursion when **the problem's own definition is recursive**, as with nested data and trees, and check the height before you ship.
+
+<RecursionSimulator mode="fibonacci" />
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/tail-position-does-anything-happen-after-the-call)

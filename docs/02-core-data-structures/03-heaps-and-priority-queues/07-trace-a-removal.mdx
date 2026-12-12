@@ -1,0 +1,192 @@
+---
+title: "Trace a removal"
+---
+
+## Trace a removal
+
+Start with [1, 2, 3, 4, 7, 8, 10, 9, 5]. Save 1, move 5 to the root, then compare it with the smaller child at each level.
+
+After the swaps, 5 has only one child, 9. Because 5 ≤ 9, repair stops. The returned value is still the original root, 1.
+
+<HeapSimulator mode="pop" />
+
+## Pop and sift down
+
+Save the minimum, remove the last entry, and put that entry at the root. Compare the current value with both children and swap with the smallest candidate.
+
+### What remains true
+
+The two child subtrees are already heaps. Moving the smaller child upward restores the relationship at the current position.
+
+### What to watch
+
+Notice the right-child bounds check near the bottom. A one-item and an empty-heap input are also available.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<HeapSimulator mode="pop" />
+
+## A complete heap implementation
+
+The complete implementation combines the two repairs. Its array stores the heap; push appends and sifts up, while pop moves the last value to the root and sifts down.
+
+Peek and pop explicitly reject an empty heap. This avoids silently treating a missing value as valid input. The JavaScript version takes a comparator, so the same implementation handles min-heaps, max-heaps, and records.
+
+```text
+class MinHeap:
+    def __init__(self):
+        self.heap = []
+
+    def __len__(self):
+        return len(self.heap)
+
+    def peek(self):
+        if not self.heap:
+            raise IndexError("empty heap")
+        return self.heap[0]
+
+    def push(self, val):
+        h = self.heap
+        h.append(val)
+        i = len(h) - 1
+        while i > 0:
+            p = (i - 1) // 2
+            if h[i] >= h[p]:
+                break
+            h[i], h[p] = h[p], h[i]
+            i = p
+
+    def pop(self):
+        h = self.heap
+        if not h:
+            raise IndexError("empty heap")
+        top, last = h[0], h.pop()
+        if h:
+            h[0] = last
+            i = 0
+            while True:
+                best = i
+                left, right = 2*i+1, 2*i+2
+                if left < len(h) and h[left] < h[best]:
+                    best = left
+                if right < len(h) and h[right] < h[best]:
+                    best = right
+                if best == i:
+                    break
+                h[i], h[best] = h[best], h[i]
+                i = best
+        return top
+```
+
+```text
+class PriorityQueue {
+  constructor(compare = (a, b) => a - b) {
+    this.data = [];
+    this.compare = compare;
+  }
+  static heapify(items, compare = (a, b) => a - b) {
+    const heap = new PriorityQueue(compare);
+    heap.data = items.slice();
+    for (let i = Math.floor(heap.size()/2)-1; i >= 0; i--) heap.siftDown(i);
+    return heap;
+  }
+  size() { return this.data.length; }
+  peek() {
+    if (!this.size()) throw new Error("empty heap");
+    return this.data[0];
+  }
+  push(val) {
+    this.data.push(val);
+    let i = this.size() - 1;
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[parent]) >= 0) break;
+      [this.data[i], this.data[parent]] = [this.data[parent], this.data[i]];
+      i = parent;
+    }
+  }
+  pop() {
+    if (!this.size()) throw new Error("empty heap");
+    const top = this.data[0], last = this.data.pop();
+    if (this.size()) {
+      this.data[0] = last;
+      this.siftDown(0);
+    }
+    return top;
+  }
+  siftDown(i) {
+    for (;;) {
+      let best = i;
+      const left = 2*i+1, right = 2*i+2;
+      if (left < this.size() && this.compare(this.data[left],this.data[best]) < 0) best = left;
+      if (right < this.size() && this.compare(this.data[right],this.data[best]) < 0) best = right;
+      if (best === i) break;
+      [this.data[i],this.data[best]] = [this.data[best],this.data[i]];
+      i = best;
+    }
+  }
+}
+
+```
+
+```text
+import java.util.*;
+
+class MinHeap {
+    private final List<Integer> heap = new ArrayList<>();
+
+    int size() { return heap.size(); }
+    int peek() {
+        if (heap.isEmpty()) throw new NoSuchElementException("empty heap");
+        return heap.get(0);
+    }
+    void push(int val) {
+        heap.add(val);
+        int i = heap.size() - 1;
+        while (i > 0) {
+            int p = (i - 1) / 2;
+            if (heap.get(i) >= heap.get(p)) break;
+            Collections.swap(heap, i, p);
+            i = p;
+        }
+    }
+    int pop() {
+        int top = peek();
+        int last = heap.remove(heap.size() - 1);
+        if (!heap.isEmpty()) {
+            heap.set(0, last);
+            int i = 0;
+            while (true) {
+                int best = i;
+                int left = 2*i+1, right = 2*i+2;
+                if (left < heap.size() && heap.get(left) < heap.get(best)) best = left;
+                if (right < heap.size() && heap.get(right) < heap.get(best)) best = right;
+                if (best == i) break;
+                Collections.swap(heap, i, best);
+                i = best;
+            }
+        }
+        return top;
+    }
+}
+```
+
+<HeapSimulator mode="push" />
+
+<HeapSimulator mode="pop" />
+
+## Operation costs
+
+Let n be the current number of elements. The complete shape limits a sift operation to one path of length O(log n). Each level uses a constant number of comparisons.
+
+<table><thead><tr><th>Operation</th><th>Time</th><th>Reason</th></tr></thead><tbody><tr><td>Peek</td><td>O(1)</td><td>Read the root</td></tr><tr><td>Push</td><td>O(log n) amortized with a growable array</td><td>Append, then sift up</td></tr><tr><td>Pop</td><td>O(log n)</td><td>Move the last value, then sift down</td></tr><tr><td>Build from an array</td><td>O(n)</td><td>Bottom-up sifting</td></tr><tr><td>Search for an arbitrary value</td><td>O(n)</td><td>Other branches have no search order</td></tr><tr><td>Storage</td><td>O(n)</td><td>One array entry per item</td></tr></tbody></table>
+
+A growable array may occasionally resize. The logarithmic push bound assumes amortized append cost, or sufficient preallocated capacity.
+
+<HeapSimulator mode="build" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/push-the-idea) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/build-a-heap-in-o-n)

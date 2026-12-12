@@ -1,0 +1,156 @@
+---
+title: "LIFO: last in, first out"
+---
+
+## LIFO: last in, first out
+
+A stack is a pile. You add at the top and you remove from the top. The item removed is always the one added most recently. This order is called last-in, first-out (LIFO). The same order is sometimes written FILO, first-in, last-out: the first item added is the last one removed. LIFO and FILO name the same rule from opposite ends, and LIFO is the more common term. Every other property of a stack follows from this rule.
+
+Two different stacks appear in this lesson, and every diagram names which one it draws. An **application stack** is one your program creates and controls: a Python list, a Java ArrayDeque, or a chain of nodes. It is also called an explicit stack. The **call stack** belongs to the language runtime, which pushes a frame for every function call and pops it when the call returns. Both follow LIFO. Only the application stack is under your control, and only the call stack has a fixed depth limit.
+
+```text
+   Add three plates                 Remove one plate
+   ───────────────                  ────────────────
+        ┌───────┐                        ┌───────┐
+        │   3   │ ← last in              │   3   │ ──▶ out first
+        ├───────┤                        ├───────┤
+        │   2   │                        │   2   │ ← now the top
+        ├───────┤                        ├───────┤
+        │   1   │ ← first in             │   1   │
+        └───────┘                        └───────┘
+
+   You cannot reach plate 1 without removing 3 and 2 first.
+   Plate 1 is not slow to reach. It cannot be reached at all.
+```
+
+Three everyday examples of stacks:
+
+- **The browser back button.** It takes you to the page you were on *most recently*, not the first page of the session.
+
+- **Ctrl+Z.** Undo reverses your last action, not the first action of the session.
+
+- **A pile of plates.** The one washed last is the one used next, which is why the plate at the bottom of a well-used stack may never be used again.
+
+That last observation names a real property. **A stack can starve its oldest item indefinitely.** If items arrive faster than they are removed, the bottom of the stack is never reached. A queue cannot starve an item, and Lecture 2 uses that difference to choose between the two structures.
+
+### Why the restriction gives constant-time operations
+
+Only the top of the stack can change. Every operation therefore touches exactly one position, so every operation runs in O(1) time. The LIFO ordering follows from the same restriction.
+
+No search, shift, comparison, or rebalance is needed, and there is no case analysis. A stack has no slow path.
+
+The same pattern appears outside data structures. A const gives up reassignment and gains a value that cannot change. An append-only log gives up editing and gains a history that is safe to replicate. Each of these trades an operation for a guarantee.
+
+<SequenceSimulator mode="stack" />
+
+## The stack ADT, and what a stack looks like
+
+An **abstract data type** (ADT) specifies which operations a structure supports and what each operation does. It does not specify how the data is stored. A stack is an ADT. You can implement a stack with a resizable array or with a chain of nodes. Both are stacks, because both provide push, pop, and peek with the same behavior. Code that uses the stack does not need to know which implementation it has.
+
+<table><tbody>
+    <tr><th>Operation</th><th>What it does</th><th>Returns</th><th>Cost</th></tr>
+    <tr><td>push(x)</td><td>Add x to the top</td><td>—</td><td>O(1)</td></tr>
+    <tr><td>pop()</td><td>Remove the top item</td><td>The removed item</td><td>O(1)</td></tr>
+    <tr><td>peek() / top()</td><td>Look at the top without removing it</td><td>The top item</td><td>O(1)</td></tr>
+    <tr><td>is_empty()</td><td>—</td><td>A boolean</td><td>O(1)</td></tr>
+    <tr><td>size()</td><td>—</td><td>An integer</td><td>O(1)</td></tr>
+  </tbody></table>
+
+Note what the table does not list: **no indexing, no search, no insert-in-the-middle, no iteration.** These operations are absent by design. If a problem needs one of them, it is not a stack problem.
+
+### The anatomy, and the top pointer
+
+```text
+                push ↓        ↑ pop / peek
+              ┌───────────────────┐
+      top ──▶ │        'c'        │  index 2
+              ├───────────────────┤
+              │        'b'        │  index 1
+              ├───────────────────┤
+              │        'a'        │  index 0  ← bottom
+              └───────────────────┘
+                    size = 3
+
+      EMPTY STACK                    top = -1  (or None)
+              ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+      top ──▶   nothing here          is_empty() → True
+              └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘   pop()     → ERROR
+```
+
+Two points from that diagram:
+
+- **Only top moves.** A push does not touch 'a' or 'b', and neither does a pop. That is the mechanical reason every operation is constant time.
+
+- **The drawing direction is a convention.** Many textbooks draw stacks growing downward, and the x86 hardware stack also grows downward in memory. The behavior is identical either way.
+
+### The two error cases
+
+pop and peek on an empty stack are the only two error cases. Every implementation must choose one behavior: **raise an exception, or return a sentinel value.** Neither choice is always correct, and the three languages in this lesson choose differently. The next simulator reaches this case.
+
+<SequenceSimulator mode="stack" />
+
+## Push, pop, peek, and one pop too many
+
+The program below uses every operation in the stack interface. Two details matter:
+
+- At the peek, check the size counter. It does not change. **Peek reads; pop removes.**
+
+- At the final line, the stack is empty and the program pops anyway. Compare what the three languages do in this case.
+
+<SequenceSimulator mode="stack" />
+
+## O(1) operations, and the three ways they fail
+
+All five operations are O(1). For the linked-list implementation, that is O(1) worst case. For the array implementation, push is O(1) amortized, because a push must occasionally grow the array. The next two simulators show this difference.
+
+Space is O(n) for n items. The more useful question is usually the maximum depth the stack reaches. That depth is the extra space used by a stack-based algorithm.
+
+### Replacing a nested loop with a stack
+
+Take a problem whose obvious solution is a nested loop:
+
+<table><tbody>
+    <tr><th></th><th>Brute force</th><th>With a stack</th></tr>
+    <tr><td><strong>Shape</strong></td><td>For each element, scan forward until you find what you need</td><td>One pass; each element is pushed once and popped at most once</td></tr>
+    <tr><td><strong>Comparisons</strong></td><td>Up to n²/2</td><td>At most 2n</td></tr>
+    <tr><td><strong>Time</strong></td><td>O(n²)</td><td>O(n)</td></tr>
+  </tbody></table>
+
+**An O(n) stack solution is often the same work as the O(n²) brute force, reorganized.** The stack stores the values that the inner loop would otherwise recompute on every pass. This pattern is called a monotonic stack, and a later module covers it.
+
+### The three failure modes
+
+1
+
+#### Underflow: pop or peek on an empty stack
+
+**This is the most common runtime error in stack problems.** The fix is one line: write if not stack: before every access. The order matters. In Valid Parentheses, the emptiness check must come before the comparison on the next line, or the comparison crashes.
+
+2
+
+#### Overflow: a bounded stack that fills
+
+This applies only when the capacity is fixed: embedded systems, or an array you chose not to resize. It is rare in interview code.
+
+3
+
+#### The call stack has a low fixed limit
+
+Python raises RecursionError at roughly 1,000 frames by default. Java throws StackOverflowError. JavaScript throws a RangeError. **A stack you allocate yourself lives on the heap and can hold millions of items.** This is the main reason to convert recursion to iteration, which Module 5 covers.
+
+```text
+   pop() on empty                  recursion 10,000 deep
+   ┌ ─ ─ ─ ─ ─ ┐                   ┌────────────────────┐
+     empty       ✗                 │ frame 998          │
+   └ ─ ─ ─ ─ ─ ┘                   │ frame 999          │
+   IndexError                      │ frame 1000    ✗    │  RecursionError
+   NoSuchElementException          └────────────────────┘
+   undefined  ← JavaScript, silently          the limit is the runtime's,
+                                              not your algorithm's
+```
+
+<StackPatternSimulator mode="array-stack" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stacks-amp-queues) · [Next page](/docs/core-data-structures/stacks-and-queues/two-ways-to-build-one)

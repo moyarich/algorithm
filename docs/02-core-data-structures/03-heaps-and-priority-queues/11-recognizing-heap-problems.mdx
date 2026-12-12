@@ -1,0 +1,64 @@
+---
+title: "Recognizing heap problems"
+---
+
+## Recognizing heap problems
+
+Consider a heap when you need repeated access to a minimum or maximum while the candidate collection changes. Typical signals include top-k, streams, merging sorted sources, earliest completion, and repeated combination of items.
+
+<table><thead><tr><th>Need</th><th>Starting choice</th></tr></thead><tbody><tr><td>One minimum or maximum on fixed data</td><td>Linear scan: O(n)</td></tr><tr><td>Every item in order once</td><td>Sort: O(n log n)</td></tr><tr><td>Repeated min/max with insertions</td><td>Heap</td></tr><tr><td>Only the best k out of many</td><td>Consider a size-k heap</td></tr></tbody></table>
+
+The words alone do not prove the approach. Identify what the heap would store, what the priority means, and why the root is the next value the algorithm needs.
+
+<CourseExercise exercise="heap-41" />
+
+## Heap vs Sorting
+
+Both can give you &quot;the smallest.&quot; When should you use which?
+
+<table><thead><tr><th></th><th>Sort once</th><th>Heap</th></tr></thead><tbody><tr><td>Setup cost</td><td>O(n log n)</td><td>O(n) heapify</td></tr><tr><td>Get next smallest</td><td>O(1) (walk the array)</td><td>O(log n) pop</td></tr><tr><td>Insert a new item later</td><td>O(n) to keep it sorted</td><td>O(log n)</td></tr><tr><td>Need only top k of n</td><td>O(n log n) anyway</td><td>O(n log k) or O(n + k log n)</td></tr><tr><td>Need full sorted order</td><td>✔ natural</td><td>O(n log n), same as sorting</td></tr><tr><td>Code simplicity</td><td>Very simple</td><td>Slightly more</td></tr></tbody></table>
+
+**Choose sorting** when the data is fixed (no inserts after the start) and you need all of it, or most of it, in order.
+
+**Choose a heap** when:
+
+- new items arrive **during** processing (simulation, streams, Dijkstra), or
+- you only need a few of the best items out of many (top-k). 
+
+We&#x27;ll return to this decision in detail at the end of Lecture 2.
+
+<HeapStructureSimulator mode="cost" />
+
+## Last Stone Weight: the problem
+
+Given positive stone weights, repeatedly remove the **two heaviest** stones. If their weights match, both disappear. Otherwise, insert their difference. Return the remaining weight, or 0 if no stones remain.
+
+**Example:** [2, 7, 4, 1, 8, 1] returns **1**. This is Last Stone Weight (LeetCode 1046).
+
+<table><thead><tr><th>Round</th><th>Two heaviest</th><th>Reinsert</th></tr></thead><tbody><tr><td>1</td><td>8 and 7</td><td>1</td></tr><tr><td>2</td><td>4 and 2</td><td>2</td></tr><tr><td>3</td><td>2 and 1</td><td>1</td></tr><tr><td>4</td><td>1 and 1</td><td>Nothing</td></tr></tbody></table>
+
+The initial input has 1–30 stones, each with weight 1–1000. Every round reduces the number of stones by at least one.
+
+<PriorityQueueSimulator mode="stones" />
+
+## Last Stone Weight: Choosing the Approach
+
+**Spot the signal:** &quot;choose the two **heaviest**&quot; — **repeatedly** — and the collection **changes** (a new stone can be added back).
+
+**Approach 1: sort every round.** Each round costs O(n log n), and there are up to n rounds → O(n² log n). Sorting once doesn&#x27;t work, because the new stone `y - x` must be put back in the right place.
+
+**Approach 2: max-heap.**
+
+1. Put all stones in a max-heap.
+1. While at least 2 stones remain: pop the two largest; if they differ, push the difference.
+1. Return the remaining stone or 0.
+
+Each round is two pops and at most one push, each O(log n), so the total is **O(n log n)**.
+
+In Python, simulate the max-heap by negating weights.
+
+<PriorityQueueSimulator mode="stones" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/custom-comparators-in-each-language) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/last-stone-weight)

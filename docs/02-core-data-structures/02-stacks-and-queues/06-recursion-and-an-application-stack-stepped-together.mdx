@@ -1,0 +1,154 @@
+---
+title: "Recursion and an application stack, stepped together"
+---
+
+## Recursion and an application stack, stepped together
+
+The task is to **flatten a nested list**: turn [1, [2, 3], [4, [5]], 6] into [1, 2, 3, 4, 5, 6]. A nested list is a list whose elements may themselves be lists, which is the shape of every JSON document and every configuration file you have read. It needs a stack for the same reason recursion does: while you are inside a sublist, **the elements after it still have to be remembered**.
+
+Select the recursive or explicit-stack implementation and step through its pending state and output. Both produce the same flattened list.
+
+Four steps are worth examining:
+
+- **Pushing the elements in reverse.** The recursive version sets the order implicitly: its for loop walks the elements left to right. The iterative version must push them right to left to get the same result, because a stack reverses whatever it is given. The explicit-stack trace shows each push.
+
+- **The frame that does almost no work.** A recursive call on a plain value allocates a whole frame, tests one condition, appends one item, and returns. On the iterative side the same element costs one pop.
+
+- **The step where the two depth counters disagree.** Compare the entry counts at corresponding stages of the two traces. The frame keeps the position of its for loop in a single number. The application stack has to write out every element still waiting. **The two numbers are not measuring the same thing.**
+
+- **The return steps.** The runtime performs this unwinding for you, and the frames it holds until then are what it costs.
+
+<NestedTraversalSimulator mode="flatten" />
+
+## Recursion → iteration: the four-step procedure
+
+The conversion is a four-step procedure. Step 4 is the difficult one.
+
+1
+
+#### Identify the frame
+
+Decide **what one recursive call needs to know**. For the flattener in simulator 7, that is one element, or a list plus the index it has reached. For a grid search, it is a row, a column, and a distance. For backtracking, it is the partial solution and the index. **That tuple becomes one stack entry.**
+
+2
+
+#### Seed the stack with the initial call's arguments
+
+Push the arguments you would have passed to the outermost call. The stack now holds one entry.
+
+3
+
+#### Loop while the stack is non-empty: pop, do the pre-work, push what it leads to
+
+Push them **in the reverse of the order you want them handled**, because a stack is last-in, first-out. To handle the first element first, push the last element first. This is the step simulator 7 spends two frames on.
+
+4
+
+#### Handle the post-work: the hard case
+
+If the original function does work after its recursive calls, a plain pop-and-push loop cannot express it. By the time the elements are finished, the entry for the container is already gone from the stack. The fix is a **visited marker on each entry**: push the item twice, or push (item, done_flag) pairs. When you pop an entry that is already marked, do the post-work instead of the pre-work.
+
+Simulator 7 needed none of this, because flattening does all of its work on the way down: a popped entry is finished with. **Now ask for the brackets back.** Printing [1, [2, 3]] rather than 1 2 3 means emitting a closing bracket *after* a sublist's elements are done, and that is work on the way up. The entry for the sublist has to survive until then, and the marker is what records that it has already been popped once.
+
+### When to convert, and when not to
+
+<table><tbody>
+    <tr><th>Convert when…</th><th>Do not convert when…</th></tr>
+    <tr><td>The input depth could exceed the frame limit of the language: a deeply nested document, a long chain, a deep directory</td><td>The depth is bounded and small, and the recursive version reads like the definition</td></tr>
+    <tr><td>You need to pause, inspect, bound or serialize the pending work</td><td>Nothing needs to read the intermediate state</td></tr>
+    <tr><td>You are in a language without tail-call optimization and the recursion is deep</td><td>The recursion is shallow and readability matters more</td></tr>
+  </tbody></table>
+
+Readability is a real engineering constraint. "The depth is bounded at 20, so I would keep the recursive version" is a valid answer, and it is better than an application stack that the problem does not need.
+
+```python
+# flatten: all work on the way DOWN, so an entry is disposable
+stack = [root]
+while stack:
+    item = stack.pop()
+    if not isinstance(item, list):
+        emit(item)                       # pre-work
+    else:
+        for sub in reversed(item):
+            stack.append(sub)
+
+# print the brackets: a ']' is work on the way UP, so entries need a marker
+stack = [(root, False)]
+while stack:
+    item, done = stack.pop()
+    if done:
+        emit(']')                        # post-work: the list is finished
+    elif not isinstance(item, list):
+        emit(item)
+    else:
+        emit('[')                        # pre-work
+        stack.append((item, True))       # come back and close the bracket
+        for sub in reversed(item):
+            stack.append((sub, False))
+```
+
+```javascript
+// flatten: all work on the way DOWN, so an entry is disposable
+const stack = [root];
+while (stack.length) {
+  const item = stack.pop();
+  if (!Array.isArray(item)) {
+    emit(item);                          // pre-work
+  } else {
+    for (let k = item.length - 1; k >= 0; k--) stack.push(item[k]);
+  }
+}
+
+// print the brackets: a ']' is work on the way UP, so entries need a marker
+const stack2 = [[root, false]];
+while (stack2.length) {
+  const [item, done] = stack2.pop();
+  if (done) {
+    emit(']');                           // post-work: the list is finished
+  } else if (!Array.isArray(item)) {
+    emit(item);
+  } else {
+    emit('[');                           // pre-work
+    stack2.push([item, true]);           // come back and close the bracket
+    for (let k = item.length - 1; k >= 0; k--) stack2.push([item[k], false]);
+  }
+}
+```
+
+```java
+// flatten: all work on the way DOWN, so an entry is disposable
+Deque<Object> stack = new ArrayDeque<>();
+stack.push(root);
+while (!stack.isEmpty()) {
+  Object item = stack.pop();
+  if (!(item instanceof List)) {
+    emit(item);                          // pre-work
+  } else {
+    List<?> list = (List<?>) item;
+    for (int k = list.size() - 1; k >= 0; k--) stack.push(list.get(k));
+  }
+}
+
+// print the brackets: a ']' is work on the way UP, so entries need a marker
+Deque<Object[]> s2 = new ArrayDeque<>();
+s2.push(new Object[]{root, false});
+while (!s2.isEmpty()) {
+  Object[] e = s2.pop();
+  Object item = e[0];
+  boolean done = (boolean) e[1];
+  if (done) {
+    emit("]");                           // post-work: the list is finished
+  } else if (!(item instanceof List)) {
+    emit(item);
+  } else {
+    emit("[");                           // pre-work
+    s2.push(new Object[]{item, true});   // come back and close the bracket
+    List<?> list = (List<?>) item;
+    for (int k = list.size() - 1; k >= 0; k--) s2.push(new Object[]{list.get(k), false});
+  }
+}
+```
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/evaluate-reverse-polish-notation) · [Next page](/docs/core-data-structures/stacks-and-queues/pattern-d-the-monotonic-stack)

@@ -1,0 +1,59 @@
+---
+title: "The priority queue interface"
+---
+
+## The priority queue interface
+
+A **priority queue** is an abstract data type, or ADT: it describes the operations and their behavior without requiring a particular implementation. Each item has a **priority**, the value used to choose the next item.
+
+<table><thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody><tr><td><code>push(item)</code></td><td>Add an item with its priority.</td></tr><tr><td><code>peek()</code></td><td>Read the highest-priority item without removing it.</td></tr><tr><td><code>pop()</code></td><td>Remove and return the highest-priority item.</td></tr><tr><td><code>size()</code> / <code>isEmpty()</code></td><td>Inspect how many items remain.</td></tr></tbody></table>
+
+1 
+
+#### Stack · newest first
+
+LIFO: last in, first out.
+
+2 
+
+#### Queue · oldest first
+
+FIFO: first in, first out.
+
+3 
+
+#### Priority queue · priority first
+
+Remove the smallest or largest priority, according to the rule you choose.
+
+The interface does not promise a fully sorted collection or a specific tie order. A **binary heap** is one efficient implementation. Add an explicit tie-breaker when equal priorities must preserve arrival order.
+
+<PriorityQueueSimulator mode="priority" />
+
+## Practical uses of priority queues
+
+Use a priority queue when the next item depends on a value that can differ from arrival order. These examples connect each priority to a concrete decision.
+
+<table><thead><tr><th>Application</th><th>What waits</th><th>Priority for the next choice</th></tr></thead><tbody><tr><td>Job scheduling</td><td>Ready jobs</td><td>Highest assigned priority, or shortest duration under a chosen policy</td></tr><tr><td>Dijkstra / A*</td><td>Discovered candidates</td><td>Smallest distance or estimated total path cost</td></tr><tr><td>Event simulation</td><td>Future events</td><td>Earliest timestamp</td></tr><tr><td>Network scheduling</td><td>Waiting packets</td><td>Traffic class or another scheduling priority</td></tr><tr><td>Top-k results</td><td>Best results seen so far</td><td>Weakest retained result, ready for replacement</td></tr><tr><td>Merging sorted logs</td><td>One current record per source</td><td>Earliest timestamp</td></tr><tr><td>Load balancing</td><td>Available servers</td><td>Lowest current load</td></tr><tr><td>Huffman coding</td><td>Partial code trees</td><td>Lowest frequency</td></tr></tbody></table>
+
+For example, a log merger can compare only the earliest unread record from each server. It does not need to load and sort all of the logs together.
+
+## Comparing implementations
+
+Suppose we need a min-priority queue. Existing structures make one operation cheap at the expense of another.
+
+<table><thead><tr><th>Implementation</th><th>Push</th><th>Peek minimum</th><th>Pop minimum</th></tr></thead><tbody><tr><td>Unsorted array</td><td>O(1) amortized append</td><td>O(n) scan</td><td>O(n)</td></tr><tr><td>Descending sorted array</td><td>O(n) shifts</td><td>O(1)</td><td>O(1) from the end</td></tr><tr><td>Sorted linked list</td><td>O(n) to find the position</td><td>O(1)</td><td>O(1)</td></tr><tr><td><strong>Binary heap</strong></td><td><strong>O(log n)</strong></td><td><strong>O(1)</strong></td><td><strong>O(log n)</strong></td></tr></tbody></table>
+
+Here **n** is the number of items currently stored. With many interleaved insertions and removals while the collection stays large, the heap avoids a full scan or shift on every operation. These bounds compare growth rates; they do not predict exact execution time.
+
+<CourseExercise exercise="heap-7" />
+
+## Check: Pick the Structure
+
+Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
+
+<CourseExercise exercise="heaps-priority-queues-8" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/heaps-priority-queues) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/what-is-a-binary-heap)

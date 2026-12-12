@@ -1,0 +1,55 @@
+---
+title: "Meeting Rooms II: availability times"
+---
+
+## Meeting Rooms II: availability times
+
+Find the minimum number of rooms for fixed meeting intervals. A meeting ending at t releases its room for one starting at t, so **end ≤ start** allows reuse.
+
+Example: [[0,30], [5,10], [15,20], [10,15]] needs **two rooms**.
+
+Sort meetings by start time. Maintain a min-heap of the **latest end time for each allocated room**. For each meeting, reuse the earliest available room if possible; otherwise allocate a new room. Push the meeting’s end time.
+
+This version removes at most one entry per meeting. The heap records allocated rooms, including ones already free; it is **not a count of currently occupied rooms**. Its final size is the total number allocated.
+
+<PriorityQueueSimulator mode="rooms" />
+
+## Meeting Rooms II
+
+Sort meetings by start. The heap keeps one availability time per allocated room. Reuse the earliest room if its end time is no later than the new start.
+
+### What remains true
+
+After assigning a meeting, one heap entry represents each allocated room. Allocate another room only when every existing room is still unavailable.
+
+### What to watch
+
+The count is allocated rooms, not currently occupied rooms. With one pop followed by one push, the size cannot decrease between completed assignments.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="rooms" />
+
+## Sort or count first, then manage candidates
+
+<table><thead><tr><th>Problem</th><th>Static preparation</th><th>Changing heap choice</th></tr></thead><tbody><tr><td>Single-Threaded CPU</td><td>Sort by arrival time</td><td>Insert arrived tasks, choose shortest duration with an index tie-breaker</td></tr><tr><td>IPO</td><td>Sort by capital required</td><td>Insert affordable projects, choose maximum profit</td></tr><tr><td>Task Scheduler / Reorganize String</td><td>Count occurrences</td><td>Choose a high remaining frequency among items currently allowed</td></tr></tbody></table>
+
+These are pattern previews. Each problem has additional constraints, such as cooldowns or forbidden adjacent characters. Define which candidates are eligible before selecting from a heap.
+
+## Dijkstra: inspect the priority queue
+
+<table><thead><tr><th></th><th>BFS</th><th>Dijkstra</th></tr></thead><tbody><tr><td>Frontier structure</td><td>FIFO queue</td><td>Min-heap</td></tr><tr><td>Next candidate</td><td>Oldest discovered</td><td>Smallest tentative distance</td></tr><tr><td>Assumptions</td><td>Unweighted / equal edge costs</td><td>Nonnegative edge weights</td></tr></tbody></table>
+
+Dijkstra maintains a distance map and a heap of (distance, node) candidates. A **relaxation** tests whether an edge gives a shorter path to its destination.
+
+When a valid smallest-distance entry is removed, its distance is final: a later path through a more distant node cannot improve it when weights are nonnegative.
+
+If a shorter distance is found after an older entry was inserted, push a new entry. The old one remains in the heap until it is recognized as **stale**, meaning its recorded distance is no longer current.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/merge-k-sorted-lists-approaches) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/dijkstra-the-heap-in-detail)

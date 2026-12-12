@@ -1,0 +1,41 @@
+---
+title: "Check: Which Heap?"
+---
+
+## Check: Which Heap?
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-61" />
+
+## Why Top-K Is O(n log k)
+
+Each item causes one insertion and at most one removal. The heap contains at most k+1 items, so each operation costs O(log(k+1)).
+
+For n input items, the total is **O(n log(k+1))** time and **O(k)** heap space. You will usually see the bound written O(n log k), with the constant-size case understood.
+
+When k is a fixed small number, this is linear in n. When k grows proportionally to n, it is O(n log n), like sorting.
+
+<table><thead><tr><th>Keep</th><th>Maximum temporary heap size</th><th>Per item</th></tr></thead><tbody><tr><td>10 best values</td><td>11</td><td>O(log 11)</td></tr><tr><td>1,000 best values</td><td>1,001</td><td>O(log 1001)</td></tr><tr><td>All n values</td><td>n</td><td>O(log n)</td></tr></tbody></table>
+
+These are asymptotic bounds, not a claim that heaps always run faster. For static data or k close to n, a sort may be simpler.
+
+<HeapStructureSimulator mode="cost" />
+
+## Compare n and k
+
+Compare the growth terms n·log₂n and n·log₂(k+1). The bars show a rough work model, not measured timings or exact comparison counts.
+
+A small k limits the heap’s memory use even when n is large. A heap does not need to retain the full stream.
+
+<HeapStructureSimulator mode="cost" />
+
+## Check: Complexity
+
+Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
+
+<CourseExercise exercise="heaps-priority-queues-64" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-top-k-problems) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/count-first-then-rank)

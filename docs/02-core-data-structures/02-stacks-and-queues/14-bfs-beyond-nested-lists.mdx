@@ -1,0 +1,80 @@
+---
+title: "BFS beyond nested lists"
+---
+
+## BFS beyond nested lists
+
+The loop is the same. One thing changes: **the definition of a neighbor.**
+
+<table><tbody>
+    <tr><th>Substrate</th><th>Neighbors are…</th><th>Needs a visited set?</th></tr>
+    <tr><td><strong>A nested list</strong> ← simulator 16</td><td>the elements of the item, when the item is a list</td><td>No: nesting cannot loop back on itself, so nothing is reached twice</td></tr>
+    <tr><td><strong>A grid</strong> ← simulator 17</td><td>The 4 (or 8) adjacent cells, bounds-checked</td><td>Yes</td></tr>
+    <tr><td><strong>A graph</strong></td><td>adjacency[node]</td><td>Yes</td></tr>
+    <tr><td><strong>A tree</strong> ← next week</td><td>node.left, node.right</td><td>No: a tree has no cycles either</td></tr>
+  </tbody></table>
+
+### The one new requirement
+
+A nested list and a tree both branch outward and never rejoin, so an item can be reached exactly one way. Grids and graphs are different: a cell can be reached from several directions. Without a visited set, BFS re-enqueues the same nodes forever and never terminates.
+
+**Mark nodes visited at enqueue time, not at dequeue time.** If you wait until dequeue, several neighbors can enqueue the same cell before it is processed. The answer stays correct, but the queue holds duplicate copies of many nodes. On a large grid, that can exhaust memory.
+
+### Why BFS finds shortest paths
+
+The reason has three steps:
+
+Nodes are dequeued in **non-decreasing order of distance** from the source.
+So the **first time** you reach a node, you have reached it by a shortest route.
+Therefore you may **return immediately** on finding the target.
+
+The invariant is that the queue holds only nodes at distance d and distance d+1, never d+2. Each level is drained before the next one begins, so the distances come out in sorted order.
+
+**This holds only when every edge has the same cost.** Weighted graphs break the invariant, because a two-hop path can be cheaper than a one-hop path. Weighted graphs need Dijkstra, which uses a priority queue instead of a queue. If the edges of a problem have different weights, BFS returns the wrong answer.
+
+### Multi-source BFS
+
+**Put every starting point in the queue before the loop begins**, each at distance 0. Each level then holds the distance from the nearest source. This one change solves rotting oranges, nearest exit, and distance to the closest 0 with the same loop.
+
+```text
+   GRID BFS from S, four-directional      distances fill in level order
+   ┌───┬───┬───┬───┐                     ┌───┬───┬───┬───┐
+   │ S │ . │ . │ . │                     │ 0 │ 1 │ 2 │ 3 │
+   ├───┼───┼───┼───┤                     ├───┼───┼───┼───┤
+   │ . │ ▓ │ ▓ │ . │        →            │ 1 │ ▓ │ ▓ │ 4 │
+   ├───┼───┼───┼───┤                     ├───┼───┼───┼───┤
+   │ . │ . │ . │ E │                     │ 2 │ 3 │ 4 │ 5 │
+   └───┴───┴───┴───┘                     └───┴───┴───┴───┘
+   ▓ = wall                              shortest S→E = 5 moves
+
+   DIRS = [(0,1), (1,0), (0,-1), (-1,0)]   ← the standard idiom
+
+   note the cells at distance 3: they form a diagonal front.
+   that ring is the queue contents at that moment.
+```
+
+### Problem families
+
+Shortest path in a binary matrix, number of islands, rotting oranges, walls and gates, 01 matrix, word ladder, open the lock, bipartite checking, and topological sort with the Kahn algorithm, where the queue holds the nodes whose in-degree has dropped to zero. **Each of these is this loop with a different neighbor function.**
+
+## Grid BFS: shortest path
+
+The distance labels fill outward, and the frontier forms a ring. At any moment, every cell in the queue is at the same distance from the start, or at most one more. This is why the first arrival at the goal gives the shortest path.
+
+Each direction probe gets a separate frame, including its rejection reason: off the board, a wall, or already visited. Then **switch the selector to walled** to watch the queue drain without reaching the goal.
+
+### Four bugs
+
+- **Marking visited on dequeue rather than enqueue** → the same cell enters the queue several times. The answer is still correct, but the queue grows much larger and the code fails on large grids.
+
+- **Missing bounds checks** → an index error, or silent row wraparound if the grid is stored as a flat array. The wraparound case is worse: the code does not crash, and the answer is wrong.
+
+- **Mutating the grid to mark visited** when the caller still needs the original grid. This is a trade-off, not always a bug. Overwriting cells removes the need for a separate visited set, which saves memory. It is wrong only when other code owns the grid.
+
+- **Returning 0 rather than −1 when the goal is unreachable.** 0 is a valid distance: it is the answer when the start cell is the goal. The two cases must return different values.
+
+<NestedTraversalSimulator mode="grid" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/level-by-level-processing) · [Next page](/docs/core-data-structures/stacks-and-queues/types-of-stack-and-queue-interview-problems)

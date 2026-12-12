@@ -1,0 +1,198 @@
+---
+title: "How to recognize a stack problem"
+---
+
+## How to recognize a stack problem
+
+Four signals indicate that a problem needs a stack. You can apply them to a problem you have not seen before.
+
+1
+
+#### "Most recent"
+
+The problem asks about the last item you saw, not the first. Look for the words *most recent unmatched*, *innermost*, *nearest previous*, *the last one that…*. A stack gives access to the most recently added item in O(1) time.
+
+2
+
+#### Nesting
+
+Brackets, HTML tags, nested lists, directory paths, function calls, JSON. Each of these holds structure inside structure. Nesting is last-in, first-out (LIFO): the most recently opened item must close first, or the structure is invalid. A stack removes items in that same order.
+
+3
+
+#### Reversal or undo
+
+The output order is the reverse of the input order, or a step must be undone. If you push every item and then pop every item to get the answer, the problem is a reversal, and a stack is the correct structure.
+
+4
+
+#### Pairing and matching
+
+Every opener needs a closer, and you must store the openers until their partners arrive. The stack holds exactly the unmatched openers. Whether the stack is empty at the end is usually part of the answer.
+
+### Anti-signals: when it is probably not a stack
+
+- You need arbitrary indexing or search → **an array or a hash map.**
+
+- You need the *earliest* unprocessed item → **a queue** (Lecture 2).
+
+- You need the *smallest or largest* item repeatedly, in no particular arrival order → **a heap** (a later week). "Get the minimum" alone is not a stack signal. "Get the minimum, and the structure is otherwise a stack" is the Min Stack problem, which comes later in this lecture.
+
+### The phrase-to-structure table
+
+```text
+   The problem statement says…            Reach for
+   ────────────────────────────────       ──────────────────────
+   "matching" / "balanced" / "valid"   →  stack  (pairing)
+   "innermost" / "nested" / "decode"   →  stack  (nesting)
+   "next greater" / "previous smaller" →  MONOTONIC stack
+   "undo the last…"                    →  stack
+   "in reverse order"                  →  stack
+   "level by level" / "fewest steps"   →  queue  (Lecture 2)
+   "extreme within a sliding window"   →  monotonic DEQUE (Lecture 2)
+```
+
+## Pattern A: matching and nested structures
+
+Learn the *invariant* rather than the solution to one problem. With the invariant, the five problems on the next slide are variations of one algorithm. Without it, they are five separate solutions to memorize.
+
+### The algorithm shape
+
+Scan left to right.
+Opener → **push** it.
+Closer → the top of the stack must be its partner; **pop**.
+Mismatch, or a closer with an empty stack → **fail immediately**.
+End of input → the stack **must be empty**.
+
+### The invariant
+
+**The stack always holds exactly the openers that are still waiting for their partner, innermost on top.**
+
+Why is the innermost opener on top? Nesting is last-in, first-out. The most recently opened item must close first, or the structure is not valid. Therefore "most recently pushed" and "innermost unclosed" name the same item. A stack gives this property with no extra work.
+
+```text
+   Input:  (  [  {  }  ]  )
+           ▲              ▲
+   step 1  push (          stack: (
+   step 2  push [          stack: ( [
+   step 3  push {          stack: ( [ {          three openers waiting
+   step 4  } matches { →   pop     stack: ( [
+   step 5  ] matches [ →   pop     stack: (
+   step 6  ) matches ( →   pop     stack: (empty)   ✓ VALID
+```
+
+### Two failure modes to test
+
+Both cases are standard tests. The main path works without them, so they are easy to miss:
+
+- **A closer with nothing open.** The input ")" alone. If you read stack[-1] without a test for an empty stack, the code raises an error instead of returning an answer.
+
+- **Openers left over at the end.** The input "(((". The loop completes with no error, but the answer is still False. The final test for an empty stack is a required step of the algorithm.
+
+<StackPatternSimulator mode="parentheses" />
+
+## Valid Parentheses
+
+**The problem.** Given a string containing only ( ) &#123; &#125; [ ], return whether it is validly balanced *and* correctly nested.
+
+The simulator records every matched pair and highlights the current character. Run the balanced input and each failure case.
+
+### Why the dictionary maps closer → opener
+
+The direction is not arbitrary. Mapping *closer to opener* lets the single test ch not in pairs separate openers from closers, so there is no second collection to keep in sync. The other direction needs either two lookups or a separate set of openers. That adds state and gives no benefit.
+
+### Four bugs and what each one accepts
+
+<table><tbody>
+    <tr><th>The bug</th><th>What it wrongly accepts or does</th></tr>
+    <tr><td>Counting brackets instead of stacking them</td><td>Accepts ([)]: crossed pairs look balanced to a counter</td></tr>
+    <tr><td>Omitting the final len(stack) == 0</td><td>Accepts ((: the loop ended with no error, which looks like success</td></tr>
+    <tr><td>Reading stack[-1] before the empty guard</td><td>Raises IndexError on ")" instead of returning False</td></tr>
+    <tr><td>Comparing stack[-1] == ch rather than through pairs</td><td>Accepts nothing: an opener never equals a closer, so every input fails</td></tr>
+  </tbody></table>
+
+```python
+for ch in s:
+    if ch in '([{':          # explicitly an opener
+        stack.append(ch)
+    elif ch in pairs:        # explicitly a closer
+        ...                  # unchanged
+    # anything else: ignore it
+```
+
+```javascript
+for (const ch of s) {
+  if ('([{'.includes(ch)) {      // explicitly an opener
+    stack.push(ch);
+  } else if (ch in pairs) {      // explicitly a closer
+    // ... unchanged
+  }
+  // anything else: ignore it
+}
+```
+
+```java
+for (char ch : s.toCharArray()) {
+  if (ch == '(' || ch == '[' || ch == '{') {   // explicitly an opener
+    stack.push(ch);
+  } else if (pairs.containsKey(ch)) {          // explicitly a closer
+    // ... unchanged
+  }
+  // anything else: ignore it
+}
+```
+
+<StackPatternSimulator mode="parentheses" />
+
+## The nested-structure family
+
+Valid Parentheses is one member of a large family. All five problems below use the *same scan*. They differ in the answer to one question: **what should one stack entry hold?**
+
+1
+
+#### Minimum removals to make valid
+
+The scan is identical. Instead of failing on a mismatch, count it and continue. **One entry holds: a character.** The change is in the failure handling, not in the structure.
+
+2
+
+#### Decode String: "3[a2[c]]" → "accaccacc"
+
+At [ you push the repeat count and the string built so far. At ] you pop them and combine them. **One entry holds: a tuple of pending state.**
+
+3
+
+#### Simplify Path: "/a/./b/../c" → "/a/c"
+
+Split on /. A name pushes, .. pops, and . and empty segments are skipped. **The stack is the answer**: join it at the end. No separate output is needed.
+
+4
+
+#### Evaluate Reverse Polish Notation
+
+An operand pushes. An operator pops two entries and pushes the result. **One entry holds: a number, or a partial result.** The next simulator runs this problem.
+
+5
+
+#### Basic Calculator
+
+At ( push the running result and the current sign. At ) restore them and combine the sub-result. **One entry holds: a saved computation context.** This is the hardest version of the same idea.
+
+```text
+   Simplify Path:  /a/./b/../c
+   ─────────────────────────────────
+   "a"    push          stack: [a]
+   "."    skip          stack: [a]
+   "b"    push          stack: [a, b]
+   ".."   pop           stack: [a]
+   "c"    push          stack: [a, c]   →  "/" + join → "/a/c"
+
+   note: ".." on an EMPTY stack must be ignored, not an error.
+   "/../" is a legal path that resolves to "/"
+```
+
+**A stack element does not have to be one character.** It can be a tuple, an object, an index, a partial string, or a saved sign. Deciding what one entry holds is the design step for these problems. Once the entry is defined, the scan follows from it.
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/two-ways-to-build-one) · [Next page](/docs/core-data-structures/stacks-and-queues/evaluate-reverse-polish-notation)
