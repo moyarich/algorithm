@@ -2,6 +2,22 @@
 title: "Breadth-first traversal, one line at a time"
 ---
 
+## Watch the waiting line change
+
+Imagine a tour guide who visits rooms and adds newly discovered rooms to the back of a waiting list.
+
+```text
+Queue     Visit
+[A]       A
+[B, C]    B
+[C, D]    C
+[D, E]    D
+[E]       E
+[]        Done
+```
+
+Here A has children B and C, B has D, and C has E. Each discovered node is eventually removed once.
+
 ## Breadth-first traversal, one line at a time
 
 **Goal.** Produce one flat list of values in level order. The expected output for the seven-node tree is [1, 2, 3, 4, 5, 6, 7].
@@ -54,6 +70,9 @@ Every remaining problem in Lecture 1 is this template with a different line insi
 
 ### One outer iteration is exactly one level
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 while queue:
     level_size = len(queue)          # snapshot the boundary
@@ -65,6 +84,9 @@ while queue:
         if node.right: queue.append(node.right)
     result.append(level)             # commit the level
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 while (queue.length) {
@@ -80,6 +102,9 @@ while (queue.length) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 while (!queue.isEmpty()) {
   int levelSize = queue.size();      // snapshot the boundary
@@ -94,7 +119,20 @@ while (!queue.isEmpty()) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeBfsSimulator />
+
+
+## Check your understanding
+
+Why add children at the back rather than the front?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Earlier discovered nodes must be processed before the newly discovered children.</p>
+</details>
 
 ---
 

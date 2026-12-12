@@ -2,6 +2,12 @@
 title: "Minimum depth and the early exit"
 ---
 
+## Stop at the nearest exit
+
+Imagine finding the nearest exit in a branching corridor. An exit is a leaf: a node with no children. BFS reaches the nearest exit before any farther one.
+
+Root A has children B and C; B has child D, while C has no children. The minimum depth is two when counting nodes (A, C). BFS can stop at C without visiting D.
+
 ## Minimum depth and the early exit
 
 **Problem.** Return the number of nodes on the shortest path from the root down to the nearest **leaf**. A leaf is a node with no children at all.
@@ -121,6 +127,16 @@ int minDepth(TreeNode root) {
 ```
 
 <TreeStructureExamples mode="minimum-depth" />
+
+
+## Check your understanding
+
+Is a missing child itself a leaf?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A leaf is an existing node with no children.</p>
+</details>
 
 ---
 

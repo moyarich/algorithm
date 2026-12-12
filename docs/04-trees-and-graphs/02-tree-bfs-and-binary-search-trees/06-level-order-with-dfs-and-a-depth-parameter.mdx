@@ -2,6 +2,12 @@
 title: "Level order with DFS and a depth parameter"
 ---
 
+## Put each visited item into its depth bucket
+
+Imagine sorting photographs into envelopes labeled floor zero, floor one, floor two. You can visit the floors in any depth-first order as long as each photograph goes into its correct envelope.
+
+Visit A at depth 0, B at depth 1, D at depth 2, and C at depth 1. Append each to its depth bucket to obtain `[A]`, `[B, C]`, `[D]` when DFS visits left before right.
+
 ## Level order with DFS and a depth parameter
 
 The same problem and the same expected output, [[3], [9, 20], [15, 7]], with the queue replaced by the call stack.
@@ -33,6 +39,9 @@ Almost every level problem is the LC 102 template with a different line in one o
 
 Learn the template once and most of these become a two-line edit. One detail matters: write for i in range(level_size) rather than for _ in range(level_size) whenever position within the level might be relevant. The side-view problems on the next two slides need that index.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 while queue:
     level_size = len(queue)
@@ -44,6 +53,9 @@ while queue:
         if node.right: queue.append(node.right)
     # C: commit the level result
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 while (queue.length) {
@@ -59,6 +71,9 @@ while (queue.length) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 while (!queue.isEmpty()) {
   int levelSize = queue.size();
@@ -73,6 +88,9 @@ while (!queue.isEmpty()) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeBfsSimulator variants />
 
 ## Right side view
@@ -86,6 +104,16 @@ Following node.right from the root gives [1, 3, 6], which is wrong. Taking the l
 With the level template this is one condition inside the inner loop: keep the node where i == level_size - 1.
 
 <TreeBfsSimulator mode="right" initialExample={1} />
+
+
+## Check your understanding
+
+Does DFS have to visit all depth-one nodes before depth-two nodes to build level lists?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It can group them by depth as it visits them.</p>
+</details>
 
 ---
 

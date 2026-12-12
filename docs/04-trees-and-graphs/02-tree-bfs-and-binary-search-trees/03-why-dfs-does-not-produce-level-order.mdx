@@ -2,6 +2,12 @@
 title: "Why DFS does not produce level order"
 ---
 
+## Why finishing one branch is different
+
+Draw a tree with A at the root, B and C below it, and D below B. DFS can reach D before C, even though C is closer to A.
+
+Preorder DFS: A, B, D, C. BFS: A, B, C, D. A stack remembers the most recent pending branch; a queue remembers the earliest pending branch.
+
 ## Why DFS does not produce level order
 
 In Trees I every traversal was depth-first. The three orders differed only in where the visit happened relative to the two recursive calls.
@@ -22,11 +28,17 @@ This happens because DFS follows one branch to its end before backtracking. It h
 
 The second is the standard approach, because a problem stated in terms of levels is easier to solve with a traversal that produces levels.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 preorder  = node, left, right
 inorder   = left, node, right
 postorder = left, right, node
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 preorder  = node, left, right
@@ -34,11 +46,17 @@ inorder   = left, node, right
 postorder = left, right, node
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 preorder  = node, left, right
 inorder   = left, node, right
 postorder = left, right, node
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <TreeBfsSimulator mode="dfs-levels" initialExample={1} />
 
@@ -105,12 +123,18 @@ Implementation warning
 
 In Python use collections.deque and popleft(). Using a list and list.pop(0) shifts every remaining element on each call, which costs O(n) and turns an O(n) traversal into O(n²). In Java use ArrayDeque. In JavaScript an array with shift() has the same problem in principle, though engines optimise small cases.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 1. take a node out of the structure
 2. process it
 3. put its children into the structure
 4. repeat until the structure is empty
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 1. take a node out of the structure
@@ -119,6 +143,9 @@ In Python use collections.deque and popleft(). Using a list and list.pop(0) shif
 4. repeat until the structure is empty
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 1. take a node out of the structure
 2. process it
@@ -126,7 +153,20 @@ In Python use collections.deque and popleft(). Using a list and list.pop(0) shif
 4. repeat until the structure is empty
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeBfsSimulator initialExample={3} />
+
+
+## Check your understanding
+
+Which node is visited first by BFS, C or D?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>C, because its depth is one rather than two.</p>
+</details>
 
 ---
 

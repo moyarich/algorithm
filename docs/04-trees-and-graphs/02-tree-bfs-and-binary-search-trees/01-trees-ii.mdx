@@ -2,7 +2,11 @@
 title: "Trees II"
 ---
 
-Imagine visiting rooms floor by floor rather than following one staircase all the way up. Breadth-first search visits nearby nodes first. A binary search tree also gives you a rule for choosing which branch to search: smaller values go left and larger values go right.
+## Two ways to find something
+
+Imagine a school with classrooms arranged in a hierarchy. To find the nearest classroom containing a first-aid kit, check nearby rooms before rooms farther away. To find a number in an ordered tree, follow the branch that could contain it.
+
+For a tree with root 4 and children 2 and 6, BFS visits 4, 2, 6. A binary search tree search for 6 visits 4, then 6, skipping 2.
 
 ## Trees II
 
@@ -53,6 +57,16 @@ Recursion, Big-O notation, linked lists, stacks and queues, and Trees I. In part
 - Code examples are provided in Python, JavaScript and Java where available.
 
 Lecture 1 is thirteen slides on breadth-first search and the problems it solves. Lecture 2 is the binary search tree. The two are independent: BFS does not require an ordering, and the BST material does not require a queue.
+
+
+## Check your understanding
+
+Does every binary tree support ordered search?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It must satisfy the binary search tree ordering rule.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "How BFS and BSTs are used in the real world"
 ---
 
+## Explore by distance or search by order
+
+Imagine a folder search that prefers the nearest matching folder, and a directory of numbered records organized by smaller and larger keys. The first task needs breadth-first exploration; the second can use ordered search.
+
+A queue processes discovered folders in arrival order. A BST comparison rules out an entire branch when the target cannot occur there.
+
 ## How BFS and BSTs are used in the real world
 
 Both halves of this lesson are in production code you use every day. The two are worth introducing together because they answer different kinds of question, and recognising which kind you have been asked is most of the work in a tree problem.
@@ -45,6 +51,16 @@ Every BST figure quoted above assumes the tree is **balanced**. A plain binary s
 That is why the production systems in the table use self-balancing variants — red-black trees, AVL trees, B-trees — rather than the plain BST you will write this week. Slides ⟦r:sortedInput⟧ and ⟦r:balance⟧ cover the failure, and slide ⟦r:selfBal⟧ names the fixes.
 
 The examples in this lesson use small trees of integers, because the algorithms depend on the shape of the tree and not on the data stored in it. In production a node may hold an order, a directory entry, a DOM element or a database page. The algorithms are identical.
+
+
+## Check your understanding
+
+Which technique finds the closest matching node in an unweighted tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>BFS, because it processes nodes in increasing distance from the root.</p>
+</details>
 
 ---
 

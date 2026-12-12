@@ -2,6 +2,12 @@
 title: "Right side view, one line at a time"
 ---
 
+## What would you see from the right?
+
+Imagine looking at a tree from its right side. At each depth, only the rightmost existing node is visible.
+
+For root 4, left child 2, right child 6, and a left grandchild 1 under 2, the right view is 4, 6, 1. Even when the right branch ends, deeper left nodes can remain visible.
+
 ## Right side view, one line at a time
 
 Expected output on the seven-node tree: [1, 3, 6, 7].
@@ -124,6 +130,16 @@ When a click is rejected the panel says which position is wrong and why, in term
 The task selector changes the expected traversal and feedback rule.
 
 <TreeOrderAssessment mode="bfs" />
+
+
+## Check your understanding
+
+If the root has no right child, is the right-side view empty below it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. A left child may be the rightmost existing node at that depth.</p>
+</details>
 
 ---
 
