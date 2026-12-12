@@ -9,16 +9,16 @@ export function reorderFrames(values:readonly string[],from:number,to:number,lin
   const frames:Frame[]=[];
   let writes=0;
   const record=(note:string)=>frames.push({note,nodes:nodes.map(n=>({...n})),refs:{...refs},writes,...(!linked?{slots:[...slots]}:{})});
-  record("Initial playlist");
+  record("Initial train");
   if(!Number.isInteger(from)||!Number.isInteger(to)||from===to||from<0||to<0||from>=values.length||to>=values.length){record("No move");return frames;}
   if(!linked){
     const held=slots[from];slots[from]=null;record("Hold "+held+"; show the open slot");
     const direction=to<from?-1:1;
     for(let i=from;i!==to;i+=direction){
       slots[i]=slots[i+direction];slots[i+direction]=null;writes++;
-      record("Shift a song into slot "+i);
+      record("Shift a carriage into slot "+i);
     }
-    slots[to]=held;writes++;record("Place held song in slot "+to);
+    slots[to]=held;writes++;record("Place held carriage in slot "+to);
   }else{
     // The caller supplies node and predecessor references; locating them is separate.
     const remaining=values.map((_,i)=>i).filter(i=>i!==from);
@@ -45,14 +45,14 @@ export function referenceFrames(mode:"construct"|"alias",rebind:boolean):Frame[]
   const allocate=(name:string,value:string)=>{refs[name]=nodes.length;nodes.push({value,next:null});record("Allocate "+name+" = Node("+value+")");};
   record("No objects allocated");
   if(mode==="construct"){
-    allocate("a","Sunrise");allocate("b","Neon");allocate("c","Drift");
+    allocate("a","Food");allocate("b","Mail");allocate("c","Wood");
     nodes[0].next=1;writes++;record("a.next = b");
     nodes[1].next=2;writes++;record("b.next = c");
     refs.head=0;writes++;record("head = a");
   }else{
-    allocate("x","Sunrise");refs.y=refs.x;record("y = x: both names refer to the same object");
-    if(rebind)allocate("y","Drift");
-    else{nodes[0].value="Neon";writes++;record("y.data = Neon: mutate the shared object");}
+    allocate("x","Food");refs.y=refs.x;record("y = x: both names refer to the same object");
+    if(rebind)allocate("y","Wood");
+    else{nodes[0].value="Mail";writes++;record("y.data = Mail: mutate the shared object");}
     record("x.data is "+nodes[refs.x!].value);
   }
   return frames;

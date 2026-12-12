@@ -4,14 +4,14 @@ import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { pointerFrames, type Mode } from "./PointerFrames.js";
 import { ListChain, ListNodeTable, ListFlow } from "./ListViews.js";
 
-const songs=["Sunrise","Neon","Drift"];
+const carriages=["Food","Mail","Wood"];
 const cases=[
-  {label:"Middle",values:songs,target:"Neon"},
-  {label:"Empty",values:[],target:"Neon"},
-  {label:"Single",values:["Sunrise"],target:"Sunrise"},
-  {label:"First",values:songs,target:"Sunrise"},
-  {label:"Last",values:songs,target:"Drift"},
-  {label:"Absent",values:songs,target:"Not Like Us"},
+  {label:"Middle",values:carriages,target:"Mail"},
+  {label:"Empty",values:[],target:"Mail"},
+  {label:"Single",values:["Food"],target:"Food"},
+  {label:"First",values:carriages,target:"Food"},
+  {label:"Last",values:carriages,target:"Wood"},
+  {label:"Absent",values:carriages,target:"Tools"},
 ];
 export function LinkedListOperations({mode}:{mode:Mode}){
   const [index,setIndex]=useState(0);
@@ -19,8 +19,8 @@ export function LinkedListOperations({mode}:{mode:Mode}){
   const [n,setN]=useState(mode==="sublist"?4:3);
   const [m,setM]=useState(2);
   const selectable=mode==="delete"||mode==="append";
-  const values=mode==="merge"?["09:01","09:04","09:09","09:02","09:06","09:07"]:mode==="palindrome"?(index===0?["SFO","DEN","JFK","DEN","SFO"]:["SFO","DEN","JFK"]):mode==="sublist"?["Depot","Elm","Oak","Pine","Main"]:mode==="remove-all"?(index===1?["Neon","Neon","Neon"]:["Neon","Drift","Neon","Ember","Neon"]):mode==="dedupe"?["21","21","22","23","23"]:mode==="cycle"?["Ana","Ben","Cyd","Dev"]:mode==="nth"?["shop","blog","news","docs","mail"]:selectable?cases[index].values:songs;
-  const target=mode==="remove-all"?"Neon":cases[index].target;
+  const values=mode==="merge"?["09:01","09:04","09:09","09:02","09:06","09:07"]:mode==="palindrome"?(index===0?["SFO","DEN","JFK","DEN","SFO"]:["SFO","DEN","JFK"]):mode==="sublist"?["Depot","Elm","Oak","Pine","Main"]:mode==="remove-all"?(index===1?["Mail","Mail","Mail"]:["Mail","Wood","Mail","Steel","Mail"]):mode==="dedupe"?["21","21","22","23","23"]:mode==="cycle"?["Ana","Ben","Cyd","Dev"]:mode==="nth"?["shop","blog","news","docs","mail"]:selectable?cases[index].values:carriages;
+  const target=mode==="remove-all"?"Mail":cases[index].target;
   return <section aria-label="Linked list pointer simulation">
     {selectable&&<label>Example <select value={index} onChange={e=>setIndex(Number(e.target.value))}>{cases.map((c,i)=><option key={c.label} value={i}>{c.label}</option>)}</select></label>}
     {mode==="remove-all"&&<label>Example <select value={index} onChange={e=>setIndex(Number(e.target.value))}><option value={0}>Mixed values</option><option value={1}>All matching</option></select></label>}

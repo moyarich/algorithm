@@ -19,7 +19,7 @@
     "fields": [
       {
         "id": "0",
-        "label": "Jump to song k",
+        "label": "Jump to carriage k",
         "answer": "O(n)"
       },
       {
@@ -44,7 +44,7 @@
       },
       {
         "id": "5",
-        "label": "Remove first song",
+        "label": "Remove first carriage",
         "answer": "O(1)"
       },
       {
@@ -88,7 +88,7 @@
       },
       {
         "id": "1",
-        "label": "Why is the last song skipped?",
+        "label": "Why is the last carriage skipped?",
         "answer": "Loop tests cur.next instead of cur"
       },
       {

@@ -30,20 +30,18 @@
     "motion": "^12.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "mermaid": "12.2.0"
   },
   "devDependencies": {
     "@mdx-js/rollup": "^3.1.1",
-    "@monaco-editor/react": "^4.7.0",
     "@moyarich/moyaforge-cli": "^0.2.0",
-    "@moyarich/moyaforge-monaco": "^0.1.1",
     "@shikijs/rehype": "^4.5.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "csstype": "^3.2.3",
-    "monaco-editor": "^0.58.0",
     "shiki": "^4.5.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",

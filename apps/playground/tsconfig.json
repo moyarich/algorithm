@@ -29,8 +29,7 @@
     "types": [
       "vite/client",
       "node",
-      "@moyarich/moyaforge-mdx/virtual",
-      "@moyarich/moyaforge-monaco/vite/react-types"
+      "@moyarich/moyaforge-mdx/virtual"
     ]
   },
   "include": [

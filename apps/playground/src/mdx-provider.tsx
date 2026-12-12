@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { MermaidDiagram } from "./components/MermaidDiagram/MermaidDiagram.js";
 import { PreviewCode } from "@/ui/PreviewCode/index.js";
 import { BookOpen } from "lucide-react";
 import { MDXProvider } from "@mdx-js/react";
@@ -52,6 +53,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  MermaidDiagram,
   MatrixSimulator,
   TabulationSimulator,
   MemoSimulator,
