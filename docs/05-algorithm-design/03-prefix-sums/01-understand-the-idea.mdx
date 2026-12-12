@@ -1,0 +1,17 @@
+---
+title: "Understand the idea"
+---
+
+# Prefix Sums: Understand the idea
+
+Imagine saving coins every day and writing down your total savings after each day. To find how much you saved during a particular period, subtract the earlier total from the later total.
+
+If you save 2, then 5, then 3 coins, your running totals are 0, 2, 7, 10. Savings during the last two days equal 10 minus 2, which is 8.
+
+## Technical explanation
+
+Build an array where `prefix[i]` is the sum of the first i values. Start it with zero so a range beginning at index zero uses the same formula as every other range. The sum of indices in the half-open interval `[left, right)` is `prefix[right] - prefix[left]`.
+
+---
+
+[Lesson overview](/docs/algorithm-design/prefix-sums) · [Next page](/docs/algorithm-design/prefix-sums/worked-example)

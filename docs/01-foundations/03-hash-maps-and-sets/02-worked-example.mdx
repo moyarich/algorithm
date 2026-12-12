@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Hash Maps and Sets: Worked example
+
+Suppose you want two numbers adding to 10. After reading 8, remember it. When you read 2, ask whether 8 is already remembered. You found a pair without comparing 2 against every earlier number.
+
+## Worked example
+
+To find the indices of two values with a target sum, store the values you have already seen. For each new value, look up its complement before inserting it. This order prevents a single element from pairing with itself.
+
+<PythonTrace example="hash-maps-and-sets" />
+
+For `[8, 3, 5, 2]`, the first three complement checks miss. At 2, the complement 8 is already stored at index 0. The scan takes expected O(n) time and O(n) space.
+
+---
+
+[Lesson overview](/docs/foundations/hash-maps-and-sets) · [Previous page](/docs/foundations/hash-maps-and-sets/understand-the-idea) · [Next page](/docs/foundations/hash-maps-and-sets/practice)

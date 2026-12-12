@@ -1,0 +1,19 @@
+---
+title: "Worked example"
+---
+
+# Binary Search: Worked example
+
+Sometimes we want the first place a number could be inserted, even if it is absent. In [2, 4, 4, 8], the first position for 4 is index 1, not index 2. For 5 the answer is index 3.
+
+## Worked example
+
+Find the leftmost position where a value is at least the target. Keep a half-open search interval `[lo, hi)`. The boundary may be `hi`, including the position just after the last item.
+
+<PythonTrace example="binary-search" />
+
+For target 3, the first middle value is at index 2. Because it matches, keep searching to the left by setting `hi = 2`. Setting `hi = mid` retains the possibility that the boundary itself is at `mid`. The algorithm takes O(log n) time and O(1) auxiliary space.
+
+---
+
+[Lesson overview](/docs/searching-and-sorting/binary-search) · [Previous page](/docs/searching-and-sorting/binary-search/understand-the-idea) · [Next page](/docs/searching-and-sorting/binary-search/practice)

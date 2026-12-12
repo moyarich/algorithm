@@ -1,0 +1,17 @@
+---
+title: "Understand the idea"
+---
+
+# Binary Search: Understand the idea
+
+Imagine guessing a secret number from 1 to 100. If your guess is 50 and the answer is higher, you can forget all numbers below 51. Repeat with the middle of the remaining numbers. That is binary search.
+
+Search for 7 in [1, 3, 5, 7, 9]. Start with 5. Since 7 is larger, ignore the left part. The remaining values are 7 and 9. The method works because the values are ordered.
+
+## Technical explanation
+
+Binary search discards half the remaining search interval at each step. It works when a predicate changes from false to true at most once. On a sorted array, the predicate “value is at least the target” has this property.
+
+---
+
+[Lesson overview](/docs/searching-and-sorting/binary-search) · [Next page](/docs/searching-and-sorting/binary-search/worked-example)

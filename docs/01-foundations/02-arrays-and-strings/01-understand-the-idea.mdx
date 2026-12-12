@@ -1,9 +1,14 @@
 ---
-title: "Arrays and Strings"
-description: "Trace indexing, mutation, and the cost of copying."
+title: "Understand the idea"
 ---
 
-# Arrays and Strings
+# Arrays and Strings: Understand the idea
+
+Think of a row of numbered lockers. If you know the locker number, you can go straight to it. A string is like a row of letters on a sign: you can read each letter by position, but in Python you make a new sign to change a letter.
+
+Put 4, 7 and 9 in three boxes numbered 0, 1 and 2. Reading box 1 gives 7. Adding a box at the beginning moves the old positions. This is why reading by index is cheap, while inserting near the beginning can require many moves.
+
+## Technical explanation
 
 Use an index when you need the item at a known position. Use a scan when you need to inspect values. In Python, a list models a resizable array of references. A string is an immutable sequence of Unicode code points.
 
@@ -17,22 +22,6 @@ Use an index when you need the item at a known position. Use a scan when you nee
 
 An insertion at the front of a list moves every existing reference. To build a string from a collection of pieces, collect the pieces and join them once.
 
-## Worked example
+---
 
-Compact a list by moving nonzero values toward the front while preserving their order. The read position scans the list. The write position marks the end of the kept prefix. It never overtakes the read position, so the scan cannot overwrite a value it still needs.
-
-<PythonTrace example="arrays-and-strings" />
-
-The two passes take O(n) time and use O(1) auxiliary space.
-
-## Practice
-
-Move the zeroes in `[0, 0, 4, 0, 5]` by hand. How many writes target the kept prefix?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    Two writes place 4 and 5 at positions 0 and 1. The second pass fills
-    positions 2, 3, and 4 with zeroes.
-  </p>
-</details>
+[Lesson overview](/docs/foundations/arrays-and-strings) · [Next page](/docs/foundations/arrays-and-strings/worked-example)

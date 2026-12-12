@@ -1,9 +1,14 @@
 ---
-title: "Sorting Algorithms"
-description: "Trace insertion sort and compare the major sorting strategies."
+title: "Understand the idea"
 ---
 
-# Sorting Algorithms
+# Sorting Algorithms: Understand the idea
+
+Imagine organizing playing cards from smallest to largest. You could insert each new card into the right spot, split a pile into smaller piles, or repeatedly pick the smallest card. Sorting algorithms are different ways of arranging items in order.
+
+If two pupils have the same score, a stable sort keeps them in their original relative order. Stability matters when sorting by more than one property. Also consider how much extra space a method needs.
+
+## Technical explanation
 
 Choose a sorting strategy by considering input size, existing order, memory, and whether equal keys need to keep their relative order. A sort that preserves that order is **stable**.
 
@@ -14,22 +19,6 @@ Choose a sorting strategy by considering input size, existing order, memory, and
 | Quicksort            | O(n log n) average, O(n²) worst | O(log n) average recursion stack    | Typically unstable                     |
 | Heapsort             | O(n log n)                      | O(1) with iterative heap operations | Typically unstable                     |
 
-## Worked example
+---
 
-Insertion sort grows a sorted prefix one item at a time. Save the new value, shift larger values right, and insert it into the gap.
-
-<PythonTrace example="sorting-algorithms" />
-
-The prefixes evolve as `[4]`, `[2, 4]`, `[2, 2, 4]`, and `[1, 2, 2, 4]`. The second 2 stays after the first 2 because only larger values are shifted.
-
-## Practice
-
-If a list is already sorted, how many value comparisons does insertion sort make?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>
-    For a nonempty list of length n, it makes n − 1 value comparisons. Each
-    insertion checks its immediate predecessor and stops without shifting it.
-  </p>
-</details>
+[Lesson overview](/docs/searching-and-sorting/sorting-algorithms) · [Next page](/docs/searching-and-sorting/sorting-algorithms/worked-example)
