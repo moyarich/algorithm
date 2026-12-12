@@ -2,6 +2,12 @@
 title: "Maximize a non-adjacent sum"
 ---
 
+## Collect the most rewards without choosing neighbors
+
+Imagine four prize boxes arranged in a row with values `[2, 7, 9, 3]`. Choosing a box prevents choosing either neighboring box.
+
+Choosing 2 and 9 collects 11. Choosing 7 and 3 collects 10. Choosing only the largest box collects 9. The best total is 11.
+
 ## Maximize a non-adjacent sum
 
 In House Robber, each house has a nonnegative value. You may select houses provided that no two selected houses are adjacent. Return the maximum total value.
@@ -72,6 +78,16 @@ Taking moves ahead by two: 0 → 2 → 4 → 6. Index 6 is past the five-house i
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-66" />
+
+
+## Check your understanding
+
+Why cannot you simply add every positive value?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Adjacent boxes cannot both be selected.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Derive the House Robber recurrence"
 ---
 
+## Compare taking a box with leaving it
+
+Imagine standing at box i in the prize-box row. You can collect it and skip the next box, or leave it and move to the next.
+
+For `[2, 7, 9, 3]`, compute from the end: best(3)=3, best(2)=9, best(1)=max(7+3,9)=10, best(0)=max(2+9,10)=11. Memoization avoids evaluating the same suffix repeatedly.
+
 ## Derive the House Robber recurrence
 
 Define `best_from(i)` as the maximum value obtainable from indices `i` through `n − 1`, with house `i` available. This is a **suffix**: the part of the array beginning at a particular index. The return value includes only this remaining part, not any money collected before the call.
@@ -54,6 +60,9 @@ This run makes 11 calls, including 3 cache hits, and stores five suffix results.
 
 Use the second preset, `[2, 1, 1, 2]`, to see why choosing one fixed index parity is insufficient: the optimum uses the two endpoints. This implementation passes indices and returns numbers. It has no shared working path, so returning to a parent requires no path-pop operation.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def rob(nums):
     memo = {}
@@ -69,6 +78,9 @@ def rob(nums):
         return result
     return best_from(0)
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function rob(nums) {
@@ -89,6 +101,9 @@ function rob(nums) {
   return bestFrom(0);
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 import java.util.*;
@@ -113,9 +128,22 @@ class Solution {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 O(n) time · O(n) memo and stack
 
 <MemoSimulator mode="robber" />
+
+
+## Check your understanding
+
+Why does the take branch move forward by two positions?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The next box is adjacent and cannot be selected.</p>
+</details>
 
 ---
 

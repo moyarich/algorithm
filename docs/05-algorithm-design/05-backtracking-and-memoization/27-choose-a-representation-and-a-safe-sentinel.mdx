@@ -2,6 +2,12 @@
 title: "Choose a representation and a safe sentinel"
 ---
 
+## Keep an unanswered question separate from a zero answer
+
+Imagine a scoreboard with a blank square for each unfinished calculation. A score of zero is a real answer, not a blank square.
+
+If zero means both uncomputed and computed zero, a lookup cannot distinguish them. Use a dictionary membership test, None where it cannot be a valid result, or a separate computed flag. An impossible minimum-cost state can be represented by infinity.
+
 ## Choose a representation and a safe sentinel
 
 Use an array when integer keys occupy a small, bounded range. Use a map when keys are sparse or have several fields. The representation should make “not yet computed” distinguishable from every valid result.
@@ -86,6 +92,16 @@ ways(0) = 1 counts stopping. Then ways(1) = 1, ways(2) = 2, ways(3) = 2 + 1 = 3,
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-62" />
+
+
+## Check your understanding
+
+Why not always use -1 as the uncomputed marker?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Some problems can legitimately return -1.</p>
+</details>
 
 ---
 

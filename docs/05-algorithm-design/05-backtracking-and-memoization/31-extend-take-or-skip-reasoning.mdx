@@ -2,6 +2,12 @@
 title: "Extend take-or-skip reasoning"
 ---
 
+## Reuse the take-or-skip question under new rules
+
+Imagine selecting souvenirs with a limited budget. Each has a price and a reward. Taking a souvenir uses some of the budget and removes it from future choices.
+
+A state can contain both the next item index and the remaining budget. Skipping advances the index without spending; taking advances the index and subtracts the price, if affordable.
+
 ## Extend take-or-skip reasoning
 
 A **take-or-skip recurrence** divides the remaining solutions according to whether they include one particular item. What changes between problems is the effect of taking the item and the information the child must receive. First define the return value, then determine which choice constraints need to remain in the state.
@@ -46,6 +52,16 @@ The problem shares unlimited reuse with Combination Sum. The requested result ch
 A call will try each possible first coin and ask how cheaply the remaining amount can be completed. Different earlier choices can lead to the same remainder, making completed answers reusable. We will first check why a plausible shortcut can fail, then derive the recurrence and its failure representation before tracing the memoized implementation.
 
 <MemoSimulator mode="coins" />
+
+
+## Check your understanding
+
+Why is the next index alone insufficient here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Different remaining budgets can permit different choices and rewards.</p>
+</details>
 
 ---
 

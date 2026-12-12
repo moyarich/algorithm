@@ -2,6 +2,12 @@
 title: "State keys follow the remaining choices"
 ---
 
+## Remember everything that changes the answer
+
+Imagine ordering lunch with a budget and a menu of items you may still choose. Two orders with the same remaining budget might have different available items.
+
+For unlimited coins, a minimum-coin question can use remaining amount as its key. For a selection that allows each item only once, the next available index matters too. The state must capture the rules governing future choices.
+
 ## State keys follow the remaining choices
 
 A complete key often combines a position with a remaining constraint. Write the function meaning first, then include every part that can change its answer.
@@ -19,6 +25,16 @@ For a concrete knapsack collision, suppose only item zero has value ten and fits
 Likewise, a remaining coin amount is sufficient for the minimum-count problem only because every denomination remains available after every choice. If a later formulation restricts which denominations may still be used, it must also represent that restriction. Always connect the key to the exact set of future choices.
 
 <MemoSimulator mode="cache-key" />
+
+
+## Check your understanding
+
+Can two calls with the same remaining amount always share an answer?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Only if their remaining choices and objective are also the same.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Test a greedy choice with a counterexample"
 ---
 
+## Find a small counterexample before trusting a shortcut
+
+Imagine three prize boxes with values `[6, 10, 6]`. Taking the biggest reward first feels natural.
+
+Taking 10 prevents both neighboring selections and returns 10. Taking the two outer boxes returns 12. A take-or-skip recurrence can compare these outcomes without committing prematurely.
+
 ## Test a greedy choice with a counterexample
 
 A **greedy algorithm** chooses an option using a local rule and commits to that choice. For Coin Change, one proposed rule is “take the largest denomination that does not exceed the remaining amount.” That rule considers the immediate reduction in amount, rather than the number of coins needed to finish.
@@ -87,6 +93,16 @@ All three remainder-2 calls need the same minimum additional count: 2. Their ear
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-73" />
+
+
+## Check your understanding
+
+What does this example prove?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Choosing the largest available box first is not a generally correct greedy strategy.</p>
+</details>
 
 ---
 
