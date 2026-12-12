@@ -2,11 +2,17 @@
 title: "Enqueue, dequeue, and peek: the same driver as a stack"
 ---
 
+## Serve the oldest request first
+
+Three customers arrive at a bakery in order: A, B, C. The bakery serves A first, even though C arrived most recently. Enqueue adds to the back, dequeue removes from the front, and peek reads the front without changing the line.
+
+A four-slot circular buffer can start with A, B, C at slots 0, 1, 2. Serve A and B; the front moves to slot 2. Add D at slot 3 and E at slot 0. The logical queue is C, D, E even though the storage wraps around. Track the front and size to distinguish full from empty.
+
 ## Enqueue, dequeue, and peek: the same driver as a stack
 
 Compare this code with simulator 1, line by line. It is the same program: same structure, same order of operations, and the same deliberate underflow at the end. Only the end that items leave from has changed.
 
-Then **flip the selector to stack**. The same operation sequence runs against a stack. The output belt at the bottom of the diagram shows the two results side by side: one is the reverse of the other.
+Then **flip the selector to stack**. The same operation sequence runs against a stack. The output shows how the removal order differs; an interleaved sequence of additions and removals need not produce exact reversals.
 
 A stack returns the item that was added most recently. A queue returns the item that was added first. For most problems, the task is to identify which of the two the question requires.
 
@@ -124,6 +130,16 @@ The modulo readout below shows the arithmetic for the current operation with the
 - **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
 
 <QueuePatternSimulator mode="ring" />
+
+
+## Check your understanding
+
+Why use a circular buffer instead of shifting every item after serving someone?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Moving the front index and reusing freed slots avoids shifting all the remaining items.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "The monotonic stack family"
 ---
 
+## Find the next taller building
+
+Imagine buildings in a row with heights 4, 2, 5, 3. Each building wants to know the height of the first taller building to its right. Keep a stack of buildings whose answers are not known yet.
+
+When 5 arrives, it answers both 2 and 4. The result in original order is `[5, 5, none, none]`. Store positions if the question asks for distance instead of height. A circular version allows looking past the last building to the first.
+
 ## The monotonic stack family
 
 Six problems in this family. For each one, ask the same question: **what does the stack hold?**
@@ -10,7 +16,7 @@ Six problems in this family. For each one, ask the same question: **what does th
 
 #### Next Greater Element I / II
 
-The canonical form. Version II adds a circular array. Handle it by **scanning the array twice** and recording answers only on the first pass. The idiom is for i in range(2 * n) with i % n indexing.
+The canonical form. Version II adds a circular array. Handle it by **scanning the array twice** and pushing original indices only on the first pass, and resolving their answers on either pass. The idiom is for i in range(2 * n) with i % n indexing.
 
 2
 
@@ -181,6 +187,16 @@ A queue tracks two pointers instead of one. That is the only structural differen
 - Processing data level by level, and writing BFS on a nested structure and on a grid
 
 <SequenceSimulator mode="queue" />
+
+
+## Check your understanding
+
+Why store positions rather than only heights when calculating distances?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Positions tell us how far apart the current and waiting buildings are.</p>
+</details>
 
 ---
 

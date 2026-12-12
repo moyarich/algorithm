@@ -2,6 +2,12 @@
 title: "Level-by-level processing"
 ---
 
+## Explore nearby places before distant ones
+
+Imagine spreading a message through a family tree. Tell the first person, then all their children, then all their grandchildren. A queue keeps the people who have been discovered but not yet processed.
+
+Let A have children B and C; B has child D, and C has child E. Start with `[A]`. Remove A and add B, C. Remove B and add D, then remove C and add E. The visit order is A, B, C, D, E.
+
 ## Level-by-level processing
 
 Breadth-first search (BFS) walks a structure one level at a time, and it uses a queue to do so. **You have already written the depth-first half of this.** Simulator 7 walked a nested list with a stack and got 1 2 3 4 5 6: it dived into a sublist the moment it met one. Change pop() to popleft() and the same loop finishes each depth before going deeper.
@@ -110,6 +116,16 @@ Choose by the shape of the input, and by which order the question asks for. A fl
 - **Using list.pop(0) instead of deque.popleft()** → O(n²) total time, with no error message. This is the pop(0) trap from Module 8. It costs the most here, because the queue holds many items at once.
 
 <NestedTraversalSimulator mode="levels" />
+
+
+## Check your understanding
+
+Why does a queue visit C before D even though D was discovered while processing B?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>C was already waiting in the queue before D arrived.</p>
+</details>
 
 ---
 

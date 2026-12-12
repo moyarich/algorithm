@@ -2,13 +2,27 @@
 title: "BFS beyond nested lists"
 ---
 
+## Find the fewest steps through a maze
+
+Imagine walking through a tiled maze where every legal move costs one step. Instead of choosing one corridor and hoping it is shortest, explore all places one step away, then all places two steps away.
+
+In the grid below, S is start, G is goal, and # is a wall.
+
+```text
+S . #
+# . .
+. . G
+```
+
+A shortest path is right, down, right, down: four moves. Mark cells as visited when adding them to the queue so different routes do not add the same cell repeatedly.
+
 ## BFS beyond nested lists
 
 The loop is the same. One thing changes: **the definition of a neighbor.**
 
 <table><tbody>
     <tr><th>Substrate</th><th>Neighbors are…</th><th>Needs a visited set?</th></tr>
-    <tr><td><strong>A nested list</strong> ← simulator 16</td><td>the elements of the item, when the item is a list</td><td>No: nesting cannot loop back on itself, so nothing is reached twice</td></tr>
+    <tr><td><strong>A nested list</strong> ← simulator 16</td><td>the elements of the item, when the item is a list</td><td>No for ordinary acyclic tree-shaped nesting; shared or cyclic references require additional care</td></tr>
     <tr><td><strong>A grid</strong> ← simulator 17</td><td>The 4 (or 8) adjacent cells, bounds-checked</td><td>Yes</td></tr>
     <tr><td><strong>A graph</strong></td><td>adjacency[node]</td><td>Yes</td></tr>
     <tr><td><strong>A tree</strong> ← next week</td><td>node.left, node.right</td><td>No: a tree has no cycles either</td></tr>
@@ -74,6 +88,16 @@ Each direction probe gets a separate frame, including its rejection reason: off 
 - **Returning 0 rather than −1 when the goal is unreachable.** 0 is a valid distance: it is the answer when the start cell is the goal. The two cases must return different values.
 
 <NestedTraversalSimulator mode="grid" />
+
+
+## Check your understanding
+
+Does ordinary BFS guarantee the cheapest path when moves have different costs?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. It guarantees a minimum number of edges in an unweighted graph or equal-cost setting.</p>
+</details>
 
 ---
 

@@ -2,6 +2,18 @@
 title: "Types of stack and queue interview problems"
 ---
 
+## Choose by what must be remembered
+
+Imagine three tasks: undo the latest edit, process the earliest print request, and find the nearest exit through an equal-step maze. Decide what information is waiting and which item should be processed next.
+
+| Task | What waits | Next item |
+| --- | --- | --- |
+| Undo | Past edits | Most recent |
+| Print jobs | Pending jobs | Oldest |
+| Maze BFS | Discovered cells | Earliest discovered |
+
+The first uses a stack. The other two use queues. If the next item must instead be the most urgent, consider a priority queue.
+
 ## Types of stack and queue interview problems
 
 Fourteen families: seven for stacks and seven for queues. Each family is defined by what the structure holds, so that column is the fastest way to recognize the shape of a new problem.
@@ -92,6 +104,16 @@ Fourteen families: seven for stacks and seven for queues. Each family is defined
 All four use the same argument: **a while loop inside a for loop is not automatically O(n²).** Count the total number of operations across the whole run, not the worst case of a single iteration.
 
 To make this argument for a specific algorithm, name the elements that can be popped at most once, then count the total pops.
+
+
+## Check your understanding
+
+What question is more useful than memorizing a list of problem names?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Ask what the collection stores and which waiting item must be processed next.</p>
+</details>
 
 ---
 

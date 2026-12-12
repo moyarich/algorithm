@@ -2,6 +2,12 @@
 title: "Queues for streams and windows"
 ---
 
+## Keep just the recent measurements
+
+Imagine a weather station that reports the average of its latest three measurements. Each new measurement joins the back. When a fourth arrives, discard the oldest.
+
+For readings 4, 8, 6, 10, the first full average is (4 + 8 + 6) / 3 = 6. When 10 arrives, remove 4 and add 10 to the running total: 24 / 3 = 8. A time-based window works similarly but removes all readings older than the cutoff.
+
 ## Queues for streams and windows
 
 One pattern covers two problems: a time-based window and a count-based window.
@@ -10,7 +16,7 @@ One pattern covers two problems: a time-based window and a count-based window.
 
 Data arrives one item at a time, without end. You must answer a question about a recent window of that data. Older items become irrelevant, and you discard them.
 
-A queue fits this pattern, because **items expire in arrival order.** The oldest item is always the first to become irrelevant, so the item to remove is always at the front, and a queue removes the front item in O(1) time. With a stack, you would have to remove the new items first to reach the old ones.
+A queue fits this pattern, because **items expire in arrival order.** For windows ordered by arrival time or count, the oldest item is the first to become irrelevant, so the item to remove is always at the front, and a queue removes the front item in O(1) time. With a stack, you would have to remove the new items first to reach the old ones.
 
 ### Two kinds of window
 
@@ -106,6 +112,16 @@ Re-summing returns the correct answer, but each call takes O(k) time. With the r
 Two more mistakes: **evicting before appending**, an off-by-one error that keeps k−1 items instead of k, and **integer division truncating the average**. In Java, total / q.size() with both values as int gives 4 where the answer is 4.667.
 
 <QueuePatternSimulator mode="average" />
+
+
+## Check your understanding
+
+Why keep a running total instead of summing the entire window each time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Removing the outgoing value and adding the incoming value updates the sum in constant time.</p>
+</details>
 
 ---
 

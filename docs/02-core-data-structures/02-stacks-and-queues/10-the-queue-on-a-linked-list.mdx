@@ -2,6 +2,12 @@
 title: "The queue on a linked list"
 ---
 
+## Keep track of both ends
+
+Imagine a line of connected train cars with a sign showing the first and last car. Attach a new car at the rear and detach one from the front. Both operations can avoid searching if the endpoints are already known.
+
+Start empty, add A, add B, remove A, then remove B. After the final removal, both front and rear must indicate an empty queue. A deque generalizes this rule: it permits adding or removing at either end.
+
 ## The queue on a linked list
 
 This structure is simulator 3 with **one extra pointer**, and that pointer adds two edge cases. In both cases, one operation causes the damage and a later operation exposes it.
@@ -128,6 +134,16 @@ Kafka, SQS, and RabbitMQ take the name and the FIFO ordering, and then add durab
 **queue**: the earliest item
 **priority queue**: the most extreme item
 **monotonic deque**: the most extreme item within a window
+
+
+## Check your understanding
+
+When a linked queue contains just one node, where do its front and rear point?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Both point to the same node. Removing it must clear both references.</p>
+</details>
 
 ---
 

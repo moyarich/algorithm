@@ -2,9 +2,15 @@
 title: "Stack or queue? Deciding from the problem statement"
 ---
 
+## Reverse twice to recover arrival order
+
+Imagine two piles of trays. Put arriving trays onto the first pile. When the serving pile is empty, transfer every tray from the arriving pile to the serving pile. The transfer reverses their order, exposing the oldest tray.
+
+Push A, B, C onto the first stack. Transfer C, B, A onto the second. Pop A, then B. If D arrives while C remains in the serving stack, add D to the arriving stack; serve C before transferring D.
+
 ## Stack or queue? Deciding from the problem statement
 
-This slide is the Lecture 2 counterpart to the recognition slide in Module 4.
+Use the same recognition rule for both structures: decide which waiting item must come out next.
 
 <table><tbody>
     <tr><th>The problem cares about…</th><th>Structure</th><th>Tell-tale phrasing</th></tr>
@@ -103,6 +109,16 @@ The pour is split into three frames, so that you can see each element move. The 
 - **peek() does not call _transfer first.** It reads from an empty out_stack and crashes, although the queue still holds items.
 
 <QueuePatternSimulator mode="two-stacks" />
+
+
+## Check your understanding
+
+Why transfer only when the serving stack is empty?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Its existing items are older than the newly arriving items. Moving new items on top would violate arrival order.</p>
+</details>
 
 ---
 
