@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatedSequence } from "./AnimatedSequence.js";
+import { AnimatedSequence } from "../TracePlayer/AnimatedSequence.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { coinFrames,cookieFrames,jumpFrames,gasFrames } from "./GreedyDecisions.js";
 type Mode="coins"|"cookies"|"jump"|"gas";

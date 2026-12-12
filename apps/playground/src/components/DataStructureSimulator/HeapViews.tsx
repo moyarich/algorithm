@@ -1,3 +1,4 @@
+import { AnimatedSequence } from "../TracePlayer/AnimatedSequence.js";
 import { DiagramNode } from "../TracePlayer/DiagramNode.js";
 
 type HeapTreeProps = { values: readonly (number|string|null)[]; active?: readonly number[]; indexed?: boolean; label?: string };
@@ -13,5 +14,5 @@ export function HeapTree({values,active=[],indexed=false,label="Binary tree"}:He
 }
 
 export function HeapArray({values,active=[]}:{values:readonly (string|number|null)[];active?:readonly number[]}){
-  return <div aria-label="Level-order array" className="simulator-token-row">{values.map((value,i)=><code key={i} className="simulator-token" data-active={active.includes(i)}>{i}: {value??"—"}</code>)}</div>;
+  return <AnimatedSequence values={values.map(value=>value??"—")} highlighted={active} label="Level-order array"/>;
 }
