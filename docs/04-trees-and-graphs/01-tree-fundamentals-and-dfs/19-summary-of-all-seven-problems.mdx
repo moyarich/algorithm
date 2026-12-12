@@ -2,6 +2,12 @@
 title: "Summary of all seven problems"
 ---
 
+## Choose what the recursive call returns
+
+Imagine asking helpers to inspect smaller parts of a tree. A helper may return a count, height, yes/no answer, or another result depending on what the parent needs.
+
+For maximum depth, combine child heights with max and add one. For node count, add both counts and one. For a path sum, pass the remaining target downward. The same tree can support different computations.
+
 ## Summary of all seven problems
 
 Compare the entries in the "combine" column. That column contains the only substantial difference between the seven problems.
@@ -78,6 +84,16 @@ The answers to diameter, maximum path sum and deepest imbalance can be located a
 Six of these eight errors involve either None or mutation. The two main sources of difficulty in tree code are the n + 1 empty references and state shared between frames.
 
 <CourseExercise exercise="trees-errors" />
+
+
+## Check your understanding
+
+Does every tree problem require the same base case?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The empty-tree answer depends on the function's contract.</p>
+</details>
 
 ---
 

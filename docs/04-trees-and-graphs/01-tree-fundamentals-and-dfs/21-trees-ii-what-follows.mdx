@@ -2,6 +2,12 @@
 title: "Trees II: what follows"
 ---
 
+## Choose the next traversal tool
+
+Imagine needing to find the closest folder containing a matching file, rather than inspecting an entire branch first. Visit the current level before moving to deeper levels.
+
+For root A with children B and C, and D under B, DFS preorder visits A, B, D, C. BFS visits A, B, C, D. If C is the nearest match, BFS finds it before D.
+
 ## Trees II: what follows
 
 The core recursive algorithms in Trees I use depth-first traversal and O(h+1) call-stack space, excluding output. Trees II adds breadth-first traversal and the tree variant that provides fast search.
@@ -43,6 +49,16 @@ Every problem in Trees II is the template from slide ⟦r:template⟧ with a dif
 - Solve the five warm-up problems and at least two of the seven core problems from an empty file
 
 - State in one sentence each what postorder is used for, and what changes when a queue replaces the stack
+
+
+## Check your understanding
+
+What data structure supports breadth-first processing?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A FIFO queue.</p>
+</details>
 
 ---
 

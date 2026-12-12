@@ -2,6 +2,12 @@
 title: "Categories of tree problems"
 ---
 
+## Recognize the question, not the problem name
+
+Imagine receiving requests about a folder hierarchy: count files, compare layouts, find a route, or measure the longest branch. Identify the information needed before choosing a traversal.
+
+A subtree aggregate usually returns information upward. A root-to-leaf constraint often passes information downward. A comparison may visit corresponding nodes in two trees together.
+
 ## Categories of tree problems
 
 Eight categories cover almost all tree problems. Five of them are covered in this lesson.
@@ -101,6 +107,16 @@ Explain to a reader who understands loops but not recursion why max_depth is cor
 A company organization chart contains 50,000 people. The two most frequent queries are "list everyone under this manager" and "list the chain of command above this person". State what each node should store, and which of the two queries your choice makes more expensive.
 
 If a problem takes more than ten minutes, write the three answers from slide ⟦r:subproblem⟧ on paper before continuing. Most difficulty at this stage comes from an unstated definition of what the function returns.
+
+
+## Check your understanding
+
+What should you determine before choosing a recursive template?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>What each call promises to return and what information it needs from its children or parent.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Simulator: propagation of the −1 sentinel"
 ---
 
+## Send an early warning upward
+
+Imagine measuring the height of shelves on both sides of a cabinet. If a shelf is already unbalanced, its parent does not need to continue measuring that branch.
+
+Use −1 as an error signal when valid heights are nonnegative. A leaf has height 1 under the node-count convention. If a child returns −1, return −1 immediately; otherwise compare the two heights and compute the parent's height.
+
 ## Simulator: propagation of the −1 sentinel
 
 Return heights appear at the nodes as frames return; a value of −1 identifies an unbalanced subtree. Note the behavior at node **2**. It returns −1, and from that point the traversal performs no further measurement. The entire right subtree of the root is never visited.
@@ -40,6 +46,9 @@ Each node therefore requires the **heights** of its children, while the answer i
 
 **Compare this solution with Balanced.** Both are postorder height functions with one additional line. Balanced tests the two heights and returns a sentinel. Diameter combines the two heights into a candidate value and retains the maximum. The structure is identical and only the additional line differs. Binary Tree Maximum Path Sum uses the same structure with sums in place of heights.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def diameter_of_binary_tree(root):
     best = 0
@@ -57,6 +66,9 @@ def diameter_of_binary_tree(root):
     return best
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 function diameterOfBinaryTree(root) {
   let best = 0;
@@ -73,6 +85,9 @@ function diameterOfBinaryTree(root) {
   return best;
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 class Solution {
@@ -93,6 +108,9 @@ class Solution {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreeDfsSimulator mode="diameter" initialExample={6} />
 
 ## Simulator: the returned value differs from the answer
@@ -105,6 +123,16 @@ time **O(n)** · one height computed per node
 space **O(h)** plus one integer accumulator
 
 <TreeDfsSimulator mode="diameter" initialExample={6} />
+
+
+## Check your understanding
+
+Why use a separate signal instead of returning zero for imbalance?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Zero already represents an empty tree under this height convention.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Simulator: two positions advancing in mirror image"
 ---
 
+## Compare opposite branches
+
+Imagine folding a drawing of a tree along its vertical center. Matching positions must have equal labels and matching opposite children.
+
+For root 1 with children 2 and 2, give the left 2 a left child 3 and the right 2 a right child 3. These positions match in a mirror. Compare left.left with right.right and left.right with right.left.
+
 ## Simulator: two positions advancing in mirror image
 
 One tree is traversed as two. The diagram highlights both nodes currently being compared. The two positions move in **opposite** directions: when a moves left, b moves right.
@@ -134,6 +140,16 @@ int height(TreeNode node) {
 ```
 
 <TreeDfsSimulator mode="balance" />
+
+
+## Check your understanding
+
+Can two empty branches be mirror images?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. If only one is empty, the pair does not match.</p>
+</details>
 
 ---
 

@@ -2,6 +2,12 @@
 title: "Path Sum II: the append, recurse, undo cycle"
 ---
 
+## Record a route, then undo the last step
+
+Imagine exploring a maze with a notebook. Write down each room as you enter, record a copy of a successful route, and erase the last room when you return to try another branch.
+
+For root 2 with leaf children 3 and 3, both routes have sum 5. Append 2, append the left 3, save a copy of the path, remove that 3, then explore the right branch. The shared path must be restored after every visit.
+
 ## Path Sum II: the append, recurse, undo cycle
 
 **Return every root-to-leaf path that sums to the target**, rather than whether such a path exists. The change to the problem statement is small, and it introduces the one new mechanism in this lecture.
@@ -21,6 +27,9 @@ space **O(h)** plus the size of the output
 
 The related problem Path Sum III counts paths that may begin and end at any node, not only root-to-leaf paths. It requires a prefix-sum hash map and belongs with the hashing material in Trees II. It is not a direct variation of this solution.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def path_sum(root, target, path, out):
     if not root:
@@ -33,6 +42,9 @@ def path_sum(root, target, path, out):
     path_sum(root.right, target, path, out)
     path.pop()                                # UNDO: required
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function pathSum(root, target, path, out) {
@@ -48,6 +60,9 @@ function pathSum(root, target, path, out) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 void pathSum(TreeNode root, int target,
              List<Integer> path, List<List<Integer>> out) {
@@ -62,6 +77,9 @@ void pathSum(TreeNode root, int target,
   path.remove(path.size() - 1);               // UNDO: required
 }
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <TreePathSimulator mode="paths" />
 
@@ -91,6 +109,9 @@ The correct approach is therefore to recurse on a **pair of nodes**. This is the
 
 The outer function performs almost no work, which is typical of pair problems. A single node is its own mirror, so the question concerns only its two subtrees. Note also that is_mirror does not examine the root again, because it does not need to.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def is_symmetric(root):
     if not root:
@@ -107,6 +128,9 @@ def is_mirror(a, b):
             and is_mirror(a.right, b.left))    # inner
 ```
 
+</CodeTab>
+<CodeTab label="JavaScript">
+
 ```javascript
 function isSymmetric(root) {
   if (!root) return true;
@@ -121,6 +145,9 @@ function isMirror(a, b) {
       && isMirror(a.right, b.left);     // inner
 }
 ```
+
+</CodeTab>
+<CodeTab label="Java">
 
 ```java
 boolean isSymmetric(TreeNode root) {
@@ -137,7 +164,20 @@ boolean isMirror(TreeNode a, TreeNode b) {
 }
 ```
 
+</CodeTab>
+</CodeGroup>
+
 <TreePathSimulator mode="symmetric" />
+
+
+## Check your understanding
+
+Why save a copy rather than the same mutable path list?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Later backtracking would otherwise modify the recorded answer.</p>
+</details>
 
 ---
 

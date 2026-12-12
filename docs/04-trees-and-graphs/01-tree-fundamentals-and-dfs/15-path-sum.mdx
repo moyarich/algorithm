@@ -2,6 +2,12 @@
 title: "Path Sum"
 ---
 
+## Spend exactly the available budget
+
+Imagine walking through a tree of toll roads. Each node costs a few coins, and you have exactly 7 coins to spend before reaching a leaf.
+
+With root 3 and leaf children 4 and 2, the path 3 → 4 costs 7, while 3 → 2 costs 5. Subtract the current cost before exploring the children. Only accept a match at a leaf.
+
 ## Path Sum
 
 **Given the root of a binary tree and a target value, return whether any root-to-leaf path has values summing to the target.**
@@ -28,6 +34,9 @@ Both are the same algorithm. **Subtraction is the more common implementation** b
 
 The null case returns False rather than testing the target. Reaching None means the traversal has passed below a node with one child. That is not a root-to-leaf path, so it cannot qualify regardless of the remaining target. This is the same distinction as in the minimum-depth error: an absent child is not a leaf.
 
+<CodeGroup>
+<CodeTab label="Python">
+
 ```python
 def has_path_sum(root, target):
     if not root:
@@ -38,6 +47,9 @@ def has_path_sum(root, target):
     return (has_path_sum(root.left, target)
             or has_path_sum(root.right, target))
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
 
 ```javascript
 function hasPathSum(root, target) {
@@ -51,6 +63,9 @@ function hasPathSum(root, target) {
 }
 ```
 
+</CodeTab>
+<CodeTab label="Java">
+
 ```java
 boolean hasPathSum(TreeNode root, int target) {
   if (root == null) return false;
@@ -62,6 +77,9 @@ boolean hasPathSum(TreeNode root, int target) {
       || hasPathSum(root.right, target);
 }
 ```
+
+</CodeTab>
+</CodeGroup>
 
 <TreePathSimulator mode="path" />
 
@@ -82,6 +100,16 @@ space **O(h)**
 best case: returns at the first qualifying path
 
 <TreePathSimulator mode="path" />
+
+
+## Check your understanding
+
+If the remaining budget becomes zero at an internal node, have you necessarily found a valid root-to-leaf path?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The path must reach a leaf.</p>
+</details>
 
 ---
 
