@@ -2,6 +2,12 @@
 title: "Subsets: the start-index formulation"
 ---
 
+## Choose the next item from a suffix
+
+Imagine choosing toppings from a menu without caring about order. After choosing a topping, only consider toppings later in the menu.
+
+For A,B,C, record empty, then choose A and explore AB, ABC, AC; return and explore B, BC, then C. Increasing indices prevent producing BA as a separate subset.
+
 ## Subsets: the start-index formulation
 
 Generate every subset of the distinct values in `[1,2,3]`, using the start-index formulation. Each helper call records one subset, then explores extensions of that subset. Compare the same input with the include-or-exclude simulation to see how changing a call’s meaning changes the trace.
@@ -125,6 +131,16 @@ Every one of the eight subsets is one call. At start = 3 there are no allowed in
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-19" />
+
+
+## Check your understanding
+
+Why advance the start index after selecting an item?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It prevents reusing that item or generating a different order of the same subset.</p>
+</details>
 
 ---
 

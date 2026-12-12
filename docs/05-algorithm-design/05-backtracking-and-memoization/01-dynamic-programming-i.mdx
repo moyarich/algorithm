@@ -2,7 +2,11 @@
 title: "Dynamic Programming I"
 ---
 
-Imagine exploring a maze. If a path ends at a wall, return to the last junction and try another path. That is backtracking. If you have already solved the exact same smaller puzzle, remembering its answer rather than solving it again is memoization.
+## Explore choices before optimizing
+
+Imagine planning lunch with two breads and two fillings. Draw a tree of choices: each bread has two possible fillings. There are four complete lunches.
+
+Backtracking explores those branches. Memoization helps only when different branches ask the same reusable question.
 
 ## Dynamic Programming I
 
@@ -79,6 +83,16 @@ Count the work done by calls, candidate checks, and answer copies. Separate work
 Before stepping, predict the next change to the path or active call. After stepping, compare that prediction with the trace message and state. If they differ, move back and identify the exact choice, return, or undo you missed. Being able to explain that transition is more useful than memorizing the final output order.
 
 Use **Back**, **Step**, **Play**, and **Reset** to inspect execution. The Python, JavaScript, and Java examples express the same algorithms as the inline traces.
+
+
+## Check your understanding
+
+Does every backtracking problem benefit from memoization?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Listing distinct outputs may require visiting every output.</p>
+</details>
 
 ---
 

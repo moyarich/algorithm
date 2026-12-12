@@ -2,6 +2,12 @@
 title: "Practical uses of backtracking"
 ---
 
+## Try a choice, then return
+
+Imagine assembling a puzzle. Place a piece, try completing the puzzle, and remove the piece if it does not fit.
+
+In a maze with two doors, explore the left door. If blocked, return to the junction and try the right door. Keep the current route separate from completed solutions.
+
 ## Practical uses of backtracking
 
 Backtracking applies when a solution is built from choices that must satisfy constraints. A **constraint** is a rule that every valid answer must obey, such as a room being used by only one class at a time. A partial answer may satisfy the rules so far and still fail after further choices.
@@ -89,6 +95,16 @@ The state records the workloads already placed and the resources remaining on ea
 A completed placement answers whether the workloads fit under the stated rules. An optimization version might minimize the number of machines used. This constrained-placement model helps explain one part of cloud resource planning; a full autoscaling system must also account for demand and operating policies.
 
 **What to identify.** Ask what one recursive call needs to know, which choices are still allowed, and when a branch is complete or cannot succeed. Production systems may use specialized algorithms or heuristics alongside search. The purpose here is to recognize the underlying decision problem.
+
+
+## Check your understanding
+
+Why undo a choice before trying another?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The next alternative must begin with the correct original state.</p>
+</details>
 
 ---
 

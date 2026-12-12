@@ -2,6 +2,12 @@
 title: "Describe the next choice"
 ---
 
+## Describe what remains to decide
+
+Imagine selecting snacks from three options. At each position, decide whether to take that snack or leave it.
+
+For cards A, B, C, after choosing A the state includes the chosen cards and the next undecided index, 1. Future decisions concern B and C.
+
 ## Describe the next choice
 
 A recursive solution separates one decision from the remaining work. That remaining work must be another instance of a clearly defined problem. We should be able to describe it without assuming that the next call somehow knows which choices the caller intended.
@@ -72,6 +78,16 @@ A leaf is any call that makes no child calls. In this subset search, every leaf 
 The simulator retains completed calls to show the execution history. The running algorithm keeps only the active call stack, shared working state, and recorded results. The number of nodes drawn is not its auxiliary memory usage.
 
 <BacktrackingSimulator />
+
+
+## Check your understanding
+
+What must a state describe?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Enough information to determine all legal remaining choices and the result required.</p>
+</details>
 
 ---
 

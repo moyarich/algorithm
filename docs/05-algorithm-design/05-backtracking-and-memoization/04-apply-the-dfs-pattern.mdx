@@ -2,6 +2,12 @@
 title: "Apply the DFS pattern"
 ---
 
+## Walk the decision tree
+
+Imagine choosing a shirt and trousers. For each shirt, try every pair of trousers before moving to the next shirt.
+
+With shirts A,B and trousers X,Y, depth-first exploration yields AX, AY, BX, BY. The leaves represent complete outfits.
+
 ## Apply the DFS pattern
 
 Both ordinary DFS and backtracking finish one child before moving to the next. The difference is how the children and their state are represented. A backtracking call must leave shared working data ready for the next alternative when it returns.
@@ -72,6 +78,16 @@ Zero means the selected prices exactly meet the target. A negative value cannot 
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-10" />
+
+
+## Check your understanding
+
+When can you record an outfit?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When all required choices have been made.</p>
+</details>
 
 ---
 

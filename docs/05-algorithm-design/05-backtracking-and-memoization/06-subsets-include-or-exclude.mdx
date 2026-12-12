@@ -2,6 +2,12 @@
 title: "Subsets: include or exclude"
 ---
 
+## Every item has two choices
+
+Imagine packing a bag with an apple and a book. Each can be included or excluded independently.
+
+The four subsets are empty, apple, book, and apple plus book. With three distinct items there are eight subsets. A decision tree has one level per item.
+
 ## Subsets: include or exclude
 
 Return every subset of the distinct input values. A **subset** selects zero or more elements; their order is irrelevant. The empty subset is included. Our example uses `[1,2,3]`, so there are three include-or-exclude decisions and eight completed subsets.
@@ -135,6 +141,16 @@ The first four answers include 1; the next four exclude 1. Within each group, DF
 </details>
 
 <CourseExercise exercise="dynamic-programming-i-15" />
+
+
+## Check your understanding
+
+Is the empty selection a valid subset?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. Excluding every item produces the empty subset.</p>
+</details>
 
 ---
 

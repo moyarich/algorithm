@@ -2,6 +2,12 @@
 title: "Account for subset search and output"
 ---
 
+## Count results as well as decisions
+
+Imagine printing every possible selection of three stickers. Eight selections exist, but printing them takes more than eight character writes.
+
+Across the eight subsets of A,B,C, each sticker appears four times, for twelve stored sticker entries. Explicitly copying every subset costs O(n · 2ⁿ) in total.
+
 ## Account for subset search and output
 
 With `n` distinct values, each value has two independent choices. The search therefore produces `2ⁿ` subsets. At depth `d`, the binary call tree contains `2ᵈ` calls. Adding levels zero through `n` gives `2ⁿ⁺¹ − 1` total helper calls, including the initial call.
@@ -56,6 +62,16 @@ This is an ordering rule on **indices**, not on numeric values. The input need n
 When no index remains at or after `start`, the call has already recorded its subset and its loop executes zero times. It then returns naturally. The caller removes its last chosen element before trying the next candidate from its own allowed range.
 
 <BacktrackingSimulator mode="subsets-loop" />
+
+
+## Check your understanding
+
+Can an algorithm explicitly list all subsets in polynomial time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. There are exponentially many outputs.</p>
+</details>
 
 ---
 

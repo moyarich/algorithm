@@ -2,6 +2,12 @@
 title: "Choose, explore, undo"
 ---
 
+## Restore the notebook
+
+Imagine recording the current route in a notebook: write a room when entering, explore its doors, erase the room when returning.
+
+Start with []. Choose A to get [A], choose B to get [A,B], save a copy, then undo B to get [A]. Undo A when its branch is finished.
+
 ## Choose, explore, undo
 
 For each permitted choice, update the working state, recursively explore the resulting state, and restore the update. The next alternative must start from the same parent state. This is the **choose, explore, undo** pattern.
@@ -96,6 +102,16 @@ The next example starts with a simpler task: return every subset of a few distin
 Eight products have 2⁸ = 256 possible subsets before any price checks. Recursion describes all eight decisions with one repeated rule; it is not the only way to enumerate them. The important design question is whether the choices cover every bundle without using a product twice or producing the same bundle in different orders.
 
 <BacktrackingSimulator mode="bundle" />
+
+
+## Check your understanding
+
+Why save a copy of a completed path?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Later undo operations change the working list.</p>
+</details>
 
 ---
 
