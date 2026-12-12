@@ -14,6 +14,8 @@
     "build": "npm run build --workspace apps/playground",
     "build:playground": "npm run build --workspace apps/playground",
     "typecheck": "npm run typecheck --workspace apps/playground",
-    "test:watch": "npm run test:watch --workspace apps/playground"
+    "test:watch": "npm run test:watch --workspace apps/playground",
+    "test": "npm run test --workspace apps/playground",
+    "test:browser": "npm run test:browser --workspace apps/playground"
   }
 }
