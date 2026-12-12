@@ -1,0 +1,34 @@
+---
+title: "Common data structures"
+---
+
+## Common data structures
+
+
+<table><tbody>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+    <tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Stack</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Queue</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Hash table</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (average case)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (worst case, unbalanced)</td><td colSpan="4">O(n) — the skewed tree degenerates into a linked list</td><td>O(n)</td></tr>
+    <tr><td>Graph (adjacency list)</td><td colSpan="4">add vertex <span>O(1)</span> · add edge <span>O(1)</span> · search DFS/BFS <span>O(V + E)</span></td><td>O(V + E)</td></tr>
+  </tbody></table>
+
+
+
+## The Big-O complexity chart
+Every class from this lesson (plus O(n log n), the home of good sorting algorithms), drawn to scale over the classic quality zones. **Click a legend chip below the chart to isolate that curve** — click it again to bring the others back.
+### The whole lesson in four lines
+- Big O describes an **asymptotic upper bound on growth**, not seconds — ignore constants (O(2n) → O(n)), discard lower-order terms (O(n² + n) → O(n²)).
+- Know the ladder: O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(2ⁿ) → O(n!).
+- Count **how many times the innermost line runs in total** — not how deeply the loops are nested.
+- Space complexity = input space + **extra (auxiliary) space** — and time can often be traded for space, or vice versa.
+
+<GrowthSimulator kind="chart" />
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/space-complexity)

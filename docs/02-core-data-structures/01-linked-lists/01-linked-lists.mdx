@@ -1,0 +1,95 @@
+---
+title: "Linked Lists"
+---
+
+Imagine a treasure hunt where each clue tells you where to find the next one. You only need the first clue to begin. To add a stop, change the clue that points to it and make the new clue point to the next stop. You do not need to move all the other clues. A linked list works the same way.
+
+## Linked Lists
+
+A **linked list** is a sequence built from separate objects. Each object is a **node** that stores a value and a reference to the next node. This chain of references determines the order: the nodes are not stored contiguously, and they have no indices.
+
+```text
+head
+ │
+ ▼
+┌───────┬──────┐   ┌───────┬──────┐   ┌───────┬──────┐
+│   A   │  ●───┼──▶│   B   │  ●───┼──▶│   C   │ None │
+└───────┴──────┘   └───────┴──────┘   └───────┴──────┘
+  value    next      value    next      value    next
+
+a node is one box: a value, and a reference to the next box
+the boxes may sit anywhere in memory — the arrows are the only record of the order
+reaching C means starting at head and following two references; there is no C at index 2
+```
+
+This design creates the linked list's central trade-off. An array can calculate the address of element *k* and jump directly to it, but inserting an element may require shifting existing values to make room. A linked list cannot jump directly to element *k*; reaching it requires following references one at a time. In return, once the relevant position has been found, an element can be inserted or removed by updating only a few references—without moving any other element.
+
+Most linked-list operations therefore revolve around three questions: **which reference is read, which reference is overwritten, and in what order**. That ordering is also the source of much of the difficulty. An expression such as cur.next.next = prev is challenging not because its syntax is unusual, but because understanding it requires tracking several references—and the relationships between them—at once.
+
+**So this lesson leads with the picture and follows with the code.** Each operation appears first as a diagram of the references — the state before, the state after, and which arrows changed — and only then as a function. Several are stepped through one line at a time, and a few are shown going *wrong*, because a broken diagram demonstrates an ordering rule better than a correct one does.
+
+What transfers out of this is not the code. It is the ability to look at an unfamiliar problem and picture which references a change touches, and in what order they have to be written.
+
+### How to use this lesson
+
+- Every concept arrives attached to something real: a music player's up-next playlist, a delivery route driven backwards, an org chart where someone reports to themselves, two servers' logs merged into one timeline.
+
+- Use the inline simulators to inspect pointer states. **Step** advances the trace, **Back** revisits a state, and **Reset** starts over.
+
+- Questions marked **Predict** and **Self-check** hide their answers. Answer before you open one; even a few seconds of thinking first changes what you get from the explanation.
+
+- Compare the source examples in Python, JavaScript and Java where provided; the reference semantics are the same.
+
+### Learning objectives
+
+- Explain how a linked list stores data, and why that differs from an array
+
+- Trace the pointer state through any operation, step by step
+
+- Read traversal, insertion, deletion and search code and say what each line does to the arrows
+
+- Derive the complexity of each operation and justify it
+
+- Choose between an array and a linked list for a described workload
+
+- Recognise when a problem calls for a dummy head, fast/slow pointers, or an offset pair
+
+## Where linked lists are actually used
+
+Linked lists are not just textbook structures. They appear inside software and platforms used by millions of people.
+
+<table><tbody>
+    <tr><th>Product or feature</th><th>What forms the linked list</th><th>Why links are useful</th></tr>
+    <tr><td><strong>Chrome rendering a web page</strong></td>
+        <td>Sibling HTML elements contain links to the previous and next sibling</td>
+        <td>Elements can be inserted or removed without shifting every sibling</td></tr>
+    <tr><td><strong>Android app caches</strong></td>
+        <td>Android's LruCache keeps cached objects in usage order using a LinkedHashMap</td>
+        <td>A recently used image can move to the front, while the oldest item can be evicted</td></tr>
+    <tr><td><strong>Blender's video-editing timeline</strong></td>
+        <td>Video and audio strips are stored in a linked list</td>
+        <td>Strips can be added, removed, and rearranged as a project changes</td></tr>
+    <tr><td><strong>Redis-powered app queues</strong></td>
+        <td>Redis Lists use a linked structure made of compact blocks</td>
+        <td>Apps can quickly add and remove jobs, notifications, or messages at either end</td></tr>
+    <tr><td><strong>Linux and Android background work</strong></td>
+        <td>Pending jobs and idle workers are kept in kernel linked lists</td>
+        <td>The operating system constantly queues, removes, and moves work items</td></tr>
+    <tr><td><strong>Bitcoin's block history</strong></td>
+        <td>Each block header contains the hash of the previous block</td>
+        <td>Starting from a block, software can follow the chain backward through its history</td></tr>
+  </tbody></table>
+
+Notice the common workload: **items are inserted, removed, reordered, or followed through connections.**
+
+That is where linked lists help. They trade away fast access to "item number 4,000" in exchange for cheap changes to already-known nodes.
+
+### A note on the example used throughout this lesson
+
+The running example here is a **music player playlist**. Be clear about why: a real playlist is small enough that **an array is the right choice**, and that is what a real player would use. It is used here because it is concrete and easy to picture, and because it lets us reason about what would happen to a *theoretically large* playlist — the scale at which the trade-off in the table above starts to matter.
+
+The next slide defines that structure precisely. The one after it makes the trade-off visible, by performing the same reordering on an array and on a linked list.
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Next page](/docs/core-data-structures/linked-lists/node-structure-and-terminology)

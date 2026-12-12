@@ -1,0 +1,96 @@
+---
+title: "Space complexity"
+---
+
+## Space complexity
+Space complexity is how much **memory** your algorithm needs to run — not just for the input, but for any extra variables, data structures, or recursive calls:
+Space complexity = input space + extra (auxiliary) space
+### ⚠️ How array memory actually works — allocation, not filling
+This point trips people up constantly: **an array's memory is allocated as a fixed-size contiguous block the moment the array is created**. The memory is claimed at *initialization* — before you store a single element. An "empty" array of capacity 1,000 already occupies 1,000 cells of memory. Filling those slots later takes **zero additional space**; the elements just drop into cells that were already yours.
+This simulator models a dynamic array with capacity doubling (actual Python list growth differs): when the array fills up toward maximum capacity, **a brand-new array with double the size is allocated**, every existing element is copied into it, and the old block is freed. Memory therefore grows in jumps — 4 → 8 → 16 → 32 — and each jump happens at the moment of *allocation*, not when the elements that will eventually occupy it arrive. The upcoming O(n) slide simulates this simplified model.
+The next slides walk through the growth classes you saw for time — O(1), O(n), O(n²), O(2ⁿ) — but now the simulators track **memory allocated** instead of operations executed. Then a real-world example: the BFS queue.
+Efficient code often balances time and space: using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+
+## A fixed amount of memory, regardless of input
+The algorithm uses a **fixed, unchanging amount of memory**, regardless of input size — no additional memory is allocated that grows with the input.
+**Why O(1)?** Even though we're iterating over the list, we're not creating any new data structures that grow with it. The only extra space used is for the loop variable element, which is **reused on each iteration** — watch the single memory cell get overwritten below. (Note the contrast: this same function is O(n) in *time*, but O(1) in *space*.)
+The input array's memory was of course allocated as a fixed block when *it* was created — but that's **input space**. Here we're measuring the **extra** space the algorithm adds, and that never grows past one variable.
+
+```python
+def print_all_elements(my_list):
+    for element in my_list:
+        print(element)
+```
+
+<GrowthSimulator kind="constant-space" />
+
+## Memory grows in lockstep with input — via allocation
+The algorithm uses a **linear amount of memory, proportional to the input size**. If the input doubles, the space used also doubles. But watch *when* that memory is actually taken.
+**Why O(n)?** We create a new list reversed_arr that will end up holding all n elements. The key detail the simulator shows: reversed_arr = [] is **not free** — a fixed block (capacity 4 here) is allocated immediately, shown as dashed empty slots. Appending an element just drops it into an **already-allocated slot**, costing no new memory. The memory counter only jumps when the array **fills to capacity**: a new array of **double the size** is allocated, all elements are copied over, and the old block is freed — 4 → 8 → 16.
+Run it at n = 16 and watch the counter: it jumps 4 → 8 → 16 at the *resize moments*, not once per element. The final capacity is at least n but never more than 2n, and O(2n) simplifies to **O(n) space** — with every byte claimed at initialization or resize, not when the elements arrived.
+
+```python
+def reverse_list(arr):
+    reversed_arr = []   # model: initial capacity 4
+    for i in range(len(arr) - 1, -1, -1):
+        reversed_arr.append(arr[i])  # model: doubles when full
+    return reversed_arr
+```
+
+<GrowthSimulator kind="linear-space" />
+
+## Memory grows with the square of input
+The memory used grows proportionally to the **square of the input size**. If the input doubles, space may quadruple.
+**Why O(n²)?** We're creating an n × n 2D matrix — a list of n lists, each with n elements. The total number of stored elements is n · n, leading to quadratic space usage.
+Notice *when* the space is taken: **all n² cells are claimed at initialization** — the list comprehension on lines 2–3 allocates the entire fixed-size block before your logic does anything meaningful with it. The second loop that writes 1s along the diagonal takes **zero additional memory**: it just overwrites cells the program already owns. Allocation is the cost; filling is free.
+
+```python
+def create_identity_matrix(n):
+    identity = [[0 for _ in range(n)]
+                for _ in range(n)]
+    for i in range(n):
+        identity[i][i] = 1
+    return identity
+```
+
+<GrowthSimulator kind="square-space" />
+
+## Memory doubles with each input element — a branching tree
+The memory used **doubles with each additional input element**. For n items there are 2ⁿ possible subsets, so space grows very fast. The clearest way to see *why* is a tree.
+**The tree picture of O(2ⁿ):** each input element is one level of the tree, and at that level **every node branches into exactly two children** — the left child (·) is the subset *without* the element, the right child is the subset *with* it. Because every node splits in two, the number of nodes per level goes 1 → 2 → 4 → 8 → 16: it **doubles at every level**. A binary branching process of depth n therefore ends with **2ⁿ leaves** — and each leaf, read along its root-to-leaf path, spells out one distinct subset.
+**Why is this SPACE and not just time?** Because result keeps every subset: the left branches are the subsets already stored (carried down unchanged), and each right branch is a **new subset added to memory** — watch them light up violet. All 2ⁿ subsets live in the list simultaneously; storing their individual elements requires Θ(n·2ⁿ) space. This is why whenever you see doubling branches — subsets, naive Fibonacci calls, exhaustive yes/no decisions — a tree is the natural mental model for O(2ⁿ): depth n, factor 2 per level, 2ⁿ nodes at the bottom. Branching alone does not imply exponential auxiliary space.
+
+```python
+def power_set(arr):
+    result = [[]]
+    for item in arr:
+        result += [subset + [item] for subset in result]
+    return result
+```
+
+<GrowthSimulator kind="branching" />
+
+## Breadth-first search stores nodes level by level
+In Breadth-First Search (BFS), we use a **queue** to store nodes level by level. The space complexity is O(n) because the bottom level of a balanced tree contains roughly **half of all nodes (n/2)**, which simplifies to O(n).
+1              queue size analysis during BFS:
+/   \             Level 0: [1]                        → 1 node
+2     3            Level 1: [2, 3]                     → 2 nodes
+/  \   /  \          Level 2: [4, 5, 6, 7]               → 4 nodes
+4    5 6    7         Level 3: [8, 9, 10, 11, 12, 13, 14, 15] ≈ n/2
+Run the simulator and watch the queue chips: the maximum queue size occurs at the bottom level. Since n/2 simplifies to O(n), **BFS has O(n) space complexity**.
+
+```python
+def bfs(root):  # deque imported from collections
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        visit(node)
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+```
+
+<GrowthSimulator kind="breadth" />
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set) · [Next page](/docs/foundations/big-o-notation/common-data-structures)

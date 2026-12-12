@@ -1,0 +1,83 @@
+---
+title: "Merging two sorted lists by relinking"
+---
+
+## Merging two sorted lists by relinking
+
+**The scenario.** Two web servers each wrote a log, and each log is already sorted by timestamp. You need one combined timeline for debugging an incident.
+
+```text
+BEFORE:   A ──▶ [09:01] ──▶ [09:04] ──▶ [09:09] ──▶ None
+          B ──▶ [09:02] ──▶ [09:06] ──▶ [09:07] ──▶ None
+
+AFTER:    ──▶ [09:01] ──▶ [09:02] ──▶ [09:04] ──▶ [09:06] ──▶ [09:07] ──▶ [09:09] ──▶ None
+                (A)         (B)         (A)         (B)         (B)         (A)
+```
+
+Watch the merged timeline form in the middle row. The nodes migrate; they are never copied:
+
+```python
+def merge_sorted(a, b):
+    dummy = Node(0)
+    tail = dummy
+
+    while a is not None and b is not None:
+        if a.data <= b.data:
+            tail.next = a
+            a = a.next
+        else:
+            tail.next = b
+            b = b.next
+        tail = tail.next
+
+    tail.next = a if a is not None else b    # attach whatever remains
+    return dummy.next
+```
+
+<LinkedListOperations mode="merge" />
+
+## Removing adjacent duplicates in place
+
+**The scenario.** A temperature sensor reports every second into a list sorted by time. It reads the same value for long stretches, and you want one entry per *change* rather than per second.
+
+```text
+BEFORE:   head ──▶ [21] ──▶ [21] ──▶ [22] ──▶ [23] ──▶ [23] ──▶ None
+                             ✗                          ✗
+
+AFTER:    head ──▶ [21] ──────────▶ [22] ──▶ [23] ──────────▶ None
+
+          Because readings arrive in order, duplicates are always
+          adjacent — so comparing each entry to its neighbour is enough.
+```
+
+```python
+def remove_duplicates(head):
+    cur = head
+    while cur is not None and cur.next is not None:
+        if cur.data == cur.next.data:
+            cur.next = cur.next.next    # skip the duplicate; stay put
+        else:
+            cur = cur.next
+    return head
+```
+
+<LinkedListOperations mode="dedupe" />
+
+## Five recurring patterns
+
+<table><tbody>
+    <tr><th>Pattern</th><th>Reach for it when…</th><th>Seen here as</th><th>Classic problems</th></tr>
+    <tr><td><strong>Dummy head</strong></td><td>The head might change or be removed</td><td>Unfollow an artist · nth from end</td><td>Remove elements, merge, partition</td></tr>
+    <tr><td><strong>Fast/slow (2×)</strong></td><td>Middles, cycles, halves</td><td>Split a route · org chart cycle</td><td>Find middle, detect cycle, palindrome</td></tr>
+    <tr><td><strong>Offset pointers</strong></td><td>"kth from the end"</td><td>Browser history</td><td>Remove nth from end, rotate</td></tr>
+    <tr><td><strong>Save–flip–advance</strong></td><td>Reversing or reordering</td><td>Drive the route home</td><td>Reverse list, reverse sublist, reorder</td></tr>
+    <tr><td><strong>Trailing prev</strong></td><td>Removing in a singly linked list</td><td>Remove a song · dedupe readings</td><td>Delete by value, remove duplicates</td></tr>
+  </tbody></table>
+
+Most linked list interview questions are one of these five, **or two of them composed** — which is exactly what Module 8 is.
+
+<CourseExercise exercise="linked-lists-35" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/locating-the-middle-node-in-a-single-pass) · [Next page](/docs/core-data-structures/linked-lists/composing-three-techniques-the-palindrome-check)

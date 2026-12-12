@@ -1,0 +1,42 @@
+---
+title: "Iterating through all subsets of a set"
+---
+
+## Iterating through all subsets of a set
+With each addition to the input (n), **the growth rate doubles**, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.
+The function below generates every subset of a set. The subset count follows an O(2ⁿ) growth curve **starts shallow and then rises rapidly** — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.
+
+```python
+def generate_all_subsets(my_set):
+    all_subsets = [[]]
+    for element in my_set:
+        for subset in all_subsets[:]: 
+            all_subsets.append(subset + [element])
+    return all_subsets
+```
+
+<GrowthSimulator kind="subsets" />
+
+## Trying every possible ordering
+O(n!) describes algorithms whose running time grows **factorially** with the input size n. Factorial growth is extremely steep, making these algorithms infeasible for large inputs — even for relatively small n (e.g., n = 10), the number of operations becomes overwhelming (10! = 3,628,800).
+Factorial time typically arises in problems that require generating **all possible permutations** or combinations with constraints. If you have n items and you need to try every possible order, the number of permutations is n!:
+- For n = 3: ['abc', 'acb', 'bac', 'bca', 'cab', 'cba'] → 3! = **6**
+- For n = 4: 4! = **24** permutations
+- For n = 10: 10! = **3,628,800** permutations
+**The key idea:** trying all possible orderings leads to factorial time.
+
+```python
+def generate_permutations(arr, start=0):
+    if start == len(arr):
+        print(arr); return
+    for i in range(start, len(arr)):
+        arr[start], arr[i] = arr[i], arr[start]
+        generate_permutations(arr, start + 1)  # recurse
+        arr[start], arr[i] = arr[i], arr[start]  # swap back
+```
+
+<GrowthSimulator kind="permutations" />
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/two-nested-for-loops) · [Next page](/docs/foundations/big-o-notation/space-complexity)

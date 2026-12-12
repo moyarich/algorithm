@@ -1,0 +1,74 @@
+---
+title: "Doubly linked lists: a second reference per node"
+---
+
+## Doubly linked lists: a second reference per node
+
+Module 5 ended on a frustration: even holding a node, you cannot remove it in O(1), because you cannot reach its predecessor. The fix is direct. **The feature that demands it: your browser's back and forward buttons.**
+
+```text
+None ◀── ┌────┬───────┬────┐ ◀── ┌────┬───────┬────┐ ◀── ┌────┬───────┬────┐
+         │prev│ news  │next├────▶│prev│ docs  │next├────▶│prev│ mail  │next│──▶ None
+         └────┴───────┴────┘     └────┴───────┴────┘     └────┴───────┴────┘
+          ▲                             ▲                                ▲
+        head                      currently viewing                    tail
+```
+
+Forward is cur.next — a singly linked list could already do that. Back is cur.prev, and *that* is the one that was impossible before. Here is the whole difference:
+
+```text
+the user is viewing [docs] and presses BACK
+
+  DOUBLY LINKED     cur = cur.prev              one reference read. Done.
+
+  SINGLY LINKED     cur = head                  no way to move backward, so
+                    while cur.next is not here: walk the entire history from
+                        cur = cur.next          the beginning to find out what
+                                                came just before
+
+  O(1) against O(n), for one of the most-pressed buttons in the browser.
+```
+
+So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is the frustration Module 5 ended on: **removal with no search at all**. Select removal of the current page and watch the reference writes:
+
+```python
+class DNode:
+    def __init__(self, data):
+        self.data = data
+        self.prev = None
+        self.next = None
+
+def delete_node(self, node):
+    if node.prev:
+        node.prev.next = node.next
+    else:
+        self.head = node.next        # node was the head
+    if node.next:
+        node.next.prev = node.prev
+    else:
+        self.tail = node.prev        # node was the tail
+```
+
+<ListStructureSimulator mode="doubly" />
+
+## Circular linked lists
+
+One variant worth being able to name. Instead of None, the last node points at the head:
+
+```text
+  [Ana] ──▶ [Ben] ──▶ [Cyd] ──▶ [Dev] ──┐
+     ▲                                  │
+     └──────────────────────────────────┘
+```
+
+Used for **round-robin** turn-taking: whose turn is next in a game, which server gets the next request, which process the CPU schedules next. There is no end, so "next" always has an answer.
+
+The one thing to remember: **while cur is not None never terminates here.** There is no None. You stop when you arrive back where you started — using is (same object), not == (same value), because duplicate values would stop you early.
+
+You will see a cycle drawn as an actual loop in 7.3, where the loop is a *bug* rather than a design choice — a chain that was never meant to close.
+
+<ListStructureSimulator mode="circular" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/checkpoint-questions) · [Next page](/docs/core-data-structures/linked-lists/in-place-reversal-of-a-linked-list)
