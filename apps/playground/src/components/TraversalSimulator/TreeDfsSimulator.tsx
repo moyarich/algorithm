@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 
-import { TreeDiagram } from "./TreeDiagram.js";
+import { TreeFlowDiagram } from "./TreeFlowDiagram.js";
 
 import { treeDfsFrames, type Mode } from "./TreeDfsFrames.js";
 
@@ -22,7 +22,7 @@ export function TreeDfsSimulator({mode:initialMode="preorder",initialExample=0,c
     {compareOrders&&<label> Order <select value={mode} onChange={e=>setMode(e.target.value as Mode)}>{["preorder","inorder","postorder"].map(order=><option key={order}>{order}</option>)}</select></label>}
     <TracePlayer key={mode+":"+example} frames={treeDfsFrames(mode,examples[example].values)} render={frame=><>
       <p role="status">{frame.note}</p>
-      <TreeDiagram nodes={frame.nodes} active={frame.active} returned={["depth","balance","diameter"].includes(mode)?frame.returned:{}}/>
+      <TreeFlowDiagram nodes={frame.nodes} active={frame.active} returned={["depth","balance","diameter"].includes(mode)?frame.returned:{}}/>
       <p>Call stack (outermost → innermost): {frame.stack.join(" → ")||"Empty"}</p>
       <p>Current frames: {frame.stack.length} · Peak frames: {frame.peak}</p>
       {["preorder","inorder","postorder"].includes(mode)&&<p>Traversal: {frame.output.join(" → ")||"Empty"}</p>}

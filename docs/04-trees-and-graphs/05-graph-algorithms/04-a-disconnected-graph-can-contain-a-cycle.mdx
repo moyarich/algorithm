@@ -1,0 +1,71 @@
+---
+title: "A disconnected graph can contain a cycle"
+---
+
+## Inspect every separate network
+
+Imagine two islands. One has a straight road between two houses; the other has three houses connected in a triangle. Starting on the first island cannot reveal the second island's cycle.
+
+For A—B and C—D—E—C, DFS from A sees no cycle. Continue the outer loop over unvisited vertices and start again at C; that traversal finds the triangle.
+
+## A disconnected graph can contain a cycle
+
+A search beginning at 0 in this graph processes only 0 and 1. Its stack then becomes empty. That component has no cycle, but the graph still contains `2–3–4–2` in another component. The outer loop must continue until it finds a cycle or finishes every component.
+
+An isolated vertex is also a component. The algorithm marks it visited, pushes its entry, and later pops it. Its adjacency list is empty, so it adds nothing else to the stack. Under our simple-graph contract, a graph with no edges has no cycles; several disconnected acyclic components also have no cycles.
+
+**Time: O(V + E).** Marking each vertex visited when it is pushed prevents repeated pushes. Each vertex is processed at most once. Every undirected edge has two adjacency entries, each inspected at most once in a complete run. An early return can reduce work for a particular input, but the worst-case bound remains O(V + E).
+
+**Space:** the visited set and explicit stack need O(V) additional space. The adjacency list needs O(V + E) space when built from the edge list. This implementation stores its pending work in the explicit stack and does not depend on recursive call depth.
+
+<GraphAlgorithmsSimulator mode="undirected-cycle" initialExample={3} />
+
+## Represent dependencies with directed edges
+
+A **prerequisite** is something that must be completed before another task can begin. A **dependent** task is the task that requires it. In this lesson, an edge points from the prerequisite to its dependent: `prerequisite → dependent`.
+
+Consider four build tasks. Task 0 compiles a shared library. Task 1 builds the application and task 2 builds its tests; both need that library first. Task 3 packages the release and requires both the application and the tests to be built.
+
+The edges are `0 → 1`, `0 → 2`, `1 → 3`, and `2 → 3`. Task 0 must appear before tasks 1 and 2. Both 1 and 2 must appear before 3. There is no requirement between 1 and 2, so either may come first after 0.
+
+Define the arrow convention before constructing the graph. Some problem statements present the dependent first in an input pair; others present the source of the arrow first. The pair’s meaning determines the direction. We will keep prerequisite-to-dependent arrows throughout the course examples.
+
+| Vertex | Build task |
+| --- | --- |
+| 0 | Compile shared library |
+| 1 | Build application |
+| 2 | Build tests |
+| 3 | Package release |
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## Convert prerequisite pairs into arrows
+
+Course problems often encode a requirement as `[course, prerequisite]`. The pair `[1, 0]` means that course 0 must be completed before course 1. Under our convention, add the edge `0 → 1`, not `1 → 0`.
+
+Construct the graph for the four pairs below. For each pair, select the prerequisite vertex first and the dependent vertex second. The source of the arrow is the prerequisite.
+
+After constructing the arrows, check the shared requirement for course 3. Both courses 1 and 2 must come before it. An edge from each prerequisite records that both conditions apply.
+
+| Input pair | Meaning |
+| --- | --- |
+| [1, 0] | 0 must be completed before 1. |
+| [2, 0] | 0 must be completed before 2. |
+| [3, 1] | 1 must be completed before 3. |
+| [3, 2] | 2 must be completed before 3. |
+
+<CourseExercise exercise="graphs-ii-12" />
+
+
+## Check your understanding
+
+Why is a single DFS starting vertex not enough?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Disconnected components can contain cycles that are unreachable from that start.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/detect-cycles-across-the-whole-graph) · [Next page](/docs/trees-and-graphs/graph-algorithms/a-visited-destination-does-not-prove-a-directed-cycle)

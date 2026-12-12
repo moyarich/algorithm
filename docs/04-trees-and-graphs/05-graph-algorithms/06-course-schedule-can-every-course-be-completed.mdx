@@ -1,0 +1,61 @@
+---
+title: "Course Schedule: can every course be completed?"
+---
+
+## Can everyone finish their courses?
+
+Imagine three classes: Drawing, Design, and Portfolio. Design requires Drawing, and Portfolio requires Design. The classes can be taken in that order.
+
+Use edges from prerequisite to dependent course. Drawing → Design → Portfolio is feasible. Adding Portfolio → Drawing makes a cycle, so no course in that cycle can be completed first.
+
+## Course Schedule: can every course be completed?
+
+**Input:** `num_courses` gives courses labeled `0` through `num_courses−1`. Each pair `[course, prerequisite]` requires the prerequisite to be completed before that course. Courses with no listed requirements are still part of the input.
+
+**Output:** return `true` if every course can be completed while respecting all requirements. Return `false` if that is impossible. This problem asks whether an order exists; it does not ask us to return the order.
+
+For four courses with pairs `[[1,0], [2,0], [3,1], [3,2]]`, the answer is `true`. One possible sequence is `[0,1,2,3]`. Courses 1 and 2 can also exchange positions because neither requires the other.
+
+If we add `[0,3]`, course 0 now requires course 3. The graph contains `0 → 1 → 3 → 0`, so the answer becomes `false`. No course on that directed cycle can be completed first.
+
+Build prerequisite-to-course edges and use three-state DFS to detect a directed cycle. If any search reports a cycle, return `false`. If every vertex finishes without one, return `true`. Notice that this final answer is the opposite of “has a cycle.”
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## Execute Course Schedule with three-state DFS
+
+Start with the shared-dependency example. Step until DFS finishes vertex 3, returns through 1, and reaches `2 → 3`. Confirm that 3 is DONE and that the algorithm continues without reporting a cycle.
+
+Then select the cyclic input. Follow the ACTIVE vertices in the call stack. When an edge reaches one of those vertices, use the highlighted path and inspected edge to identify the directed cycle.
+
+The helper `dfs(course)` returns `true` when that course’s outgoing work finishes without finding a cycle. It returns `false` upon reaching an ACTIVE neighbor, or when a recursive call reports `false`. The outer function `can_finish` also returns `false` if any search fails. It returns `true` only after every course has been checked.
+
+Use Back to review the line that changes a vertex from ACTIVE to DONE. That change happens after its outgoing neighbors finish, not when the vertex is first visited.
+
+<GraphAlgorithmsSimulator mode="directed-cycle" />
+
+## Check every vertex, including isolated courses
+
+A directed graph may contain several separate groups of requirements. In the example below, DFS beginning at 0 safely finishes `0 → 1`. That says nothing about the separate cycle `2 → 3 → 2`. Course Schedule must reject the full input because not every course can be completed.
+
+The outer loop checks all course labels, including courses absent from the prerequisite pairs. Start a DFS call only when the course is UNSEEN. Skip DONE vertices because their outgoing work has already been checked.
+
+A self-loop, such as `4 → 4`, is also a directed cycle. It means a course requires itself. After entering 4, its state is ACTIVE, so inspecting its self-edge reports a cycle immediately. No special parent exception belongs in this algorithm.
+
+With no prerequisite pairs, every course can be completed. Each vertex has an empty adjacency list and moves from UNSEEN to ACTIVE to DONE. The full algorithm takes O(V + E) time and O(V) additional state and call-stack space; graph storage takes O(V + E).
+
+<GraphAlgorithmsSimulator mode="directed-cycle" initialExample={2} />
+
+
+## Check your understanding
+
+What does a directed cycle mean in this prerequisite model?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>At least one course depends, directly or indirectly, on itself.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/a-visited-destination-does-not-prove-a-directed-cycle) · [Next page](/docs/trees-and-graphs/graph-algorithms/directed-acyclic-graphs)

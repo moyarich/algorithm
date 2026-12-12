@@ -1,0 +1,65 @@
+---
+title: "Choose an approach from the required answer"
+---
+
+## Choose the technique by the question
+
+Imagine three different planning jobs: determine if a stepping-stone course is reachable, minimize the number of coins for arbitrary denominations, and find a valid start on a fuel circuit.
+
+The reachability frontier and fuel-circuit scan use specific greedy invariants. Arbitrary coin change may require dynamic programming because the largest affordable coin is not always safe.
+
+## Choose an approach from the required answer
+
+First state what the function must return. A single valid route, the best value, the number of possible routes, and every route are different tasks. A rule that keeps only one possibility cannot automatically answer all four.
+
+<table><thead><tr><th>Question</th><th>What to consider</th></tr></thead><tbody><tr><td>What is the direct solution?</td><td>Describe the choices you would explore and the information needed to continue.</td></tr><tr><td>Do subproblems repeat?</td><td>A memoized or tabulated DP may reuse their answers.</td></tr><tr><td>Can a choice or summary safely replace alternatives?</td><td>Propose a specific greedy rule and explain why those alternatives are unnecessary.</td></tr><tr><td>Does the rule survive small counterexamples?</td><td>If not, revise that rule or use an approach that preserves the necessary alternatives.</td></tr></tbody></table>
+
+When a choice changes what remains possible, its immediate benefit may be misleading. Counting or listing solutions often requires keeping alternatives that a selection rule would discard. Neither observation alone proves greedy impossible.
+
+<CourseExercise exercise="greedy-algorithms-43" />
+
+## Lecture 1 recap: explain the decision before coding
+
+A greedy algorithm uses a local rule instead of exploring every continuation. Sometimes it selects an item; sometimes it keeps a summary that makes other information unnecessary. The rule needs a correctness argument tied to the problem.
+
+<table><thead><tr><th>Problem</th><th>What to remember</th><th>Explain this in your own words</th></tr></thead><tbody><tr><td>Assign Cookies</td><td>Next unmet requirement and next unused cookie.</td><td>Why is a cookie that is too small for this child too small for all later children?</td></tr><tr><td>Jump Game</td><td>Farthest reachable index, or leftmost index known to reach the end.</td><td>Why does this summary contain enough information for the next decision?</td></tr><tr><td>Gas Station</td><td>Candidate start and its current fuel balance, after checking the total budget.</td><td>Why can a failure skip every start in the failed segment?</td></tr></tbody></table>
+
+Use the same sequence when you solve a new problem: explain a direct solution, identify repeated or unnecessary work, propose a rule, try to break it, then justify it. Code is the implementation of that reasoning.
+
+**Next: intervals.** The input will often look similar, but the objective will change. Selecting some meetings, accommodating all meetings, and covering every interval with a point require different decisions.
+
+<CourseExercise exercise="greedy-safe" />
+
+## Intervals: put the decisions in order
+
+Lecture 1 showed how a greedy algorithm can avoid exploring every possible choice when we can explain why a particular decision is safe. We kept information such as the farthest reachable index or the fuel left after a section of a route.
+
+In this lecture, the inputs are **intervals**: ranges described by a start and an end. Meetings are one example. Two requests may overlap, so accepting one can affect what we can do with another.
+
+Intervals describe ranges on a shared line. Here, the line represents time.
+
+Intervals describe ranges on a shared line. Here, the line represents time.  
+
+We will first define what the ranges mean and what the problem asks us to minimize or maximize. Then we will use sorting to put related decisions next to one another.
+
+- Select the largest compatible group, or remove the fewest requests.
+- Provide enough rooms for every meeting.
+- Choose the fewest points that hit every interval. 
+
+These problems share an input format. They need different decisions because their goals differ.
+
+<IntervalSimulator compare />
+
+
+## Check your understanding
+
+What should you do if you cannot justify a proposed greedy rule?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Test counterexamples and consider a more general technique such as dynamic programming or exhaustive search.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/recognize-what-can-be-safely-left-out) · [Next page](/docs/algorithm-design/greedy-algorithms/practical-uses-of-intervals)

@@ -1,0 +1,275 @@
+---
+title: "The five core operations, and the significance of ordering"
+---
+
+## Start with the idea
+
+Think of maintaining a chain of clues: follow it to read, splice in a card to insert, and redirect a clue around a card to delete.
+
+To remove B from A → B → C, make A point to C. To insert B again, first point B to C, then A to B.
+
+## The five core operations, and the significance of ordering
+
+Every one of these is a feature you have used in a music player. For each, the sequence is the same:
+
+```text
+1. The feature          <- what the user tapped
+2. BEFORE state         <- given
+3. AFTER state          <- given
+4. Which arrows changed <- usually obvious once you see 2 and 3
+5. In what ORDER        <- the hard part, and the whole ballgame
+6. The code             <- falls out of step 5
+```
+
+**Step 5 is where the difficulty lives. Almost every linked list bug is a correct set of operations performed in the wrong order.**
+
+So the required order is called out explicitly each time — and three of the simulators have a **broken variant you can switch to**, because a diagram going wrong teaches the rule better than one going right.
+
+#### 3.1 Traversal
+
+"Play the whole playlist" — and the two ways it goes wrong.
+
+#### 3.2 Insert at head
+
+"Play Now" — two arrows, and a self-loop if you swap them.
+
+#### 3.3 Insert at tail
+
+"Add to playlist" — and why the empty case is structurally different.
+
+#### 3.4 Insert after a held node
+
+"Play Next" — the one genuinely O(1) insertion.
+
+#### 3.5 Remove
+
+The hardest basic, because removal has to look backward.
+
+#### 3.6 The bug that looks correct
+
+Runs, reports nothing, changes nothing — then crashes.
+
+## Traversal, and two common errors
+
+The user hits play and lets the playlist run to the end. Four lines, and two of them are doing heavy lifting. Run the correct version, then switch the selector to each bug:
+
+### Detail 1: cur = self.head, never self.head = self.head.next
+
+It is tempting to walk head forward and skip the extra variable. Here is what that costs you:
+
+```text
+Start:      head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+
+After head = head.next:
+                     [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+            head ────────────────────▶ (here)
+
+            ↑ nothing points at Sunrise anymore. It's gone from the playlist.
+```
+
+You have destroyed the playlist in order to play it. head is your *only* handle on the data — treat it as sacred and always walk with a separate variable.
+
+### Detail 2: the condition is cur is not None, not cur.next is not None
+
+```python
+while cur:                  # visit every node
+while cur and cur.next:     # I need to look one node ahead
+```
+
+```javascript
+while (cur)                     // visit every node
+while (cur && cur.next)         // I need to look one node ahead
+```
+
+```java
+while (cur != null)                         // visit every node
+while (cur != null && cur.next != null)     // I need to look one node ahead
+```
+
+```python
+def traverse(self):
+    cur = self.head              # a separate walker
+    while cur is not None:
+        play(cur.data)
+        cur = cur.next
+```
+
+<LinkedListSimulator mode="traverse" />
+
+## Insertion at the head: two writes, and their order
+
+The user long-presses a song and taps **Play Now**. It jumps to the front.
+
+```text
+BEFORE:   head ──▶ [Neon] ──▶ [Drift] ──▶ None
+
+          [Not Like Us │ None]     <-- the song they picked, not attached yet
+
+AFTER:    head ──▶ [Not Like Us] ──▶ [Neon] ──▶ [Drift] ──▶ None
+                        ▲
+                        the only two arrows that changed:
+                          (a) Not Like Us.next  now points at Neon
+                          (b) head              now points at Not Like Us
+```
+
+Two arrows. Nothing else is touched — no shifting, no copying, whether it holds 3 songs or 10,000. **But the order matters enormously.**
+
+Run both orderings from the same starting playlist. The moment they diverge is the entire teaching point:
+
+Why is this **O(1)**? Two assignments, whether the playlist has 10 songs or 10 million. **This is the operation that would have made the Module 1 drag instant.**
+
+```python
+def insert_at_head(self, data):
+    new_node = Node(data)
+    new_node.next = self.head    # 1. point into the existing playlist
+    self.head = new_node         # 2. now move head
+```
+
+<LinkedListSimulator mode="insert" />
+
+## Insertion at the tail, and the empty-list case
+
+The much more common tap. The song goes last — and there are two cases that modify **structurally different things**:
+
+NORMAL CASE
+BEFORE:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ None
+▲
+walk here first, then attach
+
+AFTER:    head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Not Like Us] ──▶ None
+│
+└── one arrow changed: Neon.next
+
+EMPTY QUEUE
+BEFORE:   head ──▶ None            no song exists to attach to
+
+AFTER:    head ──▶ [Not Like Us] ──▶ None
+│
+└──
+
+`head`
+
+itself had to change, not any node's
+
+`.next`
+
+A node's field in one, the head variable in the other. That asymmetry is why the empty playlist needs its own branch — and it is a theme that returns for the rest of the lesson. Run both inputs:
+
+```python
+def insert_at_tail(self, data):
+    new_node = Node(data)
+
+    if self.head is None:            # empty playlist — special case
+        self.head = new_node
+        return
+
+    cur = self.head
+    while cur.next is not None:      # stop AT the last song
+        cur = cur.next
+    cur.next = new_node
+```
+
+<LinkedListOperations mode="append" />
+
+## Insertion after a held node: the O(1) case
+
+The user taps **Play Next** on a song. It goes immediately after whatever is currently playing. This is the most interesting operation in the module, because of *what the player already has*: it is tracking the currently playing node. **It does not have to search for it.**
+
+```text
+BEFORE:   ... ──▶ [Neon] ──▶ [Drift] ──▶ ...
+                     ▲
+                  now playing — the player already holds this reference
+
+          [Not Like Us │ None]
+
+AFTER:    ... ──▶ [Neon] ──▶ [Not Like Us] ──▶ [Drift] ──▶ ...
+                     │             │
+                     │             └── (1) Not Like Us.next = node.next   claim the rest
+                     └───────────────── (2) node.next = Not Like Us       then relink
+```
+
+Same lesson, third time: **grab the rest of the playlist before overwriting the link to it.** Do (2) first and node.next no longer points at Drift, so step (1) makes Not Like Us point at itself. Switch the selector and watch:
+
+**The reason this is O(1) is sitting right there in the signature. Somebody handed us node. We did not search for it.** That is the "provided you are already standing there" clause from Module 1, made concrete: *Play Next is fast because the player already knows where it is.*
+
+If the user instead searched a 10,000-song library and tapped Play Next, you would pay O(n) to find the node and O(1) to insert. Module 5 unpacks why that distinction matters so much.
+
+```python
+def insert_after(self, node, data):
+    if node is None:
+        raise ValueError("node must not be None")
+    new_node = Node(data)
+    new_node.next = node.next    # 1. claim the rest of the playlist
+    node.next = new_node         # 2. then relink the predecessor
+```
+
+<LinkedListOperations mode="insert-after" />
+
+## Deletion by value, and the need for a predecessor
+
+The user swipes a song out of the playlist. Two phases: a **search** where two references walk together, one trailing the other, and an **unlink** where exactly one arrow changes.
+
+```text
+PHASE 1 — the search, removing "Neon":
+
+step 1:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+                       ▲
+                      cur          prev = None → not Neon, keep walking
+
+step 2:   head ──▶ [Sunrise] ──▶ [Neon] ──▶ [Drift] ──▶ None
+                       ▲            ▲
+                     prev          cur        found it. Stop.
+
+PHASE 2 — the unlink:
+
+AFTER:    head ──▶ [Sunrise] ──────────────▶ [Drift] ──▶ None
+                       │
+                       └── prev.next = cur.next
+
+                   [Neon] is now unreachable. Nothing points at it, so its
+                   reference count drops to zero and Python reclaims it.
+```
+
+Run every one of the six cases through it — the selector is the point of this simulator:
+
+### Why prev is necessary
+
+To remove node X, you must edit the node **before** X — its next has to skip over X. But once your walker is standing on X, a singly linked list gives you no way back. So you drag a prev reference along behind you.
+
+That is an annoyance you will fix in Module 6 with doubly linked lists, where every node knows its own predecessor. It is also exactly why a music player that supports "remove from playlist" tends to use one.
+
+```python
+def delete(self, data):
+    cur = self.head
+
+    if cur is not None and cur.data == data:    # removing the first song
+        self.head = cur.next
+        return True
+
+    prev = None
+    while cur is not None and cur.data != data:
+        prev = cur
+        cur = cur.next
+
+    if cur is None:              # walked off the end — not in the playlist
+        return False
+
+    prev.next = cur.next         # unlink
+    return True
+```
+
+<LinkedListOperations mode="delete" />
+
+
+## Check your understanding
+
+Why does the order of updates matter?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An update can erase the only reference to part of the chain if you have not saved it.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/reference-semantics-mutating-an-object-versus-rebinding-a-variable) · [Next page](/docs/core-data-structures/linked-lists/the-five-edge-cases-empty-single-first-last-absent)

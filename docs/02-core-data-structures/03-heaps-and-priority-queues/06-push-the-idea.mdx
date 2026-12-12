@@ -1,0 +1,91 @@
+---
+title: "Push: The Idea"
+---
+
+## Move the new urgent job upward
+
+Imagine adding a new job with priority 1 to a min-heap of waiting jobs. Put it in the next available slot to preserve the tree shape. Then compare it with its parent and swap whenever it is more urgent.
+
+```text
+Start:        [2, 5, 3, 9, 7]
+Append 1:     [2, 5, 3, 9, 7, 1]
+Swap with 3:  [2, 5, 1, 9, 7, 3]
+Swap with 2:  [1, 5, 2, 9, 7, 3]
+```
+
+Only the ancestor path can need repair. This is called sift-up.
+
+## Push: The Idea
+
+Insertion must preserve both heap rules.
+
+1. **Keep the complete shape:** append the new value at the end of the array, the next open tree position.
+1. **Repair order:** if the value is smaller than its parent, swap them. Continue upward until the parent is no larger, or the value reaches the root.
+
+This repair is called **sift up**, also called heapify up or bubble up. Only ancestors of the newly inserted position can need repair.
+
+min heap: [2, 4, 3, 9, 7, 8, 10, 1]
+
+Appending 1 preserves shape but violates 9 ≤ 1. Compare the new node with its parent.
+
+<HeapSimulator mode="push" />
+
+## Trace an insertion
+
+Insert 1 into [2, 4, 3, 9, 7, 8, 10]. Advance the diagram to see each swap in the tree and array together.
+
+The path is 7 → 3 → 1 → 0. At each swap, the smaller value moves toward the root. No other branch needs to change.
+
+<HeapSimulator mode="push" />
+
+## Push and sift up
+
+The existing entries already form a min-heap. Appending a new value preserves completeness but may violate its parent relationship. Compare upward and swap only while the child is smaller.
+
+### What remains true
+
+After each swap, the subtree below the moved value is valid. Only its relationship with its new parent may still be wrong.
+
+### What to watch
+
+Watch indices 7 → 3 → 1 → 0 for push(1). Then push(5) stops without a swap.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<HeapSimulator mode="push" />
+
+## Pop: remove the root and repair downward
+
+To remove the minimum, save the root for the return value. Put the last value at the root and remove the last array slot. This preserves the complete shape.
+
+Now repair order by **sifting down**: compare the moved value with its children, swap with the smaller child if needed, and repeat.
+
+**Why the smaller child?** The child that moves up becomes a parent of the other child. It must be no larger than that child.
+
+### Wrong child · 3 > 2
+
+min heap: [3, 9, 2]
+
+### Smaller child · order restored
+
+min heap: [2, 3, 9]
+
+A one-item heap needs no replacement or repair. An empty heap has no value to remove.
+
+<HeapSimulator mode="pop" />
+
+
+## Check your understanding
+
+Why not insert the new item directly at the root?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>That would displace the old root and could break the complete-tree shape or heap order.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/one-heap-two-representations) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/trace-a-removal)

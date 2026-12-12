@@ -1,0 +1,105 @@
+---
+title: "Recognizing Top-K Problems"
+---
+
+## Find the best few, not every rank
+
+Imagine a school competition where only the top three scores matter. You do not need to rank every contestant to maintain those three winners.
+
+For 6, 1, 9, 3, 8, keep at most three scores. The final winners are 9, 8, 6. A bounded min-heap keeps the cutoff at 6 and requires only three stored candidates.
+
+## Recognizing Top-K Problems
+
+**Tell-tale phrasing:**
+
+<table><thead><tr><th>Phrase in the problem</th><th>Translation</th></tr></thead><tbody><tr><td>&quot;k-th largest / k-th smallest&quot;</td><td>Size-k heap; answer is the root</td></tr><tr><td>&quot;top k&quot;, &quot;k most frequent&quot;, &quot;k highest scores&quot;</td><td>Size-k heap; answer is the whole heap</td></tr><tr><td>&quot;k closest&quot;, &quot;k nearest&quot;</td><td>Size-k heap keyed on distance</td></tr><tr><td>&quot;k-th largest <strong>after each insertion</strong>&quot;</td><td>Size-k heap that <strong>persists</strong> (streaming)</td></tr><tr><td>&quot;k smallest pairs / sums&quot;</td><td>Heap of candidates (next-best expansion)</td></tr></tbody></table>
+
+**Examples from LeetCode you&#x27;ll meet:**
+
+- Kth Largest Element in an Array (215) ✔ Lecture 1
+- K Closest Points to Origin (973) ✔ Lecture 1
+- Top K Frequent Elements (347) ← today
+- Kth Largest Element in a Stream (703) ← today
+- Top K Frequent Words (692), Find K Pairs with Smallest Sums (373), Kth Smallest Element in a Sorted Matrix (378) ← practice 
+
+Quick test: **&quot;Do I need only the best k out of n, where k is usually much smaller than n?&quot;** If yes, think size-k heap.
+
+<CourseExercise exercise="heap-60" />
+
+## The bounded top-k template
+
+For a bounded top-k heap, choose an ordering that puts the **worst retained item at the root**. After each item, remove the root if the size exceeds k.
+
+The template below keeps the k highest numeric scores. A sequence number safely breaks ties before the payload.
+
+```text
+def top_k(items, k, score):
+    heap = []
+    for sequence, item in enumerate(items):
+        heapq.heappush(heap, (score(item), sequence, item))
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return [item for _, _, item in heap]
+```
+
+```text
+function topK(items, k, score) {
+  const heap = new PriorityQueue((a,b) =>
+    a.score - b.score || a.sequence - b.sequence);
+  items.forEach((item, sequence) => {
+    heap.push({score: score(item), sequence, item});
+    if (heap.size() > k) heap.pop();
+  });
+  return heap.data.map(entry => entry.item);
+}
+```
+
+```text
+// Entry holds score, sequence, and payload.
+PriorityQueue<Entry> heap = new PriorityQueue<>(
+    Comparator.comparingInt((Entry e) -> e.score)
+              .thenComparingInt(e -> e.sequence));
+for (Entry entry : entries) {
+    heap.offer(entry);
+    if (heap.size() > k) heap.poll();
+}
+// Extract payloads; their iteration order is unspecified.
+```
+
+Define the ranking key, decide which retained item is worst, then choose the heap order. The root is a kth result only once k items have been retained. A problem may require a different policy for ties.
+
+<PriorityQueueSimulator mode="scoreboard" />
+
+## A three-place scoreboard
+
+Imagine a scoreboard with only **three places**. Scores arrive one at a time, and it keeps the three highest scores seen so far.
+
+The smallest retained score is the one to replace when a larger score arrives. This is why the scoreboard uses a **min-heap**, even though its goal is to keep large values.
+
+After processing each input and removing any overflow, the retained set contains the three largest values seen so far. Until three values have arrived, there is no third-largest result.
+
+<PriorityQueueSimulator mode="scoreboard" />
+
+## Choosing Min-Heap vs Max-Heap
+
+The rule that removes all confusion: **pick the heap whose root is the item you want to throw away.**
+
+<table><thead><tr><th>You want…</th><th>You evict…</th><th>Use a…</th><th>Root of heap is…</th></tr></thead><tbody><tr><td>k <strong>largest</strong> (or k-th largest)</td><td>the smallest of them</td><td><strong>min-heap</strong> of size k</td><td>the k-th largest</td></tr><tr><td>k <strong>smallest</strong> (or k-th smallest)</td><td>the largest of them</td><td><strong>max-heap</strong> of size k</td><td>the k-th smallest</td></tr><tr><td>k <strong>most frequent</strong></td><td>the least frequent</td><td><strong>min-heap</strong> on frequency</td><td>k-th most frequent</td></tr><tr><td>k <strong>closest</strong></td><td>the farthest</td><td><strong>max-heap</strong> on distance</td><td>k-th closest</td></tr></tbody></table>
+
+**Alternative approach (also valid):** put *everything* in the &quot;natural&quot; heap (max-heap for largest) and pop k times. It&#x27;s simpler to reason about but costs O(n + k log n) time and **O(n) space**. The size-k version uses **O(k) space**, which matters a lot for big data and streams.
+
+<CourseExercise exercise="heap-60" />
+
+
+## Check your understanding
+
+What happens to the cutoff when a new score of 5 arrives?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Nothing changes because 5 is below the smallest retained winning score.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/lecture-1-recap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/check-which-heap)

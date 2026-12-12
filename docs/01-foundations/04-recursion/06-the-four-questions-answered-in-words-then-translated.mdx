@@ -1,0 +1,122 @@
+---
+title: "The four questions, answered in words then translated"
+---
+
+## Start with the idea
+
+Before writing code, explain the problem as a task you could give another person. Identify what the function promises to return, when it can answer immediately, which smaller task it delegates, and how it combines the result.
+
+For counting the items in a nested collection, decide whether an item is a simple object or a smaller collection. Count simple objects directly and delegate nested collections to the same counting procedure.
+
+## The four questions, answered in words then translated
+
+The problem: total up a pile of expense receipts, so that [12, 7, 25, 9] gives 53.
+
+- **Question 1 (base case):** what's the simplest pile whose total I know without adding anything? An *empty* pile, whose total is 0 with no arithmetic needed.
+
+- **Question 2 (recursive case):** the total of the whole pile equals the top receipt, plus the total of *everything under it*. "Everything under it" is a smaller pile, so this is valid.
+
+- **Question 3 (shrinking check):** that remainder is always one shorter, so it reaches the empty pile. ✓
+
+- **Question 4 (combine step):** add the top receipt to whatever the recursive call returns.
+
+Written as close to a direct translation of those four answers as possible:
+
+One recursive call per invocation, so the execution tree is a chain of n + 1 nodes: O(n) time, O(n) space. That is the usual answer, and **it is wrong**, because of one character. The next slide shows why.
+
+```python
+def sum_list(arr):
+    if not arr:                        # base case: an empty list sums to 0
+        return 0
+    return arr[0] + sum_list(arr[1:])  # recursive case: first + total of the rest
+```
+
+```javascript
+function sumList(arr) {
+  if (arr.length === 0) {                 // base case: an empty array sums to 0
+    return 0;
+  }
+  return arr[0] + sumList(arr.slice(1));  // recursive case: first + total of the rest
+}
+```
+
+```java
+class Solution {
+  static int sumList(int[] arr) {
+    if (arr.length == 0) {                // base case: an empty array sums to 0
+      return 0;
+    }
+    return arr[0] + sumList(Arrays.copyOfRange(arr, 1, arr.length));  // first + rest
+  }
+}
+```
+
+<RecursionExamples mode="slice" />
+
+## Every call copies the rest of the pile
+
+arr[1:] does not hand you a free view of the remaining items. In Python, and in most languages' slice and substring operations, it **builds a brand-new list and copies every remaining element into it**. Watch the copies pile up, and note that every paused call is still holding one.
+
+Quick vocabulary, in case it's new: O(n) means "twice the input, roughly twice the work." O(n²) means "twice the input, roughly *four* times the work, and ten times the input, a *hundred* times the work."
+
+Here the copies are n-1, n-2, … 1, 0, which sums to n(n−1)/2. So the tree still has n + 1 nodes, but **the work inside each node is no longer O(1)**, and by slide 4's formula that makes it O(n²) time. All those copies are also alive at the same moment, so it is O(n²) *space* too.
+
+**This is why "work per call" is in the time formula.** Counting nodes alone would have given O(n) for a function that is quadratic.
+
+<RecursionExamples mode="slice" />
+
+## The same two ingredients, with no copies
+
+Stop slicing. Pass along an **index**, a plain number marking how far along we are, and leave the original pile untouched. The two ingredients are the same; only the way we express "smaller" changed.
+
+Now the work per call is O(1), so n + 1 nodes gives O(n) time, and the only thing in memory is the frames themselves, for O(n) space. (A loop would make that O(1); recursion always pays for its chain of frames.)
+
+**The transferable habit:** whenever a recursive case slices an array or string, as in arr[1:], s[1:] or arr[:mid], stop and ask whether an index or a pair of pointers could express the same "smaller problem" without a copy.
+
+<RecursionExamples mode="index" />
+
+## When recursion is the better choice
+
+On slide 18, for factorial, the loop wins. If recursion only did what a loop already does, there would be little reason to use it: the loop is simpler, and O(1) space beats O(n) space.
+
+Recursion is worth its cost when **the data itself is nested or self-similar**, so that "the rest of the problem" *looks like* a smaller copy of the whole problem. In that case the recursive version is not just shorter; the iterative version needs you to build and manage your own stack by hand.
+
+1
+
+#### Nested data you already deal with
+
+JSON of unknown depth, the DOM, file systems, org charts, threaded comments, parsed code (ASTs).
+
+2
+
+#### Divide and conquer
+
+Binary search, merge sort and quicksort. Each step shrinks the problem by a *factor* rather than by one element, which is where O(log n) comes from.
+
+3
+
+#### Try everything, then back out
+
+Permutations, combinations, maze solving and Sudoku: explore a branch, undo it, try the next.
+
+4
+
+#### Already-recursive definitions
+
+Factorial, Fibonacci and Euclid's GCD. The definition hands you the structure.
+
+The next four slides cover the cases that come up most often in practice. Each shows the **real thing** being walked, in sync with the code, and for each the tree shape tells you the cost before you benchmark anything.
+
+
+## Check your understanding
+
+Why describe the function's promise before writing its recursive call?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The promise tells you what the smaller call returns and how to use its answer without expanding every call mentally.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/what-stack-depth-costs) · [Next page](/docs/foundations/recursion/every-person-in-the-company)

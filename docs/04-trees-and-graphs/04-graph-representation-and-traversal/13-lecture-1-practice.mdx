@@ -1,0 +1,80 @@
+---
+title: "Lecture 1 practice"
+---
+
+## Draw the graph before writing code
+
+Use four towns A, B, C, D with roads A—B, B—C and C—A, leaving D isolated. Practice translating this map into a data structure and tracing a traversal.
+
+There are four vertices, three edges, and two connected components. The adjacency list for D must exist even though it is empty. Starting DFS at A reaches A, B and C but not D.
+
+## Lecture 1 practice
+
+In increasing order of difficulty. Each one is a short function.
+
+1. **Build the graph.** Given  n  and  edges , return the adjacency list. Isolated vertices must have an entry.
+
+1. **Degree report.** Return the vertex with the highest degree.
+
+1. **Has path.** Given a directed edge list, a source and a destination, return whether a path exists. Use DFS.
+
+1. **Flood fill, iteratively.** Implement it with an explicit stack instead of recursion.
+
+1. **Count reachable.** How many vertices are reachable from a given start vertex?
+
+1. **Cycle detection warm-up** *(stretch)*. In an undirected graph, during DFS, if you see a visited neighbour that is not the vertex you came from, you have found a cycle. Return true or false.
+
+Problems 3, 5 and 6 are the same DFS with one line changed each. Write the traversal once and vary what it records.
+
+## Before we start: four questions from lecture 1
+
+Answer each in your head, then tap the card to check.
+
+What does a graph have that a tree does not, and what does that force a traversal to keep?  cycles and multiple paths → a visited set  
+Which representation does DFS run on, and what does it cost per neighbour list?  adjacency list · O(deg(v)) per vertex, O(V + E) overall  
+Recursive DFS from A on Graph G prints which vertices, in which order?  A B D C E · F and G are not reachable  
+In iterative DFS, why is the visited check after the pop required and not the one before the push?  a vertex can be pushed twice before it is popped once  
+
+### Today
+
+- **BFS** with a queue, and where to put the visited mark.
+
+- **Disconnected graphs**: the outer loop, and counting connected components.
+
+- **Shortest paths** in unweighted graphs: distance, then the path itself, then a maze.
+
+- **DFS or BFS**: how to choose.
+
+<CourseExercise exercise="representation-recap" />
+
+## Breadth-first search: layer by layer
+
+DFS goes as deep as it can before backing up. BFS does the opposite: it visits everything at distance 1 from the start, then everything at distance 2, then 3. It spreads out in layers, like a ripple.
+
+This is exactly level-order traversal of a tree, with two changes: the graph is given as an adjacency list, and there is a visited set. The engine is a **queue**. Because a queue is FIFO, every vertex at distance k is processed before any vertex at distance k + 1.
+
+<table>
+    <tr><th></th><th>DFS</th><th>BFS</th></tr>
+    <tr><td>Data structure</td><td>Stack (or recursion)</td><td>Queue</td></tr>
+    <tr><td>Next vertex</td><td>The most recently discovered</td><td>The least recently discovered</td></tr>
+    <tr><td>Order from A on Graph G</td><td>A B D C E</td><td>A B C D E</td></tr>
+    <tr><td>Visits vertices in</td><td>Depth order</td><td>Distance order</td></tr>
+  </table>
+
+The visited-set rule for BFS: **mark a vertex when you put it in the queue**, not when you take it out. Slide ⟦r:markOnEnqueue⟧ shows what goes wrong otherwise.
+
+<GraphWalkSimulator mode="bfs" />
+
+
+## Check your understanding
+
+How many adjacency entries are stored for the three undirected roads?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Six, assuming each road is represented once in each direction.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/recursive-and-iterative-same-vertices-different-order) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/bfs-on-a-graph)

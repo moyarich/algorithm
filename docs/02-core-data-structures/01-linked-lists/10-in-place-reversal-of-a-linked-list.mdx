@@ -1,0 +1,106 @@
+---
+title: "In-place reversal of a linked list"
+---
+
+## Start with the idea
+
+Imagine reversing a treasure hunt so that the last clue becomes the first. Each arrow must point back toward the clue you just visited.
+
+Start with A → B → C. Save B before changing A.next to None. Then save C before making B point to A. Finally make C point to B and set head to C.
+
+## In-place reversal of a linked list
+
+Everything so far has been one operation on one playlist. This module is different: each technique is a *pattern* you will recognise in problems you have not seen, and each comes with a worked example in a completely different domain — so you see the pattern, not the playlist.
+
+**The scenario.** A delivery driver has a route: depot → Elm → Oak. They have finished, and now need to retrace it back to the depot, stopping at each address again. Rather than build a second list, reverse the one you have.
+
+```text
+STEP 0:  None    [Depot] ──▶ [Elm] ──▶ [Oak] ──▶ None
+          prev      cur
+
+STEP 1:  None ◀── [Depot]    [Elm] ──▶ [Oak] ──▶ None
+                    prev      cur
+
+STEP 2:  None ◀── [Depot] ◀── [Elm]    [Oak] ──▶ None
+                               prev     cur
+
+STEP 3:  None ◀── [Depot] ◀── [Elm] ◀── [Oak]    None
+                                        prev      cur   ← loop ends
+         return prev
+```
+
+Spend real time on those four snapshots — the code is meaningless without them. This simulator steps **one line at a time**, so nxt, prev and cur can each be watched moving on their own step:
+
+**Say the four steps out loud until they are automatic: save, flip, advance, advance.**
+
+```python
+def reverse(head):
+    prev = None
+    cur = head
+
+    while cur is not None:
+        nxt = cur.next      # 1. SAVE the rest of the route
+        cur.next = prev     # 2. FLIP this stop’s arrow backward
+        prev = cur          # 3. ADVANCE prev
+        cur = nxt           # 4. ADVANCE cur
+
+    return prev             # cur is None; prev is the new first stop
+```
+
+<LinkedListSimulator mode="reverse" />
+
+## Reversal without saving the successor
+
+### The recursive version
+
+Worth understanding, but reach for the iterative one under pressure — O(n) stack space, and harder to explain out loud:
+
+```python
+def reverse_recursive(head):
+    if head is None or head.next is None:
+        return head                      # base case: this is the new head
+    new_head = reverse_recursive(head.next)
+    head.next.next = head                # the node ahead points back at me
+    head.next = None                     # I now terminate the list
+    return new_head
+```
+
+```javascript
+function reverseRecursive(head) {
+  if (head === null || head.next === null) {
+    return head;                         // base case: this is the new head
+  }
+  const newHead = reverseRecursive(head.next);
+  head.next.next = head;                 // the node ahead points back at me
+  head.next = null;                      // I now terminate the list
+  return newHead;
+}
+```
+
+```java
+static Node reverseRecursive(Node head) {
+  if (head == null || head.next == null) {
+    return head;                         // base case: this is the new head
+  }
+  Node newHead = reverseRecursive(head.next);
+  head.next.next = head;                 // the node ahead points back at me
+  head.next = null;                      // I now terminate the list
+  return newHead;
+}
+```
+
+<LinkedListOperations mode="reverse-bug" />
+
+
+## Check your understanding
+
+Why must you save the next node before reversing each arrow?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>After rewriting the arrow, it no longer leads to the unprocessed part of the list.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/doubly-linked-lists-a-second-reference-per-node) · [Next page](/docs/core-data-structures/linked-lists/locating-the-middle-node-in-a-single-pass)

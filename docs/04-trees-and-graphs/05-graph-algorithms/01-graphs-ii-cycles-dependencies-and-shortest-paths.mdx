@@ -1,0 +1,66 @@
+---
+title: "Graphs II: cycles, dependencies, and shortest paths"
+---
+
+## Three questions about a network
+
+Imagine preparing a school fair. Some tasks depend on others, and deliveries travel along roads with different travel times. A cycle can make a schedule impossible; a valid dependency order tells you which tasks can start; a shortest path tells you which route costs least.
+
+If baking requires shopping, shopping must happen first. If shopping also requires baking to finish, the two tasks wait forever. Separately, a delivery route with two cheap roads may beat one expensive road.
+
+## Graphs II: cycles, dependencies, and shortest paths
+
+In Graphs I, you learned how to represent a graph and use DFS or BFS to explore it. You can find connected components and count the fewest edges from a starting vertex. This lesson uses those skills to answer more specific questions about a graph.
+
+Suppose you are planning a set of courses. Some courses require others to be completed first. Can you finish every course? If so, what is one valid order? These questions depend on the direction of the edges and on whether the prerequisites contain a cycle.
+
+Now suppose the edges describe travel times. A route with fewer edges may still take longer than another route. To find the fastest route, the algorithm must compare the total weight of each path. Other problems begin from several locations at once, or ask whether two vertices become connected as new edges arrive.
+
+We will study these questions in two halves. First, you will detect cycles and construct valid dependency orders. Then, you will find shortest paths with weights, run BFS from several sources, and maintain groups of connected vertices.
+
+For each method, focus on three things: the question it answers, the state it maintains, and the rule that makes each step correct. You will trace complete programs and practice making the same decisions yourself.
+
+## Where these graph algorithms are used
+
+A graph algorithm becomes useful when its input matches the relationships in a problem. Start by deciding what a vertex represents, what an edge represents, and what the result should tell you.
+
+**Build and deployment tasks.** A task might need a library to be compiled or tests to finish before it can run. An arrow records that requirement. Cycle detection checks whether the requirements can be satisfied; a topological order gives one valid sequence of tasks.
+
+**Travel times and network delays.** A weighted edge can record the time needed to move between locations or send a message between servers. A shortest-path algorithm compares the sum of those times. The number of edges alone does not answer this question.
+
+**Simultaneous spread.** Several cells may already be affected at time zero. Multi-source BFS finds the first time each neighboring cell is reached when every move takes the same amount of time. The same idea can find the nearest facility in an unweighted network.
+
+**Connections added over time.** If links arrive one at a time, Union-Find can maintain which vertices belong to the same connected group. It can also detect when a new undirected edge joins vertices that were already connected.
+
+| Relationship | Question | Method introduced here |
+| --- | --- | --- |
+| Task → required later task | Can every task run? In what order? | Directed cycle detection; topological sorting |
+| Connection with a nonnegative cost | What is the minimum total cost? | Dijkstra’s algorithm |
+| Several starting cells; equal move time | When is each cell first reached? | Multi-source BFS |
+| New undirected links | Are the endpoints already connected? | Union-Find |
+
+## How to work through the lesson
+
+**Lecture 1 covers cycles and dependency orders.** We begin with undirected cycle detection, then explain why directed graphs need a different test. After that, we use directed acyclic graphs to introduce two topological-sorting methods: DFS and Kahn’s algorithm.
+
+**Lecture 2 covers weighted paths and additional graph patterns.** We build Dijkstra’s algorithm from distance records and a priority queue, extend BFS to several starting points, and use Union-Find to answer connectivity questions.
+
+The reading slides explain one idea at a time and place diagrams next to the relevant explanation in the same reading surface. Interactive simulations show the graph or data structure and execution state. Use **Step** to inspect a change, **Back** to review it, and **Reset** to begin the example again.
+
+Some exercises ask you to select vertices or edges. Read the ordering rule before you click: a graph may allow several valid answers, while a specified DFS trace has one answer. Use the explanation after an attempt to check your reasoning.
+
+We assume you already know adjacency lists, directed and undirected edges, DFS, BFS, visited sets, stacks, queues, and Big-O notation. We will explain the new state and rules each algorithm adds.
+
+
+## Check your understanding
+
+Does a graph traversal alone solve every graph question?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The algorithm must match the meaning of the edges and the desired result.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Next page](/docs/trees-and-graphs/graph-algorithms/what-does-a-cycle-tell-us)

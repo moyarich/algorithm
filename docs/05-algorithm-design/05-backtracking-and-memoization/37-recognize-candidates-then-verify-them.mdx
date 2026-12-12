@@ -1,0 +1,39 @@
+---
+title: "Recognize candidates, then verify them"
+---
+
+## Look for repeated states, not just recursion
+
+Imagine exploring two different walking routes that converge at the same junction. If future choices depend only on the junction, the remaining calculation can be reused.
+
+For a route-counting task with a remaining fuel limit, two visits to the same junction may not be equivalent if their fuel differs. Include both the junction and remaining fuel when needed.
+
+## Recognize candidates, then verify them
+
+Requests for a minimum, maximum, number of ways, or feasibility result often suggest summarizing recursive choices. They are useful clues, not proof that dynamic programming is appropriate. Begin by identifying the exact result: “is a solution possible?” and “how many distinct solutions exist?” may require different recurrences or different duplicate handling.
+
+<table><thead><tr><th>Question</th><th>Evidence to look for</th></tr></thead><tbody><tr><td>Can I define the remaining problem?</td><td>A sentence giving one return value for a complete state.</td></tr><tr><td>Can I reduce it?</td><td>Legal transitions that reach base cases and cover the choices.</td></tr><tr><td>Does work repeat?</td><td>Different histories leading to equivalent states.</td></tr><tr><td>Is it affordable?</td><td>A bounded number of reachable states and transitions.</td></tr></tbody></table>
+
+For example, “maximum value” alone could describe a simple scan for the largest array element. There are no repeated subproblems to reuse. “Maximum value subject to a limited capacity” instead introduces future choices that depend on the remaining capacity. Whether DP helps depends on how many distinct capacities and item positions are reachable.
+
+A state should discard irrelevant history while preserving every fact that can change future choices or the returned result. Try constructing two paths with the same proposed key. If they need different answers, the key is incomplete. If they need the same answer and occur repeatedly, they provide a concrete reason for memoization.
+
+Use input limits after deriving the bound. An `O(n²)` method considers roughly a million pairs at `n = 1,000`, but roughly ten billion at `n = 100,000`. Similarly, a short-looking integer amount can still imply an enormous numeric state range.
+
+A requirement to return a count modulo some number only describes how to represent the result; it does not establish a DP recurrence. Sequential input and words such as “subsequence” are also clues rather than rules. Derive the transitions, show they reach base cases, identify repeated states, and estimate their total cost. Then compare with any simpler valid approach.
+
+<CourseExercise exercise="memo-contract" />
+
+
+## Check your understanding
+
+What evidence suggests memoization is appropriate?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Repeated equivalent states, a well-defined result for each state, and a recurrence that can be evaluated without unresolved cycles.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/limits-of-memoization) · [Next page](/docs/algorithm-design/backtracking-and-memoization/practical-uses-of-dynamic-programming)

@@ -1,0 +1,128 @@
+---
+title: "When recursive search is a useful starting point"
+---
+
+## Start with a correct small search
+
+Imagine comparing several possible weekend plans. First write down the choices and rules, then decide whether repeated work can be avoided.
+
+For two days with two independent activities each, there are four plans. A direct search verifies the expected result before introducing a faster method.
+
+## When recursive search is a useful starting point
+
+Backtracking is a useful starting point when a solution is built through a sequence of choices and the problem asks for many distinct results or imposes constraints on partial choices. The method is especially natural when the required output itself is large.
+
+<table><thead><tr><th>Signal</th><th>What to investigate</th></tr></thead><tbody><tr><td>“Return every subset / arrangement / partition”</td><td>What one choice is and how to avoid duplicate answers.</td></tr><tr><td>“Such that no two…” or another validity rule</td><td>Whether invalid partial solutions can be rejected early.</td></tr><tr><td>A small number of independent decisions</td><td>The size of the resulting search tree and output.</td></tr><tr><td>Count or optimize over many repeated choices</td><td>Whether identical subproblems occur and can be memoized.</td></tr></tbody></table>
+
+For “return every subset,” an exponential number of answers is part of the task. A correct algorithm cannot materialize those answers in polynomial time. The design goal becomes producing each answer once with reasonable work per output value.
+
+For “find one valid arrangement,” the same search can stop when it succeeds, and pruning can be especially helpful. However, quickly finding an answer on an example does not prove a small worst-case cost: an unsuccessful input may require exploring every remaining branch.
+
+For counting or minimizing, first define a smaller subproblem. If different choice histories produce the same remaining question, repeated work may be removed with memoization. If they leave different restrictions, treating them as the same state would be incorrect.
+
+Small input limits are a clue, not a rule that a particular complexity will run fast enough. Ten distinct values already produce more than three million permutations, each containing ten values. The output format, language, and memory budget affect feasibility.
+
+Compare the estimated calls and output size with the constraints before coding. A minimum or count does not by itself imply DP, and a large input does not justify memoization until the state and recurrence are defined.
+
+<CourseExercise exercise="search-contract" />
+
+## Build the solution in five steps
+
+Build a search from a precise description of one call. Use combinations with `n = 4, k = 2` as a small worked example: the call must find every increasing pair that extends the current path.
+
+1 
+
+#### Draw a small choice tree
+
+From the empty path, choosing 1 leads to [1,2], [1,3], and [1,4]. Choosing 4 cannot complete a pair. Distinguish a completed answer from an unfinished branch before deciding where to record results.
+
+2 
+
+#### Define the state
+
+Start is the smallest eligible next value. Path contains the chosen prefix; n and k remain fixed. State the entry condition: values in path increase and all are smaller than start.
+
+3 
+
+#### Write the stopping conditions
+
+A path of length k is copied and returned. A shorter path with no eligible choice returns without recording. Each recursive choice lengthens the path and advances start, which establishes termination.
+
+4 
+
+#### Implement each choice
+
+Append i, recurse from i + 1, and pop i. Compare the state before the append with the state after the pop. The caller must be ready to try the next sibling independently.
+
+5 
+
+#### Add justified pruning
+
+Require n − i + 1 ≥ k − path.length. Otherwise there are too few available values to complete the path. Compare the pruned and unpruned outputs on the small example.
+
+Finish by explaining completeness, uniqueness, and restoration. Every increasing pair must be reachable, no pair may be recorded twice, and each explored choice must leave shared state ready for the next one.
+
+### Practice
+
+Order the actions for one permutation choice exactly as they appear in the permutation simulator.
+
+- Append nums[i] to path
+- Remove the last path value
+- Mark position i as used
+- Explore the remaining positions
+- Clear the used flag for i
+
+<details>
+<summary>Explanation</summary>
+
+The choice changes availability and path. The recursive call explores with both changes in place; both are restored before the next sibling. This order matches the simulator.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-39" />
+
+## Diagnose state and control-flow bugs
+
+Debug the first incorrect state, not only the final output. Record the state before a choice, at child entry, and after the child's undo. An **invariant** is a condition that should hold at those defined points; a violated invariant usually identifies the faulty operation.
+
+Recorded answers all change together  
+
+Saving path itself stores another reference to the same mutable list. Later pops change what every result entry refers to. Copy at success, then verify that the recorded answer stays intact when the working path changes.
+
+Later paths contain earlier branches  
+
+A missing pop leaves an earlier choice in the shared path. In permutations, the number of true used flags should equal path length at call entry. Check those two values at the first child after a return.
+
+Only the first permutation is produced  
+
+If used flags are not cleared, values remain unavailable after their paths are removed. With [1,2,3], all three flags stay true after the first result. Restoring the path alone cannot restore availability.
+
+A valid repeated-value sum is missing  
+
+For target 7 and candidates [2,3,6,7], calling i + 1 prevents a second 2 and loses [2,2,3]. Compare the child's eligible indices with the problem's reuse rule.
+
+Valid sums disappear after a large candidate  
+
+On unsorted [2,6,3,7], break at 6 can prevent trying 3. Sort first, or use continue to reject only the oversized candidate. A break needs a reason covering all later values.
+
+A call repeats without progress  
+
+Check the quantity that should move toward a base case: index, remainder, or number of available positions. A zero candidate with unlimited reuse does not reduce the remainder. A subsets search restarted at zero can repeatedly choose the same element.
+
+Symptoms depend on the exact code. A missing undo does not always cause an exception or infinite recursion; trace where the intended state first stops matching the actual state.
+
+<BacktrackingSimulator mode="permutations" initialBroken />
+
+
+## Check your understanding
+
+Why build a small exhaustive baseline?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It helps test an optimized algorithm on inputs where all possibilities can be checked.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/change-what-the-search-returns) · [Next page](/docs/algorithm-design/backtracking-and-memoization/repair-the-permutation-search)

@@ -1,0 +1,91 @@
+---
+title: "Coin Change does work for each denomination"
+---
+
+## Count the work for every amount
+
+Imagine a price board with slots for amounts 0 through 6. To solve an amount, check each available coin that fits.
+
+With three denominations and seven possible amounts, there are at most seven distinct states and up to three candidate transitions per state. For amount A and m denominations, this gives O(A · m) time with constant-time cache operations.
+
+## Coin Change does work for each denomination
+
+Let `A` be the target amount and `m` the number of denominations. Count **distinct states** first. With positive integer coins, every non-base call has a remainder between 1 and `A`. There are at most `A` positive states to store; some inputs reach fewer.
+
+`Time = O(A states × m coin trials) = O(A · m)`
+`Auxiliary space = O(A) cache + O(A) stack = O(A)`
+
+Each stored state runs its denomination loop once. A later call for the same remainder performs a lookup and returns, so its loop does not repeat. Base-case and overshoot calls still occur, but every one arises from a coin trial and does constant work. They do not create an additional multiplicative factor.
+
+For example, with amount 12 and denominations `[4, 6]`, only some remainders are reachable. The worst-case bound remains useful even when the actual cache is smaller. Distinguish the maximum number of states from the number of calls: hits and base cases also enter the function.
+
+The maximum live stack follows one chain of decreasing remainders. If the smallest denomination is `c_min`, it has at most `⌊A / c_min⌋ + 2` helper frames, including a possible overshoot. Coin 1 can therefore create a chain proportional to the amount despite memoization.
+
+This running time is **pseudo-polynomial**: it is polynomial in the numeric amount, rather than in the number of digits used to represent that amount. Increasing the amount from 999 to 9,999 adds one digit but can require roughly ten times as many states. A cache does not make an arbitrarily large numeric target practical.
+
+For large amounts, stack limits can fail before all states finish. Next week’s tabulation will evaluate dependencies without recursive calls. For now, include stack depth in the feasibility check and use the exercise to distinguish state count from work per state.
+
+### Practice
+
+For amount A = 12 with four denominations, give worst-case bounds for the positive stored states and coin trials.
+
+- Maximum positive states stored
+- Maximum coin trials across those states
+
+<details>
+<summary>Explanation</summary>
+
+There are at most 12 positive remainders. Each tries four coins, giving at most 12 × 4 = 48 trials. Some inputs reach fewer states. Base and overshoot calls do constant work per trial.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-75" />
+
+## Counting combinations changes the state
+
+Coin Change asks for a minimum coin count. **Coin Change II** asks how many distinct combinations produce the target, with order ignored. The definition of a distinct answer changes how recursive branches should contribute to the result.
+
+<table><thead><tr><th>Coins [1, 2], amount 3</th><th>Ordered sequence</th><th>Combination</th></tr></thead><tbody><tr><td>Path A</td><td>1 + 1 + 1</td><td>Three ones</td></tr><tr><td>Path B</td><td>1 + 2</td><td>One one and one two</td></tr><tr><td>Path C</td><td>2 + 1</td><td>The same combination as Path B</td></tr></tbody></table>
+
+Summing results while trying every denomination at every call would count three ordered sequences in this example. Two of those sequences describe the same combination. A minimum was unaffected by that duplication because both orders had the same cost; a sum counts both contributions.
+
+Use a fixed denomination order. Define `count(i, r)` as the number of combinations for remainder `r` using only coin indices `i` onward. The index describes which denominations remain allowed, so both `i` and `r` belong in the key.
+
+`count(i, r) = count(i, r − coins[i]) + count(i + 1, r)`
+Take coin `i` and keep it available, or skip it permanently.
+
+The first branch contains every combination using at least one coin of the current denomination. Remove one such coin to obtain its child combination. The second branch contains those using none. These groups do not overlap, so adding their counts is valid. Assume distinct positive denominations, or remove duplicate denominations first.
+
+At `r = 0`, return 1 for the single empty completion. At a negative remainder, or when no denominations remain and the remainder is positive, return 0. Check successful completion before rejecting an exhausted denomination list.
+
+There are `O(m · (A + 1))` possible keys and two transitions per state, giving `O(m · A)` time for positive amounts. This is still top-down recursion. The exercise asks you to group histories by the combination they represent before deciding which contributions are distinct.
+
+### Practice
+
+Assign each path to its combination. Paths in the same group must be counted once for Coin Change II.
+
+- Three ones
+- One one and one two
+
+<details>
+<summary>Explanation</summary>
+
+There are three ordered sequences but two combinations. A fixed denomination order avoids counting both [1,2] and [2,1].
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-76" />
+
+
+## Check your understanding
+
+Does each state take constant time when the denomination list grows?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The algorithm may inspect every denomination at each state.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/trace-memoized-coin-change) · [Next page](/docs/algorithm-design/backtracking-and-memoization/a-repeatable-top-down-dp-procedure)

@@ -1,0 +1,128 @@
+---
+title: "Every person in the company"
+---
+
+## Start with the idea
+
+Imagine a company where each manager knows only their direct reports. To count everyone, each manager asks their reports to count their own teams.
+
+A manager with two reports, each with no reports of their own, counts one for themselves and one for each report, giving three. Larger teams follow the same rule.
+
+## Every person in the company
+
+The org chart comes back as JSON: one person at the top, and each person may manage a team of more people, who may manage teams of their own, **to a depth nobody can tell you in advance**. You need a flat list of **everyone**.
+
+```text
+{
+  "name": "Dana Whitfield",
+  "team": [
+    { "name": "Priya Raman",
+      "team": [
+        { "name": "Sam Okafor" },
+        { "name": "Lena Fischer" }
+      ] },
+    { "name": "Marco Silva" }
+  ]
+}
+
+want:  ["Dana Whitfield", "Priya Raman", "Sam Okafor", "Lena Fischer", "Marco Silva"]
+```
+
+Every name here is the same kind of thing, **a person**. The team lists are the branches: Dana manages two people, one of whom manages two more.
+
+Notice why a fixed number of for loops can't solve it. One loop reaches Dana's direct reports. Two reach Priya's. Three would reach the level below that. But a real company has a VP with a director with a manager with a lead, and **you cannot write a loop for a depth you don't know yet**. The depth is also different down each branch: Marco's side of the tree stops immediately.
+
+Whenever **"I don't know how many levels deep this goes"** shows up, that is the signal for recursion. A recursive function dives exactly as deep as the *data* goes, rather than as deep as you hardcoded.
+
+### Applying the four questions
+
+- **Base case:** the key is "name", so that value *is* a person. Take it and stop. No recursion for that key at all.
+
+- **Recursive case:** any other key (here, "team") holds people who may manage people, so hand the value to the same function and merge whatever comes back.
+
+- **Shrinking check:** every recursive call moves one level further down a finite reporting chain, so it always bottoms out at someone with no team. ✓
+
+- **Combine step:** extend this person's list of names with the list their team's call returned.
+
+**And the tree shape?** Here the execution tree is not something you derive; *it is the org chart*. One call per person record and one per team list, with every "name" key a leaf answered on the spot. So the costs are already visible: as many calls as there are people and teams, and a height equal to the longest reporting chain.
+
+<RecursiveTreeSimulator mode="organization" />
+
+## Walking the org chart, step by step
+
+Two shapes have to be handled, so the function starts by checking what it is looking at: a **person record** (an object) means walk the keys, a **team** (a list) means walk the people in it.
+
+Three details to note. First, the base case is **per key** rather than "the org chart is empty." key == "name" is answered on the spot with no recursion, which is a normal shape once the recursion walks a structure rather than counting down. Second, **the loop goes across and the recursion goes down**: the for loops visit the keys of one person and the members of one team, and the recursive call is the only thing that moves down a level of management.
+
+Third, watch the names variable in each frame. **Every person's call builds its own list.** Priya's frame holds [Priya Raman, Sam Okafor, Lena Fischer] while Dana's still holds only [Dana Whitfield], and extend stitches them together on the way back up. All five names exist together only in the outermost frame, at the very last step.
+
+**Cost.** Every person and every team is visited once. However, extending lists at each return copies names again: the traversal takes O(n) visits, with up to O(n × depth) total work for the collected lists. A shared output accumulator avoids repeated copying. Space splits in two: the frames follow the *longest reporting chain* (5 frames here, since each level costs a frame for the person and one for their team list), plus the list of names being accumulated. That second term is the "anything you keep on the side" from slide 4.
+
+A flat company of 10,000 people all reporting to one CEO costs **3 frames**. A 40-layer hierarchy with 40 people costs **79**, because each level adds a frame for the person and one for their team list. Depth drives the space cost, not headcount.
+
+<RecursiveTreeSimulator mode="organization" />
+
+## Walking folders that hold folders
+
+A directory can contain files, and it can also contain *other directories*, which contain further files and directories, to whatever depth someone happened to create on disk. Structurally that is the nested-list problem again, a container that may hold more containers, so the same shape applies.
+
+**Four questions.** Base case: a plain file, nothing to look inside. Recursive case: a directory, so walk into it and merge what it finds. Shrinking check: each call goes one level deeper into a finite structure. Combine: extend.
+
+Compare it line by line with all_people from the last slide; the shape is identical. It is also the logic inside the command-line find, recursive .gitignore matching, and recursive du.
+
+**Cost.** O(number of entries) time, since every file and folder is touched once. O(depth) space, which on a real disk is small: a 40-deep tree is 40 frames whether it holds a hundred files or a million. Two things to watch for:
+
+- **Symlinks that point back up the tree.** A walk assumes it is always heading deeper; a symlink to an ancestor turns that into a tree with no leaves, which is slide 19's crash caused by the *data* rather than the code. Python's os.walk guards against this explicitly.
+
+- **Very deep trees** can approach the stack limit, which is the O(depth) term becoming the binding constraint.
+
+<RecursiveTreeSimulator mode="folders" />
+
+## The definition of a tree
+
+The word gets used constantly without being defined, so here it is. Start with a single **node**, a container holding some data. It can point to zero or more other nodes, its **children**. The recursive part is that *each child is itself the root of its own tree*, built the same way, all the way down. A node with no children is a **leaf**.
+
+This definition is recursive in the same way factorial's was: **a tree is defined in terms of smaller trees**. That is why tree-shaped data suits recursive code, and why the execution tree of a tree-walking function *is* the data's own shape.
+
+You have been working with trees already: the folders from the last slide, the DOM, JSON, an AST, an org chart, and a **threaded comment section** where each comment holds replies:
+
+That is the whole data structure: a value, plus a list of more of the same thing.
+
+```python
+class Comment:
+    def __init__(self, text, replies=None):
+        self.text = text
+        self.replies = replies or []   # a list of Comment objects: this comment's children
+```
+
+```javascript
+class Comment {
+  constructor(text, replies) {
+    this.text = text;
+    this.replies = replies || [];   // an array of Comment objects: this comment's children
+  }
+}
+```
+
+```java
+class Comment {
+  String text;
+  List<Comment> replies = new ArrayList<>();   // a list of Comment objects: this comment's children
+}
+```
+
+<RecursiveTreeSimulator mode="comments" />
+
+
+## Check your understanding
+
+What does the procedure return when a person has no reports?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>One, if the task counts the person themselves as well as their descendants.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/the-four-questions-answered-in-words-then-translated) · [Next page](/docs/foundations/recursion/printing-a-comment-thread)

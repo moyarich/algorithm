@@ -1,0 +1,147 @@
+---
+title: "Subsets: the start-index formulation"
+---
+
+## Choose the next item from a suffix
+
+Imagine choosing toppings from a menu without caring about order. After choosing a topping, only consider toppings later in the menu.
+
+For A,B,C, record empty, then choose A and explore AB, ABC, AC; return and explore B, BC, then C. Increasing indices prevent producing BA as a separate subset.
+
+## Subsets: the start-index formulation
+
+Generate every subset of the distinct values in `[1,2,3]`, using the start-index formulation. Each helper call records one subset, then explores extensions of that subset. Compare the same input with the include-or-exclude simulation to see how changing a call’s meaning changes the trace.
+
+### Define the allowed range
+
+At entry to `backtrack(start)`, the path contains values selected from increasing input indices. Only indices from `start` onward may be appended. The loop variable `i` is the candidate currently being tried; `start` is the beginning of this call’s allowed range. They are not interchangeable.
+
+Record a copy of the path before the loop. Then append `nums[i]`, recurse with `i + 1`, and remove the appended value after the child returns. The child explores every valid extension of that choice. The caller’s next iteration must begin with its original path restored.
+
+### Trace a choice beyond the first candidate
+
+The initial call has `start = 0`. After finishing all subsets beginning with 1, it tries `i = 1`, selecting 2. The next call must receive `start = 2`, so it records `[2]` and may extend it to `[2,3]`. It must not select 2 again or return to 1.
+
+The `start + 1` bug passes 1 in that situation, because the caller’s start is still zero. The chosen index remains allowed, so the broken search can produce `[2,2]`. The correct next boundary follows the index actually selected, even when the loop has skipped over earlier candidates.
+
+### Termination and efficiency
+
+The correct boundary strictly increases along each branch. At the end of the input, the call records its path and makes no children. There are 2ⁿ calls, one per subset, and Θ(n · 2ⁿ) total time including copies. Working space is O(n), excluding output.
+
+Watch the allowed range and highlighted recursive-call argument together. The restart-at-zero variant repeatedly reopens earlier choices and does not terminate normally; its displayed trace is capped for inspection. A stopped visualization in that variant does not mean the broken program reached a base case.
+
+```python
+def subsets(nums):
+    nums = list(nums)
+    results = []
+    path = []
+
+    def backtrack(start):
+        results.append(path[:])
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1)
+            path.pop()
+        return
+
+    backtrack(0)
+    return results
+```
+
+```javascript
+function subsets(nums) {
+  nums = [...nums];
+  const results = [];
+  const path = [];
+  function backtrack(start) {
+    results.push([...path]);
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);
+      backtrack(i + 1);
+      path.pop();
+    }
+    return;
+  }
+  backtrack(0);
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int[] nums;
+    public List<List<Integer>> subsets(int[] nums) {
+        this.nums = nums.clone();
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        backtrack(0);
+        return results;
+    }
+
+    private void backtrack(int start) {
+        results.add(new ArrayList<>(path));
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);
+            backtrack(i + 1);
+            path.remove(path.size() - 1);
+        }
+        return;
+    }
+}
+```
+
+Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
+
+<BacktrackingSimulator mode="subsets-loop" />
+
+## Compare the subset formulations
+
+Both algorithms generate the same mathematical set of subsets. They organize the recursive calls differently and therefore record answers in different orders. A change in traversal order does not change correctness as long as every required subset appears exactly once.
+
+<table><thead><tr><th>Property</th><th>Include / exclude</th><th>Start index</th></tr></thead><tbody><tr><td>One call means</td><td>Decide about the next item.</td><td>Record this subset and extend it.</td></tr><tr><td>Where answers are recorded</td><td>Terminal calls only.</td><td>Every call.</td></tr><tr><td>Calls for n values</td><td>2ⁿ⁺¹ − 1</td><td>2ⁿ</td></tr><tr><td>How a call stops</td><td>The next index equals n.</td><td>The candidate loop is empty.</td></tr><tr><td>Main use</td><td>Binary decisions.</td><td>Choosing a variable number of elements.</td></tr></tbody></table>
+
+### The call contract determines the recording point
+
+In the binary version, a call means that some input positions still need include-or-exclude decisions. Recording at every call would repeatedly save paths that have not changed after an exclusion. The terminal condition tells us when the full decision sequence is complete.
+
+In the start-index version, a call itself represents one unique subset and asks which larger subsets extend it. Recording immediately is correct because strictly increasing selected indices give each subset a unique call. Waiting only for an empty candidate range would miss valid subsets that can still be extended.
+
+### Fewer calls does not remove output cost
+
+For three values, the binary version has fifteen calls while the start-index version has eight. Both still copy the same eight subsets and their twelve stored values. Their overall time to materialize the answers is therefore the same Θ(n · 2ⁿ), despite the difference in helper-call counts.
+
+An empty loop is a stopping condition even without an explicit return statement. When `start` equals the input length, the current subset is recorded and no child calls follow. Use the meaning of a call, not just the presence of a return keyword, to reason about termination.
+
+### Practice
+
+For input [1,2,3], answer for the start-index formulation.
+
+- Number of calls
+- Child calls when start = 3
+
+<details>
+<summary>Explanation</summary>
+
+Every one of the eight subsets is one call. At start = 3 there are no allowed indices, so the loop executes zero times.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-19" />
+
+
+## Check your understanding
+
+Why advance the start index after selecting an item?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It prevents reusing that item or generating a different order of the same subset.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/account-for-subset-search-and-output) · [Next page](/docs/algorithm-design/backtracking-and-memoization/permutations-preserve-order)

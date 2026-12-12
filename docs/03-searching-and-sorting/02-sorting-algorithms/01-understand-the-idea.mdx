@@ -1,0 +1,24 @@
+---
+title: "Understand the idea"
+---
+
+# Sorting Algorithms: Understand the idea
+
+Imagine organizing playing cards from smallest to largest. You could insert each new card into the right spot, split a pile into smaller piles, or repeatedly pick the smallest card. Sorting algorithms are different ways of arranging items in order.
+
+If two pupils have the same score, a stable sort keeps them in their original relative order. Stability matters when sorting by more than one property. Also consider how much extra space a method needs.
+
+## Technical explanation
+
+Choose a sorting strategy by considering input size, existing order, memory, and whether equal keys need to keep their relative order. A sort that preserves that order is **stable**.
+
+| Strategy             | Time                            | Auxiliary space                     | Stability                              |
+| -------------------- | ------------------------------- | ----------------------------------- | -------------------------------------- |
+| Insertion sort       | O(n) best, O(n²) worst          | O(1)                                | Stable when shifting only greater keys |
+| Merge sort on arrays | O(n log n)                      | O(n)                                | Stable when the left item wins a tie   |
+| Quicksort            | O(n log n) average, O(n²) worst | O(log n) average recursion stack    | Typically unstable                     |
+| Heapsort             | O(n log n)                      | O(1) with iterative heap operations | Typically unstable                     |
+
+---
+
+[Lesson overview](/docs/searching-and-sorting/sorting-algorithms) · [Next page](/docs/searching-and-sorting/sorting-algorithms/worked-example)

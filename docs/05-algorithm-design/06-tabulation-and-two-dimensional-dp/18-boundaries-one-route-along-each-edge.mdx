@@ -1,0 +1,95 @@
+---
+title: "Boundaries: one route along each edge"
+---
+
+## The edges have only one way in
+
+Imagine starting in the top-left corner of an empty rectangular floor. Along the top row, you can only move right. Along the first column, you can only move down.
+
+Every tile in the top row and first column has exactly one route from the start when there are no obstacles. Interior tiles add the counts from above and left.
+
+## Boundaries: one route along each edge
+
+A cell in the top row can be reached only by moving right. A cell in the first column can be reached only by moving down. Each therefore has exactly **one** path from the start.
+
+Initialize row zero and column zero before filling the interior.
+
+Initialize row zero and column zero before filling the interior.  
+
+Set `dp[0][c] = 1` for every column and `dp[r][0] = 1` for every row. At the start itself, the count is one: the route that makes no moves.
+
+After initialization, the interior loops begin at row one and column one. Every read of an upper or left neighbor is then valid.
+
+Two useful boundary techniques are **explicit initialization** and an extra padding row or column. We will use padding for string prefixes later.
+
+<MatrixSimulator mode="paths" />
+
+## Choose an order that satisfies dependencies
+
+A cell can be computed after its upper and left neighbors are ready. **Row-major order** processes rows from top to bottom and columns from left to right within each row.
+
+The previous row is complete when the next begins. Within the current row, the left neighbor is complete before we move right. Starting after the initialized boundaries makes both reads safe.
+
+**Column-major order** can also work: process columns left to right and move top to bottom within each column. A valid order is determined by dependencies, not by one required loop layout.
+
+### Practice
+
+The edges are initialized. Select all six interior cells in **row-major order**, starting at (1,1).
+
+- (1, 1)
+- (1, 2)
+- (1, 3)
+- (2, 1)
+- (2, 2)
+- (2, 3)
+
+<details>
+<summary>Explanation</summary>
+
+Compute (1,1), (1,2), (1,3), then (2,1), (2,2), (2,3). Every cell reads an already computed upper and left neighbor.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-53" />
+
+## Complete the path-count table
+
+Use the state definition and recurrence to fill the six interior cells. Work through the first interior row before starting the next one.
+
+For each entry, say which two answers you read. For example, the value at `(1,1)` combines the one path to `(0,1)` with the one path to `(1,0)`.
+
+The number in a cell is a **count of complete paths to that cell**, not the number of incoming arrows. There are at most two incoming directions, but each direction can represent many distinct paths.
+
+### Practice
+
+Enter each missing count. The boundary values are already one.
+
+- dp[1][1]
+- dp[1][2]
+- dp[1][3]
+- dp[2][1]
+- dp[2][2]
+- dp[2][3]
+
+<details>
+<summary>Explanation</summary>
+
+The completed rows are [1,2,3,4] and [1,3,6,10]. The final calculation is 4 + 6 = 10.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-54" />
+
+
+## Check your understanding
+
+Would the same initialization work if the top row contained a blocked tile?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. The blocked tile and subsequent tiles on that boundary would be unreachable.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/start-from-the-final-move) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/execute-the-two-dimensional-path-table)

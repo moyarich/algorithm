@@ -1,0 +1,136 @@
+---
+title: "Composing three techniques: the palindrome check"
+---
+
+## Start with the idea
+
+Imagine checking whether a row of cards reads the same forward and backward. Fold the row in half mentally, then compare matching positions. A linked list cannot jump backward, so reversing part of it makes this comparison easier.
+
+For 1 → 2 → 2 → 1, find the middle, reverse the second half, and compare it with the first. Restore the links afterward if the original list must remain unchanged. For a sublist reversal, keep track of both attachment points.
+
+## Composing three techniques: the palindrome check
+
+**The scenario.** A travel app stores a booking as a chain of flight segments. A true round trip should read the same forwards and backwards — you end where you started, retracing the same hubs. Verify that a booking is symmetric, **without allocating a second copy of it**.
+
+```text
+PHASE 1 — find the middle
+
+  [SFO] ──▶ [DEN] ──▶ [JFK] ──▶ [DEN] ──▶ [SFO] ──▶ None
+                        ▲
+                       slow stops here (the turnaround point)
+
+PHASE 2 — reverse from the middle onward
+
+   left                                   right
+    │                                       │
+    ▼                                       ▼
+  [SFO] ──▶ [DEN] ──▶ [JFK] ◀── [DEN] ◀── [SFO]
+                        ▲
+                        both halves now end here, at the turnaround
+
+PHASE 3 — walk both inward, comparing
+
+  left:   SFO  →  DEN  →  JFK
+  right:  SFO  →  DEN  →  JFK
+           =       =       =        all equal → round trip ✓
+```
+
+The simulation labels each phase. Run the round trip, then the one-way booking. The interactive version also restores the reversed half before returning; the shorter teaching code below leaves it reversed.
+
+```python
+def is_palindrome(head):
+    if head is None or head.next is None:
+        return True
+
+    # 1. find the middle
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+
+    # 2. reverse from the middle onward
+    prev = None
+    cur = slow
+    while cur is not None:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+
+    # 3. compare the halves
+    left, right = head, prev
+    while right is not None:
+        if left.data != right.data:
+            return False
+        left = left.next
+        right = right.next
+
+    return True
+```
+
+<LinkedListOperations mode="palindrome" />
+
+## Reversing a sublist, and its boundary re-links
+
+**The scenario.** Dispatch calls the driver: stops 2 through 4 need to run in the opposite order — a road closure. The depot and the final stop stay exactly where they are.
+
+```text
+BEFORE:   head ──▶ [Depot] ──▶ [Elm] ──▶ [Oak] ──▶ [Pine] ──▶ [Main] ──▶ None
+                                └──── reverse these three ────┘
+
+AFTER:    head ──▶ [Depot] ──▶ [Pine] ──▶ [Oak] ──▶ [Elm] ──▶ [Main] ──▶ None
+                      │                               │          ▲
+                      │                               └──────────┘
+                      │                          Elm was first in the segment,
+                      │                          so it's now last — and it has
+                      │                          to point at Main
+                      │
+                      └── Depot must now point at Pine
+```
+
+### Further practice
+
+**LeetCode**, roughly in order: 876 (Middle) · 206 (Reverse) · 141 (Cycle) · 21 (Merge Two Sorted) · 203 (Remove Elements) · 83 (Remove Duplicates) · 19 (Remove Nth From End) · 234 (Palindrome) · 92 (Reverse Sublist) · 143 (Reorder List) · 142 (Cycle II) · 146 (LRU Cache — the payoff problem).
+
+```python
+def reverse_between(head, m, n):
+    if head is None or m >= n:
+        return head
+
+    dummy = Node(0)
+    dummy.next = head
+
+    prev_m = dummy
+    for _ in range(m - 1):
+        prev_m = prev_m.next          # stop before position m
+
+    prev = None
+    cur = prev_m.next
+    tail_of_segment = cur             # this ends up LAST in the reversed part
+
+    for _ in range(n - m + 1):
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+
+    prev_m.next = prev                # front boundary
+    tail_of_segment.next = cur        # back boundary
+    return dummy.next
+```
+
+<LinkedListOperations mode="sublist" />
+
+
+## Check your understanding
+
+What could go wrong if you reverse a middle segment without remembering its boundaries?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The reversed segment may become disconnected from the nodes before or after it.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/merging-two-sorted-lists-by-relinking) · [Next page](/docs/core-data-structures/linked-lists/summary-and-self-assessment)

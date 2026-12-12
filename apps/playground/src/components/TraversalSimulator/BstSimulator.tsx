@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
-import { TreeDiagram } from "./TreeDiagram.js";
+import { TreeFlowDiagram } from "./TreeFlowDiagram.js";
 
 import { bstFrames, type Mode } from "./BstFrames.js";
 
@@ -14,7 +14,7 @@ export function BstSimulator({mode,initialExample=0}:{mode:Mode;initialExample?:
     {(mode==="kth"||mode==="rank")&&<label> k <input type="number" min={1} max={9} value={k} onChange={e=>setK(Math.max(1,Math.min(9,Math.trunc(Number(e.target.value)||1))))}/></label>}
     {mode==="lca"&&<label>Targets <select value={pair} onChange={e=>setPair(Number(e.target.value))}>{pairs.map(([a,b],i)=><option key={i} value={i}>{a} and {b}</option>)}</select></label>}
     <TracePlayer key={mode+":"+example+":"+target+":"+k+":"+pair} frames={bstFrames(mode,example,target,k,...pairs[pair] as [number,number])} render={frame=><>
-      <p role="status">{frame.note}</p><TreeDiagram nodes={frame.nodes} active={frame.active} highlighted={frame.seen} rejected={frame.rejected} returned={frame.counts}/>
+      <p role="status">{frame.note}</p><TreeFlowDiagram nodes={frame.nodes} active={frame.active} highlighted={frame.seen} rejected={frame.rejected} returned={frame.counts}/>
       <p>Nodes: {frame.nodes.length} · Height in nodes: {frame.height} · Touched: {frame.seen.length}</p>
       {frame.stack.length>0&&<p>Stack (top last): {frame.stack.join(" → ")}</p>}
       {Object.keys(frame.ranges).length>0&&<table><thead><tr><th>Node</th><th>Permitted range</th></tr></thead><tbody>{frame.nodes.filter(n=>frame.ranges[n.id]).map(n=><tr key={n.id}><td>{n.value}</td><td>{frame.ranges[n.id]}</td></tr>)}</tbody></table>}

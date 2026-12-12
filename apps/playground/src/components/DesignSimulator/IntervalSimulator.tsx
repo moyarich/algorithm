@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { intervalFrames,type Interval,type IntervalMode,type IntervalFrame } from "./IntervalDecisions.js";
 const examples:{label:string;values:Interval[]}[]=[
@@ -16,13 +17,14 @@ const examples:{label:string;values:Interval[]}[]=[
 ];
 const modes:IntervalMode[]=["finish","start","duration","conflicts","replace","dp","exhaustive","merge","heap","sweep","count","arrows","overlap"];
 function Timeline({values,frame,mode}:{values:Interval[];frame:IntervalFrame;mode:IntervalMode}){
+ const reduced = useReducedMotion();
  const low=Math.min(0,...values.map(v=>v[0])),high=Math.max(1,...values.map(v=>v[1])),x=(v:number)=>54+vToFraction(v)*350;
  function vToFraction(v:number){return (v-low)/(high-low);}
  const height=values.length*31+50;
  return <svg viewBox={"0 0 430 "+height} role="img" aria-label="Interval timeline" style={{width:"100%",maxWidth:650}}>
  <line x1={54} x2={404} y1={height-25} y2={height-25} stroke="currentColor"/>
  {Array.from({length:high-low+1},(_,i)=>low+i).map(v=><g key={v}><line x1={x(v)} x2={x(v)} y1={height-29} y2={height-21} stroke="currentColor"/><text x={x(v)} y={height-7} fontSize={10} textAnchor="middle" fill="currentColor">{v}</text></g>)}
- {values.map(([s,e],i)=>{const y=20+i*31,hit=frame.points.some(p=>s<=p&&p<=e),fill=frame.rejected.includes(i)?"#b86b64":frame.kept.includes(i)||hit?"#6dbe8d":"#91a9d0";return <g key={i}><text x={4} y={y+5} fontSize={11} fill="currentColor">{i}: {frame.rooms[i]?"R"+frame.rooms[i]:""}</text><rect x={x(s)} y={y-9} width={Math.max(2,x(e)-x(s))} height={18} rx={3} fill={fill} stroke={frame.active===i?"#e0a12a":"currentColor"} strokeWidth={frame.active===i?3:1}/><text x={(x(s)+x(e))/2} y={y+4} textAnchor="middle" fontSize={10} fill="#17212b">{s}–{e}</text></g>;})}
+ {values.map(([s,e],i)=>{const y=20+i*31,hit=frame.points.some(p=>s<=p&&p<=e),fill=frame.rejected.includes(i)?"#b86b64":frame.kept.includes(i)||hit?"#6dbe8d":"#91a9d0";return <g key={i}><text x={4} y={y+5} fontSize={11} fill="currentColor">{i}: {frame.rooms[i]?"R"+frame.rooms[i]:""}</text><motion.rect x={x(s)} y={y-9} width={Math.max(2,x(e)-x(s))} height={18} rx={3} initial={false} animate={{fill, strokeWidth:frame.active===i?3:1}} transition={{duration:reduced?0:0.18}} stroke={frame.active===i?"#e0a12a":"currentColor"}/><text x={(x(s)+x(e))/2} y={y+4} textAnchor="middle" fontSize={10} fill="#17212b">{s}–{e}</text></g>;})}
  {frame.points.map(p=><line key={p} x1={x(p)} x2={x(p)} y1={3} y2={height-28} stroke="#16844a" strokeWidth={2}/>)}
  {(frame.time??(mode==="arrows"?null:frame.boundary))!==null&&<line x1={x((frame.time??frame.boundary)!)} x2={x((frame.time??frame.boundary)!)} y1={3} y2={height-28} stroke="#d18b21" strokeDasharray="4 3" strokeWidth={2}/>}
  </svg>;

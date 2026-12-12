@@ -1,0 +1,71 @@
+---
+title: "The forward rule and why it is safe"
+---
+
+## Move only from a place you can reach
+
+Imagine stepping stones numbered 0 through 4, each showing how far you can jump. You never get to use the jump power of a stone you cannot reach.
+
+For `[2, 0, 2, 0, 1]`, start with farthest = 0. At index 0, extend it to 2. Index 1 cannot extend it. Index 2 extends it to 4. For `[1, 0, 3]`, the frontier stops at 1, so index 2 is unreachable.
+
+## The forward rule and why it is safe
+
+Before inspecting position i, first ask whether a route can reach it. If `i &gt; max_reach`, no launch position examined so far can reach i. Every earlier position has already been examined, so there is no unexamined reachable position that could get us past this gap. Return false.
+
+Otherwise i is a valid launch position. Its jumps can reach as far as `i + nums[i]`. Update with `max_reach = max(max_reach, i + nums[i])`.
+
+The maximum matters: a weak jump at the current position must not erase a longer jump available from an earlier position. In `[2, 3, 1, 1, 4]`, examining index 2 offers a landing at index 3, but index 1 already made index 4 reachable. The boundary stays at 4.
+
+After each successful iteration, every in-bounds index from 0 through max_reach is reachable. This statement remains true after every update; such a statement is called a **loop invariant**.
+
+The algorithm combines the possibilities from all reachable launch points. It does not select the longest available jump as the player’s next move. That distinction is why it can find a route even when taking one long jump immediately would lead to a dead end.
+
+If the scan reaches the last index without failure, the answer is true.
+
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+## Jump Game: forward scan
+
+`max_reach` summarizes every route supported by the launch positions examined so far. It records a boundary, not the player’s current position. Initially it is zero because we start at index 0.
+
+The loop variable `i` selects the next launch position to examine. Check `i &gt; max_reach` before using its value: an unreachable position cannot contribute a jump. If i is reachable, compare the existing boundary with `i + nums[i]` and retain the larger value.
+
+In the default input `[2, 3, 1, 1, 4]`, examining index 0 changes the boundary to 2. That makes index 1 a valid launch point. At i = 1, the update is `max(2, 1 + 3) = 4`, so the destination is reachable. At i = 2, `max(4, 2 + 1) = 4`: its shorter option does not reduce existing reach.
+
+The blue region and line show the known reachable prefix. The yellow outline marks the position being examined; the curved line shows how far its jump could extend. The scan examines positions in order without claiming the player must visit them in that order.
+
+This version completes the scan. Returning true as soon as max_reach reaches the last index would also be correct. A boundary beyond the array end means a shorter jump can land exactly on the destination.
+
+**Predict:** When i equals max_reach, should we reject the position or inspect its jump?
+
+<GreedyDecisionSimulator mode="jump" initialExample={1} />
+
+## Jump Game: blocked reach
+
+A zero does not automatically make an input impossible: another position might jump over it. Failure occurs when all reachable launch positions together cannot reach the next index. The boundary test detects that situation.
+
+Use the default input `[3, 2, 1, 0, 4]`. `i` marks the next position to examine, and `max_reach` records the farthest index supported by earlier reachable positions. Index 0 sets max_reach to 3. Index 1 offers `1 + 2 = 3`; index 2 offers `2 + 1 = 3`. Neither extends it.
+
+At i = 3, equality is allowed: the position is reachable. Its zero gives `max(3, 3 + 0) = 3`. The next iteration tests `4 &gt; 3` and returns false before reading the final position’s jump as an option.
+
+The blue boundary stops at index 3. The red line marks the first unreachable index. The value 4 beyond that line cannot help: there is no route that lets the player stand there and use it. Updating first would incorrectly let an unreachable position extend the boundary.
+
+Every earlier launch position has already been checked, so retrying different routes cannot uncover a jump across the gap. This is the reason the algorithm can stop immediately.
+
+**Compare:** On `[1, 0]`, index 1 is both the boundary and the destination. No further jump is needed. Why must the failure test use &gt;, rather than ≥?
+
+<GreedyDecisionSimulator mode="jump" initialExample={2} />
+
+
+## Check your understanding
+
+Why is it incorrect to update the farthest position using index 2 in the second example?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Index 2 is not reachable from the start.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/why-one-good-index-can-replace-the-table) · [Next page](/docs/algorithm-design/greedy-algorithms/compare-the-approaches-and-their-assumptions)

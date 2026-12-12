@@ -1,0 +1,139 @@
+---
+title: "Breadth-first traversal, one line at a time"
+---
+
+## Watch the waiting line change
+
+Imagine a tour guide who visits rooms and adds newly discovered rooms to the back of a waiting list.
+
+```text
+Queue     Visit
+[A]       A
+[B, C]    B
+[C, D]    C
+[D, E]    D
+[E]       E
+[]        Done
+```
+
+Here A has children B and C, B has D, and C has E. Each discovered node is eventually removed once.
+
+## Breadth-first traversal, one line at a time
+
+**Goal.** Produce one flat list of values in level order. The expected output for the seven-node tree is [1, 2, 3, 4, 5, 6, 7].
+
+There is no recursion in this function, so the pane that held the call stack in Trees I holds the queue instead. The queue *is* the state of the traversal: at any moment it contains exactly the nodes that have been discovered but not yet processed.
+
+Three counters run under the queue. The one that matters is **largest**: it records the high-water mark of the queue, and it will stop at 3 on the default tree, which is the size of the widest level. Run the same code on the perfect tree and it stops at 4.
+
+Note what the guard if node.left: is doing. Without it, None enters the queue, and the next node.val raises an error. Either guard before appending, or check if node: immediately after the popleft. Pick one and stay consistent.
+
+<TreeBfsSimulator initialExample={3} />
+
+## The time and space cost of BFS
+
+### Time is O(n)
+
+Each node is enqueued once and dequeued once. Each dequeue performs a constant amount of work: append one value, test two children. So the total is n times a constant.
+
+### Space is O(w)
+
+Where w is the maximum number of nodes on any single level. The output list is also O(n), but that is required output rather than working memory. When an interviewer asks about the space complexity of BFS, they mean the queue.
+
+time **O(n)** always
+space **O(w)**, w = maximum width
+recursive DFS space **O(h)**, h = height
+
+### Comparing width and height
+
+The worst case for BFS is the best case for DFS, and the reverse. Both cases are worth stating in an interview, because the choice of traversal depends on which one you expect.
+
+In a perfect binary tree the bottom level holds about half of all the nodes, so BFS on a perfect tree costs O(n) space. On a long thin tree, recursive DFS costs O(n) stack depth and can overflow, while BFS holds one node at a time.
+
+Rule of thumb
+
+Choose the traversal that matches the **question**, not the shape. Then mention the space trade-off. The exception is when you know the input shape is extreme: a very deep tree is a reason to prefer BFS purely to avoid stack overflow, and a very wide tree is a reason to prefer DFS.
+
+<TreeBfsSimulator initialExample={3} />
+
+## Grouping the traversal into levels
+
+The traversal on the previous slides produces [1, 2, 3, 4, 5, 6, 7]. Most problems need [[1], [2, 3], [4, 5, 6], [7]]. The queue does not tell you where one level ends, so you need one more piece of information.
+
+That information comes from the invariant established two slides ago:
+
+At the top of the outer loop, before anything is dequeued, **the queue holds exactly one full level and nothing else**.
+
+So record the size of the queue at that moment, then process exactly that many nodes. Anything enqueued during those iterations lands behind them and is not counted.
+
+Every remaining problem in Lecture 1 is this template with a different line inside or after the inner loop, so it is worth learning in this exact form.
+
+### One outer iteration is exactly one level
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+while queue:
+    level_size = len(queue)          # snapshot the boundary
+    level = []
+    for _ in range(level_size):      # process exactly one level
+        node = queue.popleft()
+        level.append(node.val)
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    result.append(level)             # commit the level
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+while (queue.length) {
+  const levelSize = queue.length;    // snapshot the boundary
+  const level = [];
+  for (let i = 0; i < levelSize; i++) {   // exactly one level
+    const node = queue.shift();
+    level.push(node.val);
+    if (node.left)  queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  result.push(level);                // commit the level
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+while (!queue.isEmpty()) {
+  int levelSize = queue.size();      // snapshot the boundary
+  List<Integer> level = new ArrayList<>();
+  for (int i = 0; i < levelSize; i++) {   // exactly one level
+    TreeNode node = queue.poll();
+    level.add(node.val);
+    if (node.left != null)  queue.add(node.left);
+    if (node.right != null) queue.add(node.right);
+  }
+  result.add(level);                 // commit the level
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<TreeBfsSimulator />
+
+
+## Check your understanding
+
+Why add children at the back rather than the front?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Earlier discovered nodes must be processed before the newly discovered children.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/why-dfs-does-not-produce-level-order) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/binary-tree-level-order-traversal)

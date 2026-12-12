@@ -1,0 +1,75 @@
+---
+title: "Kth Largest in a Stream"
+---
+
+## Update the scoreboard as results arrive
+
+Imagine a competition where a display always shows the third-highest score seen so far. Scores arrive continuously, so sorting the entire history after each arrival is unnecessary.
+
+Start with 4, 9, 2. The third-highest is 2. When 7 arrives, replace 2; the cutoff becomes 4. When 8 arrives, replace 4; the cutoff becomes 7. When 3 arrives, ignore it. Before three scores exist, a third-highest score is undefined unless the interface specifies another behavior.
+
+## Kth Largest in a Stream
+
+The object keeps one heap across all calls. Initial values and live arrivals use the same insertion and overflow logic.
+
+### What remains true
+
+Once k values have arrived, the root after each add is the kth largest over the full history. Discarded smaller values never need to be stored again.
+
+### What to watch
+
+Constructor returns are ignored. Live returns appear in the output log; missing kth results use None, null, or null in the selected language.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="stream" />
+
+## Merge sorted sources through their frontiers
+
+To merge two sorted lists, compare their current front values and take the smaller. With k lists, the same idea requires finding the smallest among k current fronts.
+
+A **frontier** is the next unread item from each source. A min-heap stores these frontier items, at most one per list.
+
+After removing one frontier item, add the next item from that same list, if it exists. Since each list is sorted, no later item in that list can precede its front.
+
+This also models merging time-sorted server logs or sorted file chunks. Only the current front of each source needs to be available.
+
+<PriorityQueueSimulator mode="merge" />
+
+## K-way merge: one front per source
+
+Treat each row as a sorted server log. A number is a timestamp. The heap holds the next unread record from each source; remove the smallest timestamp, then refill from its source.
+
+Advance the merge to see the selected source and the growing output.
+
+<PriorityQueueSimulator mode="merge" />
+
+## Merge K Sorted Lists: the problem
+
+Given k linked lists sorted in ascending order, return one sorted linked list containing their nodes. Some lists, or the entire collection, may be empty.
+
+**Input:** [[1,4,5], [1,3,4], [2,6]]
+
+**Output:** [1,1,2,3,4,4,5,6]
+
+This is Merge k Sorted Lists (LeetCode 23). Let N be the total node count and k the number of lists.
+
+A ListNode has a value and a next pointer. We can relink existing nodes rather than allocate copies of all N values. A dummy head simplifies attaching the first node.
+
+<PriorityQueueSimulator mode="merge" />
+
+
+## Check your understanding
+
+Why can the earlier discarded scores stay discarded?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The cutoff cannot decrease as more scores arrive, so a discarded score cannot become a top-three candidate later.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/compare-frequency-ranking-methods) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/merge-k-sorted-lists-approaches)

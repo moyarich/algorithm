@@ -1,0 +1,70 @@
+---
+title: "Why graphs"
+---
+
+## Choose the information the map needs
+
+Imagine a bus network, a social network and a list of tasks that depend on other tasks. All three describe objects and relationships, but the relationships mean different things.
+
+A two-way road is an undirected edge. A one-way road is directed. A road with travel time has a weight. Choose the graph model that matches the question.
+
+## Why graphs
+
+Graphs model relationships between things. If you can say "X is connected to Y", you have a graph. The things are **vertices** and the connections are **edges**.
+
+<table>
+    <tr><th>Domain</th><th>Vertices</th><th>An edge means</th><th>Typical question</th></tr>
+    <tr><td>Social network</td><td>People</td><td>"is friends with"</td><td>Which users are in the same cluster?</td></tr>
+    <tr><td>Road map</td><td>Places</td><td>"a road runs between"</td><td>Is there a route? What is the shortest one?</td></tr>
+    <tr><td>Web</td><td>Pages</td><td>"links to" (one direction)</td><td>What can be reached from this page?</td></tr>
+    <tr><td>Package manager</td><td>Packages</td><td>"requires"</td><td>Is there an install order? (Graphs II)</td></tr>
+    <tr><td>Course catalogue</td><td>Courses</td><td>"must be taken before"</td><td>Same question, different data</td></tr>
+    <tr><td>Game map or maze</td><td>Cells</td><td>"can walk to"</td><td>Fewest moves from S to E</td></tr>
+  </table>
+
+Four questions come up again and again. This lesson answers three of them.
+
+**reachability** · is there a route from here to there? 
+**shortest path** · what is the fewest hops? 
+**connected components** · which vertices belong together? 
+**ordering** · can these be arranged so every arrow points forward? (Graphs II) 
+
+The algorithms do not depend on what the vertices are. A person, a page, a package and a grid cell are handled by the same code.
+
+## A tree is a graph with rules
+
+Every tree is a graph. Not every graph is a tree. The differences are exactly the things that make graph code different from tree code.
+
+Two consequences matter for code. First, there is no root, so a traversal has to be told where to start, and it only finds what is reachable from there. Second, there can be a cycle, so a traversal can come back to a vertex it has already processed. Tree traversal code has no defence against that. Slide ⟦r:whyBreaks⟧ runs your tree DFS on a graph and shows the failure.
+
+A connected, undirected graph with no cycles is a tree. That is the definition, and it is the reason tree code works without a visited set: with no cycles there is nothing to revisit.
+
+<GraphWalkSimulator mode="recursive" compare />
+
+## Vertex, edge, neighbour
+
+- **Vertex** (plural vertices): a thing. Also called a **node**. The set of vertices is written  V .
+
+- **Edge**: a relationship between two vertices. The set of edges is written  E . The edge between A and B is written  (A, B)  or  A–B .
+
+- **Neighbours**, or **adjacent** vertices: two vertices are adjacent if an edge connects them. A's neighbours are  &#123;B, C&#125; .
+
+The notation  G = (V, E)  means "the graph G is the vertex set V together with the edge set E".  |V|  is the number of vertices and  |E|  is the number of edges. For Graph G,  |V| = 7  and  |E| = 6 .
+
+In complexity analysis  V  and  E  are used as the sizes directly: an algorithm that is  O(V + E)  does work proportional to the number of vertices plus the number of edges.
+
+<GraphRepresentationSimulator mode="inspect" />
+
+
+## Check your understanding
+
+Can a graph be directed and weighted at the same time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. A one-way road can also have a travel cost.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/graphs-i) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/degree)

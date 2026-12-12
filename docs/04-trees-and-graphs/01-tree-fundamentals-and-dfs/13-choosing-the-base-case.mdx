@@ -1,0 +1,104 @@
+---
+title: "Choosing the base case"
+---
+
+## Give an empty branch the right answer
+
+Imagine measuring an empty shelf, counting its objects, or checking whether every object satisfies a rule. The appropriate empty-case answer depends on the question.
+
+An empty subtree contributes zero to a sum or node count. For a height definition measured in nodes, it contributes zero. When testing whether all nodes satisfy a property, an empty subtree may contribute true.
+
+## Choosing the base case
+
+A tree recursion can stop at one of two places. Choosing the wrong one is the most common cause of tree code that is incorrect on specific inputs.
+
+**Use the null base case unless the problem statement refers to leaves.** The null base case handles the empty-tree input, terminates every path, and is reached exactly n + 1 times in a full recursive traversal, once per None reference, so no branch of the recursion can bypass it.
+
+A **leaf** base case is required when the problem concerns complete root-to-leaf paths. In that case both base cases are normally required, because a leaf test cannot handle an empty tree: not root.left raises an error when root is itself None.
+
+### A common error: minimum depth
+
+Taking the maximum-depth solution and replacing max with min produces code that runs, passes tests on balanced trees, and is incorrect.
+
+The correction follows from the definition. An absent child is not a path, so a node with exactly one child must return that child's result rather than the minimum of the two.
+
+The second error is **omitting the empty-tree case**. A recursion with only a leaf base case is correct for every non-empty tree and fails on None, which is typically the first test case in a hidden test suite.
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+def min_depth(root):
+    if not root:                 # empty tree
+        return 0
+    if not root.left:            # only a right child
+        return 1 + min_depth(root.right)
+    if not root.right:           # only a left child
+        return 1 + min_depth(root.left)
+    return 1 + min(min_depth(root.left),
+                   min_depth(root.right))
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+function minDepth(root) {
+  if (!root) return 0;                       // empty tree
+  if (!root.left) return 1 + minDepth(root.right);   // only right
+  if (!root.right) return 1 + minDepth(root.left);   // only left
+  return 1 + Math.min(minDepth(root.left),
+                      minDepth(root.right));
+}
+```
+
+</CodeTab>
+<CodeTab label="Java">
+
+```java
+int minDepth(TreeNode root) {
+  if (root == null) return 0;                        // empty tree
+  if (root.left == null) return 1 + minDepth(root.right);
+  if (root.right == null) return 1 + minDepth(root.left);
+  return 1 + Math.min(minDepth(root.left),
+                      minDepth(root.right));
+}
+```
+
+</CodeTab>
+</CodeGroup>
+
+<TreeStructureExamples mode="minimum-depth" />
+
+## Two directions in which information travels
+
+Every tree algorithm moves information in one of two directions. Determining which direction a problem requires fixes the signature and structure of the function before any code is written.
+
+<table><tbody>
+    <tr><th></th><th>Top-down</th><th>Bottom-up</th></tr>
+    <tr><td>Traversal order</td><td>preorder: the node is processed before its children</td><td>postorder: the children are processed before the node</td></tr>
+    <tr><td>How state moves</td><td>extra <strong>parameters</strong></td><td><strong>return values</strong></td></tr>
+    <tr><td>Where the answer appears</td><td>at a leaf, or in an outside variable</td><td>at the root, as the final return</td></tr>
+    <tr><td>Signature</td><td>f(node, acc)</td><td>f(node)</td></tr>
+    <tr><td>Problems</td><td>path sum, all root-to-leaf paths, depth tracking, "is this a valid BST" (Trees II)</td><td>height, count, sum, balance, diameter, "same tree"</td></tr>
+  </tbody></table>
+
+Two observations follow. First, **a node cannot access its parent**, because the node object has no parent field. Any information a node requires about the path above it must be passed down as a parameter. This is the reason the top-down pattern exists.
+
+Second, some problems require both directions at once: information passed down and values returned up. Validating a binary search tree is the standard example. Each node receives a permitted range of values from above and returns a verdict upward. That problem is covered in Trees II.
+
+<TreeDfsSimulator mode="depth" />
+
+
+## Check your understanding
+
+Why should you not blindly return zero in every base case?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The base case must satisfy the meaning and return type of the particular recursive function.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/lecture-1-summary) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/the-two-templates)

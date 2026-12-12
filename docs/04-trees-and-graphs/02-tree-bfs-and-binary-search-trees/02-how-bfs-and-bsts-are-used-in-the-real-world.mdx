@@ -1,0 +1,67 @@
+---
+title: "How BFS and BSTs are used in the real world"
+---
+
+## Explore by distance or search by order
+
+Imagine a folder search that prefers the nearest matching folder, and a directory of numbered records organized by smaller and larger keys. The first task needs breadth-first exploration; the second can use ordered search.
+
+A queue processes discovered folders in arrival order. A BST comparison rules out an entire branch when the target cannot occur there.
+
+## How BFS and BSTs are used in the real world
+
+Both halves of this lesson are in production code you use every day. The two are worth introducing together because they answer different kinds of question, and recognising which kind you have been asked is most of the work in a tree problem.
+
+BFS answers **"what is near?"**
+a BST answers **"where does this value belong?"**
+
+### Breadth-first search
+
+BFS is the right tool whenever **distance from the starting point is part of the question**, or whenever a whole level has to be finished before the next one can be processed.
+
+<table><tbody>
+    <tr><th>Where</th><th>What the levels are</th><th>Why level order matters</th></tr>
+    <tr><td><strong>File systems</strong></td><td>Directory depth below a starting folder</td><td>Searching folders level by level puts shallow results first, which is what a user browsing a directory wants. It also makes a depth limit trivial: stop when the level counter passes the limit, as find -maxdepth 2 does.</td></tr>
+    <tr><td><strong>Organization hierarchies</strong></td><td>Management levels</td><td>Processing employees one management level at a time answers "who reports to the CEO within two levels" without walking down entire branches you do not need.</td></tr>
+    <tr><td><strong>Website DOM trees</strong></td><td>Element nesting depth</td><td>Finding page elements level by level. Layout in particular <em>must</em> go in level order, because a child's box depends on the box its parent was given.</td></tr>
+    <tr><td><strong>Game and decision trees</strong></td><td>Moves ahead</td><td>Exploring all possible actions at one depth before moving deeper. An engine with a fixed time budget needs the best answer available at a bounded depth, which is a level constraint rather than a path constraint.</td></tr>
+  </tbody></table>
+
+The thread running through all four is that a **level** is the unit of work. Depth-first search would produce the same set of nodes in an order that interleaves the levels, which is the subject of the next slide.
+
+### Binary search trees
+
+A BST is the right tool whenever you need data kept **in sorted order** while it is still being modified. A sorted array gives fast lookup but slow insertion; a linked list gives the reverse. A BST gives both, and it also answers questions a hash map cannot answer at all, such as "what is the next value above this one".
+
+<table><tbody>
+    <tr><th>Where</th><th>What is stored</th><th>What the ordering buys</th></tr>
+    <tr><td><strong>Trading engines</strong></td><td>Resting orders, keyed by price</td><td>Maintaining orders sorted by price so the highest bid and the lowest ask are found immediately. Both are single walks down one side of the tree, and orders arrive and cancel constantly, so the structure has to stay sorted under heavy modification.</td></tr>
+    <tr><td><strong>Ordered maps and sets</strong></td><td>Keys, with values attached</td><td>Maintaining sorted data with efficient insertion, deletion and lookup. std::map and std::set in C++ and TreeMap in Java are all balanced binary search trees.</td></tr>
+    <tr><td><strong>Database indexes</strong></td><td>Column values, pointing at rows</td><td>Locating records and performing range queries efficiently. WHERE id = 5 is one descent; WHERE id BETWEEN 5 AND 50 is one descent followed by an in-order walk, which a hash index cannot do.</td></tr>
+    <tr><td><strong>Scheduling systems</strong></td><td>Events, keyed by time</td><td>Organizing events by time and finding the next event, which is the smallest key above now. Timers are inserted and cancelled continuously, so a sorted array would spend all its time shifting elements.</td></tr>
+    <tr><td><strong>Memory management</strong></td><td>Free blocks, keyed by address or size</td><td>Tracking available memory blocks. Keying by size answers "the smallest block that still fits"; keying by address lets an allocator find and merge neighbouring free blocks.</td></tr>
+  </tbody></table>
+
+Notice how many of these are the same two questions in different clothing: **find the smallest or largest**, and **find everything in a range**. Both are consequences of one fact about binary search trees that Lecture 2 builds almost everything on.
+
+### One caveat about balance
+
+Every BST figure quoted above assumes the tree is **balanced**. A plain binary search tree given data in sorted order degenerates into a linked list, and every operation degrades to O(n). Order data, timestamps and auto-increment IDs are all sorted, so this is a real failure mode rather than a theoretical one.
+
+That is why the production systems in the table use self-balancing variants — red-black trees, AVL trees, B-trees — rather than the plain BST you will write this week. Slides ⟦r:sortedInput⟧ and ⟦r:balance⟧ cover the failure, and slide ⟦r:selfBal⟧ names the fixes.
+
+The examples in this lesson use small trees of integers, because the algorithms depend on the shape of the tree and not on the data stored in it. In production a node may hold an order, a directory entry, a DOM element or a database page. The algorithms are identical.
+
+
+## Check your understanding
+
+Which technique finds the closest matching node in an unweighted tree?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>BFS, because it processes nodes in increasing distance from the root.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/trees-ii) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/why-dfs-does-not-produce-level-order)

@@ -1,0 +1,164 @@
+---
+title: "Linked lists are better than arrays when reordering elements"
+---
+
+## Start with the idea
+
+Imagine adding a card between two clues in a treasure hunt. You do not have to pick up every other card. Change the first clue to point to the new card, and the new card to point to the old next clue.
+
+Before: A → C. After: A → B → C. Once you know A, only two next references need updating. Finding A may still take time.
+
+## Linked lists are better than arrays when reordering elements
+
+You are building a music player. The user's playlist is an array of **10,000 songs**. They drag the song **"Not Like Us"** by Kendrick Lamar from the bottom of the playlist all the way to **position 1** — they want it next.
+
+Here is that in memory. The array's elements sit in one **contiguous** block, which is what makes playlist[5000] instantaneous — the computer calculates the address and jumps there. It is also what makes this so expensive:
+
+```text
+the playlist as an array: one contiguous block, 10,000 slots long
+
+   slot     0  [ Sunrise     ]  ┐
+   slot     1  [ Neon        ]  │
+   slot     2  [ Drift       ]  │  every one of these 9,999 songs
+          ...                   │  shifts one slot toward the back
+   slot  9998  [ Halo        ]  ┘
+   slot  9999  [ Not Like Us ]     <-- the song being dragged to slot 0
+
+   1.  temp = "Not Like Us"       lift it out; slot 9999 is now a hole
+   2.  9,999 songs each move      one slot toward the back, one at a time
+   3.  playlist[0] = temp            drop it into the slot that just came free
+
+   about 10,000 memory writes, for one gesture, with the UI thread waiting.
+```
+
+So the array is excellent at one thing and terrible at another, and **both come from the same fact** — the songs sit in one block:
+
+#### Excellent at · jump straight to song #5,000
+
+The address is arithmetic: start + 5000 * 8. One calculation, no searching, however long the playlist is.
+
+#### Terrible at · insert or remove near the front
+
+There is no such thing as squeezing something in. To make room at the front, everything after it must physically relocate.
+
+### The same operation on a linked list
+
+A linked list makes the opposite bargain. Instead of one contiguous block, **each song is its own object holding a reference to whichever song plays next**. Nothing needs to sit next to anything — so nothing needs to get out of the way. Here is that same drag, same song, same destination:
+
+```text
+BEFORE   head ──▶ [Sunrise] ──▶ ... ──▶ [Halo] ──▶ [Not Like Us] ──▶ None
+                                                         ^ the song being dragged to the front
+
+WRITE 1  [Halo].next = None
+         the playlist closes up behind the song, which is now out of the chain.
+         Nothing was copied, and nothing moved.
+
+WRITE 2  [Not Like Us].next = [Sunrise]
+         the song claims the whole existing playlist, before anything is undone.
+
+WRITE 3  head = [Not Like Us]
+         and the playlist starts there now.
+
+AFTER    head ──▶ [Not Like Us] ──▶ [Sunrise] ──▶ ... ──▶ [Halo] ──▶ None
+
+         3 reference writes. Not one of the 10,000 songs moved in memory.
+```
+
+**Three writes, against about ten thousand.** And the three do not grow: three for a playlist of five, three for a playlist of ten million, because the songs were never in any particular place to begin with. **Only the arrows say what follows what** — and there are only ever three arrows to change.
+
+**A linked list gives up the ability to jump to element *k*, in exchange for inserting and removing anywhere in constant time — *provided you are already standing at the node in front of the change*.**
+
+That final clause is the part almost everyone forgets, and it is where interview answers go wrong. Module 5 comes back to it with a concrete example.
+
+On the next two slides you will perform this drag yourself — on a playlist you can grab with the mouse — and watch each structure pay for it, one memory write per click.
+
+<ListStructureSimulator mode="array-move" />
+
+## Reordering an array: measuring the cost
+
+You now have everything the picture needs: head is an arrow, next is a reference to the following node, None ends the chain. Before spending that on a linked list, though, **watch the array do the same job** — because the whole argument depends on knowing exactly what it costs.
+
+Choose a song and destination position in the simulator, then step through the resulting array writes.
+
+Look at that code first. **It is two ordinary library calls** — a pop and an insert — and it is genuinely how you would write this. No loops, nothing clumsy, nothing to optimise. Which is exactly the problem: **the source gives you no hint of what it costs.** The right-hand pane is that same playlist as it actually sits in memory, and it does.
+
+Three things to notice as you step it, because between them they are the entire reason linked lists exist:
+
+- **The operation may require many writes.** Each shift copies one song into the open slot.
+
+- **Watch the hole travel.** The example below holds the selected song, shifts the intervening slots and fills the destination. A library pop followed by insert may perform two block moves instead.
+
+- **Every copy touches a song the user never asked about.** They asked for one change; the machine performed several. Push the playlist up to 6 and the number climbs with it — and the 10,000-song playlist from Module 1 is the same arithmetic, ~10,000 times over.
+
+None of this is the library being badly written, and you could not write it better — in C or Java you would spell the same work out as memmove or System.arraycopy and pay exactly the same price, just visibly. **It is the direct consequence of the one thing that makes playlist[5000] instant:** the songs sit in one contiguous block, so there is no way to make room without moving what is already there.
+
+So: same player, same gesture, and a structure that makes the opposite trade. Next slide.
+
+```python
+def move_in_array(playlist, old, dest):
+    temp = playlist[old]              # lift the dragged song out
+    step = -1 if dest < old else 1
+    for i in range(old, dest, step):
+        playlist[i] = playlist[i + step] # shift one song into the hole
+    playlist[dest] = temp             # drop it into the slot that came free
+```
+
+<ListStructureSimulator mode="array-move" />
+
+## Reordering a linked list: three reference writes
+
+**Identical four songs, identical source and destination positions.** The difference is only in the right-hand pane: instead of one block of slots, **each song is its own node holding a reference to whichever song plays next**. Nothing sits next to anything, so nothing has to get out of the way.
+
+**Watch the node table while you step.** The selected song temporarily leaves the reachable chain, but retains its original object identity. That is the whole idea, and it is easier to see than to say.
+
+### The two structures compared
+
+<table><tbody>
+    <tr><th>the identical gesture</th><th>array</th><th>linked list</th></tr>
+    <tr><td>Songs physically relocated</td><td>up to n − 1</td><td>0</td></tr>
+    <tr><td>Writes performed</td><td>distance + 1</td><td>3 for a nontrivial move</td></tr>
+    <tr><td>Cost of a longer drag</td><td>more</td><td>identical</td></tr>
+    <tr><td>Finding the position</td><td>O(1) — arithmetic</td><td>O(n) — a walk</td></tr>
+  </tbody></table>
+
+That last row is the price, and it is not small — it is the subject of Module 5, and the reason this lesson keeps saying *provided you are already standing there*. Everything above it is what you bought with it.
+
+Worth trying before you move on, because each one isolates something:
+
+- **The long drag, then the one-place nudge.** On the array the counter changed; here it does not budge off three.
+
+- **Drag the song currently at #1.** There is no node in front of it, so what changes is head itself rather than a node's field. **Remember this** — Module 3 hits that asymmetry in every single operation, and Module 4 is about deleting it.
+
+- **Turn the playlist up to 6**, then re-run the same drag. The array's number would grow with it; three stays three.
+
+```python
+def move_in_list(head, node, before, target, dest):
+    if node is head:               # the song was first in the playlist
+        head = node.next           # 1. the playlist starts one song later
+    else:
+        before.next = node.next    # 1. the playlist closes behind it
+
+    if dest == 0:                  # dropped at the very front
+        node.next = head           # 2. claim the whole playlist
+        head = node                # 3. head points at the new first song
+    else:
+        node.next = target.next    # 2. claim its new neighbour
+        target.next = node         # 3. the new predecessor relinks
+    return head
+```
+
+<ListStructureSimulator mode="list-move" />
+
+
+## Check your understanding
+
+Why save the old next reference before replacing it?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Otherwise you may lose the only path to the remaining cards.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/node-structure-and-terminology) · [Next page](/docs/core-data-structures/linked-lists/reference-semantics-mutating-an-object-versus-rebinding-a-variable)

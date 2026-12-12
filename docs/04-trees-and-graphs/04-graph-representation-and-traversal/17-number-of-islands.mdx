@@ -1,0 +1,70 @@
+---
+title: "Number of islands"
+---
+
+## Count islands by walking across land
+
+Imagine a map of land tiles (1) and water tiles (0). Land touching horizontally or vertically belongs to the same island.
+
+```text
+1 1 0 0
+0 1 0 1
+0 0 0 1
+```
+
+Start at the upper-left land tile and mark all three connected tiles. The two land tiles on the right form a second island. Scan the grid for unvisited land and start one traversal for each island.
+
+## Number of islands
+
+Connected components on a grid.  "1"  is land,  "0"  is water, and an island is a group of land cells connected up, down, left and right. Count the islands.
+
+It is the outer loop from slide ⟦r:outerLoop⟧ with flood fill from slide ⟦r:simFlood⟧ inside it. The double  for  is the outer loop;  sink  is the traversal; setting a cell to  "0"  is the visited mark.
+
+- Cells (1, 1) and (3, 3) touch (2, 2) only at a corner. Diagonals are not adjacent, so (2, 2) is a separate island and the answer is 3, not 1.
+
+- Sinking the island as it is counted means the scan can never count a cell twice. When the scan later reaches a sunk cell it sees  "0"  and does nothing.
+
+- The scan visits all 20 cells and  sink  visits each land cell once. Total  O(R · C) .
+
+<GridGraphSimulator mode="islands" />
+
+## BFS finds shortest paths
+
+In an **unweighted** graph, BFS visits vertices in order of distance from the start. All vertices at distance 1 are processed before any at distance 2, and so on. Therefore the first time BFS reaches a vertex, it has reached it along a shortest path.
+
+Why. Suppose BFS first discovers v from a vertex u at distance k. Then v is at distance k + 1. Could v be at distance k or less? Then some vertex at distance k − 1 or less is adjacent to v, and that vertex was processed earlier than u, so v would have been discovered then. Contradiction.
+
+DFS has no such property. It reaches D from A via B in two steps, but with a different neighbour order it could reach D via B and E and other detours first. Slide ⟦r:dfsWrong⟧ shows an example.
+
+This works because every edge has the same cost. With weights, a path with more edges can be cheaper, and BFS is wrong. That case is Dijkstra's algorithm, in Graphs II.
+
+<GraphWalkSimulator mode="distance" />
+
+## Tracking distance
+
+BFS knows the layers implicitly. To return distances, record them. There are three common ways; all three appear in the simulators that follow.
+
+<table>
+    <tr><th>Method</th><th>How</th><th>Used on</th></tr>
+    <tr><td>dist dictionary</td><td>dist[nbr] = dist[node] + 1 when nbr is enqueued. Doubles as the visited set.</td><td>Slide ⟦r:simDist⟧</td></tr>
+    <tr><td>Level-by-level loop</td><td>Process len(queue) vertices per outer iteration, as in tree level order. Increment level between iterations.</td><td>Tree lessons</td></tr>
+    <tr><td>Carry it in the queue</td><td>Enqueue (vertex, d) tuples. A neighbour of (v, d) is enqueued as (nbr, d + 1).</td><td>Slide ⟦r:simMaze⟧</td></tr>
+  </table>
+
+The first method depends on marking at enqueue time. A vertex's distance is written by the vertex that discovers it, and the discoverer is at the smallest possible distance precisely because it was dequeued first. Mark on dequeue instead, and a vertex could be enqueued twice with two different distances, with the larger one written first.
+
+<GraphWalkSimulator mode="distance" />
+
+
+## Check your understanding
+
+Do diagonally touching tiles count as connected here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No, unless the problem explicitly permits diagonal movement.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/counting-connected-components) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/bfs-distances)

@@ -1,0 +1,27 @@
+---
+title: "Understand the idea"
+---
+
+# Arrays and Strings: Understand the idea
+
+Think of a row of numbered lockers. If you know the locker number, you can go straight to it. A string is like a row of letters on a sign: you can read each letter by position, but in Python you make a new sign to change a letter.
+
+Put 4, 7 and 9 in three boxes numbered 0, 1 and 2. Reading box 1 gives 7. Adding a box at the beginning moves the old positions. This is why reading by index is cheap, while inserting near the beginning can require many moves.
+
+## Technical explanation
+
+Use an index when you need the item at a known position. Use a scan when you need to inspect values. In Python, a list models a resizable array of references. A string is an immutable sequence of Unicode code points.
+
+| Operation                  | Python list         | Python string                        |
+| -------------------------- | ------------------- | ------------------------------------ |
+| Read index `i`             | O(1)                | O(1)                                 |
+| Replace index `i`          | O(1)                | Requires building a new string       |
+| Search for a single value  | O(n)                | O(n) for a single character          |
+| Take a slice of length `k` | O(k) time and space | Budget O(k) time and space           |
+| Append one item            | Amortized O(1)      | Concatenation may copy existing text |
+
+An insertion at the front of a list moves every existing reference. To build a string from a collection of pieces, collect the pieces and join them once.
+
+---
+
+[Lesson overview](/docs/foundations/arrays-and-strings) · [Next page](/docs/foundations/arrays-and-strings/worked-example)

@@ -1,0 +1,52 @@
+---
+title: "Common data structures"
+---
+
+## Start with the idea
+
+Imagine choosing a tool before a job. A numbered cabinet helps you find a known position; a guest list helps you check a name; a queue helps you serve people in arrival order.
+
+The best structure depends on which operations you repeat. Fast insertion does not automatically mean fast searching.
+
+## Common data structures
+
+
+<table><tbody>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
+    <tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Stack</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Queue</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Hash table</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (average case)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Tree — BST (worst case, unbalanced)</td><td colSpan="4">O(n) — the skewed tree degenerates into a linked list</td><td>O(n)</td></tr>
+    <tr><td>Graph (adjacency list)</td><td colSpan="4">add vertex <span>O(1)</span> · add edge <span>O(1)</span> · search DFS/BFS <span>O(V + E)</span></td><td>O(V + E)</td></tr>
+  </tbody></table>
+
+
+
+For linked lists, constant-time insertion and deletion assume the necessary node or predecessor is already known. Hash table bounds are expected under ordinary hashing; collisions can worsen them. Stack and queue operations refer to their designated ends and suitable implementations.
+
+## The Big-O complexity chart
+Every class from this lesson (plus O(n log n), the home of good sorting algorithms), drawn to scale over the classic quality zones. **Click a legend chip below the chart to isolate that curve** — click it again to bring the others back.
+### The whole lesson in four lines
+- Big O describes an **asymptotic upper bound on growth**, not seconds — ignore constants (O(2n) → O(n)), discard lower-order terms (O(n² + n) → O(n²)).
+- Know the ladder: O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(2ⁿ) → O(n!).
+- Count **how many times the innermost line runs in total** — not how deeply the loops are nested.
+- Space complexity = input space + **extra (auxiliary) space** — and time can often be traded for space, or vice versa.
+
+<GrowthSimulator kind="chart" />
+
+
+## Check your understanding
+
+Why might a linked list not be the fastest way to insert a value by position?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Finding that position can take O(n) time even when changing the links is O(1).</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/space-complexity)

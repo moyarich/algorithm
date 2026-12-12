@@ -1,0 +1,76 @@
+---
+title: "Recursive DFS on a graph"
+---
+
+## Explore a road until you cannot go farther
+
+Imagine exploring an unfamiliar town using a map and marking places you have visited. Take the first unvisited road, explore that branch completely, then return.
+
+For A—B, A—C, B—D, with neighbors in alphabetical order, recursive DFS visits A, B, D, C. The visited set prevents returning indefinitely along the same road.
+
+## Recursive DFS on a graph
+
+**Goal.** Print every vertex reachable from A, once each. The expected output is  A B D C E . F and G are never printed.
+
+The visited set is created once and passed to every call, so all frames share it. A vertex is added to the set **before** its neighbours are explored. The call stack in the middle pane is the only record of the route back.
+
+<table>
+    <tr><th>Call</th><th>visited before</th><th>Action</th></tr>
+    <tr><td>dfs(A)</td><td>&#123;&#125;</td><td>add A, print A, loop over [B, C]</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(B)</td><td>&#123;A&#125;</td><td>add B, print B, loop over [A, D]</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;dfs(A)</td><td>&#123;A, B&#125;</td><td>A in visited → return</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;dfs(D)</td><td>&#123;A, B&#125;</td><td>add D, print D, loop over [B, C, E]</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(B)</td><td>&#123;A, B, D&#125;</td><td>in visited → return</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(C)</td><td>&#123;A, B, D&#125;</td><td>add C, print C, loop over [A, D]</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(A), dfs(D)</td><td>&#123;A, B, D, C&#125;</td><td>both in visited → return</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(E)</td><td>&#123;A, B, D, C&#125;</td><td>add E, print E, loop over [D]</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dfs(D)</td><td>&#123;A, B, D, C, E&#125;</td><td>in visited → return</td></tr>
+    <tr><td>&nbsp;&nbsp;dfs(C)</td><td>&#123;A, B, D, C, E&#125;</td><td>in visited → return (A's second neighbour)</td></tr>
+  </table>
+
+Note that C is printed from inside  dfs(D) , not from  dfs(A) . By the time the loop in  dfs(A)  reaches its second neighbour, C has already been visited through the longer route. Start from F in the toolbar to see the other component on its own.
+
+<GraphWalkSimulator mode="recursive" />
+
+## Exercise: click the DFS order
+
+An inline graph with its adjacency list shows neighbors in loop order. Start at **A** and click the vertices in the order the recursive DFS from the previous slide visits them.
+
+Each click is checked as you make it. A rejected click is explained in terms of the call stack: which frame is running and which neighbour its loop tries next. If you are stuck, **Show the call stack** draws the frames as they are at that moment.
+
+<GraphAssessment mode="dfs" />
+
+## Iterative DFS with a stack
+
+Recursion uses the call stack. The same traversal can use a stack you manage yourself. There is no recursion limit, and it is a direct use of what you learned in Stacks and Queues.
+
+**Goal.** Visit every vertex reachable from A once. Expected order:  [A, C, D, E, B] , which is not the recursive order. The next slide explains why.
+
+<table>
+    <tr><th>Stack (top on right)</th><th>Pop</th><th>Visited?</th><th>Push</th><th>Order</th></tr>
+    <tr><td>[A]</td><td>A</td><td>no</td><td>B, C</td><td>A</td></tr>
+    <tr><td>[B, C]</td><td>C</td><td>no</td><td>D · A is visited</td><td>A C</td></tr>
+    <tr><td>[B, D]</td><td>D</td><td>no</td><td>B, E · C is visited</td><td>A C D</td></tr>
+    <tr><td>[B, B, E]</td><td>E</td><td>no</td><td>— · D is visited</td><td>A C D E</td></tr>
+    <tr><td>[B, B]</td><td>B</td><td>no</td><td>— · A and D visited</td><td>A C D E B</td></tr>
+    <tr><td>[B]</td><td>B</td><td>yes → continue</td><td></td><td></td></tr>
+    <tr><td>[]</td><td colSpan="4">done</td></tr>
+  </table>
+
+**B appears in the stack twice.** It was pushed by A and again by D, before either copy was popped. That is normal, and it is why the check  if node in visited: continue  after popping is required. The check before pushing is only an optimisation.
+
+<GraphWalkSimulator mode="iterative" />
+
+
+## Check your understanding
+
+When should a recursive DFS mark a vertex visited?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When entering it, before recursively exploring its neighbors.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Previous page](/docs/trees-and-graphs/graph-representation-and-traversal/directed-weighted-integer-vertices) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/recursive-and-iterative-same-vertices-different-order)

@@ -1,0 +1,17 @@
+---
+title: "Understand the idea"
+---
+
+# Sliding Window: Understand the idea
+
+Imagine a cardboard frame that shows three tiles at a time. When you slide it right, one tile disappears and one new tile appears. You do not need to count everything inside again.
+
+For [2, 5, 1, 4], a window of size two starts with 2 + 5 = 7. Slide right: subtract 2 and add 1 to get 6. Slide again: subtract 5 and add 4 to get 5.
+
+## Technical explanation
+
+A window is a contiguous range of the input. Instead of recalculating its sum from scratch, move it one position by subtracting the outgoing value and adding the incoming value.
+
+---
+
+[Lesson overview](/docs/algorithm-design/sliding-window) · [Next page](/docs/algorithm-design/sliding-window/worked-example)

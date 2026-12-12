@@ -1,0 +1,114 @@
+---
+title: "Two children per node, and the tree fans out"
+---
+
+## Start with the idea
+
+Imagine a branching trail where each junction leads to two more junctions. Following one branch is a small job, but exploring both branches repeatedly can create many jobs.
+
+A full binary call tree with three levels contains 1 + 2 + 4 = 7 calls. Adding another full level gives 15. Not every two-call recurrence produces a full tree; the stopping conditions matter.
+
+## Two children per node, and the tree fans out
+
+Step it once at n = 4, then run it at 5 and 6 and compare the two live numbers. **Nodes** go 9 → 15 → 25: roughly doubling. **Deepest frames** go 4 → 5 → 6: growing by one.
+
+Those two rates of growth are the point of this slide, and they are only visible because the two questions are separate:
+
+Naive Fibonacci is very expensive in time, at O(2ⁿ), because the tree roughly doubles per level. It is cheap in space, at O(n), because only one root-to-leaf path is ever open at once.
+
+Watch the left branch finish *entirely* before the right one starts. The tree looks simultaneous, but execution is strictly depth-first.
+
+<RecursionSimulator mode="fibonacci" />
+
+## The same question, asked repeatedly
+
+Here is the whole tree for fib(5) at once. Look at *what repeats*, not just the shape:
+
+```text
+                          fib(5)
+                        /        \
+                  fib(4)          fib(3)
+                 /      \         /      \
+            fib(3)    fib(2)  fib(2)    fib(1)
+            /    \     /   \   /   \
+       fib(2) fib(1) fib(1) fib(0) fib(1) fib(0)
+        /  \
+    fib(1) fib(0)
+
+    15 nodes · but only 6 distinct questions (fib(0) … fib(5))
+```
+
+**fib(3) appears twice. fib(2) appears three times.** Each copy redoes the identical work, because nothing is shared between branches. The number of nodes roughly doubles for every +1 to n, which is what exponential means here. fib(30) is noticeably slow and fib(50) is impractical, and yet there are only 51 distinct answers in the whole thing.
+
+**Once a function branches, check whether different branches can end up asking the same question.** If they can, the cost is exponential in service of a small number of distinct subproblems.
+
+The diagnosis came from the tree, not from a profiler. Count the nodes, count the *distinct* nodes, and if those two numbers diverge you already know the fix.
+
+<RecursionSimulator mode="fibonacci" />
+
+## Memoization: storing answers as you get them
+
+The fix follows from the diagnosis: write every answer down as you get it, and before doing any work, check whether it is already written down. Same base cases, same recursive case, with one dictionary added.
+
+The nodes that **never appear** are the point. A cache hit does not just skip one call; it prunes that node's *entire subtree*, which is where the exponential cost was.
+
+**Cost, before and after:**
+
+<table><tbody>
+    <tr><th></th><th>nodes → time</th><th>height + extras → space</th></tr>
+    <tr><td>fib(n)</td><td>≈2ⁿ → O(2ⁿ)</td><td>height n → O(n)</td></tr>
+    <tr><td>fib_memo(n)</td><td>≈2n → O(n)</td><td>height n + notebook of n → O(n)</td></tr>
+  </tbody></table>
+
+That is a large time saving for no extra order of space, because the space was already O(n) from the frames and the notebook is also O(n).
+
+Recursion plus stored answers has a name: **dynamic programming**, specifically the "top-down" form, since you start from the big question and work down, recording answers as you go. It amounts to *recursion that does not solve the same subproblem twice.*
+
+### When to use it, and when not to
+
+Any time a recursive function makes **more than one** recursive call, ask whether two different paths can land on an *identical* input.
+
+✓
+
+#### Worth memoizing
+
+Fibonacci, grid paths, coin change and edit distance. The branches overlap, so the same subproblem is requested repeatedly.
+
+✕
+
+#### Not worth it
+
+The comment thread, the file walk and all_people. You never revisit the same comment, folder or person twice, *by construction*, so a cache would add memory and lookup cost and never get a hit. Their trees also had exactly one node per piece of data, which is the indicator.
+
+The property to look for is not whether the function is recursive. It is **whether two different paths can ask the same question.**
+
+<RecursionSimulator mode="memo" />
+
+## Choosing between recursion and iteration
+
+Anything recursive can in principle be rewritten as a loop; the two are equally powerful. The question is which expresses *this* problem naturally, and what each costs. Going from recursion to a loop on a tree-shaped problem usually means **managing your own explicit stack**, a list you push and pop, replacing the one the runtime was managing for you.
+
+<table><tbody>
+    <tr><th></th><th>Iteration (loops)</th><th>Recursion</th></tr>
+    <tr><td>Space</td><td>Flat: O(1) extra, however much work is left</td><td>O(height of the execution tree): one frame per open call</td></tr>
+    <tr><td>Time</td><td>No per-step overhead</td><td>Same node count, plus a little call setup per node</td></tr>
+    <tr><td>Best fit</td><td>Flat, linear work: "do this n times", walking a list</td><td>Self-similar structure: trees, nested data, divide-and-conquer, backtracking</td></tr>
+    <tr><td>Failure mode</td><td>Rarely fails because of structure</td><td>Stack overflow when the tree's height is large, or the base case is unreachable</td></tr>
+    <tr><td>Readability</td><td>Clear for simple linear tasks</td><td>Usually clearer for nested problems, since the loop version needs manual depth tracking and its own stack</td></tr>
+  </tbody></table>
+
+**Rule of thumb:** if the data is flat and the accumulation fits in a line or two, use a loop; it is cheaper and no less clear. Use recursion when *the problem's own definition is recursive*, and when you do, ask what the tree's **height** could be on your worst realistic input. That number is your space budget.
+
+
+## Check your understanding
+
+Does making two recursive calls always mean exponential time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Count the actual calls and the work per call; for example, dividing the input in half twice can produce a very different growth rate from reducing it by one twice.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/printing-a-comment-thread) · [Next page](/docs/foundations/recursion/tail-position-does-anything-happen-after-the-call)

@@ -1,0 +1,68 @@
+---
+title: "Extend take-or-skip reasoning"
+---
+
+## Reuse the take-or-skip question under new rules
+
+Imagine selecting souvenirs with a limited budget. Each has a price and a reward. Taking a souvenir uses some of the budget and removes it from future choices.
+
+A state can contain both the next item index and the remaining budget. Skipping advances the index without spending; taking advances the index and subtracts the price, if affordable.
+
+## Extend take-or-skip reasoning
+
+A **take-or-skip recurrence** divides the remaining solutions according to whether they include one particular item. What changes between problems is the effect of taking the item and the information the child must receive. First define the return value, then determine which choice constraints need to remain in the state.
+
+<table><thead><tr><th>Problem</th><th>Effect of taking the item</th><th>State or reduction</th></tr></thead><tbody><tr><td>House Robber</td><td>Add its value; continue at i + 2. Skipping continues at i + 1.</td><td>Available suffix index i</td></tr><tr><td>Circular House Robber</td><td>The first and last houses also conflict.</td><td>Compare two linear ranges with separate caches.</td></tr><tr><td>0/1 knapsack</td><td>Add its value, consume its weight, and advance to the next item.</td><td>(i, capacity)</td></tr><tr><td>Subset Sum / Partition</td><td>Reduce the target by its value and advance. Each item is available once.</td><td>(i, remaining)</td></tr><tr><td>Delete &amp; Earn</td><td>Collect every occurrence of value v; exclude values v − 1 and v + 1.</td><td>Apply House Robber to totals grouped by value.</td></tr><tr><td>Maximum non-adjacent value on a tree</td><td>Taking a node forbids its children; skipping it leaves them available.</td><td>(node, parent_taken), for a fixed rooted tree.</td></tr></tbody></table>
+
+A **budget** is a remaining resource, such as capacity or target sum. If two calls have the same index but different budgets, they can have different legal choices. Both values belong in the key. For nonnegative integer capacities up to `C`, this can create `O(n · (C + 1))` possible states.
+
+Delete &amp; Earn changes what an item represents. For `[2, 2, 3, 3, 3, 4]`, the value buckets contain totals 4, 9, and 4. Selecting value 3 earns 9 but excludes buckets 2 and 4. Empty value buckets contribute zero; the conflict concerns consecutive values, not neighboring positions in the original input.
+
+For a circular row with at least two houses, solve once excluding the last house and once excluding the first. Every legal selection excludes at least one endpoint, so taking the larger of these results covers all valid selections. Use separate caches because the permitted ranges differ. A one-house input needs its own base case. The tree variant illustrates a state change only; no tree traversal review is required here.
+
+### Practice
+
+For circular houses [2, 3, 2], evaluate the two allowed linear ranges.
+
+- Best value in indices 0 through 1
+- Best value in indices 1 through 2
+- Circular answer
+
+<details>
+<summary>Explanation</summary>
+
+Both linear ranges have best value 3. The endpoint houses are adjacent in the circle, so selecting both 2s is invalid.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-69" />
+
+## Minimize the number of coins
+
+Given positive integer coin denominations and an unlimited supply of each, find the **fewest coins** whose values sum to an exact nonnegative target amount. Return `−1` when no exact combination exists. The denomination is a coin’s value; the answer is the number of coins, not their total value and not the list of selected coins.
+
+<table><thead><tr><th>Coins</th><th>Amount</th><th>Answer</th><th>One solution</th></tr></thead><tbody><tr><td>[1, 3, 4]</td><td>6</td><td>2</td><td>3 + 3</td></tr><tr><td>[2]</td><td>3</td><td>−1</td><td>No exact solution</td></tr><tr><td>[1, 2, 5]</td><td>11</td><td>3</td><td>5 + 5 + 1</td></tr></tbody></table>
+
+The exact-sum requirement matters. With coins `[2]` and amount 3, getting close to 3 does not count as success. At amount zero, choosing no coins is already a valid solution, so the answer is zero. A denomination may appear repeatedly because the supply is unlimited.
+
+This is an **optimization problem**: several valid solutions may exist, and we must choose the one with the smallest cost. Here each chosen coin costs one, regardless of its denomination. For amount 6, six ones form a valid answer but have a higher cost than two threes.
+
+The problem shares unlimited reuse with Combination Sum. The requested result changes, however. Combination Sum generated distinct combinations and used a start index to avoid listing different orders of the same combination. Here we need only a minimum additional count. Every denomination remains available in every call, so the remaining amount alone describes the future work.
+
+A call will try each possible first coin and ask how cheaply the remaining amount can be completed. Different earlier choices can lead to the same remainder, making completed answers reusable. We will first check why a plausible shortcut can fail, then derive the recurrence and its failure representation before tracing the memoized implementation.
+
+<MemoSimulator mode="coins" />
+
+
+## Check your understanding
+
+Why is the next index alone insufficient here?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Different remaining budgets can permit different choices and rewards.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/derive-the-house-robber-recurrence) · [Next page](/docs/algorithm-design/backtracking-and-memoization/test-a-greedy-choice-with-a-counterexample)

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { fromLevelOrder, treeRows } from "./TreeModel.js";
-import { TreeDiagram } from "./TreeDiagram.js";
+import { TreeFlowDiagram } from "./TreeFlowDiagram.js";
 
 import { treeBfsFrames, type Mode } from "./TreeBfsFrames.js";
 
@@ -25,7 +25,7 @@ export function TreeBfsSimulator({mode:initialMode="levels",initialExample=0,var
     {effective==="levels"&&<label><input type="checkbox" checked={broken} onChange={e=>setBroken(e.target.checked)}/> Broken: reread queue length during level</label>}
     <TracePlayer key={effective+example+String(broken)} frames={treeBfsFrames(root,effective,effective==="levels"&&broken)} render={frame=><>
       <p role="status">{frame.note}</p>
-      <TreeDiagram nodes={nodes} active={frame.active} highlighted={frame.committed.length?frame.committed:frame.visited} numbered={frame.visited}/>
+      <TreeFlowDiagram nodes={nodes} active={frame.active} highlighted={frame.committed.length?frame.committed:frame.visited} numbered={frame.visited}/>
       <p>{effective==="dfs-levels"?"Call stack":"Queue (front first)"}:</p>
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{frame.pending.map((item,i)=><code key={item.id} style={{padding:8,border:"1px "+(effective!=="dfs-levels"&&i>=frame.remaining?"dashed":"solid")+" currentColor"}}>{item.value} · d={item.depth}</code>)}</div>
       <p>Pending: {frame.pending.length} · Peak: {frame.peak} · Discovered: {frame.discovered.length} · Processed: {frame.visited.length}</p>

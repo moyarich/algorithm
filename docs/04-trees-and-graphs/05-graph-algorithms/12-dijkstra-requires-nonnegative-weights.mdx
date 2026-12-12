@@ -1,0 +1,57 @@
+---
+title: "Dijkstra requires nonnegative weights"
+---
+
+## Why a finalized distance needs a guarantee
+
+Imagine a route planner that always expands the cheapest known journey first. If every extra road costs zero or more, extending a journey cannot reduce its accumulated cost.
+
+For A → B costing 2, A → C costing 5, and C → B costing −4, B looks finished at distance 2 before C is processed, but the route through C costs 1. This violates Dijkstra's finalization guarantee.
+
+## Dijkstra requires nonnegative weights
+
+**Dijkstra’s algorithm** finds the minimum cost from one source to every reachable vertex when all edge weights are nonnegative. Nonnegative means greater than or equal to zero. The graph can be directed or undirected, and it can contain cycles. It does not have to be a DAG.
+
+The restriction matters because Dijkstra repeatedly finishes the vertex with the smallest known distance. With nonnegative weights, continuing along a route cannot make that route cheaper than its current cost. This fact makes the finishing decision safe.
+
+Consider `S → A` with cost 2, `S → B` with cost 5, and `B → A` with cost −4. Finishing A at cost 2 would be premature: the route through B costs 1. Negative edges require a different shortest-path method. Zero-cost edges are valid; adding zero does not reduce the cost already accumulated.
+
+<svg viewBox="0 0 300 140" role="img" aria-label="Negative edge counterexample: direct cost 2, indirect cost 1" style={{width:"100%",maxWidth:420}}>
+  <path d="M45 65 L250 65 L240 59 M250 65 L240 71 M45 75 L143 116 L135 104 M143 116 L132 118 M157 116 L255 75 L243 76 M255 75 L249 86" fill="none" stroke="currentColor" />
+  <text x="27" y="70" fill="currentColor">S</text><text x="263" y="70" fill="currentColor">A</text><text x="146" y="134" fill="currentColor">B</text>
+  <text x="145" y="55" fill="currentColor">2</text><text x="81" y="110" fill="currentColor">5</text><text x="208" y="110" fill="currentColor">−4</text>
+</svg>
+
+## A priority queue removes the smallest priority
+
+A **priority queue** stores entries with a key called a priority. A minimum priority queue removes the entry with the smallest key, regardless of when that entry was inserted. This differs from a FIFO queue, which removes the oldest entry.
+
+For Dijkstra, use `(distance, vertex)`. The distance is the priority because the next useful route is the cheapest proposal currently available. This lesson compares equal distances by vertex label as well, so the same input has a predictable demonstration in every language. Dijkstra itself does not require this particular tie rule.
+
+A **binary min-heap** is a common implementation. Its invariant is that every parent entry is no larger than either child entry. The minimum is therefore at the root. Siblings and separate branches need not be sorted. The stored array is a heap arrangement, not a list in removal order. Inserting or removing an entry takes `O(log h)` time for a heap of `h` entries.
+
+<GraphAlgorithmsSimulator mode="priority-queue" />
+
+## Execute min-heap operations
+
+Insert `(5, 2)`, `(1, 3)`, `(3, 1)`, and `(1, 0)` in that order. Then remove entries until the heap is empty. Step through the code and compare the inserted order with the removed order.
+
+The heap repairs its parent-child ordering after each push or pop. The array and heap drawing show the stored arrangement. A sorted preview, when shown, describes the order of repeated removals; it is not the heap’s internal array.
+
+Watch the tie at priority 1. Under the comparator used here, `(1, 0)` is removed before `(1, 3)`. The complete removal order is `(1, 0), (1, 3), (3, 1), (5, 2)`. Inspect the heap array and removal preview after each operation.
+
+<GraphAlgorithmsSimulator mode="priority-queue" />
+
+
+## Check your understanding
+
+Can Dijkstra safely finalize vertices with negative edge weights?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Use an algorithm designed for negative weights, such as Bellman–Ford, when appropriate.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/weighted-paths-answer-a-different-question) · [Next page](/docs/trees-and-graphs/graph-algorithms/initialize-shortest-distance-records)

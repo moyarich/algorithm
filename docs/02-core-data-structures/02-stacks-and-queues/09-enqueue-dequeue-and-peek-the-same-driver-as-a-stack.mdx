@@ -1,0 +1,146 @@
+---
+title: "Enqueue, dequeue, and peek: the same driver as a stack"
+---
+
+## Serve the oldest request first
+
+Three customers arrive at a bakery in order: A, B, C. The bakery serves A first, even though C arrived most recently. Enqueue adds to the back, dequeue removes from the front, and peek reads the front without changing the line.
+
+A four-slot circular buffer can start with A, B, C at slots 0, 1, 2. Serve A and B; the front moves to slot 2. Add D at slot 3 and E at slot 0. The logical queue is C, D, E even though the storage wraps around. Track the front and size to distinguish full from empty.
+
+## Enqueue, dequeue, and peek: the same driver as a stack
+
+Compare this code with simulator 1, line by line. It is the same program: same structure, same order of operations, and the same deliberate underflow at the end. Only the end that items leave from has changed.
+
+Then **flip the selector to stack**. The same operation sequence runs against a stack. The output shows how the removal order differs; an interleaved sequence of additions and removals need not produce exact reversals.
+
+A stack returns the item that was added most recently. A queue returns the item that was added first. For most problems, the task is to identify which of the two the question requires.
+
+Note one detail in the code above: the Python source imports collections.deque instead of using a list, and the JavaScript panel uses shift() with a warning attached. **The obvious array-based queue is broken.** The next slide explains why.
+
+<SequenceSimulator mode="queue" />
+
+## The obvious array queue is broken
+
+**This is one of the most common accidental complexity bugs in real production code.** It is hard to notice, because the output is still correct.
+
+### Attempt 1: a list, append to enqueue and pop(0) to dequeue
+
+This code is correct, and every test passes. However, pop(0) runs in **O(n)** time. Removing the first element of a contiguous array means shifting every remaining element one slot to the left. Contiguity is the reason array[5000] is a constant-time lookup, and a contiguous block cannot contain a hole.
+
+So draining a queue of n items costs O(n²) time. That is acceptable for ten items and far too slow for a hundred thousand. A breadth-first search (BFS) on a large grid works at that scale. The bug is hard to find there, because the algorithm still returns the correct answer.
+
+### Attempt 2: do not shift, and advance a front index instead
+
+Now dequeue runs in O(1) time. However, the abandoned slots at the front are never reused, so **the array grows without limit** even if the queue never holds more than three items. A long-running server queue that processes a million messages leaves a million unused slots behind it. This behavior is a memory leak.
+
+```text
+   ATTEMPT 1: pop(0) shifts everything, O(n) per dequeue
+   ┌───┬───┬───┬───┐        ┌───┬───┬───┐
+   │ A │ B │ C │ D │   →    │ B │ C │ D │     3 elements moved
+   └───┴───┴───┴───┘        └───┴───┴───┘     for one removal
+
+   ATTEMPT 2: advance front, O(1) but it leaks space
+   ┌───┬───┬───┬───┐
+   │ ▒ │ ▒ │ C │ D │        slots 0 and 1 are never reused
+   └───┴───┴───┴───┘
+             ▲
+           front            the array only ever grows →
+
+   both problems, one fix:  WRAP AROUND.
+```
+
+### Two method names, two very different costs
+
+**In Python, list.pop() and list.pop(0) differ by one character and by a factor of n.** pop() removes the last element in O(1) time. pop(0) removes the first element and shifts the rest, which takes O(n) time. In a BFS loop, that one character changes the total cost from O(n) to O(n²). The output stays correct, so there is no warning.
+
+JavaScript has the same problem with shift(), and Java with ArrayList.remove(0). The fix in all three languages is the same: **use a deque.**
+
+<QueuePatternSimulator mode="array-queue" />
+
+## The circular buffer
+
+Treat the array as a **ring**: after the last index, the next index is 0 again. This removes both problems from the previous slide. Nothing is shifted, and no slot is abandoned, because the indexes never run past the end.
+
+### The formula
+
+next = (current + 1) % capacity
+
+Apply the formula to front and to the position of the next write. That is all of the arithmetic. Index 6 in a 6-slot array does not exist, and 6 % 6 = 0, so **the modulo operator turns a line into a ring.**
+
+```text
+   capacity = 6, front = 4, size = 4      (the write position has wrapped)
+
+    index:   0     1     2     3     4     5
+          ┌─────┬─────┬─────┬─────┬─────┬─────┐
+          │  E  │  F  │  ·  │  ·  │  C  │  D  │
+          └─────┴─────┴─────┴─────┴─────┴─────┘
+             ▲     ▲                 ▲
+             │  next write          front
+             └──── logical order: C, D, E, F ────┘
+
+   enqueue slot   = (front + size) % 6 = (4 + 4) % 6 = 2
+   dequeue: front = (front + 1)    % 6 = 5,   size 4 → 3
+
+   on a flat row this looks like two pieces.
+   on a circle it is one unbroken arc.
+```
+
+### The empty-versus-full ambiguity, and three ways to fix it
+
+With only front and rear pointers, the condition front == rear is true when the queue is **empty** and also true when it is **full**. The pointers are identical in both states, so they cannot distinguish the two. There are three standard fixes:
+
+<table><tbody>
+    <tr><th>Fix</th><th>Cost</th><th>Verdict</th></tr>
+    <tr><td><strong>Keep an explicit size counter</strong></td><td>One integer</td><td>Recommended: simplest to reason about, and size() becomes O(1)</td></tr>
+    <tr><td><strong>Leave one slot permanently empty</strong></td><td>One wasted slot; full means (rear + 1) % cap == front</td><td>Workable: common in C, and one fewer field to keep in sync</td></tr>
+    <tr><td><strong>Keep a boolean is_full flag</strong></td><td>One byte, and a flag to maintain on both operations</td><td>Not recommended: more state to get wrong than the counter, for no gain</td></tr>
+  </tbody></table>
+
+The simulator uses the counter. It also computes the write position from (front + size) % cap instead of storing a separate rear, so only one pointer can be wrong instead of two.
+
+### Fixed capacity as a feature
+
+Fixed capacity looks like a limitation, but many real systems require it. **Ring buffers hold audio streams, network packet queues, log rotation, telemetry buffers and rate limiters, because their memory use is known in advance and cannot spike.** A queue that grows without bound under load can exhaust memory and stop the process. A bounded queue drops items instead, which is a defined behavior.
+
+One design question remains: **what should enqueue do when the buffer is full?** It can refuse the item and return false, overwrite the oldest item, or grow the array. Each of the three is correct for some systems, and the answer for an audio buffer is the opposite of the answer for a job queue.
+
+<QueuePatternSimulator mode="ring" />
+
+## The circular array queue
+
+The simulator draws the array twice and keeps both views in sync: **as a circle, and as the flat row that the code indexes.** The circle explains the modulo arithmetic, and the row explains the index values.
+
+The modulo readout below shows the arithmetic for the current operation with the real values substituted. Look closely at three frames:
+
+- **The write that wraps past the last index:** (2 + 4) % 6 = 0. On the flat row the data looks like two pieces. On the circle it is one arc.
+
+- **The frame where the buffer is full.** Here front and the write position are equal, as they were when the queue was empty. This frame is the reason for the size counter.
+
+- **The dequeue where front wraps** from index 5 to 0. Both positions move around the ring by the same rule.
+
+### Four common bugs
+
+- **Forgetting % capacity on one of the two pointers.** The code works until the first wrap, and then it corrupts data. There is no exception and no crash, only wrong values, so a test is unlikely to catch it.
+
+- **Using front == rear as the emptiness test with no size counter.** Empty and full become indistinguishable, and the queue reports one when it is the other.
+
+- **Off-by-one between (front + size) % cap and maintaining a separate rear that you advance before or after writing.** Both approaches work, but mixing them does not.
+
+- **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
+
+<QueuePatternSimulator mode="ring" />
+
+
+## Check your understanding
+
+Why use a circular buffer instead of shifting every item after serving someone?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Moving the front index and reusing freed slots avoids shifting all the remaining items.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/the-monotonic-stack-family) · [Next page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list)

@@ -1,0 +1,65 @@
+---
+title: "Trees II: what follows"
+---
+
+## Choose the next traversal tool
+
+Imagine needing to find the closest folder containing a matching file, rather than inspecting an entire branch first. Visit the current level before moving to deeper levels.
+
+For root A with children B and C, and D under B, DFS preorder visits A, B, D, C. BFS visits A, B, C, D. If C is the nearest match, BFS finds it before D.
+
+## Trees II: what follows
+
+The core recursive algorithms in Trees I use depth-first traversal and O(h+1) call-stack space, excluding output. Trees II adds breadth-first traversal and the tree variant that provides fast search.
+
+1
+
+#### BFS and level-order traversal
+
+The same loop as iterative depth-first traversal, with a **queue** in place of the stack. Space becomes O(width) rather than O(height), which reverses the worst case: a wide tree becomes the expensive input. Level order, right-side view, zigzag order and a correct minimum depth all follow from one template.
+
+2
+
+#### Binary search trees
+
+One invariant is added: every left descendant is smaller than its node and every right descendant is larger. Search then costs O(h). Two consequences follow from material already covered. **Inorder traversal produces sorted output**, and validating the invariant requires information to travel downward as a permitted range, which is the top-down pattern from slide ⟦r:twoDirections⟧.
+
+3
+
+#### Lowest common ancestor
+
+Each node reports which of the two target nodes it found below it. The answer is the node that receives one target from each side.
+
+4
+
+#### Construction and serialization
+
+Reconstructing a tree from its preorder and inorder sequences, and converting a tree to a string and back. The three traversal orders become essential here: the algorithm follows from the facts that the first element of a preorder sequence is the root, and that the inorder sequence splits at the root.
+
+The linked-list module covered holding a reference and following it. Trees I covered two further results: **a reference to a child is a complete tree, so an existing function applies to it unchanged**, and the call stack is what records the branch not yet taken.
+
+Every problem in Trees II is the template from slide ⟦r:template⟧ with a different combine step, or the same template with a queue in place of the stack.
+
+### Before the next session
+
+- Write the three-part template from memory, on paper
+
+- Draw a tree, produce all three traversal sequences for it, then check them in the exercise on slide ⟦r:travTrainer⟧
+
+- Solve the five warm-up problems and at least two of the seven core problems from an empty file
+
+- State in one sentence each what postorder is used for, and what changes when a queue replaces the stack
+
+
+## Check your understanding
+
+What data structure supports breadth-first processing?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A FIFO queue.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/categories-of-tree-problems)

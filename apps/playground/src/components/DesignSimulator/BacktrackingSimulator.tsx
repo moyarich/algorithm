@@ -1,11 +1,19 @@
 import { useState } from "react";
+import { TraceFlowDiagram, traceEdge, type TraceFlowNode } from "../TracePlayer/TraceFlowDiagram.js";
 import { TracePlayer } from "../TracePlayer/TracePlayer.js";
 import { searchFrames,type SearchMode,type SearchNode } from "./SearchDecisions.js";
 
 const labels:Record<SearchMode,string>={"subsets-binary":"Include / exclude","subsets-loop":"Choose next element",permutations:"Permutations",combinations:"Combinations","combination-sum":"Combination Sum",swap:"Swap positions",bundle:"Select each item at most once"};
 function DecisionTree({nodes,active}:{nodes:SearchNode[];active:number|null}){
  const visible=nodes.slice(-30),ids=new Set(visible.map(n=>n.id));
- return <div aria-label="Generated decision tree (latest 30 calls)" style={{maxHeight:300,overflow:"auto",border:"1px solid #888",padding:6}}>{visible.map(n=><div key={n.id} style={{marginLeft:Math.min(12,n.depth)*14,padding:"2px 4px",fontWeight:n.id===active?700:400,borderLeft:n.id===active?"3px solid #d18b21":"1px solid #888"}}>{n.parent===null?"Root":ids.has(n.parent)?"↳":"… ↳"} #{n.id}: {n.label}</div>)}</div>;
+ const levels=new Map<number,number>();
+ const flowNodes:TraceFlowNode[]=visible.map(n=>{
+   const column=levels.get(n.depth)??0;levels.set(n.depth,column+1);
+   return {id:String(n.id),type:"trace",position:{x:column*240,y:n.depth*80},
+     data:{label:n.label,annotation:"#"+n.id+(n.parent!==null&&!ids.has(n.parent)?" · earlier parent":""),active:n.id===active}};
+ });
+ const edges=visible.flatMap(n=>n.parent!==null&&ids.has(n.parent)?[traceEdge(String(n.parent),String(n.id),true)]:[]);
+ return <><TraceFlowDiagram nodes={flowNodes} edges={edges} label="Generated decision tree" height={360}/><p>Showing {visible.length} of {nodes.length} generated calls.</p></>;
 }
 export function BacktrackingSimulator({mode:initialMode="subsets-binary",initialBroken=false,compare=false}:{mode?:SearchMode;initialBroken?:boolean;compare?:boolean}){
  const [mode,setMode]=useState(initialMode),[size,setSize]=useState(3),[k,setK]=useState(2),[target,setTarget]=useState(7),[broken,setBroken]=useState(initialBroken),[example,setExample]=useState(0);

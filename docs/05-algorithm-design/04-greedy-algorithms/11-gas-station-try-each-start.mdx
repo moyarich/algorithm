@@ -1,0 +1,69 @@
+---
+title: "Gas Station: try each start"
+---
+
+## Drive around a circular route
+
+Imagine three fuel stops arranged in a loop. At each stop, collect fuel and then spend fuel to reach the next stop. Your tank starts empty.
+
+Let gas = `[1, 4, 2]` and cost = `[3, 2, 2]`. Starting at stop 0 fails immediately. Starting at stop 1 gives balances 2, 2, 0 as you visit stops 1, 2, 0. That start completes the loop.
+
+## Gas Station: try each start
+
+The direct algorithm makes a fresh trip attempt from each station. It follows the problem statement exactly: begin with zero fuel, collect and spend at each station, and stop an attempt at the first road that cannot be paid for.
+
+`start` identifies the attempt, `tank` records its fuel balance, and `k` counts how many roads have been examined. The expression `(start + k) % n` selects the station index i. The remainder operator wraps an index back to zero after reaching n.
+
+With the default input, starting at 0 first gives `0 + 5 − 4 = 1`. At station 1, the update gives `1 + 1 − 4 = −2`. Set `ok = false` and stop this attempt. The next outer-loop iteration tries station 1 with a new empty tank; it fails immediately.
+
+`ok` remains true only when all n roads have been affordable. Starting at 4 visits `4, 0, 1, 2, 3`, leaves balances `3, 4, 1, 2, 0`, and returns 4.
+
+The circle shows the current station and its net change. The tank shows the current attempt’s balance. The attempt rows and visit badges reveal repeated station updates; they are teaching aids, not storage required by the algorithm.
+
+**Find reusable reasoning:** The trip from 0 reached station 1 with one unit and still failed. Could starting at station 1 with zero units possibly do better?
+
+<GreedyDecisionSimulator mode="gas" initialExample={1} initialStrategy="brute" />
+
+## First check the total fuel budget
+
+A full trip collects every station’s fuel once and pays for every road once. Changing where we begin changes the order of those transactions, but it does not change their total.
+
+`total net fuel = sum(gas) − sum(cost)`
+
+<table><thead><tr><th>Example</th><th>Fuel collected</th><th>Fuel required</th><th>Conclusion</th></tr></thead><tbody><tr><td>gas [5,1,2,3,4], cost [4,4,1,5,1]</td><td>15</td><td>15</td><td>Enough overall; choose the right start.</td></tr><tr><td>gas [2,3,4], cost [3,4,3]</td><td>9</td><td>10</td><td>Impossible from every start.</td></tr></tbody></table>
+
+If total fuel is smaller than total cost, return −1 immediately. Even a perfectly chosen starting station cannot create the missing fuel.
+
+A nonnegative total does **not** make every start valid. In our first example, the totals are equal but starting at 0 fails. We need a starting point that collects enough fuel before each expense.
+
+Under this problem’s rules, a nonnegative total does guarantee that some start works. The next steps will identify that start and explain why its wrap-around succeeds. For now, separate the two questions: is there enough fuel overall, and in what order can we afford to spend it?
+
+<GreedyDecisionSimulator mode="gas" initialExample={2} />
+
+## Why a failed attempt rules out several starts
+
+In our example, the first two net changes are `[+1, −3]`. Starting at station 0 leaves one unit upon arrival at station 1, then fails there. Starting fresh at station 1 would provide zero units on arrival. It faces the same fuel collection and road cost, with less fuel available, so it must fail too.
+
+<table><thead><tr><th>Starting point</th><th>Fuel arriving at station 1</th><th>Net change at station 1</th><th>Result</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>−3</td><td>−2: fails</td></tr><tr><td>1</td><td>0</td><td>−3</td><td>−3: also fails</td></tr></tbody></table>
+
+The same argument applies to a longer attempted segment. Suppose a trip starts at s and first fails leaving station j. Consider any station k between s and j. The original trip reached k with a nonnegative balance; otherwise it would have failed earlier.
+
+A fresh attempt from k starts with zero fuel, which is no more than the original trip had there. From k onward, both attempts collect and spend exactly the same amounts. The fresh attempt must fail at or before the original failure.
+
+Therefore every start from s through j is impossible. Continue with `j + 1` and an empty tank. We skip those stations because we have ruled them out, not because we assume they look unpromising.
+
+<GreedyDecisionSimulator mode="gas" initialExample={1} />
+
+
+## Check your understanding
+
+Why is comparing total gas and total cost useful?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>If the total supply is smaller than the total cost, no starting point can complete the circuit.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/compare-the-approaches-and-their-assumptions) · [Next page](/docs/algorithm-design/greedy-algorithms/turn-the-reasoning-into-one-scan)

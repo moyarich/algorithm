@@ -1,0 +1,17 @@
+---
+title: "Understand the idea"
+---
+
+# Two Pointers: Understand the idea
+
+Imagine two people standing at opposite ends of a line of numbered cards. They compare their cards and move closer together. In an ordered line, the comparison tells them which person should move.
+
+With [1, 3, 5, 8] and target 8, start with 1 and 8. The sum is too large, so move the right finger to 5. Now 1 + 5 is too small, so move the left finger to 3. The sum is 8.
+
+## Technical explanation
+
+Use two pointers when comparing their positions tells you which candidates can be discarded. To find a target pair in an ascending array, start at both ends. If the sum is too small, the left value cannot reach the target with any remaining partner. If the sum is too large, the right value cannot reach it with any remaining partner. Move the pointer you just ruled out.
+
+---
+
+[Lesson overview](/docs/algorithm-design/two-pointers) · [Next page](/docs/algorithm-design/two-pointers/worked-example)

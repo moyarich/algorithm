@@ -1,0 +1,87 @@
+---
+title: "Meeting rooms: event sweep"
+---
+
+## Count arrivals and departures separately
+
+Imagine a receptionist counting occupied rooms rather than assigning room numbers. Each arrival increases occupancy by one; each departure decreases it by one.
+
+For [1,3), [2,4), [3,5), process departures before arrivals at equal times. Occupancy rises to two, falls to one at time 3, and rises to two again. The peak is two.
+
+## Meeting rooms: event sweep
+
+### What the pointers count
+
+`i` points to the next start in `starts`; `e` points to the next end in `ends`. The arrays are sorted independently. `active` counts meetings started but not yet ended, and `peak` remembers the largest active count observed.
+
+### Why compare the next events?
+
+The earlier event determines the next change in demand. A start increases `active`; an end decreases it. After each start, update `peak`. At equal times, choose the end first because a meeting ending now frees its room immediately.
+
+### Work the tie at time 5
+
+Just before time 5, two meetings are active. The next start and end both equal 5, so `5 &lt; 5` is false: process the end and reduce `active` to 1. Next process the start, restoring it to 2. The earlier peak of 3 stays unchanged.
+
+The timeline marks each event time, and the active and peak counters show how demand changes.
+
+**Check your understanding:** `active` need not be zero when the loop finishes. The algorithm can stop after the last start because later ends cannot increase `peak`; this trace processes the remaining ends as well.
+
+Predict: what would processing the start first do?  
+
+It would temporarily increase demand before freeing the room. For touching meetings such as [1,2) and [2,3), that would incorrectly report two rooms instead of one.
+
+<IntervalSimulator mode="sweep" initialExample={5} />
+
+## Minimum Arrows: cover every closed interval
+
+Each balloon spans a closed interval `[start, end]`. An arrow at coordinate `x` bursts every balloon with `start ≤ x ≤ end`. Find the fewest arrows that burst all balloons.
+
+Arrows at 6 and 12 hit all four balloons.
+
+Arrows at 6 and 12 hit all four balloons.  
+
+This is **point cover**: choose positions on a line so that every interval contains at least one chosen position. One arrow can cover a group only if the entire group has a common point.
+
+Closed intervals `[1,2]` and `[2,3]` share the point 2. They need one arrow, even though the corresponding half-open meetings can use the same room sequentially.
+
+First reason through the example manually: 6 lies inside both [1,6] and [2,8]. The point 12 lies inside both [7,12] and [10,16]. Two arrows suffice. One cannot suffice because [1,6] and [10,16] share no point.
+
+Notice the change from meetings: a balloon needs one point anywhere in its closed range, not a resource for its entire duration.
+
+<IntervalSimulator mode="arrows" initialExample={6} />
+
+## Why place the arrow at the earliest end?
+
+Sort the balloons by end. In the running example, `[1,6]` ends first. We must place an arrow somewhere inside it. Choosing 6 goes as far right as possible while still bursting that balloon.
+
+Why can this choice be trusted? Every remaining balloon ends at 6 or later. If an arrow at a smaller coordinate hits one of them, moving it to 6 cannot move past that balloon’s end. Its start was already at or to the left of the old arrow, so 6 is still inside it.
+
+An arrow at 6 hits the first two balloons. The third starts after 6 and will need a later arrow.
+
+An arrow at 6 hits the first two balloons. The third starts after 6 and will need a later arrow.  
+
+Thus we can take a best possible solution and move an arrow that hits the first balloon to its end without losing coverage. This is the same exchange reasoning we used for interval selection.
+
+Keep the coordinate of the latest arrow as `arrow_x`. A later balloon with `start ≤ arrow_x` is already hit: end order guarantees its end is at least that coordinate. If `start &gt; arrow_x`, place a new arrow at this balloon’s end.
+
+Equality means the existing arrow hits the balloon. Closed intervals include their endpoints.
+
+Another way to justify the minimum count  
+
+Each balloon that forces a new arrow starts strictly after the previous such balloon ends. These particular balloons have no common points with one another, so every solution needs a separate arrow for each. The greedy algorithm uses exactly that many.
+
+<IntervalSimulator mode="arrows" initialExample={6} />
+
+
+## Check your understanding
+
+Why process an ending meeting before a starting meeting at the same time?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The room is immediately available under the half-open interval convention.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/track-when-each-allocated-room-is-available) · [Next page](/docs/algorithm-design/greedy-algorithms/minimum-arrows-execution)

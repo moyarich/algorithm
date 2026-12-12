@@ -1,0 +1,78 @@
+---
+title: "Inorder: left → node → right"
+---
+
+## Three ways to visit the same tree
+
+Imagine a parent with a left child and a right child. You can greet the parent before the children, between the children, or after both children.
+
+For a root 4 with children 2 and 6, preorder is 4, 2, 6; inorder is 2, 4, 6; postorder is 2, 6, 4. The location of the root visit is the only change.
+
+## Inorder: left → node → right
+
+Recurse on the left child, then process the node, then recurse on the right child. The output on Tree A is **4 2 5 1 3 6**.
+
+inorder4 → 2 → 5 → 1 → 3 → 6
+
+The first observation to make in the simulator is that **no output is produced at the start**. The function descends the entire left edge before emitting a value: three frames deep on Tree A, and n frames deep on a tree skewed to the left. No output during that descent is the expected behavior.
+
+The main application appears in Trees II. In a **binary search tree**, every left descendant is smaller than its node and every right descendant is larger. Inorder traversal of such a tree produces the values in **sorted order** in O(n) time and performs no comparisons. A large proportion of binary-search-tree problems follow from this single property.
+
+<TreeDfsSimulator mode="inorder" />
+
+## Postorder: left → right → node
+
+Recurse on both children, then process the node. The output on Tree A is **4 5 2 6 3 1**.
+
+postorder4 → 5 → 2 → 6 → 3 → 1
+
+The defining property is that **a node appears only after all of its descendants**. The root is always last. Postorder is therefore the order used whenever the work at a node depends on the children having been processed.
+
+- **Heights and sums.** The height of a node cannot be determined until both children have returned their heights. Every problem in Lecture 2 except Path Sum uses this order.
+
+- **Freeing or deleting a tree.** The children must be freed first. Freeing the parent first discards the only references to them.
+
+- **Evaluating an expression tree.** Both operands are evaluated, then the operator is applied. A postorder traversal of an expression tree produces reverse Polish notation, which is the notation evaluated with a stack in the stacks module.
+
+In the simulator, note the direction in which values move. Values are returned **upward**. Each returned value is shown on the edge to the parent, and no output is produced until the deepest node has completed.
+
+**A problem stated as "for every node, use information from its subtrees" requires postorder, and the task is to determine the combine step.** Recognizing this form of statement is the main skill taught in Lecture 2.
+
+<TreeDfsSimulator mode="postorder" />
+
+## The three orders compared on one tree
+
+preorder1 &nbsp; 2 &nbsp; 4 &nbsp; 5 &nbsp; 3 &nbsp; 6
+inorder4 &nbsp; 2 &nbsp; 5 &nbsp; 1 &nbsp; 3 &nbsp; 6
+postorder4 &nbsp; 5 &nbsp; 2 &nbsp; 6 &nbsp; 3 &nbsp; 1
+
+Three observations follow.
+
+- **The position of the root determines the name of the order.** The value 1 appears first, fourth and last respectively.
+
+- **The leaves keep the same relative order in all three sequences.** 4 precedes 5, which precedes 6, in every case. Left-to-right order is preserved. Only the positions of the parents change.
+
+- **Postorder is not the reverse of preorder.** Reversed preorder is 6 3 5 4 2 1, while postorder is 4 5 2 6 3 1. Reversed postorder equals a mirrored preorder, which visits node, right, then left.
+
+<table><tbody>
+    <tr><th>Order</th><th>Root lands</th><th>Signature use</th></tr>
+    <tr><td>preorder</td><td>first</td><td>serialize · copy · pass information down</td></tr>
+    <tr><td>inorder</td><td>middle</td><td>sorted output from a BST</td></tr>
+    <tr><td>postorder</td><td>last</td><td>compute from children · free · evaluate</td></tr>
+  </tbody></table>
+
+<TreeDfsSimulator compareOrders />
+
+
+## Check your understanding
+
+Which order is useful when a folder must be deleted only after its contents?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Postorder: process the children before their parent.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/two-traversal-strategies-depth-first-and-breadth-first) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-producing-a-traversal-order)

@@ -1,0 +1,103 @@
+---
+title: "Two cases determine the recurrence"
+---
+
+## Compare the last two letters
+
+Imagine comparing the prefixes AB and AC. Their final letters differ, so they cannot extend one common subsequence together.
+
+If the last letters match, extend the best answer for both shorter prefixes by one. If they differ, compare the answers obtained by dropping the last letter from either prefix. For AB and AC the longest common subsequence has length one.
+
+## Two cases determine the recurrence
+
+Compare `text1[i−1]` and `text2[j−1]`, the final characters of the current prefixes.
+
+1 
+
+#### Match
+
+Use `dp[i][j] = dp[i−1][j−1] + 1`. Moving diagonally removes the matched character from both prefixes, so neither occurrence is reused.
+
+2 
+
+#### Mismatch
+
+Use `dp[i][j] = max(dp[i−1][j], dp[i][j−1])`. Try removing a final character from either prefix and keep the better length.
+
+A mismatch does not require dropping both characters. One may still match an earlier character in the other string.
+
+### Practice
+
+For prefixes `abc` and `ac`, the final characters match and the diagonal value is 1. For prefixes `abcd` and `ac`, they differ; up is 2 and left is 1.
+
+- LCS length of abc and ac
+- LCS length of abcd and ac
+
+<details>
+<summary>Explanation</summary>
+
+The match uses diagonal + 1 = 2. The mismatch uses max(2,1) = 2, retaining the best existing subsequence.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-67" />
+
+## Fill from shorter prefixes to longer ones
+
+The recurrence can read the upper, left, or diagonal entry. Each belongs to an earlier row or an earlier column of the current row. Increasing row-major order therefore makes every required value available.
+
+Above, left and diagonal states feed the current state
+
+These are neighboring table states. A recurrence decides which neighbors are needed.  
+
+Initialize the complete table to zero, then begin at `(1,1)`. The extra row and column handle empty prefixes without separate boundary branches inside the recurrence.
+
+Rows: `i = 1 … m`
+Columns: `j = 1 … n`
+Answer: `dp[m][n]`
+
+Column-major order also works for the full table when both indices increase. We will use row-major order consistently so that the later space-optimized versions can process one row at a time.
+
+<MatrixSimulator mode="lcs" />
+
+## Build the LCS table by hand
+
+Use `text1 = abcde` and `text2 = ace`. A row label is the prefix length in the first string; a column label is the prefix length in the second.
+
+Before writing a value, compare the final characters of the two prefixes. Use the diagonal only for a match. Otherwise, keep the larger answer above or to the left.
+
+The table below includes most values. Complete the selected entries and state which recurrence applies to the two specified comparisons.
+
+### Practice
+
+Fill the missing values. For each comparison, enter `match` or `mismatch`.
+
+- dp[1][1]
+- dp[3][2]
+- dp[4][3]
+- dp[5][3]
+- Final characters of abc and ac
+- Final characters of abcd and ace
+
+<details>
+<summary>Explanation</summary>
+
+Matching a, c, and e gives 1, 2, and 3 on their diagonal extensions. The d versus e mismatch keeps max(up,left) = 2.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-69" />
+
+
+## Check your understanding
+
+Why consider both shorter prefixes when the letters differ?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Either final letter might be the one excluded by an optimal common subsequence.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/compare-sequences-while-preserving-order) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/execute-the-lcs-table)

@@ -1,0 +1,78 @@
+---
+title: "A familiar greedy choice: Dijkstra"
+---
+
+## Why the cheapest next route is different
+
+Imagine tracking the cheapest known routes from a warehouse. If every road costs zero or more, extending a route cannot decrease its cost.
+
+A → B costs 7, A → C costs 2, C → B costs 1. Process C before B and improve B to 3. Dijkstra selects the smallest tentative total distance, not the cheapest individual road.
+
+## A familiar greedy choice: Dijkstra
+
+In your graph lessons, Dijkstra’s algorithm repeatedly chose the unvisited vertex with the smallest known distance from the source. That was a greedy decision.
+
+A **tentative distance** is the best distance discovered so far. To **finalize** a vertex means to establish that its tentative distance is its true shortest distance.
+
+Suppose B has tentative distance 2 and every other unvisited vertex has distance at least 5. With **nonnegative edge weights**, a route that reaches one of those vertices and then continues cannot produce a distance below 2. Extra edges can add cost or leave it unchanged; they cannot subtract cost.
+
+Now allow a negative edge:
+
+Directed edges A to B weight 2, A to C weight 5, and C to B weight minus 4
+
+From A, B looks closest at distance 2. But the route through C has cost `5 − 4 = 1`. Finalizing B before considering C is no longer safe.
+
+The nonnegative-edge assumption is part of the reasoning, not a minor implementation detail. When the allowed inputs change, a previously safe greedy choice may stop being safe.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## How the decisions become a loop
+
+Return to the largest-coin rule. We already understand both what it does and why it is not a general solution. Its implementation separates four tasks:
+
+<table><thead><tr><th>Task</th><th>Concrete action</th><th>Example</th></tr></thead><tbody><tr><td>Choose an order</td><td>Inspect denominations from largest to smallest.</td><td>4, then 3, then 1.</td></tr><tr><td>Track the current state</td><td>Keep the amount still owed and the selected coins.</td><td>Start at amount 6 with an empty list.</td></tr><tr><td>Check and update</td><td>If a coin fits, subtract its value and record it.</td><td>Take 4: amount becomes 2; selected coins become [4].</td></tr><tr><td>Continue</td><td>Try that denomination again; move on when it no longer fits.</td><td>4 and 3 do not fit in 2, so use 1 twice.</td></tr></tbody></table>
+
+Written as steps, the procedure is:
+
+1. Sort the denominations from largest to smallest.
+1. For each denomination, repeatedly take it while it is no larger than the remaining amount.
+1. After each choice, subtract its value and increase the coin count.
+1. Return the count if no amount remains; otherwise report that this procedure did not form exact change.
+
+A condition such as `amount ≥ coin` checks whether a move is **allowed**. It does not prove that the move is **optimal**.
+
+Other greedy algorithms use different orders and state. Some need no sorting at all. We will derive those details from each problem rather than treat one loop as a universal template.
+
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
+
+## Trace greedy coin change
+
+The simulation implements the rule we have examined: take the largest denomination that fits, then continue with the amount still owed. For the default input `[1, 3, 4]` and amount `6`, this produces valid change but not the fewest coins.
+
+### Connect the state to the decisions
+
+`amount` is the amount *remaining*, not the original target. `coin` is the denomination being tested. `count` records how many coins were taken, while `used` records which ones.
+
+After sorting, `6 ≥ 4` is true. Taking 4 changes `amount` to 2, `count` to 1, and `used` to `[4]`. The next test for denomination 3 is `2 ≥ 3`, which is false. The earlier 4 remains selected.
+
+The outer loop visits denominations; the inner loop allows repeated use of the same denomination. No line removes a selected coin to try another combination. That explains both the simple execution and the incorrect minimum count for this input.
+
+In the visualization, the yellow outline marks the denomination being tested. Blue blocks show the unpaid amount, and the tray shows selected coins. The final comparison shows the optimal answer separately; the greedy code does not calculate it.
+
+**Predict:** Why does reaching amount 0 establish exact change, but fail to establish that the coin count is minimal?
+
+<GreedyDecisionSimulator mode="coins" initialExample={1} />
+
+
+## Check your understanding
+
+Why does Dijkstra require nonnegative edge weights?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A negative edge could later improve a distance already treated as final.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/greedy-algorithms) · [Previous page](/docs/algorithm-design/greedy-algorithms/when-the-largest-coin-is-not-best) · [Next page](/docs/algorithm-design/greedy-algorithms/assign-cookies-understand-the-goal)

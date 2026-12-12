@@ -1,0 +1,157 @@
+---
+title: "Subsets: include or exclude"
+---
+
+## Every item has two choices
+
+Imagine packing a bag with an apple and a book. Each can be included or excluded independently.
+
+The four subsets are empty, apple, book, and apple plus book. With three distinct items there are eight subsets. A decision tree has one level per item.
+
+## Subsets: include or exclude
+
+Return every subset of the distinct input values. A **subset** selects zero or more elements; their order is irrelevant. The empty subset is included. Our example uses `[1,2,3]`, so there are three include-or-exclude decisions and eight completed subsets.
+
+### What one call means
+
+At entry to `backtrack(i)`, all positions before `i` have been decided. The shared `path` contains exactly the selected values from those positions, in input order. This call explores every choice for positions `i` onward. The index advances in both branches, so each input position is considered once per root-to-leaf sequence.
+
+When `i` equals the input length, no decision remains. Copy the current path into the results and return. The empty path is not a reason to stop early: it may mean we have excluded earlier values but still need to decide about later ones.
+
+### Follow one include and its matching undo
+
+At `i = 1, path = [1]`, append 2 and call `backtrack(2)`. That child explores both decisions about 3, recording `[1,2,3]` and `[1,2]`. It then returns with `path = [1,2]`. The current call removes 2 before calling `backtrack(2)` again to explore the branch that excludes 2.
+
+These two calls have the same index but different paths. The first extends `[1,2]`; the second extends `[1]`. Watch the highlighted line, active call, and path together to see how the caller resumes between them. Backtracking does not create a fresh path for each call in this implementation.
+
+### Correctness and cost
+
+Every subset corresponds to exactly one sequence of include-or-exclude decisions, which gives both completeness and uniqueness for distinct input values. The algorithm visits 2ⁿ⁺¹ − 1 calls. Copying the results brings total time to Θ(n · 2ⁿ), with O(n) working space excluding output.
+
+Compare the correct run with the no-copy bug. Earlier results must stay unchanged during later appends and removals. Also watch that the undo happens before the exclude call; a missing undo would make that branch carry an element it claims to exclude.
+
+```python
+def subsets(nums):
+    nums = list(nums)
+    results = []
+    path = []
+
+    def backtrack(i):
+        if i == len(nums):
+            results.append(path[:])
+            return
+        path.append(nums[i])
+        backtrack(i + 1)
+        path.pop()
+        backtrack(i + 1)
+        return
+
+    backtrack(0)
+    return results
+```
+
+```javascript
+function subsets(nums) {
+  nums = [...nums];
+  const results = [];
+  const path = [];
+  function backtrack(i) {
+    if (i === nums.length) {
+      results.push([...path]);
+      return;
+    }
+    path.push(nums[i]);
+    backtrack(i + 1);
+    path.pop();
+    backtrack(i + 1);
+    return;
+  }
+  backtrack(0);
+  return results;
+}
+```
+
+```java
+import java.util.*;
+
+class Solution {
+    private List<List<Integer>> results;
+    private List<Integer> path;
+    private int[] nums;
+    public List<List<Integer>> subsets(int[] nums) {
+        this.nums = nums.clone();
+        results = new ArrayList<>();
+        path = new ArrayList<>();
+        backtrack(0);
+        return results;
+    }
+
+    private void backtrack(int i) {
+        if (i == nums.length) {
+            results.add(new ArrayList<>(path));
+            return;
+        }
+        path.add(nums[i]);
+        backtrack(i + 1);
+        path.remove(path.size() - 1);
+        backtrack(i + 1);
+        return;
+    }
+}
+```
+
+Time O(n · 2ⁿ); auxiliary space O(n), excluding output.
+
+<BacktrackingSimulator mode="subsets-binary" />
+
+## Predict the order of recorded subsets
+
+The problem allows any output order, but a particular implementation has a predictable order. Our binary search processes input positions from left to right and fully explores the include branch before the exclude branch. It records answers only after all positions have been decided.
+
+### Reason in groups of answers
+
+For `[1,2,3]`, the root first chooses to include 1. Every answer from that entire branch contains 1; no answer excluding 1 can appear until the branch finishes. Within the include-1 branch, the same rule first finishes answers including 2, then explores answers excluding 2. The last decision determines whether 3 is present.
+
+One root-to-leaf sequence might include 1, exclude 2, and include 3, producing `[1,3]`. The selected values do not show the exclude decisions, but those decisions still advance the index. This is why output order is easier to predict from the decision sequence than from subset length.
+
+### Do not confuse call order with answer order
+
+The earlier decision-tree exercise selected every call as it was entered. This activity selects only the completed subsets that are copied into the results. Intermediate calls such as `i = 1, path = [1]` do not record an answer yet in this formulation.
+
+There should be eight selected answers because three independent binary decisions have 2³ outcomes. After assembling your order, check that the first half includes 1 and the second half excludes 1. Apply the same include-first rule within each half to check your reasoning.
+
+### Practice
+
+Select all eight subsets in the order the include-first DFS records them for [1,2,3].
+
+- [1,2]
+- [1]
+- [2]
+- []
+- [1,2,3]
+- [1,3]
+- [2,3]
+- [3]
+
+<details>
+<summary>Explanation</summary>
+
+The first four answers include 1; the next four exclude 1. Within each group, DFS makes the same include-first decisions for 2 and 3.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-i-15" />
+
+
+## Check your understanding
+
+Is the empty selection a valid subset?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Yes. Excluding every item produces the empty subset.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/backtracking-and-memoization) · [Previous page](/docs/algorithm-design/backtracking-and-memoization/choose-explore-undo) · [Next page](/docs/algorithm-design/backtracking-and-memoization/account-for-subset-search-and-output)

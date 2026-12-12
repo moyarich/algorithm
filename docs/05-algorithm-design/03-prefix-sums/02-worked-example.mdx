@@ -1,0 +1,17 @@
+---
+title: "Worked example"
+---
+
+# Prefix Sums: Worked example
+
+The initial zero represents saving nothing before the first day. Using it means the same subtraction works even when the requested range begins at the first item.
+
+## Worked example
+
+<PythonTrace example="prefix-sums" />
+
+Building prefix sums takes O(n) time and O(n) space. Each subsequent range query takes O(1) time. If the input changes, update or rebuild the prefix array before using it again.
+
+---
+
+[Lesson overview](/docs/algorithm-design/prefix-sums) · [Previous page](/docs/algorithm-design/prefix-sums/understand-the-idea) · [Next page](/docs/algorithm-design/prefix-sums/practice)

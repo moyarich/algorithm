@@ -1,0 +1,93 @@
+---
+title: "Keep the state, change what it measures"
+---
+
+## Change the question, not the coordinates
+
+Imagine every floor tile charges a fee when you enter it. Instead of counting routes, you now want to spend the least money reaching the destination.
+
+For costs [[1,4],[2,1]], the route right then down costs 6, while down then right costs 4, including the starting tile. The same two-dimensional state now stores a minimum cost, not a count.
+
+## Keep the state, change what it measures
+
+`dp[r][c]` is the minimum total cost of a path from `(0,0)` to `(r,c)`, including `grid[r][c]`.
+
+Every path into an interior cell arrives from above or from the left. Keep the cheaper of those two complete path costs, then add the current cell’s cost.
+
+`dp[r][c] = grid[r][c] + min(dp[r−1][c], dp[r][c−1])`
+
+<table><thead><tr><th>Question</th><th>Unique Paths</th><th>Minimum Path Sum</th></tr></thead><tbody><tr><td>What is stored?</td><td>Number of paths</td><td>Smallest total cost</td></tr><tr><td>How are predecessors combined?</td><td>Add both counts</td><td>Take the smaller cost</td></tr><tr><td>What is added for this cell?</td><td>Nothing</td><td>The input cell’s cost</td></tr><tr><td>Which neighbors are needed?</td><td>Above and left</td><td>Above and left</td></tr></tbody></table>
+
+The dependency shape is the same, so the same increasing row and column orders work. The boundary values must be derived again because the state now measures cost.
+
+<MatrixSimulator mode="min-path" />
+
+## Boundary costs must accumulate
+
+There is one route to each cell on the top row and first column, but its cost includes every cell along that route. A boundary entry is a **running sum**, not just the current input value.
+
+1 
+
+#### Start
+
+Set `dp[0][0] = grid[0][0]`.
+
+2 
+
+#### Top row
+
+Add each cost to the already computed cell on its left.
+
+3 
+
+#### First column
+
+Add each cost to the already computed cell above it.
+
+Boundary costs for input [[1,3,1],[1,5,1],[4,2,1]].
+
+Boundary costs for input [[1,3,1],[1,5,1],[4,2,1]].  
+
+For example, reaching `(0,2)` costs `1 + 3 + 1 = 5`. Setting that entry to one would ignore the first two cells of the only route that reaches it.
+
+<MatrixSimulator mode="min-path" />
+
+## Fill the minimum-cost interior
+
+The boundary costs are ready. At each interior cell, compare the accumulated cost from above with the accumulated cost from the left, keep the smaller one, and add the input cost at this cell.
+
+The input grid is `[[1,3,1],[1,5,1],[4,2,1]]`. The four interior input costs, in row-major order, are `5, 1, 2, 1`.
+
+Remember that the number stored in `dp` answers a path question. It will usually differ from the original number stored at the same coordinates in `grid`.
+
+### Practice
+
+Fill the missing accumulated costs.
+
+- dp[1][1]
+- dp[1][2]
+- dp[2][1]
+- dp[2][2]
+
+<details>
+<summary>Explanation</summary>
+
+The values are 5 + min(4,2) = 7; 1 + min(5,7) = 6; 2 + min(7,6) = 8; and 1 + min(6,8) = 7.
+
+</details>
+
+<CourseExercise exercise="dynamic-programming-ii-60" />
+
+
+## Check your understanding
+
+Why replace addition of route counts with a minimum of predecessor costs?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The objective is to choose the cheapest route rather than count all routes.</p>
+</details>
+
+---
+
+[Lesson overview](/docs/algorithm-design/tabulation-and-two-dimensional-dp) · [Previous page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/execute-the-two-dimensional-path-table) · [Next page](/docs/algorithm-design/tabulation-and-two-dimensional-dp/execute-minimum-cost-tabulation)
