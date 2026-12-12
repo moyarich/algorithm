@@ -2,6 +2,12 @@
 title: "Lecture 1 recap"
 ---
 
+## Explain heap behavior without code
+
+Imagine you have five cards numbered 2, 5, 3, 9, 7 in a min-heap. You should be able to explain its shape, its ordering rule, and its root before writing a function.
+
+Insert 1 by appending and sifting up. Remove it by replacing the root with the last item and sifting down. Both repairs follow a single path; bottom-up heapify repairs a collection of subtrees.
+
 ## Lecture 1 recap
 
 1 
@@ -77,6 +83,16 @@ By the end of this lecture you will be able to:
 1. Use priority queues for **scheduling** and **&quot;next-best candidate&quot;** selection.
 1. Connect all of this back to **Dijkstra&#x27;s algorithm**.
 1. Recognize when **plain sorting is simpler and good enough**.
+
+
+## Check your understanding
+
+What is the difference between the heap property and the complete-tree shape?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The property controls parent-child ordering; the shape controls which tree positions are occupied.</p>
+</details>
 
 ---
 

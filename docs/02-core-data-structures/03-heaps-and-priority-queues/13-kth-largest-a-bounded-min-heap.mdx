@@ -2,6 +2,12 @@
 title: "Kth Largest: a bounded min-heap"
 ---
 
+## Keep only the strongest candidates
+
+Imagine awarding three prizes while scores arrive one at a time. Keep the best three scores and remember the smallest score among them: that is the cutoff for a new candidate.
+
+For scores 4, 9, 2, 7, 8, keep a min-heap of size three. After the first three, the cutoff is 2; 7 replaces 2; 8 replaces 4. The retained scores are 7, 8, 9, so the third largest is 7.
+
 ## Kth Largest: a bounded min-heap
 
 Keep only the k largest values seen so far. Insert the current value, then remove the smallest if the heap exceeds k entries.
@@ -61,6 +67,16 @@ Code dependencies
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
 <PriorityQueueSimulator mode="closest" />
+
+
+## Check your understanding
+
+Why use a min-heap to keep the largest three values?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Its root exposes the weakest retained candidate, which is the one to replace.</p>
+</details>
 
 ---
 

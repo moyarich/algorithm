@@ -2,6 +2,12 @@
 title: "Check: Which Heap?"
 ---
 
+## Choose the root you need to inspect
+
+Imagine keeping either the three largest donations or the three smallest delivery times. In both cases the root should expose the candidate you would discard if a better one arrives.
+
+To retain the largest values, use a min-heap. To retain the smallest values, use a max-heap. To repeatedly remove the smallest item from all items, use a min-heap instead.
+
 ## Check: Which Heap?
 
 Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
@@ -35,6 +41,16 @@ A small k limits the heap’s memory use even when n is large. A heap does not n
 Apply the rule before calculating. You can revisit the preceding slides without losing your answers.
 
 <CourseExercise exercise="heaps-priority-queues-64" />
+
+
+## Check your understanding
+
+Which heap keeps the three shortest delivery times efficiently?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>A bounded max-heap, because the largest retained time is the first candidate to replace.</p>
+</details>
 
 ---
 

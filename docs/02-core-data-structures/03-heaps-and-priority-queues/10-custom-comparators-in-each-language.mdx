@@ -2,6 +2,12 @@
 title: "Custom Comparators in Each Language"
 ---
 
+## Decide what priority means
+
+Imagine two repair jobs with the same urgency but different arrival times. Compare urgency first and arrival time second, so ties are handled predictably.
+
+Jobs with keys (2, 0), (1, 1), (2, 2) are served in the order (1, 1), (2, 0), (2, 2). A comparator expresses this rule. Avoid comparing numeric keys by subtraction when overflow is possible.
+
 ## Custom Comparators in Each Language
 
 A **comparator** specifies how two entries are ordered. For patients, compare urgency first and arrival number second. Lower urgency wins; earlier arrival breaks a tie.
@@ -57,6 +63,16 @@ Apply the rule before calculating. You can revisit the preceding slides without 
 <table><thead><tr><th>Pitfall</th><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td>Treating the heap list as sorted</td><td><code>heap[1]</code> assumed to be the 2nd smallest (it&#x27;s not!)</td><td>Only <code>heap[0]</code> is guaranteed to be the minimum; pop to get the next</td></tr><tr><td>Forgetting one negation (Python max-heap)</td><td>Answers come out negative or in the wrong order</td><td>Negate in, negate out</td></tr><tr><td>Popping an empty heap</td><td><code>IndexError</code> (Python) / <code>null</code> → NPE (Java) / an exception (this lesson’s JS class)</td><td>Check <code>if heap:</code> / <code>!pq.isEmpty()</code> first</td></tr><tr><td>Uncomparable tie (Python)</td><td><code>TypeError</code> on push/pop</td><td>Add a counter or index as tie-breaker</td></tr><tr><td><code>a - b</code> comparator overflow (Java)</td><td>Wrong order on extreme values</td><td><code>Integer.compare(a, b)</code></td></tr><tr><td>Printing/iterating a <code>PriorityQueue</code></td><td>&quot;Unsorted&quot; output</td><td>Expected. Only polling yields sorted order</td></tr><tr><td>Modifying an item&#x27;s priority in place</td><td>Heap silently breaks</td><td>Push a new entry and skip stale ones later (&quot;lazy deletion&quot;, Slide 86)</td></tr><tr><td>Sorting a JS array on every insert</td><td>O(n log n) per push → TLE</td><td>Use a real heap</td></tr></tbody></table>
 
 <CourseExercise exercise="heap-40" />
+
+
+## Check your understanding
+
+What extra key can preserve arrival order for equal priorities?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>An increasing arrival sequence number.</p>
+</details>
 
 ---
 

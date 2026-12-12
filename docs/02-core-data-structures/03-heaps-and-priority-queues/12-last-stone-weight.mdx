@@ -2,6 +2,12 @@
 title: "Last Stone Weight"
 ---
 
+## Combine the two largest items
+
+Imagine repeatedly pairing the two heaviest stones in a game. If their weights differ, put back a stone weighing the difference.
+
+For weights 8, 5, 3, 2: smash 8 and 5 to produce 3; smash the two 3s to remove both; the last stone weighs 2. A max-heap retrieves the two heaviest each round.
+
 ## Last Stone Weight
 
 The operation needs the two largest weights repeatedly. A max-priority queue gives those values without re-sorting all remaining stones.
@@ -63,6 +69,16 @@ Code dependencies
 Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
 <PriorityQueueSimulator mode="kth-max" />
+
+
+## Check your understanding
+
+Why must a new difference be inserted back into the heap?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It may be among the heaviest remaining stones in a later round.</p>
+</details>
 
 ---
 

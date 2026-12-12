@@ -2,6 +2,12 @@
 title: "Built-in Priority Queues: Java `PriorityQueue`"
 ---
 
+## Use the built-in tool
+
+Imagine a dispatcher who needs to schedule jobs, not build a scheduling machine from scratch. Standard libraries already provide priority queues or heap operations.
+
+In Java, offer priorities 5, 2, 7 to a PriorityQueue. Peek gives 2 and poll removes 2. Iterating over the queue is not the same as repeatedly polling it in priority order.
+
 ## Built-in Priority Queues: Java `PriorityQueue`
 
 ```text
@@ -106,6 +112,16 @@ Real entries often contain both a priority and a payload, such as a task descrip
 Place the priority first. Use `(-score, name)` for highest score first, then alphabetical name. Java and JavaScript can express the same rules with an explicit comparator.
 
 <PriorityQueueSimulator mode="records" />
+
+
+## Check your understanding
+
+Does printing a priority queue guarantee sorted output?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>No. Only the next removal is guaranteed to follow the priority ordering.</p>
+</details>
 
 ---
 

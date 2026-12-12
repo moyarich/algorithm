@@ -2,6 +2,12 @@
 title: "Recognizing heap problems"
 ---
 
+## Recognize repeated selection
+
+Imagine a dispatcher repeatedly selecting the most urgent job while new jobs arrive. Sorting every waiting job again after each arrival does more work than necessary.
+
+With priorities 4, 2, 8, remove 2; then add 1 and remove 1. A heap maintains the next best candidate without maintaining a fully sorted list.
+
 ## Recognizing heap problems
 
 Consider a heap when you need repeated access to a minimum or maximum while the candidate collection changes. Typical signals include top-k, streams, merging sorted sources, earliest completion, and repeated combination of items.
@@ -58,6 +64,16 @@ Each round is two pops and at most one push, each O(log n), so the total is **O(
 In Python, simulate the max-heap by negating weights.
 
 <PriorityQueueSimulator mode="stones" />
+
+
+## Check your understanding
+
+When might sorting once be simpler than a heap?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>When all items are known and the entire sorted order is needed.</p>
+</details>
 
 ---
 

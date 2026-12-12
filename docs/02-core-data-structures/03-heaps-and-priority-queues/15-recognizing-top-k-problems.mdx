@@ -2,6 +2,12 @@
 title: "Recognizing Top-K Problems"
 ---
 
+## Find the best few, not every rank
+
+Imagine a school competition where only the top three scores matter. You do not need to rank every contestant to maintain those three winners.
+
+For 6, 1, 9, 3, 8, keep at most three scores. The final winners are 9, 8, 6. A bounded min-heap keeps the cutoff at 6 and requires only three stored candidates.
+
 ## Recognizing Top-K Problems
 
 **Tell-tale phrasing:**
@@ -83,6 +89,16 @@ The rule that removes all confusion: **pick the heap whose root is the item you 
 **Alternative approach (also valid):** put *everything* in the &quot;natural&quot; heap (max-heap for largest) and pop k times. It&#x27;s simpler to reason about but costs O(n + k log n) time and **O(n) space**. The size-k version uses **O(k) space**, which matters a lot for big data and streams.
 
 <CourseExercise exercise="heap-60" />
+
+
+## Check your understanding
+
+What happens to the cutoff when a new score of 5 arrives?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>Nothing changes because 5 is below the smallest retained winning score.</p>
+</details>
 
 ---
 
