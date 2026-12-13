@@ -26,7 +26,7 @@ export function GrowthSimulator({ kind }: { kind: Growth }) {
     <p>Predicted total: <strong>{total.toLocaleString("en-US")} {unit}</strong></p>
     <p aria-live="polite">{step.toLocaleString("en-US")} / {total.toLocaleString("en-US")} {unit}</p>
     {kind === "binary" && <div>
-      <p>Remaining candidates on a longest search path: <strong>{remaining}</strong></p>
+      <p>Remaining candidates on a longest search path: <output aria-label="Remaining candidates">{remaining}</output></p>
       <div className="growth-remaining" aria-hidden="true">
         {Array.from({length: n}, (_, i) => <span key={i} data-discarded={i < n - remaining}>{i + 1}</span>)}
       </div>
