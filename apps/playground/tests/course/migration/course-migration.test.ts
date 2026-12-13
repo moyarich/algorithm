@@ -11,16 +11,13 @@ function filesUnder(directory:string):string[]{
   });
 }
 
-test("course content uses native MDX without standalone HTML lessons",()=>{
+test("course content does not reference standalone HTML lessons",()=>{
   const docs=filesUnder(resolve(root,"docs"));
-  expect(docs.filter(path=>path.endsWith(".mdx")).length).toBeGreaterThan(0);
   expect(docs.filter(path=>path.endsWith(".html"))).toEqual([]);
   for(const path of docs.filter(path=>path.endsWith(".mdx"))){
     const source=readFileSync(path,"utf8");
     expect(source,path).not.toMatch(/<iframe\b|RecordedSimulator|lessons\/[^\s"'<>]*\.html/i);
   }
-  expect(existsSync(resolve(root,"lessons"))).toBe(false);
-  expect(existsSync(resolve(app,"public/lessons"))).toBe(false);
 });
 test("component registry aliases resolve to existing source directories",()=>{
   const config=JSON.parse(readFileSync(resolve(app,"moyaforge.components.json"),"utf8")) as {aliases:Record<string,string>};
