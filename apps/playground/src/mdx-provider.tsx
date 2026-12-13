@@ -1,3 +1,4 @@
+import { SlidingWindowGame } from "./components/SlidingWindowGame/SlidingWindowGame.js";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MermaidDiagram } from "./components/MermaidDiagram/MermaidDiagram.js";
 import { PreviewCodeEditor } from "@/ui/PreviewCodeEditor/index.js";
@@ -55,6 +56,7 @@ function ResponsiveTable(props: ComponentPropsWithoutRef<"table">) {
 }
 
 const components = {
+  SlidingWindowGame,
   MermaidDiagram,
   MatrixSimulator,
   TabulationSimulator,
