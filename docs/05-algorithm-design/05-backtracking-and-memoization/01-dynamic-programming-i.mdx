@@ -85,6 +85,63 @@ Before stepping, predict the next change to the path or active call. After stepp
 Use **Back**, **Step**, **Play**, and **Reset** to inspect execution. The Python, JavaScript, and Java examples express the same algorithms as the inline traces.
 
 
+## Run it yourself: Explore pizza topping choices and undo them
+
+Imagine building a pizza order one topping at a time. Try including a topping, explore the remaining choices, then remove it before exploring the alternative without it. The list represents the current path, not every answer.
+
+:::preview-code-editor[Explore pizza topping choices and undo them]{direction="vertical"}
+
+```python filename="example.py"
+toppings = ["mushrooms", "olives"]
+path = []
+def explore(i):
+    if i == len(toppings):
+        print("Pizza:", path.copy())
+        return
+    path.append(toppings[i])
+    explore(i + 1)
+    path.pop()
+    explore(i + 1)
+
+explore(0)
+```
+
+```javascript filename="example.js"
+const toppings = ["mushrooms", "olives"];
+const path = [];
+function explore(i) {
+  if (i === toppings.length) {
+    console.log("Pizza:", [...path]);
+    return;
+  }
+  path.push(toppings[i]);
+  explore(i + 1);
+  path.pop();
+  explore(i + 1);
+}
+explore(0);
+```
+
+```typescript filename="example.ts"
+const toppings = ["mushrooms", "olives"];
+const path: string[] = [];
+function explore(i: number): void {
+  if (i === toppings.length) {
+    console.log("Pizza:", [...path]);
+    return;
+  }
+  path.push(toppings[i]);
+  explore(i + 1);
+  path.pop();
+  explore(i + 1);
+}
+explore(0);
+```
+
+:::
+
+Add a third topping and predict the number of pizzas. There are 2ⁿ leaves, O(n) working path and stack space, and Θ(n·2ⁿ) total output size if each complete subset is copied. Undo is essential because both branches share the same path.
+
 ## Check your understanding
 
 Does every backtracking problem benefit from memoization?

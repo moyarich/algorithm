@@ -173,6 +173,65 @@ class TreeNode {
 <TreeLearningSimulator mode="inspect" />
 
 
+## Run it yourself: Explore a folder hierarchy depth first
+
+Imagine opening a folder, then exploring its first subfolder completely before opening the next. A tree gives each non-root node one parent; DFS follows a branch before returning to explore siblings. The folder names below stand for tree node values.
+
+:::preview-code-editor[Explore a folder hierarchy depth first]{direction="vertical"}
+
+```python filename="example.py"
+tree = {
+    "root": ["photos", "work"],
+    "photos": ["holiday"],
+    "holiday": [],
+    "work": ["notes"],
+    "notes": []
+}
+def dfs(node):
+    print("Enter:", node)
+    for child in tree[node]:
+        dfs(child)
+    print("Leave:", node)
+
+dfs("root")
+```
+
+```javascript filename="example.js"
+const tree = {
+  root: ["photos", "work"],
+  photos: ["holiday"],
+  holiday: [],
+  work: ["notes"],
+  notes: []
+};
+function dfs(node) {
+  console.log("Enter:", node);
+  for (const child of tree[node]) dfs(child);
+  console.log("Leave:", node);
+}
+dfs("root");
+```
+
+```typescript filename="example.ts"
+const tree: Record<string, string[]> = {
+  root: ["photos", "work"],
+  photos: ["holiday"],
+  holiday: [],
+  work: ["notes"],
+  notes: []
+};
+function dfs(node: string): void {
+  console.log("Enter:", node);
+  for (const child of tree[node]) dfs(child);
+  console.log("Leave:", node);
+}
+dfs("root");
+```
+
+:::
+
+Predict which folder is entered after photos. Swap root's child order and run again. Every node is visited once, O(n) time; maximum recursion depth determines stack space.
+
 ## Check your understanding
 
 Which folders are leaves?

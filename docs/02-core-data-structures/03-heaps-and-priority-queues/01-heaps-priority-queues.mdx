@@ -71,6 +71,95 @@ Try serving the waiting patients. Notice how the selection differs from a first-
 <PriorityQueueSimulator mode="priority" />
 
 
+## Run it yourself: Serve the most urgent job first
+
+Imagine a support desk with tickets of different urgency. A FIFO queue serves the oldest ticket, but a priority queue selects the ticket with the best priority. Here smaller numbers mean more urgent. A binary min-heap keeps the smallest value at its root without fully sorting the array.
+
+:::preview-code-editor[Serve the most urgent job first]{direction="vertical"}
+
+```python filename="example.py"
+from heapq import heappush, heappop
+
+heap = []
+for priority in [4, 1, 3, 2]:
+    heappush(heap, priority)
+    print("Heap:", heap, "Next:", heap[0])
+while heap:
+    print("Serve:", heappop(heap))
+```
+
+```javascript filename="example.js"
+const heap = [];
+function push(value) {
+  heap.push(value);
+  let i = heap.length - 1;
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2);
+    if (heap[parent] <= heap[i]) break;
+    [heap[parent], heap[i]] = [heap[i], heap[parent]];
+    i = parent;
+  }
+}
+function pop() {
+  const first = heap[0];
+  const last = heap.pop();
+  if (heap.length === 0) return first;
+  heap[0] = last;
+  let i = 0;
+  while (2 * i + 1 < heap.length) {
+    let child = 2 * i + 1;
+    if (child + 1 < heap.length && heap[child + 1] < heap[child]) child++;
+    if (heap[i] <= heap[child]) break;
+    [heap[i], heap[child]] = [heap[child], heap[i]];
+    i = child;
+  }
+  return first;
+}
+for (const priority of [4, 1, 3, 2]) {
+  push(priority);
+  console.log("Heap:", [...heap], "Next:", heap[0]);
+}
+while (heap.length) console.log("Serve:", pop());
+```
+
+```typescript filename="example.ts"
+const heap: number[] = [];
+function push(value: number): void {
+  heap.push(value);
+  let i = heap.length - 1;
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2);
+    if (heap[parent] <= heap[i]) break;
+    [heap[parent], heap[i]] = [heap[i], heap[parent]];
+    i = parent;
+  }
+}
+function pop(): number {
+  const first = heap[0];
+  const last = heap.pop()!;
+  if (heap.length === 0) return first;
+  heap[0] = last;
+  let i = 0;
+  while (2 * i + 1 < heap.length) {
+    let child = 2 * i + 1;
+    if (child + 1 < heap.length && heap[child + 1] < heap[child]) child++;
+    if (heap[i] <= heap[child]) break;
+    [heap[i], heap[child]] = [heap[child], heap[i]];
+    i = child;
+  }
+  return first;
+}
+for (const priority of [4, 1, 3, 2]) {
+  push(priority);
+  console.log("Heap:", [...heap], "Next:", heap[0]);
+}
+while (heap.length) console.log("Serve:", pop());
+```
+
+:::
+
+Try priorities [5, 2, 5, 1]. The heap layout need not be sorted, but repeated removal produces ascending priorities. Peek is O(1), and insertion and removal are O(log n). The displayed copies of the heap are only for tracing.
+
 ## Check your understanding
 
 Must a priority queue serve equal-priority jobs in arrival order?

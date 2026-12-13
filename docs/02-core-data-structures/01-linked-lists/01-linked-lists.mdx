@@ -95,6 +95,60 @@ The running example here is a **music player playlist**. Be clear about why: a r
 The next slide defines that structure precisely. The one after it makes the trade-off visible, by performing the same reordering on an array and on a linked list.
 
 
+## Run it yourself: Insert a delivery stop by changing links
+
+Imagine a delivery itinerary where each stop records the next address. Insert a stop between A and B by first making the new stop point to B, then making A point to the new stop. If you overwrite A's link first without saving B, the rest of the route is lost.
+
+:::preview-code-editor[Insert a delivery stop by changing links]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+head = Node("A", Node("B", Node("C")))
+new_stop = Node("X", head.next)
+head.next = new_stop
+current = head
+while current is not None:
+    print(current.value)
+    current = current.next
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+const head = node("A", node("B", node("C")));
+const newStop = node("X", head.next);
+head.next = newStop;
+let current = head;
+while (current !== null) {
+  console.log(current.value);
+  current = current.next;
+}
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: string; next: ListNode | null };
+function node(value: string, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+const head = node("A", node("B", node("C")));
+const newStop = node("X", head.next);
+head.next = newStop;
+let current: ListNode | null = head;
+while (current !== null) {
+  console.log(current.value);
+  current = current.next;
+}
+```
+
+:::
+
+The output is A, X, B, C. Try inserting after B instead. Updating links after a known node is O(1); finding that node and printing the list are O(n).
+
 ## Check your understanding
 
 What happens if B no longer points to C?

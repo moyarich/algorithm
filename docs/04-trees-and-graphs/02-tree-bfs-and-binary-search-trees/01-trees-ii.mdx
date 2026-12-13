@@ -59,6 +59,53 @@ Recursion, Big-O notation, linked lists, stacks and queues, and Trees I. In part
 Lecture 1 is thirteen slides on breadth-first search and the problems it solves. Lecture 2 is the binary search tree. The two are independent: BFS does not require an ordering, and the BST material does not require a queue.
 
 
+## Run it yourself: Visit nodes one level at a time
+
+Imagine a company directory organized by reporting level. To read everyone level by level, list the manager, then all direct reports, then their reports. A queue holds the next people to visit in arrival order.
+
+:::preview-code-editor[Visit nodes one level at a time]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+
+tree = {"A": ["B", "C"], "B": ["D", "E"], "C": ["F"],
+        "D": [], "E": [], "F": []}
+queue = deque(["A"])
+while queue:
+    node = queue.popleft()
+    print("Visit:", node)
+    queue.extend(tree[node])
+    print("Waiting:", list(queue))
+```
+
+```javascript filename="example.js"
+const tree = { A: ["B", "C"], B: ["D", "E"], C: ["F"], D: [], E: [], F: [] };
+const queue = ["A"];
+let front = 0;
+while (front < queue.length) {
+  const node = queue[front++];
+  console.log("Visit:", node);
+  queue.push(...tree[node]);
+  console.log("Waiting:", queue.slice(front));
+}
+```
+
+```typescript filename="example.ts"
+const tree: Record<string, string[]> = { A: ["B", "C"], B: ["D", "E"], C: ["F"], D: [], E: [], F: [] };
+const queue: string[] = ["A"];
+let front = 0;
+while (front < queue.length) {
+  const node = queue[front++];
+  console.log("Visit:", node);
+  queue.push(...tree[node]);
+  console.log("Waiting:", queue.slice(front));
+}
+```
+
+:::
+
+Predict the visit order A, B, C, D, E, F. BFS visits each node once. An efficient queue uses memory proportional to the maximum frontier width (O(n) worst case); the simple JavaScript array retains visited entries, and logging the queue adds trace-only copying.
+
 ## Check your understanding
 
 Does every binary tree support ordered search?

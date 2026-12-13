@@ -75,6 +75,52 @@ Use the checks to predict results before running the code. A correct answer matt
 <CourseExercise exercise="dp-state" />
 
 
+## Run it yourself: Count staircase routes from known answers
+
+Imagine filling a scoreboard of route counts for a staircase. To reach step i, the last move came from i−1 or i−2. These two groups of routes do not overlap. Instead of asking recursively for their counts, fill the scoreboard from left to right.
+
+:::preview-code-editor[Count staircase routes from known answers]{direction="vertical"}
+
+```python filename="example.py"
+n = 5
+ways = [0] * (n + 1)
+ways[0] = 1
+if n >= 1:
+    ways[1] = 1
+for i in range(2, n + 1):
+    ways[i] = ways[i - 1] + ways[i - 2]
+    print("Step:", i, "Ways:", ways[i])
+print("Answer:", ways[n])
+```
+
+```javascript filename="example.js"
+const n = 5;
+const ways = Array(n + 1).fill(0);
+ways[0] = 1;
+if (n >= 1) ways[1] = 1;
+for (let i = 2; i <= n; i++) {
+  ways[i] = ways[i - 1] + ways[i - 2];
+  console.log("Step:", i, "Ways:", ways[i]);
+}
+console.log("Answer:", ways[n]);
+```
+
+```typescript filename="example.ts"
+const n = 5;
+const ways: number[] = Array(n + 1).fill(0);
+ways[0] = 1;
+if (n >= 1) ways[1] = 1;
+for (let i = 2; i <= n; i++) {
+  ways[i] = ways[i - 1] + ways[i - 2];
+  console.log("Step:", i, "Ways:", ways[i]);
+}
+console.log("Answer:", ways[n]);
+```
+
+:::
+
+Try n = 0, 1 and 6. The empty route counts as one way to climb zero steps. For small nonnegative integer inputs under fixed-cost arithmetic, time and table space are O(n). Only the previous two values are necessary if the full table is not required.
+
 ## Check your understanding
 
 What changes between memoization and tabulation?
