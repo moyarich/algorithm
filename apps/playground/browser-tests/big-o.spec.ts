@@ -9,7 +9,7 @@ test("Big O overview compares growth and navigates into the rewritten lesson", a
   await expect(chart.getByRole("cell", { name: "24", exact: true })).toBeVisible();
   await chart.getByRole("slider").fill("16");
   await expect(chart.getByRole("cell", { name: "64", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "What does Big O actually tell us?", exact: true }).click();
+  await page.locator("#main").getByRole("link", { name: "What does Big O actually tell us?", exact: true }).click();
   await expect(page).toHaveURL(/\/big-o-notation\/what-does-big-o-actually-tell-us$/);
   await expect(page.getByRole("heading", { name: "First, count work instead of seconds" })).toBeVisible();
   await page.getByRole("tab", { name: "TypeScript", exact: true }).click();
