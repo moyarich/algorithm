@@ -3,3 +3,5 @@
 @media(prefers-reduced-motion:reduce){.sw-window{transition:none}}
 
 .sw-equation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.sw-equation span{border:1px solid #8886;border-radius:8px;padding:8px}.sw-equation b{display:block;font-size:1.4rem}.sw-meter{flex-wrap:wrap}.sw-meter .sw-meter-label{flex-basis:100%;height:auto;background:none;font-size:.85rem}.sw-board button:disabled{opacity:1}.sw-game button:not(:disabled){cursor:pointer}
+
+.sw-race{display:grid;gap:10px}.sw-race-track{height:14px;border-radius:7px;background:#8883;overflow:hidden;margin-top:5px}.sw-race-track>div{height:100%;background:#b7791f;border-radius:7px}.sw-race>div:nth-of-type(2) .sw-race-track>div{background:#16a36a}
