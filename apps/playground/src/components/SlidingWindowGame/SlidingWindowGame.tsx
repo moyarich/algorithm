@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import "./SlidingWindowGame.css";
 
 type Kind = "treasure" | "market" | "road" | "gems" | "detective" | "race";
@@ -10,10 +10,11 @@ const datasets: Record<Kind, number[]> = {
 };
 const sum = (a: number[]) => a.reduce((x,y)=>x+y,0);
 export function SlidingWindowGame({kind}: {kind: Kind}) {
+  const reducedMotion = useReducedMotion();
   const values = datasets[kind];
   const fixed = kind === "treasure" || kind === "detective" || kind === "race";
   const [l,L] = useState(0), [r,R] = useState(fixed?2:0);
-  const [mode,M] = useState("play"), [assisted,H] = useState(false);
+  const [mode,M] = useState("play"), [assisted,H] = useState(0);
   const [out,O] = useState(-1), [inc,I] = useState(-1), [pick,P] = useState("");
   const [answer,A] = useState(""), [feedback,F] = useState("");
   const [xp,X] = useState(0), [done,D] = useState(false), [moves,T] = useState(0);
@@ -31,13 +32,14 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
   const incoming = reveal?(expected==="slide"||expected==="expand"?r+1:-1):fixed?inc:pick==="expand"?r+1:-1;
   const nl=l+(expected==="slide"||expected==="shrink"?1:0), nr=r+(expected==="slide"||expected==="expand"?1:0);
   const next=values.slice(nl,nr+1);
+  const retained = values.slice(Math.max(l,nl),Math.min(r,nr)+1);
   const target=kind==="detective"?metric(next):kind==="race"?3+(moves+1)*2:metric(next);
   const label=(i:number)=>kind==="gems"?["💎","🔴","🟢","🟣","🟡","🔵"][values[i]]:kind==="road"?(values[i]?"🟩 1":"🟥 0"):kind==="market"?["🍎","🍌","🍇","🥕","🍐","🍋","🍓","🍊","🥝"][i]+" $"+values[i]:"🪙 "+values[i];
-  const resetRound=()=>{O(-1);I(-1);P("");A("");M("play");H(false);F("");};
+  const resetRound=()=>{O(-1);I(-1);P("");A("");M("play");H(0);F("");};
   const submit=()=>{
     if(expected==="finish" && fixed){D(true);return;}
     if(action!==expected || (!reveal&&fixed&&(out!==l||inc!==r+1)) || (expected!=="finish"&&mode!=="full"&&(answer.trim()===""||Number(answer)!==target))){F("Check the operation and your prediction.");return;}
-    X(x=>x+(assisted?25:100));
+    X(x=>x+(assisted===2?25:assisted===1?50:100));
     if(expected==="finish"){D(true);return;}
     Q("Previous: "+current+" → "+metric(next));
     setPrevious({l,r});L(nl);R(nr);T(v=>v+1);
@@ -46,19 +48,20 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
   };
   const reset=()=>{setPrevious(null);L(0);R(fixed?2:0);X(0);D(false);T(0);B(fixed?sum(values.slice(0,3)):1);Q("");resetRound();};
   return <section className="sw-game" aria-label="Sliding window game">
-    <div className="sw-controls">{["play","hint","full"].map(m=><button key={m} aria-pressed={mode===m} disabled={done} onClick={()=>{M(m);if(m!=="play")H(true);F("");}}>{m==="play"?"Play":m==="hint"?"Visual hint":"Walkthrough"}</button>)}</div>
-    <div className="sw-stats"><span>Current {kind==="road"?"kits":kind==="gems"?"duplicates":"total"}: <b>{current}</b></span><span>Best: <b>{best}</b></span><span>XP: <b>{xp}</b></span></div>
-    {kind==="market"||kind==="road"?<div className="sw-meter" aria-label={current+" used"}>{Array.from({length:kind==="market"?10:2},(_,i)=><span key={i} className={i<current?(valid(window)?"used":"over"):""}/>)}</div>:null}
+    <div className="sw-controls">{["play","hint","full"].map(m=><button key={m} aria-pressed={mode===m} disabled={done} onClick={()=>{M(m);if(m!=="play")H(v=>Math.max(v,m==="full"?2:1));F("");}}>{m==="play"?"Play":m==="hint"?"Visual hint":"Walkthrough"}</button>)}</div>
+    <div className="sw-stats"><span>Current {kind==="road"?"kits":kind==="gems"?"duplicates":"total"}: <b>{current}</b></span><span>Best {fixed?"sum":"length"}: <b>{best}</b></span><span>XP: <b>{xp}</b></span></div>
+    {kind==="market"||kind==="road"?<div className="sw-meter" aria-label={current+" used"}>{Array.from({length:kind==="market"?10:2},(_,i)=><span key={i} className={i<current?(valid(window)?"used":"over"):""}/>)}<span className="sw-meter-label">{current} / {kind==="market"?10:2}{!valid(window)?" · Over limit":""}</span></div>:null}
     <div className="sw-board" style={{gridTemplateColumns:"repeat("+values.length+", minmax(0, 1fr))"}}>
       {previous && reveal && <div className="sw-previous" style={{gridColumn:(previous.l+1)+" / "+(previous.r+2)}}/>}
-      <motion.div layout className="sw-window" transition={{ type: "spring", stiffness: 350, damping: 32 }} style={{gridColumn:(l+1)+" / "+(r+2)}}/>
+      <motion.div layout={!reducedMotion} className="sw-window" transition={reducedMotion?{duration:0}:{ type: "spring", stiffness: 350, damping: 32 }} style={{gridColumn:(l+1)+" / "+(r+2)}}/>
       {values.map((_,i)=><button key={i} style={{gridColumn:i+1}} className={i===outgoing?"out":i===incoming?"in":""} aria-label={"Index "+i+": "+label(i)} disabled={!fixed||reveal||done} onClick={()=>{if(out<0||inc>=0){O(i);I(-1);}else I(i);F("");}}>{label(i)}<small>{i}</small></button>)}
     </div>
-    <svg className="sw-arrows" viewBox="0 0 360 70" aria-hidden="true">
+    <svg className="sw-arrows" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true">
       {outgoing>=0&&outgoing<values.length&&!done&&<path d={`M${(outgoing+.5)*360/values.length} 0 Q${(outgoing+.5)*360/values.length} 35 60 62 m-5 -8 l5 8 5 -8`} stroke="#dc6262" strokeWidth="2" fill="none"/>}
       {incoming>=0&&incoming<values.length&&!done&&<path d={`M${(incoming+.5)*360/values.length} 0 Q${(incoming+.5)*360/values.length} 35 300 62 m-5 -8 l5 8 5 -8`} stroke="#16a36a" strokeWidth="2" fill="none"/>}
     </svg>
-    <div className="sw-stats"><span className="out">Leaves: {outgoing>=0&&outgoing<values.length?label(outgoing):"?"}</span><span>Retained: {reveal?Math.max(0,window.length-(outgoing>=0?1:0)):"?"}</span><span className="in">Enters: {incoming>=0&&incoming<values.length?label(incoming):"?"}</span></div>
+    <div className="sw-stats"><span className="out">Leaves: {outgoing>=0&&outgoing<values.length?label(outgoing):"?"}</span><span>Retained: {reveal?retained.length+" items · "+metric(retained):"?"}</span><span className="in">Enters: {incoming>=0&&incoming<values.length?label(incoming):"?"}</span></div>
+    {mode==="full" && !done && expected!=="finish" && <div className="sw-equation" aria-label="Worked calculation"><span>Old <b>{current}</b></span><span className="out">− <b>{current-metric(retained)}</b></span><span className="in">+ <b>{metric(next)-metric(retained)}</b></span><span>New <b>{metric(next)}</b></span></div>}
     {kind==="gems"&&<div className="sw-stats">{[...new Set(values)].map(v=><span key={v}>{label(values.indexOf(v))}: {window.filter(x=>x===v).length}</span>)}</div>}
     {done?<p role="status">Complete! Best result: {best}. Earned {xp} XP.</p>:<>
       {fixed? <p>{expected==="finish"?"All windows explored.":kind==="detective"?"The reported next total is "+(metric(next)+2)+". Select the correct outgoing and incoming items and repair the total.": "Select the outgoing item, then the incoming item."}</p>:<div className="sw-controls">{["shrink","expand","finish"].map(a=><button key={a} disabled={reveal} aria-pressed={pick===a} onClick={()=>{P(a);F("");}}>{a==="shrink"?"Shrink left":a==="expand"?"Expand right":"Finish"}</button>)}</div>}
