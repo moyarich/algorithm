@@ -8,6 +8,18 @@ Imagine three towns A, B, C with roads A to B costing 7, A to C costing 2, and C
 
 Start with A at distance 0. Discover B at 7 and C at 2. Remove C next, then improve B to 3 through C. Remove B at 3; an older queued entry for B at 7 can be ignored. Dijkstra's algorithm relies on nonnegative edge weights.
 
+## Dijkstra: inspect the priority queue
+
+<table><thead><tr><th></th><th>BFS</th><th>Dijkstra</th></tr></thead><tbody><tr><td>Frontier structure</td><td>FIFO queue</td><td>Min-heap</td></tr><tr><td>Next candidate</td><td>Oldest discovered</td><td>Smallest tentative distance</td></tr><tr><td>Assumptions</td><td>Unweighted / equal edge costs</td><td>Nonnegative edge weights</td></tr></tbody></table>
+
+Dijkstra maintains a distance map and a heap of (distance, node) candidates. A **relaxation** tests whether an edge gives a shorter path to its destination.
+
+When a valid smallest-distance entry is removed, its distance is final: a later path through a more distant node cannot improve it when weights are nonnegative.
+
+If a shorter distance is found after an older entry was inserted, push a new entry. The old one remains in the heap until it is recognized as **stale**, meaning its recorded distance is no longer current.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
 ## Dijkstra: the heap in detail
 
 With nonnegative edges, process the smallest valid distance candidate. Relax its outgoing edges: update a neighbor only when the proposed distance is smaller.
@@ -19,10 +31,6 @@ The distance map records the best known values. A candidate with a larger distan
 ### What to watch
 
 In the shared graph example, watch vertex 2 change from 4 to 3 and vertex 4 from 6 to 4. The old entries remain visible until they are popped and skipped.
-
-Code dependencies 
-
-Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
 
 <GraphAlgorithmsSimulator mode="dijkstra" />
 
