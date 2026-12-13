@@ -96,6 +96,50 @@ Why does the answer travel backward after reaching the first person?
   <p>Each waiting person needs the answer from the person ahead before adding one.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Count a line recursively]{direction="vertical"}
+
+```python filename="example.py"
+def count(people, i=0):
+    if i == len(people):
+        return 0
+    print("Ask:", people[i])
+    answer = 1 + count(people, i+1)
+    print("Return:", people[i], answer)
+    return answer
+
+print(count(["A", "B", "C", "D"]))
+```
+
+```javascript filename="example.js"
+function count(people, i = 0) {
+  if (i === people.length) return 0;
+  console.log("Ask:", people[i]);
+  const answer = 1 + count(people, i+1);
+  console.log("Return:", people[i], answer);
+  return answer;
+}
+console.log(count(["A", "B", "C", "D"]));
+```
+
+```typescript filename="example.ts"
+function count(people: string[], i = 0): number {
+  if (i === people.length) return 0;
+  console.log("Ask:", people[i]);
+  const answer = 1 + count(people, i+1);
+  console.log("Return:", people[i], answer);
+  return answer;
+}
+console.log(count(["A", "B", "C", "D"]));
+```
+
+:::
+
+## Try it
+
+Try an empty list and a single person. Each call moves toward the end of the same array; no suffix is copied. There are n+1 invocations, O(n) time and O(n) stack space. The return value includes the current person.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/reading-time-and-space-off-the-tree) · [Next page](/docs/foundations/recursion/the-pattern-in-the-definition)

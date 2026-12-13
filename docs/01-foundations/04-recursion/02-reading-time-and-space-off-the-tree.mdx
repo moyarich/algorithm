@@ -151,6 +151,52 @@ If each call uses a constant amount of extra memory, what determines the stack s
   <p>The maximum number of calls active at the same time, not the total number of calls.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Count calls and peak depth]{direction="vertical"}
+
+```python filename="example.py"
+calls = peak = 0
+def fib(n, depth=1):
+    global calls, peak
+    calls += 1
+    peak = max(peak, depth)
+    if n < 2:
+        return n
+    return fib(n-1, depth+1) + fib(n-2, depth+1)
+
+print("Value:", fib(5))
+print("Calls:", calls, "Peak frames:", peak)
+```
+
+```javascript filename="example.js"
+let calls = 0, peak = 0;
+function fib(n, depth = 1) {
+  calls++;
+  peak = Math.max(peak, depth);
+  return n < 2 ? n : fib(n-1, depth+1) + fib(n-2, depth+1);
+}
+console.log("Value:", fib(5));
+console.log("Calls:", calls, "Peak frames:", peak);
+```
+
+```typescript filename="example.ts"
+let calls = 0, peak = 0;
+function fib(n: number, depth = 1): number {
+  calls++;
+  peak = Math.max(peak, depth);
+  return n < 2 ? n : fib(n-1, depth+1) + fib(n-2, depth+1);
+}
+console.log("Value:", fib(5));
+console.log("Calls:", calls, "Peak frames:", peak);
+```
+
+:::
+
+## Try it
+
+For fib(5), expect 15 calls and 5 simultaneously active frames. Change the argument to 6. Total work counts every invocation; stack space counts only the deepest active path. This naive Fibonacci implementation has exponential time and O(n) stack space.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/recursion) · [Next page](/docs/foundations/recursion/a-line-of-people-and-one-question-passed-backwards)

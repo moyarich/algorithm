@@ -94,6 +94,49 @@ What might a trace reveal if the same call keeps opening without ever closing?
   <p>The stopping condition may be missing or unreachable, or the recursive step may not be making progress.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Trace entry and return]{direction="vertical"}
+
+```python filename="example.py"
+def factorial(n, depth=0):
+    indent = "  " * depth
+    print(indent + "Enter " + str(n))
+    result = 1 if n == 0 else n * factorial(n-1, depth+1)
+    print(indent + "Return " + str(result))
+    return result
+
+factorial(3)
+```
+
+```javascript filename="example.js"
+function factorial(n, depth = 0) {
+  const indent = "  ".repeat(depth);
+  console.log(indent + "Enter " + n);
+  const result = n === 0 ? 1 : n * factorial(n-1, depth+1);
+  console.log(indent + "Return " + result);
+  return result;
+}
+factorial(3);
+```
+
+```typescript filename="example.ts"
+function factorial(n: number, depth = 0): number {
+  const indent = "  ".repeat(depth);
+  console.log(indent + "Enter " + n);
+  const result = n === 0 ? 1 : n * factorial(n-1, depth+1);
+  console.log(indent + "Return " + result);
+  return result;
+}
+factorial(3);
+```
+
+:::
+
+## Try it
+
+Predict the four entry messages and four return messages before running. The trace makes the last-in-first-out call stack visible. Exclude logging and indentation strings when analyzing the original factorial algorithm.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/tail-position-does-anything-happen-after-the-call)

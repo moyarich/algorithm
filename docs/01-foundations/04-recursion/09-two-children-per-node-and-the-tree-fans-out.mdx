@@ -109,6 +109,69 @@ Does making two recursive calls always mean exponential time?
   <p>No. Count the actual calls and the work per call; for example, dividing the input in half twice can produce a very different growth rate from reducing it by one twice.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Compare repeated calls with memoization]{direction="vertical"}
+
+```python filename="example.py"
+def run(n, memoize):
+    cache = {}
+    calls = 0
+    def fib(x):
+        nonlocal calls
+        calls += 1
+        if x in cache:
+            return cache[x]
+        value = x if x < 2 else fib(x-1) + fib(x-2)
+        if memoize:
+            cache[x] = value
+        return value
+    return fib(n), calls
+
+print("Naive:", run(6, False))
+print("Memoized:", run(6, True))
+```
+
+```javascript filename="example.js"
+function run(n, memoize) {
+  const cache = new Map();
+  let calls = 0;
+  function fib(x) {
+    calls++;
+    if (cache.has(x)) return cache.get(x);
+    const value = x < 2 ? x : fib(x-1) + fib(x-2);
+    if (memoize) cache.set(x, value);
+    return value;
+  }
+  return [fib(n), calls];
+}
+console.log("Naive:", run(6, false));
+console.log("Memoized:", run(6, true));
+```
+
+```typescript filename="example.ts"
+function run(n: number, memoize: boolean): number[] {
+  const cache = new Map<number, number>();
+  let calls = 0;
+  function fib(x: number): number {
+    calls++;
+    if (cache.has(x)) return cache.get(x)!;
+    const value = x < 2 ? x : fib(x-1) + fib(x-2);
+    if (memoize) cache.set(x, value);
+    return value;
+  }
+  return [fib(n), calls];
+}
+console.log("Naive:", run(6, false));
+console.log("Memoized:", run(6, true));
+```
+
+:::
+
+## Try it
+
+For n=6 both return 8, but naive recursion makes 25 calls and memoization makes 11, counting cache hits. Use nonnegative small integers. Memoization stores O(n) answers and reduces the number of arithmetic operations to O(n); peak recursive depth is still O(n).
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/printing-a-comment-thread) · [Next page](/docs/foundations/recursion/tail-position-does-anything-happen-after-the-call)
