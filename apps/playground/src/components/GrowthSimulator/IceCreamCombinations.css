@@ -1,0 +1,48 @@
+.ice-cream-combinations .ice-cream-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.ice-cream-combinations .ice-cream-grid {
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  width: 100%;
+}
+.ice-cream-grid caption {
+  caption-side: top;
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+.ice-cream-grid th {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-align: center;
+}
+.ice-cream-grid td {
+  min-width: 2.6rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  text-align: center;
+}
+.ice-cream-grid td[data-visited="true"] {
+  background: color-mix(in srgb, #16a34a 18%, transparent);
+}
+.ice-cream-grid td[data-current="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.ice-cream-grid svg {
+  width: 2.1rem;
+  height: auto;
+  display: block;
+  margin: auto;
+}
+.ice-cream-combinations .ice-cream-total {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.ice-cream-combinations button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}

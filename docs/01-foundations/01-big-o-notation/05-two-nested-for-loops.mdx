@@ -8,6 +8,10 @@ Imagine a restaurant lets you choose any one of four flavors of ice cream for th
 
 For each first scoop, there are four possible second scoops. That makes 4 × 4 = 16 ordered combinations. With eight flavors, there are 8 × 8 = 64. A program can generate those combinations with two nested loops.
 
+<IceCreamCombinations />
+
+Try 2, 4 and 8 flavors. Step through one row, then the next: the first scoop stays fixed while the second scoop changes. The graphic shows the same ordered pairs that the code below generates.
+
 **O(n²), or quadratic time, describes work bounded by the square of the input size.** When n doubles, n² quadruples.
 
 <CodeGroup>

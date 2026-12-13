@@ -9,6 +9,7 @@ import { CodeGroup, CodeTab } from "@/ui/CodeGroup/index.js";
 import { Card } from "@/ui/Card/index.js";
 import { CustomBlock } from "@/ui/CustomBlock/index.js";
 import { CoursePythonTrace } from "./course-examples/CoursePythonTrace.js";
+import { IceCreamCombinations } from "./components/GrowthSimulator/IceCreamCombinations.js";
 import { GrowthSimulator } from "./components/GrowthSimulator/GrowthSimulator.js";
 import { RecursionSimulator } from "./components/RecursionSimulator/RecursionSimulator.js";
 import { LinkedListSimulator } from "./components/LinkedListSimulator/LinkedListSimulator.js";
@@ -84,6 +85,7 @@ const components = {
   RecursionExamples,
   GraphAlgorithmsSimulator,
   GrowthSimulator,
+  IceCreamCombinations,
   CourseExercise,
   SequenceSimulator,
   HeapSimulator,
