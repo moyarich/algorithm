@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import "./SlidingWindowGame.css";
 
 type Kind = "treasure" | "market" | "road" | "gems" | "detective" | "race";
@@ -18,6 +19,7 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
   const [xp,X] = useState(0), [done,D] = useState(false), [moves,T] = useState(0);
   const [best,B] = useState(fixed?sum(values.slice(0,3)):1);
   const [last,Q] = useState("");
+  const [previous, setPrevious] = useState<{l:number;r:number}|null>(null);
   const window = values.slice(l,r+1);
   const metric = (a: number[]) => kind==="road"?a.filter(v=>v===0).length:kind==="gems"?a.length-new Set(a).size:sum(a);
   const current = metric(window);
@@ -38,17 +40,18 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
     X(x=>x+(assisted?25:100));
     if(expected==="finish"){D(true);return;}
     Q("Previous: "+current+" → "+metric(next));
-    L(nl);R(nr);T(v=>v+1);
+    setPrevious({l,r});L(nl);R(nr);T(v=>v+1);
     if(valid(next))B(v=>Math.max(v,fixed?sum(next):next.length));
     resetRound();
   };
-  const reset=()=>{L(0);R(fixed?2:0);X(0);D(false);T(0);B(fixed?sum(values.slice(0,3)):1);Q("");resetRound();};
+  const reset=()=>{setPrevious(null);L(0);R(fixed?2:0);X(0);D(false);T(0);B(fixed?sum(values.slice(0,3)):1);Q("");resetRound();};
   return <section className="sw-game" aria-label="Sliding window game">
     <div className="sw-controls">{["play","hint","full"].map(m=><button key={m} aria-pressed={mode===m} disabled={done} onClick={()=>{M(m);if(m!=="play")H(true);F("");}}>{m==="play"?"Play":m==="hint"?"Visual hint":"Walkthrough"}</button>)}</div>
     <div className="sw-stats"><span>Current {kind==="road"?"kits":kind==="gems"?"duplicates":"total"}: <b>{current}</b></span><span>Best: <b>{best}</b></span><span>XP: <b>{xp}</b></span></div>
     {kind==="market"||kind==="road"?<div className="sw-meter" aria-label={current+" used"}>{Array.from({length:kind==="market"?10:2},(_,i)=><span key={i} className={i<current?(valid(window)?"used":"over"):""}/>)}</div>:null}
     <div className="sw-board" style={{gridTemplateColumns:"repeat("+values.length+", minmax(0, 1fr))"}}>
-      <div className="sw-window" style={{gridColumn:(l+1)+" / "+(r+2)}}/>
+      {previous && reveal && <div className="sw-previous" style={{gridColumn:(previous.l+1)+" / "+(previous.r+2)}}/>}
+      <motion.div layout className="sw-window" transition={{ type: "spring", stiffness: 350, damping: 32 }} style={{gridColumn:(l+1)+" / "+(r+2)}}/>
       {values.map((_,i)=><button key={i} style={{gridColumn:i+1}} className={i===outgoing?"out":i===incoming?"in":""} aria-label={"Index "+i+": "+label(i)} disabled={!fixed||reveal||done} onClick={()=>{if(out<0||inc>=0){O(i);I(-1);}else I(i);F("");}}>{label(i)}<small>{i}</small></button>)}
     </div>
     <svg className="sw-arrows" viewBox="0 0 360 70" aria-hidden="true">
