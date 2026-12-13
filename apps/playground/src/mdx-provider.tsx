@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MermaidDiagram } from "./components/MermaidDiagram/MermaidDiagram.js";
+import { PreviewCodeEditor } from "@/ui/PreviewCodeEditor/index.js";
 import { PreviewCode } from "@/ui/PreviewCode/index.js";
 import { BookOpen } from "lucide-react";
 import { MDXProvider } from "@mdx-js/react";
@@ -93,6 +94,7 @@ const components = {
   LinkedListSimulator,
   PythonTrace: CoursePythonTrace,
   PreviewCode,
+  PreviewCodeEditor,
   a: DocumentationLink,
   BookOpen,
   pre: CodeBlock,
