@@ -76,6 +76,145 @@ Why not rank each vote separately?
   <p>The priority belongs to each distinct fruit's total count, not to an individual vote.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Find the most frequent values]{direction="vertical"}
+
+```python filename="example.py"
+from collections import Counter
+from heapq import heappush, heappop
+k = 2
+counts = Counter(["apple", "pear", "apple", "plum", "pear", "apple"])
+heap = []
+for value, count in counts.items():
+    heappush(heap, (count, value))
+    if len(heap) > k:
+        heappop(heap)
+print("Top:", [value for count, value in heap])
+```
+
+```javascript filename="example.js"
+class Heap {
+  constructor(compare = (a, b) => a - b) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop();
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const k = 2;
+const counts = new Map();
+for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+  counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const heap = new Heap((a, b) => a[0] - b[0]);
+for (const [value, count] of counts) {
+  heap.push([count, value]);
+  if (heap.size > k) heap.pop();
+}
+console.log("Top:", heap.data.map(x => x[1]));
+```
+
+```typescript filename="example.ts"
+class Heap<T> {
+  data: T[];
+  compare: (a: T, b: T) => number;
+  constructor(compare: (a: T, b: T) => number) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value: T) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop()!;
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i: number) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items: T[]) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const k = 2;
+const counts = new Map<string, number>();
+for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+  counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
+for (const [value, count] of counts) {
+  heap.push([count, value]);
+  if (heap.size > k) heap.pop();
+}
+console.log("Top:", heap.data.map(x => x[1]));
+```
+
+:::
+
+## Try it
+
+With u distinct values and n observations, expected time O(n + u log(k+1)), space O(u+k). Assume 1 ≤ k ≤ u. Ties at the cutoff may produce different valid results.
+
 ---
 
 [Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/check-which-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/compare-frequency-ranking-methods)
