@@ -10,14 +10,14 @@ test("Big O overview compares growth and navigates into the rewritten lesson", a
   await chart.getByRole("slider").fill("16");
   await expect(chart.getByRole("cell", { name: "64", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "What does Big O actually tell us?", exact: true }).click();
-  await expect(page).toHaveURL(/\/big-o-notation\/big-o-notation$/);
+  await expect(page).toHaveURL(/\/big-o-notation\/what-does-big-o-actually-tell-us$/);
   await expect(page.getByRole("heading", { name: "First, count work instead of seconds" })).toBeVisible();
   await page.getByRole("tab", { name: "TypeScript", exact: true }).click();
   await expect(page.getByRole("tabpanel").filter({ hasText: "const boxes: string[]" })).toBeVisible();
 });
 
 test("binary search demonstrates the remaining search space", async ({ page }) => {
-  await page.goto("/#/docs/foundations/big-o-notation/halve-the-problem-every-step");
+  await page.goto("/#/docs/foundations/big-o-notation/logarithmic-time-halving-the-search-space");
   const simulator = page.getByRole("region", { name: "binary growth simulator" });
   await expect(simulator.getByText("Remaining candidates on a longest search path: 8")).toBeVisible();
   await simulator.getByRole("button", { name: "Step", exact: true }).click();
@@ -25,7 +25,7 @@ test("binary search demonstrates the remaining search space", async ({ page }) =
 });
 
 test("practice lesson reveals the reasoning, not only the answer", async ({ page }) => {
-  await page.goto("/#/docs/foundations/big-o-notation/practice");
+  await page.goto("/#/docs/foundations/big-o-notation/practice-derive-big-o-instead-of-memorizing-it");
   await page.getByText("Check your answer", { exact: true }).first().click();
   await expect(page.getByText("14 then 18. Work is 10 + n, which is Θ(n).")).toBeVisible();
 });
