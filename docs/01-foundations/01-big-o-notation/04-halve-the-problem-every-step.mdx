@@ -31,10 +31,9 @@ A logarithm answers the reverse question of exponentiation: how many times must 
 
 Now use an actual sorted array. To find a target, inspect the middle number. If it is too small, everything to its left can be ruled out. If too large, rule out the right side.
 
-<CodeGroup>
-<CodeTab label="Python">
+:::preview-code-editor[Binary search]{direction="vertical"}
 
-```python
+```python filename="example.py"
 numbers = [2, 4, 6, 8, 10, 12, 14, 16]
 target = 14
 lo, hi = 0, len(numbers) - 1
@@ -53,10 +52,7 @@ while lo <= hi:
 print("Checks:", checks)
 ```
 
-</CodeTab>
-<CodeTab label="JavaScript">
-
-```javascript
+```javascript filename="example.js"
 const numbers = [2, 4, 6, 8, 10, 12, 14, 16];
 const target = 14;
 let lo = 0, hi = numbers.length - 1;
@@ -73,8 +69,7 @@ while (lo <= hi) {
 console.log("Checks:", checks);
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
 The example checks 8, then 12, then 14. Changing the target changes the path, but the worst-case number of inspected middle elements is floor(log₂ n) + 1 for n ≥ 1.
 

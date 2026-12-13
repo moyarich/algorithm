@@ -16,38 +16,30 @@ Increase n. Notice the total stays at one modeled access.
 
 ## One access, three accesses, same growth
 
-<CodeGroup>
-<CodeTab label="Python">
+:::preview-code-editor[Read three array positions]{direction="vertical"}
 
-```python
+```python filename="example.py"
 numbers = [4, 7, 2, 9]
 print(numbers[0])
 print(numbers[1])
 print(numbers[2])
 ```
 
-</CodeTab>
-<CodeTab label="JavaScript">
-
-```javascript
+```javascript filename="example.js"
 const numbers = [4, 7, 2, 9];
 console.log(numbers[0]);
 console.log(numbers[1]);
 console.log(numbers[2]);
 ```
 
-</CodeTab>
-<CodeTab label="TypeScript">
-
-```typescript
+```typescript filename="example.ts"
 const numbers: number[] = [4, 7, 2, 9];
 console.log(numbers[0]);
 console.log(numbers[1]);
 console.log(numbers[2]);
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
 Assume at least three elements. The code reads three positions whether the array has four elements or a million. We count reads, not the time to display arbitrary values.
 
@@ -55,10 +47,14 @@ Assume at least three elements. The code reads three positions whether the array
 
 ## A loop can still be constant time
 
-```python
+:::preview-code-editor[Fixed number of iterations]{direction="vertical"}
+
+```python filename="example.py"
 for i in range(5):
     print(i)
 ```
+
+:::
 
 Five iterations do not depend on n. That is O(1) relative to the input size. The loop keyword alone tells us nothing about complexity.
 

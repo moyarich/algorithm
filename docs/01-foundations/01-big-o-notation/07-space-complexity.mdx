@@ -18,21 +18,19 @@ Distinguish three things:
 
 ## Same scan, different memory
 
-<CodeGroup>
-<CodeTab label="Python">
+:::preview-code-editor[Sum prices with constant extra space]{direction="vertical"}
 
-```python
+```python filename="example.py"
 def sum_prices(prices):
     total = 0
     for price in prices:
         total += price
     return total
+
+print(sum_prices([4, 2, 9, 7]))
 ```
 
-</CodeTab>
-<CodeTab label="JavaScript">
-
-```javascript
+```javascript filename="example.js"
 function sumPrices(prices) {
   let total = 0;
   for (const price of prices) {
@@ -40,10 +38,11 @@ function sumPrices(prices) {
   }
   return total;
 }
+
+console.log(sumPrices([4, 2, 9, 7]));
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
 We inspect n items, but reuse a fixed number of variables. Time Θ(n), auxiliary space Θ(1), assuming fixed-size values and counters.
 
@@ -51,7 +50,9 @@ We inspect n items, but reuse a fixed number of variables. Time Θ(n), auxiliary
 
 Now keep a receipt-like list of the running totals:
 
-```python
+:::preview-code-editor[Store running totals]{direction="vertical"}
+
+```python filename="example.py"
 def running_totals(prices):
     totals = []
     total = 0
@@ -59,7 +60,11 @@ def running_totals(prices):
         total += price
         totals.append(total)
     return totals
+
+print(running_totals([4, 2, 9, 7]))
 ```
+
+:::
 
 The returned list holds n values. Time Θ(n), output space Θ(n); auxiliary space excluding the output is O(1) under the usual model.
 
@@ -69,10 +74,16 @@ These counters model stored values, not actual bytes or Python list capacity. A 
 
 ## A table of results
 
-```python
+:::preview-code-editor[Create a square table]{direction="vertical"}
+
+```python filename="example.py"
 def make_table(n):
     return [[0] * n for _ in range(n)]
+
+print(make_table(4))
 ```
+
+:::
 
 The table has n rows and n columns, so it holds n² values. Constructing it takes Θ(n²) time and output space.
 

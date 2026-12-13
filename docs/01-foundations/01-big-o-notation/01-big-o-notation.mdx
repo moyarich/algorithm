@@ -30,10 +30,9 @@ Move the input-size slider. Compare the fixed count with the growing counts. Don
 
 ## Read the code like a detective
 
-<CodeGroup>
-<CodeTab label="Python">
+:::preview-code-editor[Count the elements]{direction="vertical"}
 
-```python
+```python filename="example.py"
 numbers = [4, 2, 9, 7]
 count = 0
 for number in numbers:
@@ -43,10 +42,7 @@ print("Total:", count)
 print("Existing length:", len(numbers))
 ```
 
-</CodeTab>
-<CodeTab label="JavaScript">
-
-```javascript
+```javascript filename="example.js"
 const numbers = [4, 2, 9, 7];
 let count = 0;
 for (const number of numbers) {
@@ -57,10 +53,7 @@ console.log("Total:", count);
 console.log("Existing length:", numbers.length);
 ```
 
-</CodeTab>
-<CodeTab label="TypeScript">
-
-```typescript
+```typescript filename="example.ts"
 const numbers: number[] = [4, 2, 9, 7];
 let count = 0;
 for (const number of numbers) {
@@ -71,8 +64,7 @@ console.log("Total:", count);
 console.log("Existing length:", numbers.length);
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
 Both approaches return 4. The loop visits four elements, while reading the stored length needs one access in Python lists and JavaScript arrays. Add four more numbers: the loop visits eight, but the length still takes one access. Our work models are T(n) = n and T(n) = 1. We are not counting the cost of building the input array or printing the trace.
 

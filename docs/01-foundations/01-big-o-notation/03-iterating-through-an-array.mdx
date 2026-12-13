@@ -10,10 +10,9 @@ The programming equivalent is summing an array of numbers.
 
 **O(n), or linear time, means work grows at most proportionally to the number of input items.** A full scan is Θ(n): it needs exactly n inspections.
 
-<CodeGroup>
-<CodeTab label="Python">
+:::preview-code-editor[Sum shopping cart prices]{direction="vertical"}
 
-```python
+```python filename="example.py"
 prices = [4, 2, 9, 7]
 total = 0
 checks = 0
@@ -24,10 +23,7 @@ for price in prices:
 print("Total:", total, "Checks:", checks)
 ```
 
-</CodeTab>
-<CodeTab label="JavaScript">
-
-```javascript
+```javascript filename="example.js"
 const prices = [4, 2, 9, 7];
 let total = 0;
 let checks = 0;
@@ -39,8 +35,7 @@ for (const price of prices) {
 console.log("Total:", total, "Checks:", checks);
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
 The total is 22, but the work counter is 4. Changing a price does not change the number of visits. Adding another item does.
 
@@ -48,10 +43,15 @@ The total is 22, but the work counter is 4. Changing a price does not change the
 
 ## Half the items is still linear
 
-```python
+:::preview-code-editor[Visit half the array]{direction="vertical"}
+
+```python filename="example.py"
+prices = [4, 2, 9, 7]
 for i in range(len(prices) // 2):
     print(prices[i])
 ```
+
+:::
 
 | n | Full scan | First half |
 | ---: | ---: | ---: |
@@ -65,24 +65,35 @@ Both counts approximately double when n doubles. The half scan is still O(n), no
 
 ## Two loops one after another
 
-```python
+:::preview-code-editor[Two sequential scans]{direction="vertical"}
+
+```python filename="example.py"
+prices = [4, 2, 9, 7]
 for price in prices:
     print(price)
 for price in prices:
     print(price)
 ```
+
+:::
 
 The work is n + n = 2n. Sequential work adds. Since the constant factor does not change growth, the answer is O(n).
 
 ## What if we stop early?
 
-```python
+:::preview-code-editor[Search for a price]{direction="vertical"}
+
+```python filename="example.py"
 def contains_price(prices, target):
     for price in prices:
         if price == target:
             return True
     return False
+
+print(contains_price([4, 2, 9, 7], 9))
 ```
+
+:::
 
 Best case: one check, Θ(1). Worst case: n checks, Θ(n). With a guarantee that the first price equals the target, the worst case under that restricted input condition changes.
 
