@@ -1,3 +1,4 @@
+import { monacoReactTypesPlugin } from "@moyarich/moyaforge-monaco/vite/monacoReactTypesPlugin";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
@@ -121,6 +122,7 @@ export default defineConfig({
       })),
   },
   plugins: [
+    monacoReactTypesPlugin(contentRoot),
     createPreviewCodePlugin({ codePreview }),
     mdxRegistryPlugin({ discovery, registry, root: contentRoot }),
     sqliteSearchPlugin({ discovery, registry, root: contentRoot }),
