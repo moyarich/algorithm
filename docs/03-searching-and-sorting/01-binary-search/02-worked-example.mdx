@@ -30,6 +30,38 @@ while lo < hi:
 print("Insertion position:", lo)
 ```
 
+```javascript filename="binary-search.js"
+const numbers = [2, 4, 4, 8];
+const target = 4;
+let lo = 0, hi = numbers.length;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  console.log("Range:", lo, hi, "Mid:", mid, "Value:", numbers[mid]);
+  if (numbers[mid] < target) {
+    lo = mid + 1;
+  } else {
+    hi = mid;
+  }
+}
+console.log("Insertion position:", lo);
+```
+
+```typescript filename="binary-search.ts"
+const numbers: number[] = [2, 4, 4, 8];
+const target = 4;
+let lo = 0, hi = numbers.length;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  console.log("Range:", lo, hi, "Mid:", mid, "Value:", numbers[mid]);
+  if (numbers[mid] < target) {
+    lo = mid + 1;
+  } else {
+    hi = mid;
+  }
+}
+console.log("Insertion position:", lo);
+```
+
 :::
 
 Try targets 1, 4, 5 and 10. The insertion position may be zero or the array length.

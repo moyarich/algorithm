@@ -33,6 +33,46 @@ for right in range(k, len(numbers)):
 print("Best:", best)
 ```
 
+```javascript filename="sliding-window.js"
+const numbers = [2, 5, 1, 4];
+const k = 2;
+if (!Number.isInteger(k) || k < 1 || k > numbers.length) {
+  throw new Error("Choose a valid window size");
+}
+let current = 0;
+for (let i = 0; i < k; i++) current += numbers[i];
+let best = current;
+console.log("First window:", current);
+for (let right = k; right < numbers.length; right++) {
+  const outgoing = numbers[right - k];
+  const incoming = numbers[right];
+  current += incoming - outgoing;
+  best = Math.max(best, current);
+  console.log("Remove:", outgoing, "Add:", incoming, "Sum:", current);
+}
+console.log("Best:", best);
+```
+
+```typescript filename="sliding-window.ts"
+const numbers: number[] = [2, 5, 1, 4];
+const k = 2;
+if (!Number.isInteger(k) || k < 1 || k > numbers.length) {
+  throw new Error("Choose a valid window size");
+}
+let current = 0;
+for (let i = 0; i < k; i++) current += numbers[i];
+let best = current;
+console.log("First window:", current);
+for (let right = k; right < numbers.length; right++) {
+  const outgoing = numbers[right - k];
+  const incoming = numbers[right];
+  current += incoming - outgoing;
+  best = Math.max(best, current);
+  console.log("Remove:", outgoing, "Add:", incoming, "Sum:", current);
+}
+console.log("Best:", best);
+```
+
 :::
 
 Try k = 1, k equal to the array length, and negative numbers. Initialize best from the first window rather than zero.

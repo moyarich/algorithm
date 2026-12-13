@@ -29,6 +29,38 @@ for i in range(write, len(numbers)):
 print("Result:", numbers)
 ```
 
+```javascript filename="arrays-and-strings.js"
+const numbers = [0, 4, 0, 7];
+let write = 0;
+for (let read = 0; read < numbers.length; read++) {
+  if (numbers[read] !== 0) {
+    numbers[write] = numbers[read];
+    write++;
+  }
+  console.log("read:", read, "write:", write, "array:", [...numbers]);
+}
+for (let i = write; i < numbers.length; i++) {
+  numbers[i] = 0;
+}
+console.log("Result:", numbers);
+```
+
+```typescript filename="arrays-and-strings.ts"
+const numbers: number[] = [0, 4, 0, 7];
+let write = 0;
+for (let read = 0; read < numbers.length; read++) {
+  if (numbers[read] !== 0) {
+    numbers[write] = numbers[read];
+    write++;
+  }
+  console.log("read:", read, "write:", write, "array:", [...numbers]);
+}
+for (let i = write; i < numbers.length; i++) {
+  numbers[i] = 0;
+}
+console.log("Result:", numbers);
+```
+
 :::
 
 Try [0, 0, 5, 0, 2] and an empty list. The output must preserve nonzero order and length.

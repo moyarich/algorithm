@@ -31,6 +31,44 @@ else:
     print("No pair")
 ```
 
+```javascript filename="hash-maps-and-sets.js"
+const numbers = [8, 3, 5, 2];
+const target = 10;
+const seen = new Map();
+let found = false;
+for (let i = 0; i < numbers.length; i++) {
+  const value = numbers[i];
+  const need = target - value;
+  console.log("Value:", value, "Need:", need, "Seen:", [...seen]);
+  if (seen.has(need)) {
+    console.log("Pair indices:", seen.get(need), i);
+    found = true;
+    break;
+  }
+  seen.set(value, i);
+}
+if (!found) console.log("No pair");
+```
+
+```typescript filename="hash-maps-and-sets.ts"
+const numbers: number[] = [8, 3, 5, 2];
+const target = 10;
+const seen = new Map<number, number>();
+let found = false;
+for (let i = 0; i < numbers.length; i++) {
+  const value = numbers[i];
+  const need = target - value;
+  console.log("Value:", value, "Need:", need, "Seen:", [...seen]);
+  if (seen.has(need)) {
+    console.log("Pair indices:", seen.get(need), i);
+    found = true;
+    break;
+  }
+  seen.set(value, i);
+}
+if (!found) console.log("No pair");
+```
+
 :::
 
 Try [5, 5] with target 10, then [5] with target 10. Checking before insertion prevents using one item twice.

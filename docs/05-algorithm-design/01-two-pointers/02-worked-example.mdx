@@ -32,6 +32,44 @@ else:
     print("No pair")
 ```
 
+```javascript filename="two-pointers.js"
+const numbers = [1, 3, 5, 8];
+const target = 8;
+let left = 0, right = numbers.length - 1;
+let found = false;
+while (left < right) {
+  const total = numbers[left] + numbers[right];
+  console.log("Indices:", left, right, "Sum:", total);
+  if (total === target) {
+    console.log("Pair:", numbers[left], numbers[right]);
+    found = true;
+    break;
+  }
+  if (total < target) left++;
+  else right--;
+}
+if (!found) console.log("No pair");
+```
+
+```typescript filename="two-pointers.ts"
+const numbers: number[] = [1, 3, 5, 8];
+const target = 8;
+let left = 0, right = numbers.length - 1;
+let found = false;
+while (left < right) {
+  const total = numbers[left] + numbers[right];
+  console.log("Indices:", left, right, "Sum:", total);
+  if (total === target) {
+    console.log("Pair:", numbers[left], numbers[right]);
+    found = true;
+    break;
+  }
+  if (total < target) left++;
+  else right--;
+}
+if (!found) console.log("No pair");
+```
+
 :::
 
 Try targets 8, 9 and 100. Then consider why sorting is necessary before making these elimination decisions.

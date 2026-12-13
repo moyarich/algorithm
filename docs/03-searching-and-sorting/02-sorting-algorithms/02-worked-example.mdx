@@ -29,6 +29,36 @@ for i in range(1, len(numbers)):
 print("Result:", numbers)
 ```
 
+```javascript filename="sorting-algorithms.js"
+const numbers = [4, 2, 2, 1];
+for (let i = 1; i < numbers.length; i++) {
+  const value = numbers[i];
+  let j = i - 1;
+  while (j >= 0 && numbers[j] > value) {
+    numbers[j + 1] = numbers[j];
+    j--;
+  }
+  numbers[j + 1] = value;
+  console.log("Sorted prefix:", numbers.slice(0, i + 1));
+}
+console.log("Result:", numbers);
+```
+
+```typescript filename="sorting-algorithms.ts"
+const numbers: number[] = [4, 2, 2, 1];
+for (let i = 1; i < numbers.length; i++) {
+  const value = numbers[i];
+  let j = i - 1;
+  while (j >= 0 && numbers[j] > value) {
+    numbers[j + 1] = numbers[j];
+    j--;
+  }
+  numbers[j + 1] = value;
+  console.log("Sorted prefix:", numbers.slice(0, i + 1));
+}
+console.log("Result:", numbers);
+```
+
 :::
 
 Try already sorted and reverse-sorted arrays. Notice that a sorted input needs no shifts. The trace slices and printing are for demonstration, not part of the in-place algorithm's auxiliary-space bound.
