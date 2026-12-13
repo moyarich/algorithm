@@ -33,27 +33,119 @@ Spend real time on those four snapshots — the code is meaningless without them
 
 **Say the four steps out loud until they are automatic: save, flip, advance, advance.**
 
-```python
+:::preview-code-editor[Reverse a linked list]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(items):
+    head = None
+    for value in reversed(items):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
 def reverse(head):
-    prev = None
-    cur = head
-
+    prev, cur = None, head
     while cur is not None:
-        nxt = cur.next      # 1. SAVE the rest of the route
-        cur.next = prev     # 2. FLIP this stop’s arrow backward
-        prev = cur          # 3. ADVANCE prev
-        cur = nxt           # 4. ADVANCE cur
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    return prev
 
-    return prev             # cur is None; prev is the new first stop
+head = build([10, 20, 30])
+print("Before:", values(head))
+head = reverse(head)
+print("After:", values(head))
 ```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+function reverse(head) {
+  let prev = null, cur = head;
+  while (cur !== null) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+
+let head = build([10, 20, 30]);
+console.log("Before:", values(head));
+head = reverse(head);
+console.log("After:", values(head));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+function reverse(head: ListNode | null): ListNode | null {
+  let prev: ListNode | null = null, cur = head;
+  while (cur !== null) {
+    const next: ListNode | null = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+
+let head = build([10, 20, 30]);
+console.log("Before:", values(head));
+head = reverse(head);
+console.log("After:", values(head));
+```
+
+:::
+
+The invariant: prev is the head of the already reversed prefix, and cur is the first unprocessed node. Saving nxt keeps the remaining suffix reachable. Try [], [10], and [10, 20, 30, 40]. The algorithm takes O(n) time and O(1) auxiliary space; building and printing the list are demonstration costs.
 
 <LinkedListSimulator mode="reverse" />
 
-## Reversal without saving the successor
+## Compare with recursive reversal
 
-### The recursive version
-
-Worth understanding, but reach for the iterative one under pressure — O(n) stack space, and harder to explain out loud:
+The recursive version reverses the suffix first, then attaches the current node to its end. It takes O(n) time and O(n) stack space. Unlike iterative reversal, it relies on the call stack to remember the remaining reference updates. The Java method is a reference implementation for use in a Java class.
 
 ```python
 def reverse_recursive(head):
@@ -88,6 +180,8 @@ static Node reverseRecursive(Node head) {
   return newHead;
 }
 ```
+
+## What happens if you overwrite before saving?
 
 <LinkedListOperations mode="reverse-bug" />
 
