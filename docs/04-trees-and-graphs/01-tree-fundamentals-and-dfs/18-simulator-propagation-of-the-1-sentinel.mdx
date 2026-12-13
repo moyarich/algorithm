@@ -134,6 +134,82 @@ Why use a separate signal instead of returning zero for imbalance?
   <p>Zero already represents an empty tree under this height convention.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Check balance in one postorder pass]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def height(node):
+    if node is None:
+        return 0
+    left = height(node.left)
+    if left == -1:
+        return -1
+    right = height(node.right)
+    if right == -1 or abs(left-right) > 1:
+        return -1
+    return 1 + max(left, right)
+
+print("Balanced:", height(root) != -1)
+chain = Node(1, Node(2, Node(3)))
+print("Balanced:", height(chain) != -1)
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function height(n) {
+  if (n === null) return 0;
+  const left = height(n.left);
+  if (left === -1) return -1;
+  const right = height(n.right);
+  if (right === -1 || Math.abs(left-right) > 1) return -1;
+  return 1 + Math.max(left, right);
+}
+console.log("Balanced:", height(root) !== -1);
+const chain = node(1, node(2, node(3)));
+console.log("Balanced:", height(chain) !== -1);
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function height(n: TreeNode | null): number {
+  if (n === null) return 0;
+  const left = height(n.left);
+  if (left === -1) return -1;
+  const right = height(n.right);
+  if (right === -1 || Math.abs(left-right) > 1) return -1;
+  return 1 + Math.max(left, right);
+}
+console.log("Balanced:", height(root) !== -1);
+const chain = node(1, node(2, node(3)));
+console.log("Balanced:", height(chain) !== -1);
+```
+
+:::
+
+## Try it
+
+A height of zero represents an empty subtree; −1 is not a height, but a failure signal. Every node must have child heights differing by at most one. Try a violation below the root. The one-pass method takes O(n) time and O(h) stack space.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-two-positions-advancing-in-mirror-image) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/summary-of-all-seven-problems)

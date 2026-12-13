@@ -135,6 +135,68 @@ Why push the right child first when you want left-first preorder?
   <p>The stack removes its most recently added item first.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Preorder with an explicit stack]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+stack = [root] if root else []
+while stack:
+    node = stack.pop()
+    print(node.value)
+    if node.right:
+        stack.append(node.right)
+    if node.left:
+        stack.append(node.left)
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+const stack = root ? [root] : [];
+while (stack.length) {
+  const node = stack.pop();
+  console.log(node.value);
+  if (node.right) stack.push(node.right);
+  if (node.left) stack.push(node.left);
+}
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+const stack: TreeNode[] = root ? [root] : [];
+while (stack.length) {
+  const node = stack.pop()!;
+  console.log(node.value);
+  if (node.right) stack.push(node.right);
+  if (node.left) stack.push(node.left);
+}
+```
+
+:::
+
+## Try it
+
+Why push right before left? The stack removes the most recently inserted node first. Reverse those two pushes and observe the new order. Each node is processed once: O(n) time and O(h) auxiliary stack space for a binary tree of height h.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-producing-a-traversal-order) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/same-tree)
