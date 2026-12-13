@@ -5,7 +5,7 @@ export default {
   sources: {
     games: {
       base: "../../games",
-      include: ["**/*.{md,mdx}"],
+      include: ["**/page.mdx"],
       pageFiles: "all",
       navigation: { label: "Games", order: 2 },
     },
