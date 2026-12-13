@@ -102,6 +102,7 @@ export default defineConfig({
       allow: [
         searchForWorkspaceRoot(resolve(contentRoot, ".")),
         resolve(contentRoot, registry.sources.docs.base),
+        resolve(contentRoot, registry.sources.games.base),
       ],
     },
   },
