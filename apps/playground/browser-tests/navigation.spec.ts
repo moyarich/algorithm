@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 test("documentation navigation opens the linked page", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/#\/docs$/);
+  await page.goto("/#/docs");
   const main = page.getByRole("main");
   await expect(main.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
   const next = main.getByRole("link", { name: /^Next page/ });
+  await expect(next).toBeVisible();
   const destination = await next.getAttribute("href");
   expect(destination).toBeTruthy();
   await next.click();

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
 import { TreeBfsSimulator } from "../src/components/TraversalSimulator/TreeBfsSimulator.js";
 import { GraphAssessment } from "../src/components/GraphRepresentationSimulator/GraphAssessment.js";
@@ -23,7 +23,9 @@ test("tree traversal reaches the final level-order result", async () => {
 test("graph traversal accepts keyboard selection", async () => {
   render(<GraphAssessment mode="bfs" />);
   const vertex = page.getByRole("group", { name: "Select a vertex" }).getByRole("button", { name: "A", exact: true });
-  await vertex.press("Enter");
+  (vertex.element() as HTMLElement).focus();
+  await expect.element(vertex).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await expect.element(vertex).toHaveAttribute("aria-pressed", "true");
 });
 
