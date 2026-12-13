@@ -120,6 +120,70 @@ Why transfer only when the serving stack is empty?
   <p>Its existing items are older than the newly arriving items. Moving new items on top would violate arrival order.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Build a queue from two stacks]{direction="vertical"}
+
+```python filename="example.py"
+incoming, outgoing = [], []
+def enqueue(value):
+    incoming.append(value)
+def dequeue():
+    if not outgoing:
+        while incoming:
+            outgoing.append(incoming.pop())
+    if not outgoing:
+        raise IndexError("Empty queue")
+    return outgoing.pop()
+
+for x in [10, 20, 30]:
+    enqueue(x)
+print(dequeue())
+enqueue(40)
+for _ in range(3):
+    print(dequeue())
+```
+
+```javascript filename="example.js"
+const incoming = [], outgoing = [];
+function enqueue(value) {
+  incoming.push(value);
+}
+function dequeue() {
+  if (!outgoing.length) {
+    while (incoming.length) outgoing.push(incoming.pop());
+  }
+  if (!outgoing.length) throw new Error("Empty queue");
+  return outgoing.pop();
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log(dequeue());
+enqueue(40);
+for (let i = 0; i < 3; i++) console.log(dequeue());
+```
+
+```typescript filename="example.ts"
+const incoming: number[] = [], outgoing: number[] = [];
+function enqueue(value: number) {
+  incoming.push(value);
+}
+function dequeue(): number {
+  if (!outgoing.length) {
+    while (incoming.length) outgoing.push(incoming.pop()!);
+  }
+  if (!outgoing.length) throw new Error("Empty queue");
+  return outgoing.pop()!;
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log(dequeue());
+enqueue(40);
+for (let i = 0; i < 3; i++) console.log(dequeue());
+```
+
+:::
+
+Predict why 40 cannot jump ahead of 20 and 30. Each item is pushed into incoming, transferred once, then popped from outgoing. Dequeue is O(n) worst case but amortized O(1); storage O(n).
+
 ---
 
 [Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/double-ended-queue) · [Next page](/docs/core-data-structures/stacks-and-queues/queues-for-streams-and-windows)

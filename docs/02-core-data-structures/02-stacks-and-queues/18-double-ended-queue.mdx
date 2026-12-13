@@ -4,7 +4,7 @@ title: "Use a double-ended queue"
 
 ## The deque: operations at both ends
 
-A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. All four run in O(1) time.
+A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. A suitable deque supports all four in O(1) time, or amortized O(1) for a resizing array implementation.
 
 **A deque is a superset of the stack and the queue.** Use one end only, and it behaves as a stack. Use opposite ends, and it behaves as a queue. For this reason, collections.deque in Python and ArrayDeque in Java are the recommended implementation of both.
 
@@ -47,7 +47,7 @@ In a work-stealing scheduler, the owning thread takes work from one end and othe
 
 #### 0-1 BFS
 
-When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. Plain BFS then handles a weighted graph.
+When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. This specialized 0–1 BFS maintains nondecreasing tentative distances; it is not plain BFS.
 
 <SequenceSimulator mode="deque" />
 
@@ -56,6 +56,105 @@ When every edge costs either 0 or 1, push zero-cost moves to the front and unit-
 The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
 
 <QueuePatternSimulator mode="deque" />
+
+## Run it yourself
+
+:::preview-code-editor[Operate on either end]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+d = deque()
+d.append(20)
+d.appendleft(10)
+d.append(30)
+print("Front:", d.popleft())
+print("Back:", d.pop())
+print("Remaining:", list(d))
+```
+
+```javascript filename="example.js"
+class Deque {
+  data = Array(4).fill(null);
+  front = 0;
+  size = 0;
+  pushFront(value) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.front = (this.front - 1 + this.data.length) % this.data.length;
+    this.data[this.front] = value;
+    this.size++;
+  }
+  pushBack(value) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.data[(this.front + this.size++) % this.data.length] = value;
+  }
+  popFront() {
+    if (!this.size) throw new Error("Empty");
+    const value = this.data[this.front];
+    this.data[this.front] = null;
+    this.front = (this.front + 1) % this.data.length;
+    this.size--;
+    return value;
+  }
+  popBack() {
+    if (!this.size) throw new Error("Empty");
+    const i = (this.front + --this.size) % this.data.length;
+    const value = this.data[i];
+    this.data[i] = null;
+    return value;
+  }
+}
+const d = new Deque();
+d.pushBack(20);
+d.pushFront(10);
+d.pushBack(30);
+console.log("Front:", d.popFront());
+console.log("Back:", d.popBack());
+console.log("Remaining:", d.popFront());
+```
+
+```typescript filename="example.ts"
+class Deque {
+  data: (number | null)[] = Array(4).fill(null);
+  front = 0;
+  size = 0;
+  pushFront(value: number) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.front = (this.front - 1 + this.data.length) % this.data.length;
+    this.data[this.front] = value;
+    this.size++;
+  }
+  pushBack(value: number) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.data[(this.front + this.size++) % this.data.length] = value;
+  }
+  popFront(): number {
+    if (!this.size) throw new Error("Empty");
+    const value = this.data[this.front]!;
+    this.data[this.front] = null;
+    this.front = (this.front + 1) % this.data.length;
+    this.size--;
+    return value;
+  }
+  popBack(): number {
+    if (!this.size) throw new Error("Empty");
+    const i = (this.front + --this.size) % this.data.length;
+    const value = this.data[i]!;
+    this.data[i] = null;
+    return value;
+  }
+}
+const d = new Deque();
+d.pushBack(20);
+d.pushFront(10);
+d.pushBack(30);
+console.log("Front:", d.popFront());
+console.log("Back:", d.popBack());
+console.log("Remaining:", d.popFront());
+```
+
+:::
+
+The result removes 10 from the front and 30 from the back, leaving 20. Python provides a standard deque; JS/TS illustrate a bounded circular implementation. Both ends take O(1) per operation in these models. A growing array deque has amortized rather than worst-case constant insertion.
 
 ---
 

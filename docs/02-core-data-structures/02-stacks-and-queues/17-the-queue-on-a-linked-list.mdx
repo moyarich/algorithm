@@ -6,7 +6,7 @@ title: "The queue on a linked list"
 
 Imagine a line of connected train cars with a sign showing the first and last car. Attach a new car at the rear and detach one from the front. Both operations can avoid searching if the endpoints are already known.
 
-Start empty, add A, add B, remove A, then remove B. After the final removal, both front and rear must indicate an empty queue. A deque generalizes this rule: it permits adding or removing at either end.
+Start empty, add A, add B, remove A, then remove B. After the final removal, both front and rear must indicate an empty queue. Both endpoints must be kept consistent.
 
 ## The queue on a linked list
 
@@ -25,7 +25,7 @@ Compare the two implementations:
 <table><tbody>
     <tr><th></th><th>Circular array</th><th>Linked list</th></tr>
     <tr><td>enqueue / dequeue</td><td>O(1) worst case</td><td>O(1) worst case</td></tr>
-    <tr><td>Capacity</td><td>Fixed at construction</td><td>Unbounded</td></tr>
+    <tr><td>Capacity</td><td>Fixed at construction</td><td>Limited by available memory</td></tr>
     <tr><td>Memory per item</td><td>Just the value</td><td>Value + a pointer</td></tr>
     <tr><td>Cache locality</td><td>Excellent</td><td>Poor</td></tr>
     <tr><td>Edge cases to get right</td><td>Wraparound, and empty-vs-full</td><td>Empty enqueue, and the dangling tail</td></tr>
@@ -89,6 +89,98 @@ When a linked queue contains just one node, where do its front and rear point?
   <summary>Check your answer</summary>
   <p>Both point to the same node. Removing it must clear both references.</p>
 </details>
+
+## Run it yourself
+
+:::preview-code-editor[Maintain head and tail together]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+class Queue:
+    def __init__(self):
+        self.head = self.tail = None
+    def enqueue(self, value):
+        node = Node(value)
+        if self.tail is None:
+            self.head = node
+        else:
+            self.tail.next = node
+        self.tail = node
+    def dequeue(self):
+        if self.head is None:
+            raise IndexError("Empty queue")
+        value = self.head.value
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        return value
+
+q = Queue()
+for x in [10, 20]:
+    q.enqueue(x)
+print(q.dequeue(), q.dequeue())
+q.enqueue(30)
+print(q.dequeue())
+```
+
+```javascript filename="example.js"
+class Queue {
+  head = null;
+  tail = null;
+  enqueue(value) {
+    const node = { value, next: null };
+    if (this.tail === null) this.head = node;
+    else this.tail.next = node;
+    this.tail = node;
+  }
+  dequeue() {
+    if (this.head === null) throw new Error("Empty queue");
+    const value = this.head.value;
+    this.head = this.head.next;
+    if (this.head === null) this.tail = null;
+    return value;
+  }
+}
+const q = new Queue();
+for (const x of [10, 20]) q.enqueue(x);
+console.log(q.dequeue(), q.dequeue());
+q.enqueue(30);
+console.log(q.dequeue());
+```
+
+```typescript filename="example.ts"
+type QueueNode = { value: number; next: QueueNode | null };
+class Queue {
+  head: QueueNode | null = null;
+  tail: QueueNode | null = null;
+  enqueue(value: number) {
+    const node: QueueNode = { value, next: null };
+    if (this.tail === null) this.head = node;
+    else this.tail.next = node;
+    this.tail = node;
+  }
+  dequeue(): number {
+    if (this.head === null) throw new Error("Empty queue");
+    const value = this.head.value;
+    this.head = this.head.next;
+    if (this.head === null) this.tail = null;
+    return value;
+  }
+}
+const q = new Queue();
+for (const x of [10, 20]) q.enqueue(x);
+console.log(q.dequeue(), q.dequeue());
+q.enqueue(30);
+console.log(q.dequeue());
+```
+
+:::
+
+Drain the queue, then enqueue again. Both references must be null when the queue is empty. Enqueue and dequeue take O(1) time and storage is O(n).
 
 ---
 

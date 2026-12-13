@@ -75,6 +75,92 @@ The modulo readout below shows the arithmetic for the current operation with the
 
 <QueuePatternSimulator mode="ring" />
 
+## Run it yourself
+
+:::preview-code-editor[Reuse freed queue slots]{direction="vertical"}
+
+```python filename="example.py"
+capacity = 3
+data = [None] * capacity
+front = size = 0
+def enqueue(value):
+    global size
+    if size == capacity:
+        raise OverflowError("Queue full")
+    data[(front + size) % capacity] = value
+    size += 1
+
+def dequeue():
+    global front, size
+    if size == 0:
+        raise IndexError("Queue empty")
+    value = data[front]
+    data[front] = None
+    front = (front + 1) % capacity
+    size -= 1
+    return value
+
+for x in [10, 20, 30]:
+    enqueue(x)
+print("Remove:", dequeue())
+enqueue(40)
+print("Physical slots:", data)
+while size:
+    print("Remove:", dequeue())
+```
+
+```javascript filename="example.js"
+const capacity = 3;
+const data = Array(capacity).fill(null);
+let front = 0, size = 0;
+function enqueue(value) {
+  if (size === capacity) throw new Error("Queue full");
+  data[(front + size) % capacity] = value;
+  size++;
+}
+function dequeue() {
+  if (!size) throw new Error("Queue empty");
+  const value = data[front];
+  data[front] = null;
+  front = (front + 1) % capacity;
+  size--;
+  return value;
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log("Remove:", dequeue());
+enqueue(40);
+console.log("Physical slots:", data);
+while (size) console.log("Remove:", dequeue());
+```
+
+```typescript filename="example.ts"
+const capacity = 3;
+const data: (number | null)[] = Array(capacity).fill(null);
+let front = 0, size = 0;
+function enqueue(value: number) {
+  if (size === capacity) throw new Error("Queue full");
+  data[(front + size) % capacity] = value;
+  size++;
+}
+function dequeue(): number {
+  if (!size) throw new Error("Queue empty");
+  const value = data[front]!;
+  data[front] = null;
+  front = (front + 1) % capacity;
+  size--;
+  return value;
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log("Remove:", dequeue());
+enqueue(40);
+console.log("Physical slots:", data);
+while (size) console.log("Remove:", dequeue());
+```
+
+:::
+
+The slots become [40, 20, 30], but logical removal order remains 20, 30, 40. Try capacity one with a matching input sequence. Every operation takes O(1) time, and storage is O(capacity).
+
 ---
 
 [Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list)

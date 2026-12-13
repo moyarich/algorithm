@@ -99,6 +99,82 @@ Does ordinary BFS guarantee the cheapest path when moves have different costs?
   <p>No. It guarantees a minimum number of edges in an unweighted graph or equal-cost setting.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Find the shortest route in a grid]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+grid = ["S.#", "#..", "..G"]
+rows, cols = len(grid), len(grid[0])
+queue = deque([(0, 0, 0)])
+seen = {(0, 0)}
+answer = -1
+while queue:
+    r, c, distance = queue.popleft()
+    if grid[r][c] == "G":
+        answer = distance
+        break
+    for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] != "#" and (nr, nc) not in seen:
+            seen.add((nr, nc))
+            queue.append((nr, nc, distance + 1))
+print("Distance:", answer)
+```
+
+```javascript filename="example.js"
+const grid = ["S.#", "#..", "..G"];
+const rows = grid.length, cols = grid[0].length;
+const queue = [[0, 0, 0]];
+const seen = new Set(["0,0"]);
+let answer = -1;
+for (let i = 0; i < queue.length; i++) {
+  const [r, c, distance] = queue[i];
+  if (grid[r][c] === "G") {
+    answer = distance;
+    break;
+  }
+  for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nr = r + dr, nc = c + dc;
+    const key = nr + "," + nc;
+    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] !== "#" && !seen.has(key)) {
+      seen.add(key);
+      queue.push([nr, nc, distance + 1]);
+    }
+  }
+}
+console.log("Distance:", answer);
+```
+
+```typescript filename="example.ts"
+const grid = ["S.#", "#..", "..G"];
+const rows = grid.length, cols = grid[0].length;
+const queue: [number, number, number][] = [[0, 0, 0]];
+const seen = new Set<string>(["0,0"]);
+let answer = -1;
+for (let i = 0; i < queue.length; i++) {
+  const [r, c, distance] = queue[i];
+  if (grid[r][c] === "G") {
+    answer = distance;
+    break;
+  }
+  for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nr = r + dr, nc = c + dc;
+    const key = nr + "," + nc;
+    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] !== "#" && !seen.has(key)) {
+      seen.add(key);
+      queue.push([nr, nc, distance + 1]);
+    }
+  }
+}
+console.log("Distance:", answer);
+```
+
+:::
+
+For a rectangular grid starting at (0,0), the answer is four moves. Change the middle row to ### to make the goal unreachable. Mark cells when enqueuing, not when removing. O(rows × cols) time and space.
+
 ---
 
 [Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/level-by-level-processing) · [Next page](/docs/core-data-structures/stacks-and-queues/types-of-stack-and-queue-interview-problems)

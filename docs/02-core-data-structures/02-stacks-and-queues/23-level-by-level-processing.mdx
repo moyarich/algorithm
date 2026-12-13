@@ -127,6 +127,61 @@ Why does a queue visit C before D even though D was discovered while processing 
   <p>C was already waiting in the queue before D arrived.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Keep each breadth-first level separate]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+tree = {"A": ["B", "C"], "B": ["D"], "C": ["E", "F"],
+        "D": [], "E": [], "F": []}
+queue = deque(["A"])
+while queue:
+    count = len(queue)
+    level = []
+    for _ in range(count):
+        node = queue.popleft()
+        level.append(node)
+        queue.extend(tree[node])
+    print(level)
+```
+
+```javascript filename="example.js"
+const tree = { A: ["B", "C"], B: ["D"], C: ["E", "F"], D: [], E: [], F: [] };
+const queue = ["A"];
+let front = 0;
+while (front < queue.length) {
+  const end = queue.length;
+  const level = [];
+  while (front < end) {
+    const node = queue[front++];
+    level.push(node);
+    queue.push(...tree[node]);
+  }
+  console.log(level);
+}
+```
+
+```typescript filename="example.ts"
+const tree: Record<string, string[]> = { A: ["B", "C"], B: ["D"], C: ["E", "F"], D: [], E: [], F: [] };
+const queue = ["A"];
+let front = 0;
+while (front < queue.length) {
+  const end = queue.length;
+  const level: string[] = [];
+  while (front < end) {
+    const node = queue[front++];
+    level.push(node);
+    queue.push(...tree[node]);
+  }
+  console.log(level);
+}
+```
+
+:::
+
+Expect [A], [B, C], [D, E, F]. The snapshot fixes the boundary of the current level before children arrive. O(n) time; queue space O(maximum width) with an efficient reclaiming queue, while the JS/TS teaching array retains consumed entries (O(n)).
+
 ---
 
 [Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/moving-average) · [Next page](/docs/core-data-structures/stacks-and-queues/bfs-beyond-nested-lists)
