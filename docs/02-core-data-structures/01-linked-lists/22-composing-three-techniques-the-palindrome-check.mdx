@@ -1,0 +1,80 @@
+---
+title: "Composing three techniques: the palindrome check"
+---
+
+## Start with the idea
+
+Imagine checking whether a row of cards reads the same forward and backward. Fold the row in half mentally, then compare matching positions. A linked list cannot jump backward, so reversing part of it makes this comparison easier.
+
+For 1 → 2 → 2 → 1, find the middle, reverse the second half, and compare it with the first. Restore the links afterward if the original list must remain unchanged.
+
+## Composing three techniques: the palindrome check
+
+**The scenario.** A travel app stores a booking as a chain of flight segments. A true round trip should read the same forwards and backwards — you end where you started, retracing the same hubs. Verify that a booking is symmetric, **without allocating a second copy of it**.
+
+```text
+PHASE 1 — find the middle
+
+  [SFO] ──▶ [DEN] ──▶ [JFK] ──▶ [DEN] ──▶ [SFO] ──▶ None
+                        ▲
+                       slow stops here (the turnaround point)
+
+PHASE 2 — reverse from the middle onward
+
+   left                                   right
+    │                                       │
+    ▼                                       ▼
+  [SFO] ──▶ [DEN] ──▶ [JFK] ◀── [DEN] ◀── [SFO]
+                        ▲
+                        both halves now end here, at the turnaround
+
+PHASE 3 — walk both inward, comparing
+
+  left:   SFO  →  DEN  →  JFK
+  right:  SFO  →  DEN  →  JFK
+           =       =       =        all equal → round trip ✓
+```
+
+The simulation labels each phase. Run the round trip, then the one-way booking. The interactive version also restores the reversed half before returning; the shorter teaching code below leaves it reversed.
+
+```python
+def is_palindrome(head):
+    if head is None or head.next is None:
+        return True
+
+    # 1. find the middle
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+
+    # 2. reverse from the middle onward
+    prev = None
+    cur = slow
+    while cur is not None:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+
+    # 3. compare the halves
+    left, right = head, prev
+    while right is not None:
+        if left.data != right.data:
+            return False
+        left = left.next
+        right = right.next
+
+    return True
+```
+
+<LinkedListOperations mode="palindrome" />
+
+
+## Complexity and practice
+
+The midpoint search, reversal, and comparison each take O(n) time; the iterative method uses O(1) auxiliary space. The teaching implementation above mutates the input. In a real read-only check, restore the reversed half even if a mismatch is found. Try an empty list, an odd-length palindrome and an even-length non-palindrome.
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/remove-adjacent-duplicates) · [Next page](/docs/core-data-structures/linked-lists/reverse-a-sublist)

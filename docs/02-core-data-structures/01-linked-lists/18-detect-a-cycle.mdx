@@ -1,0 +1,143 @@
+---
+title: "Detect a linked-list cycle"
+---
+
+## The problem
+
+Determine whether following next references eventually returns to a previously visited node.
+
+## Build intuition
+
+Imagine two runners on a circular track. The faster runner gains one position each round and eventually catches the slower runner. On an open path the faster runner reaches the end.
+
+For 10 → 20 → 30 → 40 with 40 pointing back to 20, both walkers eventually occupy the same node. Compare node identity, not its stored value.
+
+<LinkedListOperations mode="cycle" />
+
+## Run it yourself
+
+The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
+
+:::preview-code-editor[Detect a linked-list cycle]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def has_cycle(head):
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+head = build([10, 20, 30, 40])
+print("Before:", has_cycle(head))
+head.next.next.next.next = head.next
+print("After:", has_cycle(head))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+const head = build([10, 20, 30, 40]);
+console.log("Before:", hasCycle(head));
+head.next.next.next.next = head.next;
+console.log("After:", hasCycle(head));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function hasCycle(head: ListNode | null): boolean {
+  let slow = head, fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow!.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+const head = build([10, 20, 30, 40])!;
+console.log("Before:", hasCycle(head));
+head.next!.next!.next!.next = head.next;
+console.log("After:", hasCycle(head));
+```
+
+:::
+
+## Complexity
+
+O(n) time and O(1) auxiliary space for Floyd's algorithm. A visited identity set also detects cycles but uses O(n) memory.
+
+## Try it
+
+Try a one-node self-loop by building a single node and assigning its next reference to itself. Never call values on a cyclic list.
+
+<details>
+<summary>Do equal node values prove a cycle?</summary>
+
+No. Two different nodes can contain the same value.
+
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/locating-the-middle-node-in-a-single-pass) · [Next page](/docs/core-data-structures/linked-lists/remove-nth-node-from-end)

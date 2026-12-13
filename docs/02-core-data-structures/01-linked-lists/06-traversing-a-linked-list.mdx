@@ -1,0 +1,124 @@
+---
+title: "Traversing a linked list"
+---
+
+## The problem
+
+Visit every node in a finite, acyclic singly linked list in order.
+
+## Build intuition
+
+Imagine following a delivery itinerary. Each stop tells you the next address. Keep the original itinerary's starting address unchanged while walking the route with a separate reference.
+
+For 10 → 20 → 30 → null, visit 10, follow its next link to 20, then 30, then stop at null. Checking the successor instead of the current node would skip the last value.
+
+<LinkedListSimulator mode="traverse" />
+
+## Run it yourself
+
+The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
+
+:::preview-code-editor[Traversing a linked list]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+head = build([10, 20, 30])
+current = head
+while current is not None:
+    print(current.value)
+    current = current.next
+print("Original:", values(head))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+const head = build([10, 20, 30]);
+let current = head;
+while (current !== null) {
+  console.log(current.value);
+  current = current.next;
+}
+console.log("Original:", values(head));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+const head = build([10, 20, 30]);
+let current = head;
+while (current !== null) {
+  console.log(current.value);
+  current = current.next;
+}
+console.log("Original:", values(head));
+```
+
+:::
+
+## Complexity
+
+O(n) time, O(1) auxiliary space, excluding display and input construction.
+
+## Try it
+
+Try an empty list and a single-node list. Do not use ordinary traversal on a cyclic list.
+
+<details>
+<summary>Why not advance head itself?</summary>
+
+You would lose the list's starting reference. A separate cursor leaves head unchanged.
+
+</details>
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/the-five-core-operations-and-the-significance-of-ordering) · [Next page](/docs/core-data-structures/linked-lists/insert-at-head)
