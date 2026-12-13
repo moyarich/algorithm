@@ -34,6 +34,10 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
   const nl=l+(expected==="slide"||expected==="shrink"?1:0), nr=r+(expected==="slide"||expected==="expand"?1:0);
   const next=values.slice(nl,nr+1);
   const retained = values.slice(Math.max(l,nl),Math.min(r,nr)+1);
+  const bug = moves % 3;
+  const wrongOut = bug===0 ? values[l+1] : values[l];
+  const wrongIn = bug===1 ? values[r] : values[r+1];
+  const reported = current-wrongOut+wrongIn+(bug===2?2:0);
   const target=kind==="detective"?metric(next):kind==="race"?size+(moves+1)*2:metric(next);
   const label=(i:number)=>kind==="gems"?["💎","🔴","🟢","🟣","🟡","🔵"][values[i]]:kind==="road"?(values[i]?"🟩 1":"🟥 0"):kind==="market"?["🍎","🍌","🍇","🥕","🍐","🍋","🍓","🍊","🥝"][i]+" $"+values[i]:"🪙 "+values[i];
   const resetRound=()=>{O(-1);I(-1);P("");A("");M("play");H(0);F("");};
@@ -42,7 +46,7 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
     if(action!==expected || (!reveal&&fixed&&(out!==l||inc!==r+1)) || (expected!=="finish"&&mode!=="full"&&(answer.trim()===""||Number(answer)!==target))){F("Check the operation and your prediction.");return;}
     X(x=>x+(assisted===2?25:assisted===1?50:100));
     if(expected==="finish"){D(true);return;}
-    Q("Previous: "+current+" → "+metric(next));
+    Q("Correct: "+current+" − "+(current-metric(retained))+" + "+(metric(next)-metric(retained))+" = "+metric(next));
     setPrevious({l,r});L(nl);R(nr);T(v=>v+1);
     if(valid(next))B(v=>Math.max(v,fixed?sum(next):next.length));
     resetRound();
@@ -66,7 +70,9 @@ export function SlidingWindowGame({kind}: {kind: Kind}) {
     {mode==="full" && !done && expected!=="finish" && <div className="sw-equation" aria-label="Worked calculation"><span>Old <b>{current}</b></span><span className="out">− <b>{current-metric(retained)}</b></span><span className="in">+ <b>{metric(next)-metric(retained)}</b></span><span>New <b>{metric(next)}</b></span></div>}
     {kind==="gems"&&<div className="sw-stats">{[...new Set(values)].map(v=><span key={v}>{label(values.indexOf(v))}: {window.filter(x=>x===v).length}</span>)}</div>}
     {done?<p role="status">Complete! Best result: {best}. Earned {xp} XP.</p>:<>
-      {fixed? <p>{expected==="finish"?"All windows explored.":kind==="detective"?"The reported next total is "+(metric(next)+2)+". Select the correct outgoing and incoming items and repair the total.": "Select the outgoing item, then the incoming item."}</p>:<div className="sw-controls">{["shrink","expand","finish"].map(a=><button key={a} disabled={reveal} aria-pressed={pick===a} onClick={()=>{P(a);F("");}}>{a==="shrink"?"Shrink left":a==="expand"?"Expand right":"Finish"}</button>)}</div>}
+      {fixed? <p>{expected==="finish"?"All windows explored.":kind==="detective"?"Find the mistake in the calculation below. Select the correct outgoing and incoming items and repair the total.": "Select the outgoing item, then the incoming item."}</p>:<div className="sw-controls">{["shrink","expand","finish"].map(a=><button key={a} disabled={reveal} aria-pressed={pick===a} onClick={()=>{P(a);F("");}}>{a==="shrink"?"Shrink left":a==="expand"?"Expand right":"Finish"}</button>)}</div>}
+      {kind==="detective" && expected!=="finish" && <div className="sw-equation" aria-label="Incorrect calculation to investigate"><span>Old total <b>{current}</b></span><span>Removed <b>−{wrongOut}</b></span><span>Added <b>+{wrongIn}</b></span><span>Reported <b>{reported}</b></span></div>}
+      {kind==="detective" && reveal && expected!=="finish" && <p>{bug===0?"The removed value must come from the left boundary.":bug===1?"The added value must come from just outside the right boundary.":"The boundary values are correct, but the arithmetic is wrong."}</p>}
       {reveal&&<p>{expected==="finish"?"All endpoints explored.":expected==="shrink"?"Restore the constraint by removing the leftmost item.":expected==="expand"?"Explore the next right endpoint.":"Keep the overlap and replace the two boundary items."}</p>}
       {expected!=="finish"&&<label>{kind==="race"?"Predict cumulative sliding-window operations":kind==="road"?"Predict kits needed":kind==="gems"?"Predict duplicate count":"Predict next total"} {mode==="full"?<strong>{target}</strong>:<input type="number" value={answer} onChange={e=>A(e.target.value)}/>}</label>}
       {kind==="race"&&<div className="sw-race"><p>Processed {moves+1} of {values.length-size+1} windows</p>{[["Brute force",(moves+1)*size],["Sliding window",size+moves*2]].map(([name,count])=><div key={name}><strong>{name}: {count} operations</strong><div className="sw-race-track"><motion.div initial={false} animate={{width:(Number(count)/((values.length-size+1)*size)*100)+"%"}} transition={{duration:reducedMotion?0:.3}}/></div></div>)}<p>Operations saved: {(moves+1)*size-(size+moves*2)}</p><small>Count each addition or subtraction as one operation. The first window costs {size} additions for both approaches.</small></div>}
