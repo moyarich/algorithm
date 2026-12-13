@@ -1,64 +1,80 @@
 ---
-title: "Accessing an element by index"
+title: "O(1): work that stays fixed"
 ---
 
-## Start with the idea
+## Go straight to the answer
 
-Think of numbered lockers. Knowing the locker number means you can go directly there, whether the hallway has 10 lockers or 1,000.
+Your friend tells you the red ball is in box 3. You don't need to inspect boxes 0, 1 or 2. In an array, the computer can locate an element by its index in constant time under the usual random-access model.
 
-Reading the first item of a nonempty list is like opening locker zero. Reading three known positions still takes a fixed number of visits.
-
-## Accessing an element by index
-No matter how large the input, the algorithm will always take the **same amount of time** to complete.
-The function below performs a fixed amount of work whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
-
-```python
-def get_first(my_list):
-    return my_list[0]
-```
+**O(1), or constant time, means the amount of work is bounded independently of input size.** It does not mean exactly one instruction.
 
 <GrowthSimulator kind="constant" />
 
-## Fixed constants are still O(1)
-Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered **O(1) constant time**.
-This function is **O(26)** — but since 26 is a constant that never changes regardless of input size, we simplify it to **O(1)**. Whether your program processes 1 user or 1 million users, this function will always take exactly the same 26 steps.
+Increase n. Notice the total stays at one modeled access.
+
+## One access, three accesses, same growth
+
+<CodeGroup>
+<CodeTab label="Python">
 
 ```python
-def count_vowels_in_alphabet():
-    alphabet = "abcdefghijklmnopqrstuvwxyz"
-    vowels = "aeiou"
-    count = 0
-    for letter in alphabet:  # always exactly 26 iterations
-        if letter in vowels:
-            count += 1
-    return count
+numbers = [4, 7, 2, 9]
+print(numbers[0])
+print(numbers[1])
+print(numbers[2])
 ```
 
-<GrowthSimulator kind="alphabet" />
+</CodeTab>
+<CodeTab label="JavaScript">
 
-## Touching a fixed number of elements
-The same holds even when a function *does* take input — as long as it only ever touches a **fixed number of elements**.
-Here numbers can hold 10 or 10 million values, but we only ever read the first 3. Try changing n to one million below — the operation counter still stops at 3.
-
-```python
-def sum_first_three(numbers):
-    # 'numbers' can hold 10 or 10 million values,
-    # but we only ever read the first 3
-    return numbers[0] + numbers[1] + numbers[2]
+```javascript
+const numbers = [4, 7, 2, 9];
+console.log(numbers[0]);
+console.log(numbers[1]);
+console.log(numbers[2]);
 ```
+
+</CodeTab>
+<CodeTab label="TypeScript">
+
+```typescript
+const numbers: number[] = [4, 7, 2, 9];
+console.log(numbers[0]);
+console.log(numbers[1]);
+console.log(numbers[2]);
+```
+
+</CodeTab>
+</CodeGroup>
+
+Assume at least three elements. The code reads three positions whether the array has four elements or a million. We count reads, not the time to display arbitrary values.
 
 <GrowthSimulator kind="first-three" />
 
+## A loop can still be constant time
 
-## Check your understanding
+```python
+for i in range(5):
+    print(i)
+```
 
-Does O(1) mean exactly one instruction?
+Five iterations do not depend on n. That is O(1) relative to the input size. The loop keyword alone tells us nothing about complexity.
+
+## Don't confuse index with value
+
+Getting the element at a known index is O(1). Finding the index of an unknown value in an unsorted array can take O(n). A linked list also cannot jump directly to index 3 without following links.
+
+## Predict before checking
+
+An array grows from 100 to 10,000 elements. A function reads the first and last element. How many reads now?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>No. It means the amount of work is bounded by a constant independent of input size.</p>
+<summary>Check your answer</summary>
+
+Two reads. The work is still O(1).
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/big-o-notation) · [Next page](/docs/foundations/big-o-notation/iterating-through-an-array)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/big-o-notation) · [Next page](/docs/foundations/big-o-notation/iterating-through-an-array)

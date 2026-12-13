@@ -1,56 +1,105 @@
 ---
-title: "Big O Notation"
+title: "What does Big O actually tell us?"
 ---
 
-## Start with the idea
+## First, count work instead of seconds
 
-Imagine two ways to count books: read the number on a shelf label, or count every book. Which takes more work when the shelf gets longer?
+Imagine a row of numbered storage boxes. You need to find the box containing a red ball. If you know its position, you can open it directly. If you don't, you might have to open every box.
 
-With 4 books, counting takes 4 visits. With 8, it takes 8. Reading a trustworthy label takes one visit in both cases.
+| Number of boxes | Known position | Search every box |
+| ---: | ---: | ---: |
+| 4 | 1 | 4 |
+| 8 | 1 | 8 |
+| 16 | 1 | 16 |
+| 1,000 | 1 | 1,000 |
 
-## Big O Notation
-**Big O notation** is a mathematical notation used in computer science to describe the **asymptotic upper bound** of an algorithm's runtime complexity in terms of the input size. It provides a standardized and concise way to express how an algorithm's performance **scales as the input size grows**.
-### Why do we need Big O?
-Not all code is created equal. Some solutions are fast and efficient; others are slow and break down when the data gets big. Big O helps us measure how well our code **scales** as input grows.
-Whether you're writing a search algorithm for 10 users or 10 million, Big O lets you reason about performance *before you even run the code* — which is key if you care about speed, cost, or user experience.
+Both approaches solve the same problem. What changes is how much extra work each needs when the input grows.
 
-## Why does it matter?
-Big O helps you:
-#### Compare algorithms
-Know which one handles large inputs better.
-#### Predict performance
-Understand how code will scale as data grows.
-#### Optimize wisely
-Focus on the slowest part of your code.
-#### Plan resources
-Be smart about memory or CPU usage.
-#### Solve problems better
-Pick the right tools and data structures.
-This is not just interview trivia — software engineers reach for Big O on the job whenever they choose a data structure, design a database query, or debug why a feature slows to a crawl once real user data hits it.
-### Big O notation — formal rules
-Ignore constants: O(2n) → O(n)
-O(0.5n²) → O(n²)
-Discard lower-order terms: O(n² + n) → O(n²)
+**Big O describes an upper bound on how quickly an algorithm's resource use grows as its input gets larger.** Usually we count time (work) or extra memory.
 
-## Time complexity and space complexity
-### What is time complexity?
-Time complexity tells you **how the number of steps in your algorithm grows with input size**.
-It doesn't measure actual seconds — it shows how the *work* grows as your input grows. For example, doubling the input might double the work (O(n)), or quadruple it (O(n²)). Push the input 10× larger and that O(n²) cost balloons **100×**. It's a way to predict how your code will scale — before you ever run it and time it.
-### What is space complexity?
-Space complexity is **how much memory your algorithm needs to run** — not just for the input, but for any extra variables, data structures, or recursive calls. Think of it as:
-Space complexity = input space + extra (auxiliary) space
-Efficient code often balances time and space. Using more memory might speed things up — or vice versa. Big O helps you think through those trade-offs.
+- **Input size, n:** the number of items we are given. For a list, n is its length.
+- **Operation:** a chosen unit of work, such as inspecting a box.
+- **Time complexity:** how total work grows with n, rather than how many seconds a particular computer takes.
+- **Space complexity:** how memory grows with n. We will distinguish input, output and extra working memory later.
 
+<GrowthSimulator kind="chart" />
 
-## Check your understanding
+Move the input-size slider. Compare the fixed count with the growing counts. Don't memorize the notation yet; notice what changes.
 
-What happens to the work if the number of books doubles?
+## Read the code like a detective
+
+<CodeGroup>
+<CodeTab label="Python">
+
+```python
+boxes = ["blue", "green", "red", "yellow"]
+checks = 0
+for box in boxes:
+    checks += 1
+    print("Checked:", box)
+print("Total checks:", checks)
+```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+const boxes = ["blue", "green", "red", "yellow"];
+let checks = 0;
+for (const box of boxes) {
+  checks++;
+  console.log("Checked:", box);
+}
+console.log("Total checks:", checks);
+```
+
+</CodeTab>
+<CodeTab label="TypeScript">
+
+```typescript
+const boxes: string[] = ["blue", "green", "red", "yellow"];
+let checks = 0;
+for (const box of boxes) {
+  checks++;
+  console.log("Checked:", box);
+}
+console.log("Total checks:", checks);
+```
+
+</CodeTab>
+</CodeGroup>
+
+The loop performs four checks. Add four more boxes mentally: now it performs eight. We model the number of checks as T(n) = n.
+
+## Why do we ignore some details?
+
+Suppose another approach checks every box twice. It makes 2n checks. Both n and 2n double when the input doubles, so both are O(n), called linear time.
+
+Suppose a program makes n² + 3n + 10 checks. For large inputs the n² term dominates. We describe its growth with O(n²). This does not mean that 3n + 10 checks disappeared.
+
+| Exact work model | Common tight growth bound |
+| --- | --- |
+| 12 | O(1) |
+| 3n + 5 | O(n) |
+| n² + n + 8 | O(n²) |
+
+Big O is an upper bound, not automatically an exact growth rate. Technically a linear algorithm is also O(n²), but that bound is less informative. We usually aim for a tight description, written Θ (Theta) when making the formal distinction. For this course we use Big O as the usual concise upper bound, often tight.
+
+## Which input are we talking about?
+
+A search that stops when it finds the answer can do different amounts of work with the same n. If the target is first, one check is enough. If it is absent, the search checks all n items. Those are the best and worst cases. Average-case analysis needs assumptions about the input distribution. Big O itself does not mean worst case; we explicitly use worst case unless stated otherwise.
+
+## Try explaining it yourself
+
+Two algorithms make 10n and n² checks. Which grows faster? Is the faster-growing one necessarily slower on a tiny input?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>Counting doubles; reading the label does not.</p>
+<summary>Check your answer</summary>
+
+n² grows faster. But at n = 2, 10n is 20 and n² is only 4. Big O describes growth, not the winner at every input size.
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Next page](/docs/foundations/big-o-notation/accessing-an-element-by-index)
+[Chapter overview](/docs/foundations/big-o-notation) · [Next page](/docs/foundations/big-o-notation/accessing-an-element-by-index)

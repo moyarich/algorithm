@@ -1,52 +1,56 @@
 ---
-title: "Common data structures"
+title: "Choosing the right data structure"
 ---
 
-## Start with the idea
+## Choose by the job, not by the name
 
-Imagine choosing a tool before a job. A numbered cabinet helps you find a known position; a guest list helps you check a name; a queue helps you serve people in arrival order.
+Suppose you manage a collection of numbered boxes. Sometimes you want the box at a position. Sometimes you need to find a label. Sometimes you need to remove the oldest entry. These are different operations, and different data structures make them easier.
 
-The best structure depends on which operations you repeat. Fast insertion does not automatically mean fast searching.
+A data structure organizes data; an algorithm performs work on it. Complexity belongs to the operation under stated assumptions, not just to the name of the structure.
 
-## Common data structures
+| Structure | Operation | Typical bound |
+| --- | --- | --- |
+| Array / dynamic array | Read known index | O(1) |
+| Unsorted array | Search by value | O(n) worst case |
+| Dynamic array | Append | O(1) amortized; O(n) individual resize |
+| Array | Insert/remove at front | O(n), shift elements |
+| Linked list | Find by index | O(n) |
+| Linked list | Insert after known node | O(1) |
+| Stack | Push/pop at top | O(1) amortized with dynamic array |
+| Queue | Enqueue/dequeue | O(1) with suitable implementation |
+| Hash table | Lookup/insert/remove | Expected O(1); worst case can be O(n) |
+| Balanced BST | Search/insert/remove | O(log n) worst case |
+| Unbalanced BST | Search | O(n) worst case |
+| Binary heap | Peek minimum or maximum | O(1) |
+| Binary heap | Insert/remove root | O(log n) |
 
+Amortized means averaging the cost across a sequence of operations, not averaging random inputs. For example, an occasional expensive array resize can be spread across many cheap appends.
 
-<table><tbody>
-    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th></tr>
-    <tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
-    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
-    <tr><td>Stack</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
-    <tr><td>Queue</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
-    <tr><td>Hash table</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
-    <tr><td>Tree — BST (average case)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
-    <tr><td>Tree — BST (worst case, unbalanced)</td><td colSpan="4">O(n) — the skewed tree degenerates into a linked list</td><td>O(n)</td></tr>
-    <tr><td>Graph (adjacency list)</td><td colSpan="4">add vertex <span>O(1)</span> · add edge <span>O(1)</span> · search DFS/BFS <span>O(V + E)</span></td><td>O(V + E)</td></tr>
-  </tbody></table>
+## Example: repeated membership queries
 
+An unsorted list of n IDs requires up to n comparisons per lookup. If we run q lookups, the worst-case work is O(nq).
 
+Building a hash set first takes expected O(n) work and O(n) extra space. With expected O(1) lookup, q lookups take expected O(n + q) total including setup, assuming constant-cost hashing and ordinary collision behavior.
 
-For linked lists, constant-time insertion and deletion assume the necessary node or predecessor is already known. Hash table bounds are expected under ordinary hashing; collisions can worsen them. Stack and queue operations refer to their designated ends and suitable implementations.
+If there is only one lookup, the extra setup may not be worthwhile.
 
-## The Big-O complexity chart
-Every class from this lesson (plus O(n log n), the home of good sorting algorithms), drawn to scale over the classic quality zones. **Click a legend chip below the chart to isolate that curve** — click it again to bring the others back.
-### The whole lesson in four lines
-- Big O describes an **asymptotic upper bound on growth**, not seconds — ignore constants (O(2n) → O(n)), discard lower-order terms (O(n² + n) → O(n²)).
-- Know the ladder: O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(2ⁿ) → O(n!).
-- Count **how many times the innermost line runs in total** — not how deeply the loops are nested.
-- Space complexity = input space + **extra (auxiliary) space** — and time can often be traded for space, or vice versa.
+## Review the growth ladder
 
 <GrowthSimulator kind="chart" />
 
+Use the slider and compare the work models. The figures are representative counts, not timings, and the exact order at small n can differ.
 
-## Check your understanding
+## Try it
 
-Why might a linked list not be the fastest way to insert a value by position?
+You want to remove the oldest item repeatedly. Should you use a stack or a queue?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>Finding that position can take O(n) time even when changing the links is O(1).</p>
+<summary>Check your answer</summary>
+
+A queue, using an implementation that supports efficient removal at the front. A stack removes the newest item.
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/space-complexity)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/space-complexity) · [Next page](/docs/foundations/big-o-notation/practice)

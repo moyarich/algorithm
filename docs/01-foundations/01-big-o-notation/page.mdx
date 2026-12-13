@@ -1,19 +1,30 @@
 ---
 title: "Big O Notation"
-description: "Compare how time and space grow with input size."
+description: "Learn to predict how algorithms grow by counting work and memory."
 ---
 
-# Big O Notation
+# Big O: how much harder does the problem get?
 
-Imagine looking for a red sock in a drawer. With ten socks, you might check ten. With a hundred, you might check a hundred. But if you know exactly which compartment holds it, you can go straight there. Big O describes how the amount of work grows as the problem gets bigger.
+You don't need advanced math to begin. Imagine a row of boxes. Sometimes you know which box to open, sometimes you inspect all of them, and sometimes you can rule out half at once. Big O gives names to the different ways the work grows.
 
-## Learn step by step
+<GrowthSimulator kind="chart" />
 
-- [Big O Notation](/docs/foundations/big-o-notation/big-o-notation)
-- [Accessing an element by index](/docs/foundations/big-o-notation/accessing-an-element-by-index)
-- [Iterating through an array](/docs/foundations/big-o-notation/iterating-through-an-array)
-- [Halve the problem every step](/docs/foundations/big-o-notation/halve-the-problem-every-step)
-- [Two nested for loops](/docs/foundations/big-o-notation/two-nested-for-loops)
-- [Iterating through all subsets of a set](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set)
-- [Space complexity](/docs/foundations/big-o-notation/space-complexity)
-- [Common data structures](/docs/foundations/big-o-notation/common-data-structures)
+Move the slider to change the number of boxes. The numbers are examples of work counts, not seconds. Notice how differently the patterns grow.
+
+## What you will learn
+
+By the end, you can define input size, count work in code, distinguish common growth patterns, analyze peak memory and explain your reasoning without memorizing a complexity table.
+
+## Learning path
+
+1. [What does Big O actually tell us?](/docs/foundations/big-o-notation/big-o-notation)
+2. [O(1): work that stays fixed](/docs/foundations/big-o-notation/accessing-an-element-by-index)
+3. [O(n): work that grows one item at a time](/docs/foundations/big-o-notation/iterating-through-an-array)
+4. [O(log n): throw away half the possibilities](/docs/foundations/big-o-notation/halve-the-problem-every-step)
+5. [O(n²), O(n log n), and counting nested work](/docs/foundations/big-o-notation/two-nested-for-loops)
+6. [O(2ⁿ) and O(n!): choices that multiply](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set)
+7. [Space complexity: count what must stay in memory](/docs/foundations/big-o-notation/space-complexity)
+8. [Choosing the right data structure](/docs/foundations/big-o-notation/common-data-structures)
+9. [Practice: derive Big O instead of memorizing it](/docs/foundations/big-o-notation/practice)
+
+Start with small inputs, predict the result before stepping through the simulators, and explain each answer in your own words.

@@ -1,0 +1,102 @@
+---
+title: "Practice: derive Big O instead of memorizing it"
+---
+
+## A repeatable method
+
+1. Define n (and m, q, or other independent input sizes).
+2. Choose the work to count.
+3. Count how many times the work happens, including called functions.
+4. Add sequential costs; count total inner work for nested loops.
+5. Simplify constants and lower-order terms.
+6. State assumptions, case and peak memory separately.
+
+## Exercise 1 — fixed plus variable
+
+```python
+for i in range(10):
+    print(i)
+for value in numbers:
+    print(value)
+```
+
+Predict the number of prints for n = 4, then n = 8.
+
+<details>
+<summary>Check your answer</summary>
+
+14 then 18. Work is 10 + n, which is Θ(n).
+
+</details>
+
+## Exercise 2 — triangular work
+
+```python
+for i in range(n):
+    for j in range(i):
+        print(i, j)
+```
+
+Try n = 4: how many prints? What is the growth rate?
+
+<details>
+<summary>Check your answer</summary>
+
+0 + 1 + 2 + 3 = 6. In general the count is n(n − 1)/2, or Θ(n²).
+
+</details>
+
+## Exercise 3 — growing a counter by multiplication
+
+```python
+i = 1
+while i < n:
+    print(i)
+    i *= 2
+```
+
+For n = 16, which values print? How many iterations for n = 32?
+
+<details>
+<summary>Check your answer</summary>
+
+1, 2, 4, 8. With n = 32, there is one more iteration (16). This is Θ(log n) for growing n.
+
+</details>
+
+## Exercise 4 — invisible work
+
+```python
+for i in range(len(numbers)):
+    copy = numbers[:]
+```
+
+There is only one explicit loop. Is it linear?
+
+<details>
+<summary>Check your answer</summary>
+
+No. Each slice copies n references, and there are n slices. Time is Θ(n²). Peak extra space is Θ(n), not Θ(n²), because old copies are not all retained.
+
+</details>
+
+## Exercise 5 — compare approaches
+
+You have a sorted list of 1,024 values and need to find a target. A linear search can inspect 1,024 values. Binary search needs at most 11 probes. Which complexity describes each? What changes if the input is unsorted?
+
+<details>
+<summary>Check your answer</summary>
+
+Worst-case O(n) and O(log n), respectively. Binary search requires ordering; it cannot safely discard half of an unsorted list.
+
+</details>
+
+<GrowthSimulator kind="chart" />
+
+## Can you teach it back?
+
+Explain to a friend what n means, why O(1) is not one instruction, why two loops do not always mean O(n²), and why time and memory are separate. If you can derive the answers using small examples instead of memorizing labels, you are ready for arrays.
+
+---
+
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/common-data-structures)

@@ -1,76 +1,98 @@
 ---
-title: "Two nested for loops"
+title: "O(n²), O(n log n), and counting nested work"
 ---
 
-## Start with the idea
+## Count pairs instead of counting loop keywords
 
-Imagine every child in a class choosing every child, including themselves, as a partner. Four children produce 16 ordered pairs; eight produce 64.
+Suppose each box must be compared with every other box, including itself. For four boxes, there are four choices for the first box and four for the second: 16 ordered pairs.
 
-Draw a square grid with one row and one column per child. Every cell represents a pair. Doubling both sides makes four times as many cells.
+**O(n²), or quadratic time, describes work bounded by the square of the input size.** When n doubles, n² quadruples.
 
-## Two nested for loops
-The performance of a quadratic algorithm is directly related to the **squared size** of the input data collection.
-Below, if the array has n items the outer loop executes n times, and the inner loop executes n times **for each** iteration of the outer loop — n² prints in total. If the size of the array is 10, the loop runs 10×10 times and the function prints **100 times**.
-**Try this experiment:** leave the speed at 0.10s/step and hit ▶ Play for n = 4, then 10, then 100. At n = 4 it finishes in a few seconds; at n = 10 it's 100 prints (~15 seconds); at n = 100 it's **10,000 prints (~20 minutes)** — you'll give up waiting long before it finishes. That runaway growth is exactly what O(n²) means.
+<CodeGroup>
+<CodeTab label="Python">
 
 ```python
-def print_all_possible_ordered_pairs(my_list):
-    for first_item in my_list:      # O(n)
-        for second_item in my_list: # O(n)
-            print(first_item, second_item)
+boxes = ["A", "B", "C", "D"]
+checks = 0
+for a in boxes:
+    for b in boxes:
+        checks += 1
+        print(a, b)
+print("Pairs:", checks)
 ```
+
+</CodeTab>
+<CodeTab label="JavaScript">
+
+```javascript
+const boxes = ["A", "B", "C", "D"];
+let checks = 0;
+for (const a of boxes) {
+  for (const b of boxes) {
+    checks++;
+    console.log(a, b);
+  }
+}
+console.log("Pairs:", checks);
+```
+
+</CodeTab>
+</CodeGroup>
 
 <GrowthSimulator kind="square" />
 
-## Is it possible for a nested loop to NOT be O(n²)? Yes, absolutely.
-Two nested loops do **not** automatically mean O(n²). What matters is **how many times the innermost line runs in total**, not the nesting depth. Case one: the inner loop runs a **constant** number of times.
-The inner loop below is fixed at 5 regardless of input, so the total is 5n. Drop the constant and it is **O(n)**. Notice in the grid: the column count grows with n, but each column is always exactly 5 tall.
-**Try the same experiment as the preceding example:** at 0.10s/step, play n = 4, 10, and 100. Note how the speed difference between n = 4 and n = 100 **shrinks dramatically** compared to the O(n²) version — n = 100 here is only 500 prints (~1 minute), while on the preceding example it was 10,000 (~20 minutes). Same nesting depth, wildly different growth.
+## Nested doesn't always mean quadratic
+
+If each box gets five labels, the work is 5n. The inner loop doesn't grow.
 
 ```python
-for item in my_list:        # n times
-    for i in range(5):      # always 5, regardless of input
-        print(item, i)
+for box in boxes:
+    for label in range(5):
+        print(box, label)
 ```
 
 <GrowthSimulator kind="five" />
 
-## Inner loop iterates over a different input
-Case two: the two loops walk **two different inputs**. If the lists are different sizes, the total work is n × m — this is **O(n × m)**, not O(n²).
-When m grows proportionally to n, this becomes O(n²). Try the different n × m shapes below — including the lopsided **6 × 20** — and watch the grid change from tall-and-narrow to wide-and-short. The operation count is always rows × columns.
-
-```python
-for a in list_a:            # n times
-    for b in list_b:        # m times
-        print(a, b)
-```
+If each of n boxes is compared with each of m labels, the work is n × m. Keep both variables unless you know how they relate.
 
 <GrowthSimulator kind="product" />
 
-## The inner pointer never resets
-Case three: the classic **two-pointer** pattern. The inner while loop *looks* like it adds a factor of n — but across the **entire run**, left only ever moves forward, at most n times **total**. It never resets back to 0 for each right.
-In this simulation the condition keeps the window at most 3 elements wide. Watch the "left has moved" bar: it fills once across the whole run, not once per outer iteration. The whole function is **O(n), not O(n²)**.
+If we compare only distinct pairs, the count is n(n − 1)/2, which still grows quadratically. If an inner pointer never resets, count how far it can move across the **whole** run, not just one iteration.
 
 ```python
 left = 0
-for right in range(n):          # looks nested...
-    while left < right - 2:     # ...but left only
-        left += 1               # moves FORWARD: n times total
-    window = my_list[left:right+1]
+for right in range(len(boxes)):
+    while left < right - 2:
+        left += 1
 ```
 
-<GrowthSimulator kind="two-pointers" />
+The outer loop runs n times and left moves at most n times total. Together they are O(n). There is no list slicing here, which could introduce additional copying work in other examples.
 
+## O(n log n): linear work repeated logarithmically
 
-## Check your understanding
+Imagine a sorting process that splits the items into halves until each group contains one item, then merges the groups back together. At each merge level it visits all n items. The number of levels grows like log₂ n.
 
-If each child instead chooses exactly five stickers, what is the growth rate?
+<GrowthSimulator kind="n-log-n" />
+
+For powers of two, the modeled merge work is n × log₂ n. For other sizes the simulator uses n × ceil(log₂ n) as a simple upper work model, not exact merge-sort comparisons.
+
+| n | n | n log₂ n | n² |
+| ---: | ---: | ---: | ---: |
+| 8 | 8 | 24 | 64 |
+| 16 | 16 | 64 | 256 |
+| 32 | 32 | 160 | 1,024 |
+
+## Practice
+
+What is the complexity of a loop of n iterations containing a binary search of n sorted items?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>O(n): each child adds a fixed five choices.</p>
+<summary>Check your answer</summary>
+
+O(n log n) in the worst case: n searches times O(log n) work per search.
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/halve-the-problem-every-step) · [Next page](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/halve-the-problem-every-step) · [Next page](/docs/foundations/big-o-notation/iterating-through-all-subsets-of-a-set)
