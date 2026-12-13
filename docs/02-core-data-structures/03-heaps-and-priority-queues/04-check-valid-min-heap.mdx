@@ -60,6 +60,47 @@ Is checking the root against its two children sufficient?
   <p>No. A violation can occur deeper in the tree.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Validate heap order]{direction="vertical"}
+
+```python filename="example.py"
+def valid(heap):
+    for i in range(1, len(heap)):
+        if heap[(i - 1) // 2] > heap[i]:
+            return False
+    return True
+
+for items in [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]:
+    print(items, valid(items))
+```
+
+```javascript filename="example.js"
+function valid(heap) {
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) return false;
+  }
+  return true;
+}
+for (const items of [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]) console.log(items, valid(items));
+```
+
+```typescript filename="example.ts"
+function valid(heap: number[]): boolean {
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) return false;
+  }
+  return true;
+}
+for (const items of [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]) console.log(items, valid(items));
+```
+
+:::
+
+## Try it
+
+A dense array already encodes the complete-tree shape. Every non-root entry must be at least its parent. This checks all edges in O(n) time and O(1) auxiliary space. Try equal values and a violation deep in the tree.
+
 ---
 
 [Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/what-is-a-binary-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/one-heap-two-representations)
