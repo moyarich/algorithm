@@ -1,0 +1,254 @@
+---
+title: "Dijkstra: the heap in detail"
+---
+
+## Expand the cheapest known route first
+
+Imagine three towns A, B, C with roads A to B costing 7, A to C costing 2, and C to B costing 1. The direct road to B is not the cheapest route.
+
+Start with A at distance 0. Discover B at 7 and C at 2. Remove C next, then improve B to 3 through C. Remove B at 3; an older queued entry for B at 7 can be ignored. Dijkstra's algorithm relies on nonnegative edge weights.
+
+## Dijkstra: inspect the priority queue
+
+<table><thead><tr><th></th><th>BFS</th><th>Dijkstra</th></tr></thead><tbody><tr><td>Frontier structure</td><td>FIFO queue</td><td>Min-heap</td></tr><tr><td>Next candidate</td><td>Oldest discovered</td><td>Smallest tentative distance</td></tr><tr><td>Assumptions</td><td>Unweighted / equal edge costs</td><td>Nonnegative edge weights</td></tr></tbody></table>
+
+Dijkstra maintains a distance map and a heap of (distance, node) candidates. A **relaxation** tests whether an edge gives a shorter path to its destination.
+
+When a valid smallest-distance entry is removed, its distance is final: a later path through a more distant node cannot improve it when weights are nonnegative.
+
+If a shorter distance is found after an older entry was inserted, push a new entry. The old one remains in the heap until it is recognized as **stale**, meaning its recorded distance is no longer current.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Dijkstra: the heap in detail
+
+With nonnegative edges, process the smallest valid distance candidate. Relax its outgoing edges: update a neighbor only when the proposed distance is smaller.
+
+### What remains true
+
+The distance map records the best known values. A candidate with a larger distance than the map is stale and must not expand neighbors.
+
+### What to watch
+
+In the shared graph example, watch vertex 2 change from 4 to 3 and vertex 4 from 6 to 4. The old entries remain visible until they are popped and skipped.
+
+<GraphAlgorithmsSimulator mode="dijkstra" />
+
+## Lazy deletion: skip outdated entries
+
+An ordinary heap does not store a direct lookup from an item to its array position. Finding an arbitrary item can cost O(n), so updating its priority in place is inconvenient.
+
+**Lazy deletion** keeps authoritative state outside the heap. Insert a new candidate after a priority change. When an older candidate reaches the root, check whether it still matches the authoritative state.
+
+<table><thead><tr><th>Event</th><th>Heap entry</th><th>Distance map</th></tr></thead><tbody><tr><td>Initial discovery</td><td>(4, B)</td><td>B → 4</td></tr><tr><td>Shorter path found</td><td>Add (3, B); keep (4, B)</td><td>B → 3</td></tr><tr><td>Later remove (4, B)</td><td>4 &gt; 3, so skip it</td><td>B → 3</td></tr></tbody></table>
+
+The heap may contain more than one entry per graph node. Dijkstra with this technique can use O(V+E) space and O(V + E log(E+1)) time. For a simple graph, log E = O(log V), giving the usual O((V+E) log V) bound.
+
+Other applications may need version numbers or active flags to identify obsolete entries.
+
+<PriorityQueueSimulator mode="lazy" />
+
+## When Sorting Is Simpler and Good Enough
+
+Heaps are powerful, but they&#x27;re not always the right answer. **If sorting gives a clean O(n log n) solution that&#x27;s fast enough, sorting is often the better choice.** It&#x27;s simpler to write, easier to debug, and usually faster in practice for small inputs (sorting is very cache-friendly and highly optimized).
+
+**Prefer sorting when:**
+
+- All the data is available **up front** and **nothing is inserted later**.
+- You need **all** (or most) of the items in order, not just the best few.
+- **k is close to n** (O(n log k) ≈ O(n log n) anyway).
+- Constraints are small (e.g., n ≤ 10⁴): either approach passes, so write the clearer one.
+- You need the items in order **once**, not repeatedly as the data changes. 
+
+**Prefer a heap when:**
+
+- Items **arrive or are created during** processing (streams, simulations, Dijkstra, Last Stone Weight).
+- You need only the **top k of n** with **k ≪ n**, or memory is limited.
+- You need the best item **repeatedly** from a **changing** pool.
+- You&#x27;re merging **multiple sorted sources**. 
+
+Example of sorting being enough: &quot;Return the k closest points&quot; with n = 100 and k = 50. Sort by distance and slice. One line, totally fine.
+
+## Check: Heap or Sort?
+
+Use the definitions from the preceding slides. Select every answer that applies, then check your reasoning.
+
+<CourseExercise exercise="heaps-priority-queues-88" />
+
+
+## Check your understanding
+
+Why ignore a queued distance of 7 after B has already been reached at distance 3?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>It is an outdated candidate that cannot improve the current best distance.</p>
+</details>
+
+## Run it yourself
+
+:::preview-code-editor[Skip stale distance candidates]{direction="vertical"}
+
+```python filename="example.py"
+from heapq import heappush, heappop
+graph = {"A": [("B", 5), ("C", 1)], "B": [("D", 2)],
+         "C": [("B", 1), ("D", 8)], "D": []}
+dist = {node: float("inf") for node in graph}
+dist["A"] = 0
+heap = [(0, "A")]
+while heap:
+    d, node = heappop(heap)
+    if d != dist[node]:
+        print("Stale:", node, d)
+        continue
+    for neighbor, weight in graph[node]:
+        candidate = d + weight
+        if candidate < dist[neighbor]:
+            dist[neighbor] = candidate
+            heappush(heap, (candidate, neighbor))
+print(dist)
+```
+
+```javascript filename="example.js"
+class Heap {
+  constructor(compare = (a, b) => a - b) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop();
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const graph = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
+const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
+dist.set("A", 0);
+const heap = new Heap((a, b) => a[0] - b[0]);
+heap.push([0, "A"]);
+while (heap.size) {
+  const [d, node] = heap.pop();
+  if (d !== dist.get(node)) {
+    console.log("Stale:", node, d);
+    continue;
+  }
+  for (const [neighbor, weight] of graph[node]) {
+    const candidate = d + weight;
+    if (candidate < dist.get(neighbor)) {
+      dist.set(neighbor, candidate);
+      heap.push([candidate, neighbor]);
+    }
+  }
+}
+console.log([...dist]);
+```
+
+```typescript filename="example.ts"
+class Heap<T> {
+  data: T[];
+  compare: (a: T, b: T) => number;
+  constructor(compare: (a: T, b: T) => number) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value: T) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop()!;
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i: number) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items: T[]) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const graph: Record<string, [string, number][]> = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
+const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
+dist.set("A", 0);
+const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
+heap.push([0, "A"]);
+while (heap.size) {
+  const [d, node] = heap.pop();
+  if (d !== dist.get(node)) {
+    console.log("Stale:", node, d);
+    continue;
+  }
+  for (const [neighbor, weight] of graph[node]) {
+    const candidate = d + weight;
+    if (candidate < dist.get(neighbor)!) {
+      dist.set(neighbor, candidate);
+      heap.push([candidate, neighbor]);
+    }
+  }
+}
+console.log([...dist]);
+```
+
+:::
+
+## Try it
+
+Expected distances: A=0, B=2, C=1, D=4. The older B=5 and D=9 entries are stale. Use nonnegative edge weights only. With V vertices and E edges, lazy deletion takes O(V + E log(E+1)) time and O(V+E) auxiliary space in the worst case.
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/meeting-rooms-ii-availability-times) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/choose-a-structure-from-the-operations)

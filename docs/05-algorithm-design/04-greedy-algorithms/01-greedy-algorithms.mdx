@@ -61,6 +61,62 @@ The largest-coin rule works for this example. We have not yet established that i
 <GreedyDecisionSimulator mode="coins" />
 
 
+## Run it yourself: Choose the activity that finishes earliest
+
+Imagine booking as many non-overlapping activities as possible in a single afternoon. Finishing an activity earlier leaves at least as much time for all later choices. This is a reason for the earliest-finish rule, not merely a guess.
+
+:::preview-code-editor[Choose the activity that finishes earliest]{direction="vertical"}
+
+```python filename="example.py"
+activities = [(9, 12), (9, 10), (10, 11), (11, 12)]
+end = float("-inf")
+chosen = []
+for start, finish in sorted(activities, key=lambda a: a[1]):
+    if start >= end:
+        chosen.append((start, finish))
+        end = finish
+        print("Take:", start, finish)
+    else:
+        print("Skip:", start, finish)
+print("Count:", len(chosen))
+```
+
+```javascript filename="example.js"
+const activities = [[9, 12], [9, 10], [10, 11], [11, 12]];
+let end = -Infinity;
+const chosen = [];
+for (const [start, finish] of activities.sort((a, b) => a[1] - b[1])) {
+  if (start >= end) {
+    chosen.push([start, finish]);
+    end = finish;
+    console.log("Take:", start, finish);
+  } else {
+    console.log("Skip:", start, finish);
+  }
+}
+console.log("Count:", chosen.length);
+```
+
+```typescript filename="example.ts"
+const activities: [number, number][] = [[9, 12], [9, 10], [10, 11], [11, 12]];
+let end = -Infinity;
+const chosen: [number, number][] = [];
+for (const [start, finish] of activities.sort((a, b) => a[1] - b[1])) {
+  if (start >= end) {
+    chosen.push([start, finish]);
+    end = finish;
+    console.log("Take:", start, finish);
+  } else {
+    console.log("Skip:", start, finish);
+  }
+}
+console.log("Count:", chosen.length);
+```
+
+:::
+
+The selected activities are 9–10, 10–11 and 11–12. Try sorting by start time instead; the original order may choose 9–12 and block all three. This rule maximizes count for unweighted, positive-duration intervals with touching endpoints allowed. Sorting takes O(n log n) in a standard comparison-sort model.
+
 ## Check your understanding
 
 Does choosing the most enjoyable activity first guarantee attending the most activities?

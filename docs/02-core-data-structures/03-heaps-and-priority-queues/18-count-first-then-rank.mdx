@@ -1,0 +1,220 @@
+---
+title: "Count first, then rank"
+---
+
+## Count votes before choosing winners
+
+Imagine a class voting for a favorite fruit. Apple receives 3 votes, banana 2, and pear 1. The question is not which fruit appears first but which receives the most votes.
+
+For votes `[apple, banana, apple, pear, banana, apple]`, first build a frequency map. Then keep the two highest counts with a bounded min-heap. Apple and banana win. Specify how to break ties if the output must be deterministic.
+
+## Count first, then rank
+
+Frequency-based ranking has two phases. First, a **hash map** records how often each value occurs. Then, a heap ranks the distinct values by their counts.
+
+<table><thead><tr><th>Value</th><th>Frequency in [1,1,1,2,2,3]</th></tr></thead><tbody><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>1</td></tr></tbody></table>
+
+min heap: [&#x27;(2, 2)&#x27;, &#x27;(3, 1)&#x27;]
+
+Top two as (frequency, value) entries. Value 2 has the lower retained count, so it is at the root.  
+
+The map answers “what is this value’s count?” in expected O(1). The heap gives O(1) access to the weakest retained count and O(log k) updates.
+
+Let m be the number of distinct values. Counting costs O(n); ranking costs O(m log(k+1)); storage is O(m+k).
+
+<PriorityQueueSimulator mode="frequent" />
+
+## Top K Frequent: the problem
+
+Return the k most frequent values in an array, in any order. The answer is guaranteed to be unique in this problem.
+
+**Example:** [1,1,1,2,2,3], k = 2 returns values 1 and 2. For [1], k = 1 returns [1].
+
+Assume 1 ≤ k ≤ the number of distinct values. This is Top K Frequent Elements (LeetCode 347).
+
+The follow-up asks for better than O(n log n). A bounded heap is useful for small k, but does not guarantee a better worst-case bound for every k. A frequency-bucket method can achieve O(n); we compare it after the simulation.
+
+<PriorityQueueSimulator mode="frequent" />
+
+## Top K Frequent: the approach
+
+Count values, then insert **(frequency, value)** entries into a min-heap. If the heap grows beyond k, remove its smallest frequency.
+
+The first tuple field is the ranking key. Putting the value first would solve a different problem: it would rank by numeric value.
+
+After processing each distinct value and removing any overflow, the heap contains k of the most frequent values processed so far.
+
+<table><thead><tr><th>Phase</th><th>Cost</th></tr></thead><tbody><tr><td>Count n inputs</td><td>Expected O(n) with a hash map</td></tr><tr><td>Rank m distinct values</td><td>O(m log(k+1))</td></tr><tr><td>Storage</td><td>O(m+k), including counts</td></tr></tbody></table>
+
+<PriorityQueueSimulator mode="frequent" />
+
+## Top K Frequent Elements
+
+Count values first. Each heap entry contains frequency and value, so the minimum is the least frequent retained value.
+
+### What remains true
+
+After each distinct value is processed, the heap retains the k largest frequencies seen so far, or all entries if fewer than k exist.
+
+### What to watch
+
+Read the frequency table beside the heap. The map takes O(m) space in addition to the O(k) heap.
+
+Code dependencies 
+
+Python imports are shown in the code. Java examples use `java.util.*`; helper records require Java 16 or later. ListNode has a value and a next pointer. JavaScript uses the complete PriorityQueue class on slide 34.
+
+<PriorityQueueSimulator mode="frequent" />
+
+
+## Check your understanding
+
+Why not rank each vote separately?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>The priority belongs to each distinct fruit's total count, not to an individual vote.</p>
+</details>
+
+## Run it yourself
+
+:::preview-code-editor[Find the most frequent values]{direction="vertical"}
+
+```python filename="example.py"
+from collections import Counter
+from heapq import heappush, heappop
+k = 2
+counts = Counter(["apple", "pear", "apple", "plum", "pear", "apple"])
+heap = []
+for value, count in counts.items():
+    heappush(heap, (count, value))
+    if len(heap) > k:
+        heappop(heap)
+print("Top:", [value for count, value in heap])
+```
+
+```javascript filename="example.js"
+class Heap {
+  constructor(compare = (a, b) => a - b) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop();
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const k = 2;
+const counts = new Map();
+for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+  counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const heap = new Heap((a, b) => a[0] - b[0]);
+for (const [value, count] of counts) {
+  heap.push([count, value]);
+  if (heap.size > k) heap.pop();
+}
+console.log("Top:", heap.data.map(x => x[1]));
+```
+
+```typescript filename="example.ts"
+class Heap<T> {
+  data: T[];
+  compare: (a: T, b: T) => number;
+  constructor(compare: (a: T, b: T) => number) {
+    this.data = [];
+    this.compare = compare;
+  }
+  get size() { return this.data.length; }
+  peek() {
+    if (!this.size) throw new Error("Empty heap");
+    return this.data[0];
+  }
+  push(value: T) {
+    this.data.push(value);
+    let i = this.size - 1;
+    while (i > 0) {
+      const p = Math.floor((i - 1) / 2);
+      if (this.compare(this.data[i], this.data[p]) >= 0) break;
+      [this.data[i], this.data[p]] = [this.data[p], this.data[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const first = this.peek();
+    const last = this.data.pop()!;
+    if (!this.size) return first;
+    this.data[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+  siftDown(i: number) {
+    while (2 * i + 1 < this.size) {
+      let child = 2 * i + 1;
+      if (child + 1 < this.size && this.compare(this.data[child + 1], this.data[child]) < 0) child++;
+      if (this.compare(this.data[i], this.data[child]) <= 0) break;
+      [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
+      i = child;
+    }
+  }
+  build(items: T[]) {
+    this.data = [...items];
+    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
+  }
+}
+
+const k = 2;
+const counts = new Map<string, number>();
+for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+  counts.set(value, (counts.get(value) ?? 0) + 1);
+}
+const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
+for (const [value, count] of counts) {
+  heap.push([count, value]);
+  if (heap.size > k) heap.pop();
+}
+console.log("Top:", heap.data.map(x => x[1]));
+```
+
+:::
+
+## Try it
+
+With u distinct values and n observations, expected time O(n + u log(k+1)), space O(u+k). Assume 1 ≤ k ≤ u. Ties at the cutoff may produce different valid results.
+
+---
+
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/check-which-heap) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/compare-frequency-ranking-methods)

@@ -1,0 +1,112 @@
+---
+title: "Implement a growing array stack"
+---
+
+## A stack backed by a growing array
+
+This code uses an explicit _resize instead of the built-in Python list, because a built-in list hides the doubling copy. The capacity slots are drawn as dashed cells for the same reason.
+
+The important frame is the fifth push. The array is full, so the code allocates a second block, copies four elements across one at a time, and drops the old block. All of this work happens inside a single push call.
+
+### Three common bugs in this class
+
+- **Off-by-one between size and the last index.** The write goes to data[size]. The read comes from data[size - 1]. Reversing the two either skips a slot or overwrites the top.
+
+- **Resizing after the write instead of before it.** The capacity check must run first. If the write runs first, every growth raises an index-out-of-bounds error.
+
+- **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
+
+<StackPatternSimulator mode="array-stack" />
+
+## Run it yourself
+
+:::preview-code-editor[Grow an array-backed stack]{direction="vertical"}
+
+```python filename="example.py"
+class Stack:
+    def __init__(self):
+        self.data = [None] * 2
+        self.size = 0
+
+    def push(self, value):
+        if self.size == len(self.data):
+            bigger = [None] * (2 * len(self.data))
+            for i in range(self.size):
+                bigger[i] = self.data[i]
+            self.data = bigger
+            print("New capacity:", len(self.data))
+        self.data[self.size] = value
+        self.size += 1
+
+    def pop(self):
+        if self.size == 0:
+            raise IndexError("Empty stack")
+        self.size -= 1
+        value = self.data[self.size]
+        self.data[self.size] = None
+        return value
+
+stack = Stack()
+for value in [10, 20, 30, 40, 50]:
+    stack.push(value)
+while stack.size:
+    print("Pop:", stack.pop())
+```
+
+```javascript filename="example.js"
+class Stack {
+  data = Array(2).fill(null);
+  size = 0;
+  push(value) {
+    if (this.size === this.data.length) {
+      const bigger = Array(this.data.length * 2).fill(null);
+      for (let i = 0; i < this.size; i++) bigger[i] = this.data[i];
+      this.data = bigger;
+      console.log("New capacity:", bigger.length);
+    }
+    this.data[this.size++] = value;
+  }
+  pop() {
+    if (!this.size) throw new Error("Empty stack");
+    const value = this.data[--this.size];
+    this.data[this.size] = null;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30, 40, 50]) stack.push(value);
+while (stack.size) console.log("Pop:", stack.pop());
+```
+
+```typescript filename="example.ts"
+class Stack {
+  data: (number | null)[] = Array(2).fill(null);
+  size = 0;
+  push(value: number) {
+    if (this.size === this.data.length) {
+      const bigger = Array(this.data.length * 2).fill(null);
+      for (let i = 0; i < this.size; i++) bigger[i] = this.data[i];
+      this.data = bigger;
+      console.log("New capacity:", bigger.length);
+    }
+    this.data[this.size++] = value;
+  }
+  pop(): number {
+    if (!this.size) throw new Error("Empty stack");
+    const value = this.data[--this.size]!;
+    this.data[this.size] = null;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30, 40, 50]) stack.push(value);
+while (stack.size) console.log("Pop:", stack.pop());
+```
+
+:::
+
+Start with capacity two and watch growth to four, then eight. An individual resizing push costs O(n), but doubling makes push amortized O(1). Pop is O(1) in this implementation, which does not shrink storage. Space is O(maximum size reached).
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/two-ways-to-build-one) · [Next page](/docs/core-data-structures/stacks-and-queues/linked-stack)

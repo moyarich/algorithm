@@ -1,49 +1,113 @@
 ---
-title: "Iterating through an array"
+title: "Linear time: one item at a time"
 ---
 
-## Start with the idea
+## When every item matters
 
-Imagine checking every ticket in a line. Twice as many tickets means twice as many checks.
+Imagine adding the prices of every item in a shopping cart. A cart with 4 items needs 4 price readings; a cart with 40 needs 40. Unless a total has already been calculated and stored, you cannot skip a price just because you have read the previous one.
 
-For 4 tickets, check 4; for 8, check 8. Checking only half gives 2 and 4 checks, which still double.
+The programming equivalent is summing an array of numbers.
 
-## Iterating through an array
-Linear time is achieved when the running time of an algorithm **increases linearly with the length of the input**. When a function runs for or iterates over an input size of n, it is said to have a time complexity of order O(n).
-The function below takes O(n) time (or "linear time") to complete, where n is the number of entries in the array: it will print **10 times if the array has 10 entries, and 100 times if it has 100**. Verify it with the n selector.
+**O(n), or linear time, means work grows at most proportionally to the number of input items.** A full scan is Θ(n): it needs exactly n inspections.
 
-```python
-def print_all_elements(my_list):
-    for element in my_list:
-        print(element)
+:::preview-code-editor[Sum shopping cart prices]{direction="vertical"}
+
+```python filename="example.py"
+prices = [4, 2, 9, 7]
+total = 0
+checks = 0
+for price in prices:
+    checks += 1
+    total += price
+    print("Price:", price, "Running total:", total)
+print("Total:", total, "Checks:", checks)
 ```
+
+```javascript filename="example.js"
+const prices = [4, 2, 9, 7];
+let total = 0;
+let checks = 0;
+for (const price of prices) {
+  checks++;
+  total += price;
+  console.log("Price:", price, "Running total:", total);
+}
+console.log("Total:", total, "Checks:", checks);
+```
+
+:::
+
+The total is 22, but the work counter is 4. Changing a price does not change the number of visits. Adding another item does.
 
 <GrowthSimulator kind="linear" />
 
-## What if you only loop through half the list?
-Even if you loop through just part of the input — say, the first n/2 elements — it's **still considered O(n)**.
-**Why?** Because Big O ignores constant factors. In Big O notation, n/2 simplifies to n — and 3n, 5n, or 0.1n also simplify to n.
-Big O focuses on **growth rate**, not exact steps. Run the simulator at n = 6 and again at n = 20: the operation count is always half of n, so the time still grows *linearly* as the input gets bigger.
+## Half the items is still linear
 
-```python
-def print_first_half(my_list):
-    half = len(my_list) // 2
-    for i in range(half):
-        print(my_list[i])
+:::preview-code-editor[Visit half the array]{direction="vertical"}
+
+```python filename="example.py"
+prices = [4, 2, 9, 7]
+for i in range(len(prices) // 2):
+    print(prices[i])
 ```
+
+:::
+
+| n | Full scan | First half |
+| ---: | ---: | ---: |
+| 4 | 4 | 2 |
+| 8 | 8 | 4 |
+| 16 | 16 | 8 |
+
+Both counts approximately double when n doubles. The half scan is still O(n), not O(log n).
 
 <GrowthSimulator kind="half" />
 
+## Two loops one after another
 
-## Check your understanding
+:::preview-code-editor[Two sequential scans]{direction="vertical"}
 
-If you check every third item, what is the growth rate?
+```python filename="example.py"
+prices = [4, 2, 9, 7]
+for price in prices:
+    print(price)
+for price in prices:
+    print(price)
+```
+
+:::
+
+The work is n + n = 2n. Sequential work adds. Since the constant factor does not change growth, the answer is O(n).
+
+## What if we stop early?
+
+:::preview-code-editor[Search for a price]{direction="vertical"}
+
+```python filename="example.py"
+def contains_price(prices, target):
+    for price in prices:
+        if price == target:
+            return True
+    return False
+
+print(contains_price([4, 2, 9, 7], 9))
+```
+
+:::
+
+Best case: one check, Θ(1). Worst case: n checks, Θ(n). With a guarantee that the first price equals the target, the worst case under that restricted input condition changes.
+
+## Try it
+
+A loop examines every third array element. What happens when the input doubles?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>O(n), because the number of checks still grows proportionally to the input.</p>
+<summary>Check your answer</summary>
+
+The number of visits approximately doubles. The work is O(n).
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/accessing-an-element-by-index) · [Next page](/docs/foundations/big-o-notation/halve-the-problem-every-step)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/constant-time-work-that-stays-fixed) · [Next page](/docs/foundations/big-o-notation/logarithmic-time-halving-the-search-space)

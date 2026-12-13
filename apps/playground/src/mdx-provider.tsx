@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MermaidDiagram } from "./components/MermaidDiagram/MermaidDiagram.js";
+import { PreviewCodeEditor } from "@/ui/PreviewCodeEditor/index.js";
 import { PreviewCode } from "@/ui/PreviewCode/index.js";
 import { BookOpen } from "lucide-react";
 import { MDXProvider } from "@mdx-js/react";
@@ -9,6 +10,7 @@ import { CodeGroup, CodeTab } from "@/ui/CodeGroup/index.js";
 import { Card } from "@/ui/Card/index.js";
 import { CustomBlock } from "@/ui/CustomBlock/index.js";
 import { CoursePythonTrace } from "./course-examples/CoursePythonTrace.js";
+import { IceCreamCombinations } from "./components/GrowthSimulator/IceCreamCombinations.js";
 import { GrowthSimulator } from "./components/GrowthSimulator/GrowthSimulator.js";
 import { RecursionSimulator } from "./components/RecursionSimulator/RecursionSimulator.js";
 import { LinkedListSimulator } from "./components/LinkedListSimulator/LinkedListSimulator.js";
@@ -84,6 +86,7 @@ const components = {
   RecursionExamples,
   GraphAlgorithmsSimulator,
   GrowthSimulator,
+  IceCreamCombinations,
   CourseExercise,
   SequenceSimulator,
   HeapSimulator,
@@ -91,6 +94,7 @@ const components = {
   LinkedListSimulator,
   PythonTrace: CoursePythonTrace,
   PreviewCode,
+  PreviewCodeEditor,
   a: DocumentationLink,
   BookOpen,
   pre: CodeBlock,

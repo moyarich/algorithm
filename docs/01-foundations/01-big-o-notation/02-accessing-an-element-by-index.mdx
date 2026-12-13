@@ -1,64 +1,78 @@
 ---
-title: "Accessing an element by index"
+title: "Constant time: work that stays fixed"
 ---
 
-## Start with the idea
+## Go straight to the answer
 
-Think of numbered lockers. Knowing the locker number means you can go directly there, whether the hallway has 10 lockers or 1,000.
+Think of a spreadsheet. If you know the value you need is in cell B20, you can type B20 into the name box and jump there. You do not have to read cells B1 through B19. The address, not the value, tells you where to go.
 
-Reading the first item of a nonempty list is like opening locker zero. Reading three known positions still takes a fixed number of visits.
+An array index works similarly: numbers[2] reads the third element directly under the usual random-access model. The actual implementation is different from a spreadsheet, but both illustrate known-position access.
 
-## Accessing an element by index
-No matter how large the input, the algorithm will always take the **same amount of time** to complete.
-The function below performs a fixed amount of work whether the array contains 1, 100, or 1000 elements. As a result, it runs in constant time with time complexity O(1).
-
-```python
-def get_first(my_list):
-    return my_list[0]
-```
+**O(1), or constant time, means the amount of work is bounded independently of input size.** It does not mean exactly one instruction.
 
 <GrowthSimulator kind="constant" />
 
-## Fixed constants are still O(1)
-Even when you iterate over a fixed, unchanging collection like the English alphabet, it's still considered **O(1) constant time**.
-This function is **O(26)** — but since 26 is a constant that never changes regardless of input size, we simplify it to **O(1)**. Whether your program processes 1 user or 1 million users, this function will always take exactly the same 26 steps.
+Increase n. Notice the total stays at one modeled access.
 
-```python
-def count_vowels_in_alphabet():
-    alphabet = "abcdefghijklmnopqrstuvwxyz"
-    vowels = "aeiou"
-    count = 0
-    for letter in alphabet:  # always exactly 26 iterations
-        if letter in vowels:
-            count += 1
-    return count
+## One access, three accesses, same growth
+
+:::preview-code-editor[Read three array positions]{direction="vertical"}
+
+```python filename="example.py"
+numbers = [4, 7, 2, 9]
+print(numbers[0])
+print(numbers[1])
+print(numbers[2])
 ```
 
-<GrowthSimulator kind="alphabet" />
-
-## Touching a fixed number of elements
-The same holds even when a function *does* take input — as long as it only ever touches a **fixed number of elements**.
-Here numbers can hold 10 or 10 million values, but we only ever read the first 3. Try changing n to one million below — the operation counter still stops at 3.
-
-```python
-def sum_first_three(numbers):
-    # 'numbers' can hold 10 or 10 million values,
-    # but we only ever read the first 3
-    return numbers[0] + numbers[1] + numbers[2]
+```javascript filename="example.js"
+const numbers = [4, 7, 2, 9];
+console.log(numbers[0]);
+console.log(numbers[1]);
+console.log(numbers[2]);
 ```
+
+```typescript filename="example.ts"
+const numbers: number[] = [4, 7, 2, 9];
+console.log(numbers[0]);
+console.log(numbers[1]);
+console.log(numbers[2]);
+```
+
+:::
+
+Assume at least three elements. The code reads three positions whether the array has four elements or a million. We count reads, not the time to display arbitrary values.
 
 <GrowthSimulator kind="first-three" />
 
+## A loop can still be constant time
 
-## Check your understanding
+:::preview-code-editor[Fixed number of iterations]{direction="vertical"}
 
-Does O(1) mean exactly one instruction?
+```python filename="example.py"
+for i in range(5):
+    print(i)
+```
+
+:::
+
+Five iterations do not depend on n. That is O(1) relative to the input size. The loop keyword alone tells us nothing about complexity.
+
+## Don't confuse index with value
+
+Getting the element at a known index is O(1). Finding the index of an unknown value in an unsorted array can take O(n). A linked list also cannot jump directly to index 3 without following links.
+
+## Predict before checking
+
+An array grows from 100 to 10,000 elements. A function reads the first and last element. How many reads now?
 
 <details>
-  <summary>Check your answer</summary>
-  <p>No. It means the amount of work is bounded by a constant independent of input size.</p>
+<summary>Check your answer</summary>
+
+Two reads. The work is still O(1).
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/big-o-notation) · [Next page](/docs/foundations/big-o-notation/iterating-through-an-array)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/what-does-big-o-actually-tell-us) · [Next page](/docs/foundations/big-o-notation/linear-time-one-item-at-a-time)

@@ -169,6 +169,74 @@ Is matching the list of node values enough to establish that two trees are ident
   <p>No. Their structure and corresponding positions must also match.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Compare structure and values]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def same(a, b):
+    if a is None or b is None:
+        return a is b
+    return a.value == b.value and same(a.left, b.left) and same(a.right, b.right)
+
+other = Node(4, Node(2, Node(1), Node(3)), Node(6))
+print(same(root, other))
+other.left.right.value = 9
+print(same(root, other))
+print(same(root, None))
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function same(a, b) {
+  if (a === null || b === null) return a === b;
+  return a.value === b.value && same(a.left, b.left) && same(a.right, b.right);
+}
+const other = node(4, node(2, node(1), node(3)), node(6));
+console.log(same(root, other));
+other.left.right.value = 9;
+console.log(same(root, other));
+console.log(same(root, null));
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function same(a: TreeNode | null, b: TreeNode | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.value === b.value && same(a.left, b.left) && same(a.right, b.right);
+}
+const other = node(4, node(2, node(1), node(3)), node(6));
+console.log(same(root, other));
+other.left!.right!.value = 9;
+console.log(same(root, other));
+console.log(same(root, null));
+```
+
+:::
+
+## Try it
+
+The expected results are true, false, false. Try two empty trees and equal values with different shapes. Matching values alone is insufficient. Worst-case time O(n) for two n-node trees; O(h) stack space.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/iterative-depth-first-traversal-with-an-explicit-stack) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/lecture-1-summary)

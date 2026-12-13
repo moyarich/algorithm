@@ -35,30 +35,6 @@ The linked version is the better choice in two situations:
 
 The answer names the cost trade-off, and it separates amortized cost from worst-case cost.
 
-## A stack on a fixed-length array
-
-This code uses an explicit _resize instead of the built-in Python list, because a built-in list hides the doubling copy. The capacity slots are drawn as dashed cells for the same reason.
-
-The important frame is the fifth push. The array is full, so the code allocates a second block, copies four elements across one at a time, and drops the old block. All of this work happens inside a single push call.
-
-### Three common bugs in this class
-
-- **Off-by-one between size and the last index.** The write goes to data[size]. The read comes from data[size - 1]. Reversing the two either skips a slot or overwrites the top.
-
-- **Resizing after the write instead of before it.** The capacity check must run first. If the write runs first, every growth raises an index-out-of-bounds error.
-
-- **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
-
-<StackPatternSimulator mode="array-stack" />
-
-## The same stack on a linked list
-
-This is the diagram from the linked list lesson with one name changed: **the head of the list is the top of the stack.** Push inserts a node at the head. Pop advances the head to the next node.
-
-The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
-
-<StackPatternSimulator mode="linked-stack" />
-
 ## The stack you already have
 
 Every major language ships a stack in its standard library. **In a timed interview, use the built-in one** and state why it is the right choice.
@@ -95,4 +71,4 @@ Why is removing from the front of a Python list a poor stack implementation?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/lifo-last-in-first-out) · [Next page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/lifo-last-in-first-out) · [Next page](/docs/core-data-structures/stacks-and-queues/array-stack)

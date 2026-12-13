@@ -52,6 +52,85 @@ Some exercises ask you to select vertices or edges. Read the ordering rule befor
 We assume you already know adjacency lists, directed and undirected edges, DFS, BFS, visited sets, stacks, queues, and Big-O notation. We will explain the new state and rules each algorithm adds.
 
 
+## Run it yourself: Schedule tasks by completed prerequisites
+
+Imagine preparing breakfast: toast requires bread, and serving requires toast and coffee. Count how many prerequisites each task still has. A task can enter the ready queue only when that count reaches zero. This is Kahn's topological sorting algorithm.
+
+:::preview-code-editor[Schedule tasks by completed prerequisites]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+
+tasks = ["bread", "toast", "coffee", "serve"]
+edges = [("bread", "toast"), ("toast", "serve"), ("coffee", "serve")]
+next_tasks = {task: [] for task in tasks}
+pending = {task: 0 for task in tasks}
+for a, b in edges:
+    next_tasks[a].append(b)
+    pending[b] += 1
+ready = deque(t for t in tasks if pending[t] == 0)
+order = []
+while ready:
+    task = ready.popleft()
+    order.append(task)
+    print("Complete:", task)
+    for dependent in next_tasks[task]:
+        pending[dependent] -= 1
+        if pending[dependent] == 0:
+            ready.append(dependent)
+print("Order:", order if len(order) == len(tasks) else "Cycle")
+```
+
+```javascript filename="example.js"
+const tasks = ["bread", "toast", "coffee", "serve"];
+const edges = [["bread", "toast"], ["toast", "serve"], ["coffee", "serve"]];
+const nextTasks = new Map(tasks.map(t => [t, []]));
+const pending = new Map(tasks.map(t => [t, 0]));
+for (const [a, b] of edges) {
+  nextTasks.get(a).push(b);
+  pending.set(b, pending.get(b) + 1);
+}
+const ready = tasks.filter(t => pending.get(t) === 0);
+const order = [];
+for (let i = 0; i < ready.length; i++) {
+  const task = ready[i];
+  order.push(task);
+  console.log("Complete:", task);
+  for (const dependent of nextTasks.get(task)) {
+    pending.set(dependent, pending.get(dependent) - 1);
+    if (pending.get(dependent) === 0) ready.push(dependent);
+  }
+}
+console.log("Order:", order.length === tasks.length ? order : "Cycle");
+```
+
+```typescript filename="example.ts"
+const tasks = ["bread", "toast", "coffee", "serve"];
+const edges = [["bread", "toast"], ["toast", "serve"], ["coffee", "serve"]];
+const nextTasks = new Map<string, string[]>(tasks.map(t => [t, []]));
+const pending = new Map<string, number>(tasks.map(t => [t, 0]));
+for (const [a, b] of edges) {
+  nextTasks.get(a)!.push(b);
+  pending.set(b, pending.get(b)! + 1);
+}
+const ready = tasks.filter(t => pending.get(t) === 0);
+const order: string[] = [];
+for (let i = 0; i < ready.length; i++) {
+  const task = ready[i];
+  order.push(task);
+  console.log("Complete:", task);
+  for (const dependent of nextTasks.get(task)!) {
+    pending.set(dependent, pending.get(dependent)! - 1);
+    if (pending.get(dependent) === 0) ready.push(dependent);
+  }
+}
+console.log("Order:", order.length === tasks.length ? order : "Cycle");
+```
+
+:::
+
+Add an edge from serve to bread. The cycle prevents completion of all tasks. Several valid orders may exist when tasks are independent. Time O(V + E), space O(V + E) including the constructed adjacency list.
+
 ## Check your understanding
 
 Does a graph traversal alone solve every graph question?

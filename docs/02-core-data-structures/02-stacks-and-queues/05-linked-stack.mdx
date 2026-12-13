@@ -1,0 +1,85 @@
+---
+title: "Implement a linked stack"
+---
+
+## The same stack on a linked list
+
+This is the diagram from the linked list lesson with one name changed: **the head of the list is the top of the stack.** Push inserts a node at the head. Pop advances the head to the next node.
+
+The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
+
+<StackPatternSimulator mode="linked-stack" />
+
+## Run it yourself
+
+:::preview-code-editor[Push and pop at the head]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+class Stack:
+    def __init__(self):
+        self.top = None
+    def push(self, value):
+        self.top = Node(value, self.top)
+    def pop(self):
+        if self.top is None:
+            raise IndexError("Empty stack")
+        value = self.top.value
+        self.top = self.top.next
+        return value
+
+stack = Stack()
+for value in [10, 20, 30]:
+    stack.push(value)
+while stack.top is not None:
+    print(stack.pop())
+```
+
+```javascript filename="example.js"
+class Stack {
+  top = null;
+  push(value) {
+    this.top = { value, next: this.top };
+  }
+  pop() {
+    if (this.top === null) throw new Error("Empty stack");
+    const value = this.top.value;
+    this.top = this.top.next;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30]) stack.push(value);
+while (stack.top !== null) console.log(stack.pop());
+```
+
+```typescript filename="example.ts"
+type StackNode = { value: number; next: StackNode | null };
+class Stack {
+  top: StackNode | null = null;
+  push(value: number) {
+    this.top = { value, next: this.top };
+  }
+  pop(): number {
+    if (this.top === null) throw new Error("Empty stack");
+    const value = this.top.value;
+    this.top = this.top.next;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30]) stack.push(value);
+while (stack.top !== null) console.log(stack.pop());
+```
+
+:::
+
+The head is always the most recently pushed value. Try popping an empty stack. Push and pop take O(1) time in the standard allocation model, and n stored values use O(n) space.
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/array-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem)

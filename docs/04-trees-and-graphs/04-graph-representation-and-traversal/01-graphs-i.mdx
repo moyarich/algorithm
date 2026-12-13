@@ -93,6 +93,57 @@ The one idea that is new: **a graph can have cycles, so a traversal must remembe
 **Lecture 1** covers vocabulary, the three representations, grids and DFS. **Lecture 2** covers BFS, disconnected graphs, connected components, shortest paths and the choice between DFS and BFS.
 
 
+## Run it yourself: Explore a road network without revisiting junctions
+
+Imagine checking which towns you can reach along roads. A road can return you to a town you already checked, so unlike a tree, a graph needs a visited set. Mark a town before adding its neighbors to the search.
+
+:::preview-code-editor[Explore a road network without revisiting junctions]{direction="vertical"}
+
+```python filename="example.py"
+roads = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"], "D": []}
+visited = set()
+def dfs(town):
+    if town in visited:
+        return
+    visited.add(town)
+    print("Visit:", town)
+    for neighbor in roads[town]:
+        dfs(neighbor)
+
+dfs("A")
+print("Reached:", sorted(visited))
+```
+
+```javascript filename="example.js"
+const roads = { A: ["B", "C"], B: ["A", "C"], C: ["A", "B"], D: [] };
+const visited = new Set();
+function dfs(town) {
+  if (visited.has(town)) return;
+  visited.add(town);
+  console.log("Visit:", town);
+  for (const neighbor of roads[town]) dfs(neighbor);
+}
+dfs("A");
+console.log("Reached:", [...visited].sort());
+```
+
+```typescript filename="example.ts"
+const roads: Record<string, string[]> = { A: ["B", "C"], B: ["A", "C"], C: ["A", "B"], D: [] };
+const visited = new Set<string>();
+function dfs(town: string): void {
+  if (visited.has(town)) return;
+  visited.add(town);
+  console.log("Visit:", town);
+  for (const neighbor of roads[town]) dfs(neighbor);
+}
+dfs("A");
+console.log("Reached:", [...visited].sort());
+```
+
+:::
+
+Why is D missing? It is a vertex but cannot be reached from A. Change the starting town to D. DFS with adjacency lists takes O(V + E) time in the worst case, excluding the final demonstration sort, and O(V) working space.
+
 ## Check your understanding
 
 If a fifth house has no road, is it still a vertex?

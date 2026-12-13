@@ -151,6 +151,71 @@ Can two empty branches be mirror images?
   <p>Yes. If only one is empty, the pair does not match.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Compare mirrored subtrees]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def mirror(a, b):
+    if a is None or b is None:
+        return a is b
+    return a.value == b.value and mirror(a.left, b.right) and mirror(a.right, b.left)
+
+tree = Node(1, Node(2, Node(3)), Node(2, None, Node(3)))
+print(mirror(tree.left, tree.right))
+tree.right.right.value = 4
+print(mirror(tree.left, tree.right))
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function mirror(a, b) {
+  if (a === null || b === null) return a === b;
+  return a.value === b.value && mirror(a.left, b.right) && mirror(a.right, b.left);
+}
+const tree = node(1, node(2, node(3)), node(2, null, node(3)));
+console.log(mirror(tree.left, tree.right));
+tree.right.right.value = 4;
+console.log(mirror(tree.left, tree.right));
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function mirror(a: TreeNode | null, b: TreeNode | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.value === b.value && mirror(a.left, b.right) && mirror(a.right, b.left);
+}
+const tree = node(1, node(2, node(3)), node(2, null, node(3)));
+console.log(mirror(tree.left, tree.right));
+tree.right!.right!.value = 4;
+console.log(mirror(tree.left, tree.right));
+```
+
+:::
+
+## Try it
+
+Unlike Same Tree, compare left with right and right with left. The initial result is true; changing a mirrored value makes it false. O(n) time and O(h) stack space. An empty tree is symmetric.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum-ii-the-append-recurse-undo-cycle) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-propagation-of-the-1-sentinel)

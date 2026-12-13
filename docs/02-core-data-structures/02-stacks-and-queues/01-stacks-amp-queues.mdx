@@ -157,6 +157,63 @@ A general-purpose structure must support any request, and that support costs tim
 - The monotonic stack, and why its nested loop is not O(n²)
 
 
+## Run it yourself: Compare undo history with arrival order
+
+Think of an undo history and a printer queue. Both receive A, B and C, but removing the newest action and serving the oldest job are opposite operations. Watch the output order rather than memorizing the acronyms.
+
+:::preview-code-editor[Compare undo history with arrival order]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+
+stack = []
+queue = deque()
+for item in ["A", "B", "C"]:
+    stack.append(item)
+    queue.append(item)
+
+while stack:
+    print("Undo:", stack.pop())
+while queue:
+    print("Print:", queue.popleft())
+```
+
+```javascript filename="example.js"
+const stack = [];
+const queue = [];
+let front = 0;
+for (const item of ["A", "B", "C"]) {
+  stack.push(item);
+  queue.push(item);
+}
+while (stack.length > 0) {
+  console.log("Undo:", stack.pop());
+}
+while (front < queue.length) {
+  console.log("Print:", queue[front++]);
+}
+```
+
+```typescript filename="example.ts"
+const stack: string[] = [];
+const queue: string[] = [];
+let front = 0;
+for (const item of ["A", "B", "C"]) {
+  stack.push(item);
+  queue.push(item);
+}
+while (stack.length > 0) {
+  console.log("Undo:", stack.pop());
+}
+while (front < queue.length) {
+  console.log("Print:", queue[front++]);
+}
+```
+
+:::
+
+Predict which item each structure removes first. The JavaScript queue uses a moving read index to avoid shifting every element; this finite demonstration retains consumed entries, so a long-lived queue should reclaim them or use a ring buffer.
+
 ## Check your understanding
 
 Which rule should a customer service waiting line use?

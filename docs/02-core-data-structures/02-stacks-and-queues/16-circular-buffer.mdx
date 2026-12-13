@@ -1,0 +1,166 @@
+---
+title: "Implement a circular buffer"
+---
+
+## The circular buffer
+
+Treat the array as a **ring**: after the last index, the next index is 0 again. This removes both problems from the previous slide. Nothing is shifted, and no slot is abandoned, because the indexes never run past the end.
+
+### The formula
+
+next = (current + 1) % capacity
+
+Apply the formula to front and to the position of the next write. That is all of the arithmetic. Index 6 in a 6-slot array does not exist, and 6 % 6 = 0, so **the modulo operator turns a line into a ring.**
+
+```text
+   capacity = 6, front = 4, size = 4      (the write position has wrapped)
+
+    index:   0     1     2     3     4     5
+          ┌─────┬─────┬─────┬─────┬─────┬─────┐
+          │  E  │  F  │  ·  │  ·  │  C  │  D  │
+          └─────┴─────┴─────┴─────┴─────┴─────┘
+             ▲     ▲                 ▲
+             │  next write          front
+             └──── logical order: C, D, E, F ────┘
+
+   enqueue slot   = (front + size) % 6 = (4 + 4) % 6 = 2
+   dequeue: front = (front + 1)    % 6 = 5,   size 4 → 3
+
+   on a flat row this looks like two pieces.
+   on a circle it is one unbroken arc.
+```
+
+### The empty-versus-full ambiguity, and three ways to fix it
+
+With only front and rear pointers, the condition front == rear is true when the queue is **empty** and also true when it is **full**. The pointers are identical in both states, so they cannot distinguish the two. There are three standard fixes:
+
+<table><tbody>
+    <tr><th>Fix</th><th>Cost</th><th>Verdict</th></tr>
+    <tr><td><strong>Keep an explicit size counter</strong></td><td>One integer</td><td>Recommended: simplest to reason about, and size() becomes O(1)</td></tr>
+    <tr><td><strong>Leave one slot permanently empty</strong></td><td>One wasted slot; full means (rear + 1) % cap == front</td><td>Workable: common in C, and one fewer field to keep in sync</td></tr>
+    <tr><td><strong>Keep a boolean is_full flag</strong></td><td>One byte, and a flag to maintain on both operations</td><td>Not recommended: more state to get wrong than the counter, for no gain</td></tr>
+  </tbody></table>
+
+The simulator uses the counter. It also computes the write position from (front + size) % cap instead of storing a separate rear, so only one pointer can be wrong instead of two.
+
+### Fixed capacity as a feature
+
+Fixed capacity looks like a limitation, but many real systems require it. **Ring buffers hold audio streams, network packet queues, log rotation, telemetry buffers and rate limiters, because their memory use is known in advance and cannot spike.** A queue that grows without bound under load can exhaust memory and stop the process. A bounded queue drops items instead, which is a defined behavior.
+
+One design question remains: **what should enqueue do when the buffer is full?** It can refuse the item and return false, overwrite the oldest item, or grow the array. Each of the three is correct for some systems, and the answer for an audio buffer is the opposite of the answer for a job queue.
+
+<QueuePatternSimulator mode="ring" />
+
+## The circular array queue
+
+The simulator draws the array twice and keeps both views in sync: **as a circle, and as the flat row that the code indexes.** The circle explains the modulo arithmetic, and the row explains the index values.
+
+The modulo readout below shows the arithmetic for the current operation with the real values substituted. Look closely at three frames:
+
+- **The write that wraps past the last index:** (2 + 4) % 6 = 0. On the flat row the data looks like two pieces. On the circle it is one arc.
+
+- **The frame where the buffer is full.** Here front and the write position are equal, as they were when the queue was empty. This frame is the reason for the size counter.
+
+- **The dequeue where front wraps** from index 5 to 0. Both positions move around the ring by the same rule.
+
+### Four common bugs
+
+- **Forgetting % capacity on one of the two pointers.** The code works until the first wrap, and then it corrupts data. There is no exception and no crash, only wrong values, so a test is unlikely to catch it.
+
+- **Using front == rear as the emptiness test with no size counter.** Empty and full become indistinguishable, and the queue reports one when it is the other.
+
+- **Off-by-one between (front + size) % cap and maintaining a separate rear that you advance before or after writing.** Both approaches work, but mixing them does not.
+
+- **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
+
+<QueuePatternSimulator mode="ring" />
+
+## Run it yourself
+
+:::preview-code-editor[Reuse freed queue slots]{direction="vertical"}
+
+```python filename="example.py"
+capacity = 3
+data = [None] * capacity
+front = size = 0
+def enqueue(value):
+    global size
+    if size == capacity:
+        raise OverflowError("Queue full")
+    data[(front + size) % capacity] = value
+    size += 1
+
+def dequeue():
+    global front, size
+    if size == 0:
+        raise IndexError("Queue empty")
+    value = data[front]
+    data[front] = None
+    front = (front + 1) % capacity
+    size -= 1
+    return value
+
+for x in [10, 20, 30]:
+    enqueue(x)
+print("Remove:", dequeue())
+enqueue(40)
+print("Physical slots:", data)
+while size:
+    print("Remove:", dequeue())
+```
+
+```javascript filename="example.js"
+const capacity = 3;
+const data = Array(capacity).fill(null);
+let front = 0, size = 0;
+function enqueue(value) {
+  if (size === capacity) throw new Error("Queue full");
+  data[(front + size) % capacity] = value;
+  size++;
+}
+function dequeue() {
+  if (!size) throw new Error("Queue empty");
+  const value = data[front];
+  data[front] = null;
+  front = (front + 1) % capacity;
+  size--;
+  return value;
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log("Remove:", dequeue());
+enqueue(40);
+console.log("Physical slots:", data);
+while (size) console.log("Remove:", dequeue());
+```
+
+```typescript filename="example.ts"
+const capacity = 3;
+const data: (number | null)[] = Array(capacity).fill(null);
+let front = 0, size = 0;
+function enqueue(value: number) {
+  if (size === capacity) throw new Error("Queue full");
+  data[(front + size) % capacity] = value;
+  size++;
+}
+function dequeue(): number {
+  if (!size) throw new Error("Queue empty");
+  const value = data[front]!;
+  data[front] = null;
+  front = (front + 1) % capacity;
+  size--;
+  return value;
+}
+for (const x of [10, 20, 30]) enqueue(x);
+console.log("Remove:", dequeue());
+enqueue(40);
+console.log("Physical slots:", data);
+while (size) console.log("Remove:", dequeue());
+```
+
+:::
+
+The slots become [40, 20, 30], but logical removal order remains 20, 30, 40. Try capacity one with a matching input sequence. Every operation takes O(1) time, and storage is O(capacity).
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list)

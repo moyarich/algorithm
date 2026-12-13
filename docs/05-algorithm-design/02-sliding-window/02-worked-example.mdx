@@ -10,6 +10,75 @@ A fixed window keeps the same number of items. A variable window may grow or shr
 
 Find the largest sum of exactly k consecutive values. A fixed-length window works with negative values too. A variable-length window that shrinks whenever the sum rises needs a separate argument that shrinking cannot skip a valid answer.
 
+## Run it yourself
+
+Imagine tracking the total sales over the last seven days. Tomorrow you do not need to add all seven days again: subtract the oldest day's sales and add the newest day's sales. The window is always contiguous and its size stays fixed.
+
+:::preview-code-editor[Find the largest fixed-size window sum]{direction="vertical"}
+
+```python filename="sliding-window.py"
+numbers = [2, 5, 1, 4]
+k = 2
+if not 1 <= k <= len(numbers):
+    raise ValueError("Choose a valid window size")
+current = sum(numbers[i] for i in range(k))
+best = current
+print("First window:", current)
+for right in range(k, len(numbers)):
+    outgoing = numbers[right - k]
+    incoming = numbers[right]
+    current += incoming - outgoing
+    best = max(best, current)
+    print("Remove:", outgoing, "Add:", incoming, "Sum:", current)
+print("Best:", best)
+```
+
+```javascript filename="sliding-window.js"
+const numbers = [2, 5, 1, 4];
+const k = 2;
+if (!Number.isInteger(k) || k < 1 || k > numbers.length) {
+  throw new Error("Choose a valid window size");
+}
+let current = 0;
+for (let i = 0; i < k; i++) current += numbers[i];
+let best = current;
+console.log("First window:", current);
+for (let right = k; right < numbers.length; right++) {
+  const outgoing = numbers[right - k];
+  const incoming = numbers[right];
+  current += incoming - outgoing;
+  best = Math.max(best, current);
+  console.log("Remove:", outgoing, "Add:", incoming, "Sum:", current);
+}
+console.log("Best:", best);
+```
+
+```typescript filename="sliding-window.ts"
+const numbers: number[] = [2, 5, 1, 4];
+const k = 2;
+if (!Number.isInteger(k) || k < 1 || k > numbers.length) {
+  throw new Error("Choose a valid window size");
+}
+let current = 0;
+for (let i = 0; i < k; i++) current += numbers[i];
+let best = current;
+console.log("First window:", current);
+for (let right = k; right < numbers.length; right++) {
+  const outgoing = numbers[right - k];
+  const incoming = numbers[right];
+  current += incoming - outgoing;
+  best = Math.max(best, current);
+  console.log("Remove:", outgoing, "Add:", incoming, "Sum:", current);
+}
+console.log("Best:", best);
+```
+
+:::
+
+Try k = 1, k equal to the array length, and negative numbers. Initialize best from the first window rather than zero.
+
+## Step through the original trace
+
 <PythonTrace example="sliding-window" />
 
 After the initial sum, each move takes O(1) time. The whole scan takes O(n) time and uses O(1) auxiliary space.

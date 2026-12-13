@@ -1,0 +1,24 @@
+---
+title: "Test linked-list edge cases"
+---
+
+A delivery route can be empty, have one stop, or have many stops. A deletion algorithm must handle the boundaries as carefully as the middle.
+
+| Input | Delete | Expected values |
+| --- | --- | --- |
+| [] | 20 | [] |
+| [20] | 20 | [] |
+| [10, 20, 30] | 10 | [20, 30] |
+| [10, 20, 30] | 30 | [10, 20] |
+| [10, 20, 30] | 99 | [10, 20, 30] |
+| [20, 20, 30] | 20 | [20, 30] for first-match deletion |
+
+<LinkedListOperations mode="delete" />
+
+A common bug is changing the walking variable instead of a stored reference. Assigning current = current.next only moves the walker. Assigning predecessor.next changes the chain. If the target is the first node, return the updated head instead.
+
+Try every case in the preceding runnable deletion example. The next lesson shows how a dummy head lets removal use one uniform rule.
+
+---
+
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/delete-by-value) · [Next page](/docs/core-data-structures/linked-lists/remove-all-matching-nodes)

@@ -123,6 +123,60 @@ What does the procedure return when a person has no reports?
   <p>One, if the task counts the person themselves as well as their descendants.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Count an organization tree]{direction="vertical"}
+
+```python filename="example.py"
+company = {"name": "A", "team": [
+    {"name": "B", "team": [{"name": "D", "team": []}]},
+    {"name": "C", "team": []}]}
+
+def count(person):
+    total = 1
+    for report in person["team"]:
+        total += count(report)
+    print(person["name"], total)
+    return total
+
+print("Company size:", count(company))
+```
+
+```javascript filename="example.js"
+const company = { name: "A", team: [
+  { name: "B", team: [{ name: "D", team: [] }] },
+  { name: "C", team: [] }
+]};
+function count(person) {
+  let total = 1;
+  for (const report of person.team) total += count(report);
+  console.log(person.name, total);
+  return total;
+}
+console.log("Company size:", count(company));
+```
+
+```typescript filename="example.ts"
+type Person = { name: string; team: Person[] };
+const company: Person = { name: "A", team: [
+  { name: "B", team: [{ name: "D", team: [] }] },
+  { name: "C", team: [] }
+]};
+function count(person: Person): number {
+  let total = 1;
+  for (const report of person.team) total += count(report);
+  console.log(person.name, total);
+  return total;
+}
+console.log("Company size:", count(company));
+```
+
+:::
+
+## Try it
+
+Add a report beneath C. Every person contributes exactly one, and a manager adds the totals of disjoint subtrees. For a proper tree of n people and height h measured in nodes, O(n) time and O(h) stack space. Shared or cyclic reporting relationships require different handling.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/the-four-questions-answered-in-words-then-translated) · [Next page](/docs/foundations/recursion/printing-a-comment-thread)

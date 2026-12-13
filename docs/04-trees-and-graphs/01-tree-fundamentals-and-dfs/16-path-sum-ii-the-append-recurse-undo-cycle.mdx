@@ -179,6 +179,95 @@ Why save a copy rather than the same mutable path list?
   <p>Later backtracking would otherwise modify the recorded answer.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Collect all matching root-to-leaf paths]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def paths(root, target):
+    result, path = [], []
+    def visit(node, remaining):
+        if node is None:
+            return
+        path.append(node.value)
+        remaining -= node.value
+        if node.left is None and node.right is None and remaining == 0:
+            result.append(path.copy())
+        visit(node.left, remaining)
+        visit(node.right, remaining)
+        path.pop()
+    visit(root, target)
+    return result
+
+print(paths(root, 9))
+print(paths(root, 6))
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function paths(root, target) {
+  const result = [], path = [];
+  function visit(n, remaining) {
+    if (n === null) return;
+    path.push(n.value);
+    remaining -= n.value;
+    if (n.left === null && n.right === null && remaining === 0) result.push([...path]);
+    visit(n.left, remaining);
+    visit(n.right, remaining);
+    path.pop();
+  }
+  visit(root, target);
+  return result;
+}
+console.log(paths(root, 9));
+console.log(paths(root, 6));
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function paths(root: TreeNode | null, target: number): number[][] {
+  const result: number[][] = [], path: number[] = [];
+  function visit(n: TreeNode | null, remaining: number): void {
+    if (n === null) return;
+    path.push(n.value);
+    remaining -= n.value;
+    if (n.left === null && n.right === null && remaining === 0) result.push([...path]);
+    visit(n.left, remaining);
+    visit(n.right, remaining);
+    path.pop();
+  }
+  visit(root, target);
+  return result;
+}
+console.log(paths(root, 9));
+console.log(paths(root, 6));
+```
+
+:::
+
+## Try it
+
+The result for 9 is [[4,2,3]]. Change the right child to 5 and observe two matching paths. Copy the path when saving a result; undo the append before returning. O(n + L) time, where L is the total number of values copied into output paths; O(h) working space plus output.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/simulator-two-positions-advancing-in-mirror-image)

@@ -111,6 +111,70 @@ If the remaining budget becomes zero at an internal node, have you necessarily f
   <p>No. The path must reach a leaf.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Find a root-to-leaf target sum]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def has_sum(node, remaining):
+    if node is None:
+        return False
+    remaining -= node.value
+    if node.left is None and node.right is None:
+        return remaining == 0
+    return has_sum(node.left, remaining) or has_sum(node.right, remaining)
+
+for target in [7, 9, 10, 6]:
+    print(target, has_sum(root, target))
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function hasSum(n, remaining) {
+  if (n === null) return false;
+  remaining -= n.value;
+  if (n.left === null && n.right === null) return remaining === 0;
+  return hasSum(n.left, remaining) || hasSum(n.right, remaining);
+}
+for (const target of [7, 9, 10, 6]) console.log(target, hasSum(root, target));
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function hasSum(n: TreeNode | null, remaining: number): boolean {
+  if (n === null) return false;
+  remaining -= n.value;
+  if (n.left === null && n.right === null) return remaining === 0;
+  return hasSum(n.left, remaining) || hasSum(n.right, remaining);
+}
+for (const target of [7, 9, 10, 6]) console.log(target, hasSum(root, target));
+```
+
+:::
+
+## Try it
+
+Targets 7, 9 and 10 succeed; 6 fails because 4 → 2 ends at an internal node. Try an empty tree, a single node and negative values. Do not prune simply because the remaining sum is negative. O(n) worst-case time and O(h) stack space.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/the-two-templates) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/path-sum-ii-the-append-recurse-undo-cycle)

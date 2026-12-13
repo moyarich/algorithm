@@ -1,60 +1,73 @@
 ---
-title: "Iterating through all subsets of a set"
+title: "Exponential and factorial time: choices that multiply"
 ---
 
-## Start with the idea
+## Every extra choice can double the work
 
-Imagine choosing toppings for a sandwich. Each topping can be included or left out. Adding one topping doubles the possible selections.
+Imagine ordering a pizza with optional toppings. You can say yes or no to mushrooms, then yes or no to olives. That gives four pizzas: plain, mushrooms only, olives only, and both.
 
-Two toppings give four selections: neither, first, second, or both. Ordering three distinct cards instead gives six possible arrangements.
+Add pepperoni as a third optional topping. Every one of those four pizzas now has two versions: with pepperoni and without. There are eight possibilities. The price or order of toppings does not matter here, only which toppings are selected.
 
-## Iterating through all subsets of a set
-With each addition to the input (n), **the growth rate doubles**, and the algorithm iterates across all subsets of the input elements. When an input unit is increased by one, the number of operations executed is doubled.
-The function below generates every subset of a set. There are 2ⁿ subsets. The count **starts shallow and then rises rapidly** — watch the subset count go 1 → 2 → 4 → 8 → 16, doubling after each input element is processed.
+**O(2ⁿ), or exponential time with base 2, describes growth bounded by two to the power n.** A full binary decision tree of depth n has 2ⁿ leaves.
 
-```python
-def generate_all_subsets(my_set):
-    all_subsets = [[]]
-    for element in my_set:
-        for subset in all_subsets[:]: 
-            all_subsets.append(subset + [element])
-    return all_subsets
-```
-
-Because this implementation copies lists and stores every subset explicitly, its time and output space are O(n · 2ⁿ), not merely O(2ⁿ).
+| Optional toppings | Possible selections |
+| ---: | ---: |
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 4 |
+| 3 | 8 |
+| 10 | 1,024 |
+| 20 | 1,048,576 |
 
 <GrowthSimulator kind="subsets" />
 
-## Trying every possible ordering
-O(n!) describes algorithms whose running time grows **factorially** with the input size n. Factorial growth is extremely steep, making these algorithms infeasible for large inputs — even for relatively small n (e.g., n = 10), the number of operations becomes overwhelming (10! = 3,628,800).
-Factorial time typically arises in problems that require generating **all possible permutations** or combinations with constraints. If you have n items and you need to try every possible order, the number of permutations is n!:
-- For n = 3: ['abc', 'acb', 'bac', 'bca', 'cab', 'cba'] → 3! = **6**
-- For n = 4: 4! = **24** permutations
-- For n = 10: 10! = **3,628,800** permutations
-**The key idea:** there are n! orderings; printing each full ordering takes O(n · n!) time.
+## Count choices without storing them
 
-```python
-def generate_permutations(arr, start=0):
-    if start == len(arr):
-        print(arr); return
-    for i in range(start, len(arr)):
-        arr[start], arr[i] = arr[i], arr[start]
-        generate_permutations(arr, start + 1)  # recurse
-        arr[start], arr[i] = arr[i], arr[start]  # swap back
+:::preview-code-editor[Count inclusion and exclusion choices]{direction="vertical"}
+
+```python filename="example.py"
+def count_choices(n):
+    if n == 0:
+        return 1
+    return count_choices(n - 1) + count_choices(n - 1)
+
+print(count_choices(3))  # 8
 ```
+
+:::
+
+The function visits two smaller problems at each level. At n = 3 it has eight leaves and 15 total calls. For general n it makes 2^(n+1) − 1 calls, so time is Θ(2ⁿ), under a fixed-cost arithmetic model. Recursion depth is only n, so working stack space is O(n).
+
+The simulator counts leaves, not every call. Generating and storing explicit lists of all subsets costs more: across all subsets, there are n × 2^(n−1) item occurrences. That is Θ(n · 2ⁿ) output size.
+
+## Factorial: order matters
+
+Now imagine visiting n distinct delivery addresses exactly once. The route is determined by the order of stops. For three addresses A, B and C, the possible orders are ABC, ACB, BAC, BCA, CAB and CBA. There are n choices for the first stop, n − 1 for the second, and so on.
+
+n! means n × (n − 1) × ... × 1.
 
 <GrowthSimulator kind="permutations" />
 
+| Delivery stops | Orderings |
+| ---: | ---: |
+| 3 | 6 |
+| 4 | 24 |
+| 5 | 120 |
+| 10 | 3,628,800 |
 
-## Check your understanding
+Counting orderings is not the same as generating each one. Printing every full ordering costs Θ(n · n!) item outputs. Simply counting the number mathematically does not require enumerating all orderings.
 
-Does constructing every selection cost only the number of selections?
+## Recognize the difference
+
+Logarithmic work gets a little bigger when n doubles. Exponential work doubles when n increases by **one**. Don't confuse these opposite ideas.
 
 <details>
-  <summary>Check your answer</summary>
-  <p>Not necessarily. Copying or printing each selection adds work proportional to its length.</p>
+<summary>Check your answer: adding one optional topping to 8 existing toppings creates how many selections?</summary>
+
+512. There were 2⁸ = 256 before; adding the ninth doubles the count.
+
 </details>
 
 ---
 
-[Lesson overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/two-nested-for-loops) · [Next page](/docs/foundations/big-o-notation/space-complexity)
+[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/quadratic-and-linearithmic-time-counting-nested-work) · [Next page](/docs/foundations/big-o-notation/space-complexity-counting-extra-memory)

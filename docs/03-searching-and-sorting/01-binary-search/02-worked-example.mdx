@@ -10,6 +10,64 @@ Sometimes we want the first place a number could be inserted, even if it is abse
 
 Find the leftmost position where a value is at least the target. Keep a half-open search interval `[lo, hi)`. The boundary may be `hi`, including the position just after the last item.
 
+## Run it yourself
+
+Imagine inserting a new numbered ticket into a sorted rack before all tickets with the same number. A middle ticket tells you whether the correct gap is farther right or at its position or earlier. The answer is a gap, not necessarily an existing item.
+
+:::preview-code-editor[Find the first valid insertion position]{direction="vertical"}
+
+```python filename="binary-search.py"
+numbers = [2, 4, 4, 8]
+target = 4
+lo, hi = 0, len(numbers)
+while lo < hi:
+    mid = (lo + hi) // 2
+    print("Range:", lo, hi, "Mid:", mid, "Value:", numbers[mid])
+    if numbers[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid
+print("Insertion position:", lo)
+```
+
+```javascript filename="binary-search.js"
+const numbers = [2, 4, 4, 8];
+const target = 4;
+let lo = 0, hi = numbers.length;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  console.log("Range:", lo, hi, "Mid:", mid, "Value:", numbers[mid]);
+  if (numbers[mid] < target) {
+    lo = mid + 1;
+  } else {
+    hi = mid;
+  }
+}
+console.log("Insertion position:", lo);
+```
+
+```typescript filename="binary-search.ts"
+const numbers: number[] = [2, 4, 4, 8];
+const target = 4;
+let lo = 0, hi = numbers.length;
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  console.log("Range:", lo, hi, "Mid:", mid, "Value:", numbers[mid]);
+  if (numbers[mid] < target) {
+    lo = mid + 1;
+  } else {
+    hi = mid;
+  }
+}
+console.log("Insertion position:", lo);
+```
+
+:::
+
+Try targets 1, 4, 5 and 10. The insertion position may be zero or the array length.
+
+## Step through the original trace
+
 <PythonTrace example="binary-search" />
 
 For target 3, the first middle value is at index 2. Because it matches, keep searching to the left by setting `hi = 2`. Setting `hi = mid` retains the possibility that the boundary itself is at `mid`. The algorithm takes O(log n) time and O(1) auxiliary space.

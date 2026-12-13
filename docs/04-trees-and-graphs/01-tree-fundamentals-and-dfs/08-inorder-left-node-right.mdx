@@ -73,6 +73,77 @@ Which order is useful when a folder must be deleted only after its contents?
   <p>Postorder: process the children before their parent.</p>
 </details>
 
+## Run it yourself
+
+Each language builds its own sample binary tree. The node helper is setup; the algorithm starts below it.
+
+:::preview-code-editor[Compare three traversal orders]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+root = Node(4, Node(2, Node(1), Node(3)), Node(6))
+
+def preorder(node):
+    return [] if node is None else [node.value] + preorder(node.left) + preorder(node.right)
+
+def inorder(node):
+    return [] if node is None else inorder(node.left) + [node.value] + inorder(node.right)
+
+def postorder(node):
+    return [] if node is None else postorder(node.left) + postorder(node.right) + [node.value]
+
+for visit in [preorder, inorder, postorder]:
+    print(visit.__name__, visit(root))
+```
+
+```javascript filename="example.js"
+function node(value, left = null, right = null) {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function preorder(n) {
+  return n === null ? [] : [n.value, ...preorder(n.left), ...preorder(n.right)];
+}
+function inorder(n) {
+  return n === null ? [] : [...inorder(n.left), n.value, ...inorder(n.right)];
+}
+function postorder(n) {
+  return n === null ? [] : [...postorder(n.left), ...postorder(n.right), n.value];
+}
+for (const visit of [preorder, inorder, postorder]) console.log(visit.name, visit(root));
+```
+
+```typescript filename="example.ts"
+type TreeNode = { value: number; left: TreeNode | null; right: TreeNode | null };
+function node(value: number, left: TreeNode | null = null, right: TreeNode | null = null): TreeNode {
+  return { value, left, right };
+}
+const root = node(4, node(2, node(1), node(3)), node(6));
+
+function preorder(n: TreeNode | null): number[] {
+  return n === null ? [] : [n.value, ...preorder(n.left), ...preorder(n.right)];
+}
+function inorder(n: TreeNode | null): number[] {
+  return n === null ? [] : [...inorder(n.left), n.value, ...inorder(n.right)];
+}
+function postorder(n: TreeNode | null): number[] {
+  return n === null ? [] : [...postorder(n.left), ...postorder(n.right), n.value];
+}
+for (const visit of [preorder, inorder, postorder]) console.log(visit.name, visit(root));
+```
+
+:::
+
+## Try it
+
+Predict the three orders before running. Inorder is 1, 2, 3, 4, 6 for the sample tree. Inorder produces sorted values only for a binary search tree. These concise examples concatenate arrays, which can cost O(n²) on a skewed tree; accumulating into one shared output array gives O(n) traversal time and O(h) stack space, excluding output.
+
 ---
 
 [Lesson overview](/docs/trees-and-graphs/tree-fundamentals-and-dfs) · [Previous page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/two-traversal-strategies-depth-first-and-breadth-first) · [Next page](/docs/trees-and-graphs/tree-fundamentals-and-dfs/exercise-producing-a-traversal-order)

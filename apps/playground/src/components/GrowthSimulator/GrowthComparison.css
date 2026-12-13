@@ -1,0 +1,10 @@
+.growth-comparison svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
+.growth-comparison-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.75rem; }
+.growth-comparison-actions button { border: 1px solid currentColor; border-bottom-width: 3px; border-radius: 0.4rem; padding: 0.35rem 0.6rem; background: transparent; color: inherit; cursor: pointer; }
+.growth-comparison-actions button[aria-pressed="true"] { font-weight: 700; outline: 2px solid currentColor; outline-offset: 1px; }
+.growth-comparison label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.growth-comparison label input { flex: 1; min-width: 8rem; }
+.growth-comparison td:nth-last-child(-n+2) { font-variant-numeric: tabular-nums; text-align: right; }
+.growth-remaining { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.growth-remaining span { min-width: 1.6rem; text-align: center; border: 1px solid currentColor; border-radius: 0.25rem; padding: 0.2rem; }
+.growth-remaining span[data-discarded="true"] { opacity: 0.35; text-decoration: line-through; }

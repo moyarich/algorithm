@@ -1,0 +1,161 @@
+---
+title: "Use a double-ended queue"
+---
+
+## The deque: operations at both ends
+
+A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. A suitable deque supports all four in O(1) time, or amortized O(1) for a resizing array implementation.
+
+**A deque is a superset of the stack and the queue.** Use one end only, and it behaves as a stack. Use opposite ends, and it behaves as a queue. For this reason, collections.deque in Python and ArrayDeque in Java are the recommended implementation of both.
+
+```text
+   push_front ↓                              ↓ push_back
+              ┌─────┬─────┬─────┬─────┐
+   pop_front ↑│  B  │  C  │  D  │  E  │↑ pop_back
+              └─────┴─────┴─────┴─────┘
+
+   use only the right end     → STACK
+   push right, pop left       → QUEUE
+   use both, conditionally    → MONOTONIC DEQUE (sliding window maximum)
+```
+
+There are two implementations: a doubly linked list, the variant from the linked list lesson, or a circular array that manages both ends. Both give O(1) operations at both ends. The array version has better cache locality, for the reasons given earlier.
+
+### Where a deque is required
+
+In these four cases, a stack alone or a queue alone cannot do the job:
+
+1
+
+#### Sliding window maximum: the monotonic deque
+
+The two ends do two different jobs. Pop from the back to maintain the monotonic order, as in the monotonic stack from Lecture 1. Pop from the front to remove elements that have left the window. A stack cannot remove from the far end, and a queue cannot maintain the order. The algorithm is the monotonic stack pattern plus removal from the front.
+
+2
+
+#### Palindrome checking
+
+Compare and remove items from both ends at the same time. Each step needs one pop at each end.
+
+3
+
+#### Undo and redo in one structure · work-stealing schedulers
+
+In a work-stealing scheduler, the owning thread takes work from one end and other threads take work from the other end. This reduces contention, because the two ends rarely meet.
+
+4
+
+#### 0-1 BFS
+
+When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. This specialized 0–1 BFS maintains nondecreasing tentative distances; it is not plain BFS.
+
+<SequenceSimulator mode="deque" />
+
+## One structure, three behaviors
+
+The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
+
+<QueuePatternSimulator mode="deque" />
+
+## Run it yourself
+
+:::preview-code-editor[Operate on either end]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+d = deque()
+d.append(20)
+d.appendleft(10)
+d.append(30)
+print("Front:", d.popleft())
+print("Back:", d.pop())
+print("Remaining:", list(d))
+```
+
+```javascript filename="example.js"
+class Deque {
+  data = Array(4).fill(null);
+  front = 0;
+  size = 0;
+  pushFront(value) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.front = (this.front - 1 + this.data.length) % this.data.length;
+    this.data[this.front] = value;
+    this.size++;
+  }
+  pushBack(value) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.data[(this.front + this.size++) % this.data.length] = value;
+  }
+  popFront() {
+    if (!this.size) throw new Error("Empty");
+    const value = this.data[this.front];
+    this.data[this.front] = null;
+    this.front = (this.front + 1) % this.data.length;
+    this.size--;
+    return value;
+  }
+  popBack() {
+    if (!this.size) throw new Error("Empty");
+    const i = (this.front + --this.size) % this.data.length;
+    const value = this.data[i];
+    this.data[i] = null;
+    return value;
+  }
+}
+const d = new Deque();
+d.pushBack(20);
+d.pushFront(10);
+d.pushBack(30);
+console.log("Front:", d.popFront());
+console.log("Back:", d.popBack());
+console.log("Remaining:", d.popFront());
+```
+
+```typescript filename="example.ts"
+class Deque {
+  data: (number | null)[] = Array(4).fill(null);
+  front = 0;
+  size = 0;
+  pushFront(value: number) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.front = (this.front - 1 + this.data.length) % this.data.length;
+    this.data[this.front] = value;
+    this.size++;
+  }
+  pushBack(value: number) {
+    if (this.size === this.data.length) throw new Error("Full");
+    this.data[(this.front + this.size++) % this.data.length] = value;
+  }
+  popFront(): number {
+    if (!this.size) throw new Error("Empty");
+    const value = this.data[this.front]!;
+    this.data[this.front] = null;
+    this.front = (this.front + 1) % this.data.length;
+    this.size--;
+    return value;
+  }
+  popBack(): number {
+    if (!this.size) throw new Error("Empty");
+    const i = (this.front + --this.size) % this.data.length;
+    const value = this.data[i]!;
+    this.data[i] = null;
+    return value;
+  }
+}
+const d = new Deque();
+d.pushBack(20);
+d.pushFront(10);
+d.pushBack(30);
+console.log("Front:", d.popFront());
+console.log("Back:", d.popBack());
+console.log("Remaining:", d.popFront());
+```
+
+:::
+
+The result removes 10 from the front and 30 from the back, leaving 20. Python provides a standard deque; JS/TS illustrate a bounded circular implementation. Both ends take O(1) per operation in these models. A growing array deque has amortized rather than worst-case constant insertion.
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list) · [Next page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement)

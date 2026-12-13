@@ -10,6 +10,71 @@ Suppose you want two numbers adding to 10. After reading 8, remember it. When yo
 
 To find the indices of two values with a target sum, store the values you have already seen. For each new value, look up its complement before inserting it. This order prevents a single element from pairing with itself.
 
+## Run it yourself
+
+Imagine checking whether a matching puzzle piece is already in your labeled tray. Each number tells you exactly which missing partner to look for: target minus the current number. The dictionary records the index of each piece already encountered.
+
+:::preview-code-editor[Find two values adding to a target]{direction="vertical"}
+
+```python filename="hash-maps-and-sets.py"
+numbers = [8, 3, 5, 2]
+target = 10
+seen = {}
+for i, value in enumerate(numbers):
+    need = target - value
+    print("Value:", value, "Need:", need, "Seen:", seen)
+    if need in seen:
+        print("Pair indices:", seen[need], i)
+        break
+    seen[value] = i
+else:
+    print("No pair")
+```
+
+```javascript filename="hash-maps-and-sets.js"
+const numbers = [8, 3, 5, 2];
+const target = 10;
+const seen = new Map();
+let found = false;
+for (let i = 0; i < numbers.length; i++) {
+  const value = numbers[i];
+  const need = target - value;
+  console.log("Value:", value, "Need:", need, "Seen:", [...seen]);
+  if (seen.has(need)) {
+    console.log("Pair indices:", seen.get(need), i);
+    found = true;
+    break;
+  }
+  seen.set(value, i);
+}
+if (!found) console.log("No pair");
+```
+
+```typescript filename="hash-maps-and-sets.ts"
+const numbers: number[] = [8, 3, 5, 2];
+const target = 10;
+const seen = new Map<number, number>();
+let found = false;
+for (let i = 0; i < numbers.length; i++) {
+  const value = numbers[i];
+  const need = target - value;
+  console.log("Value:", value, "Need:", need, "Seen:", [...seen]);
+  if (seen.has(need)) {
+    console.log("Pair indices:", seen.get(need), i);
+    found = true;
+    break;
+  }
+  seen.set(value, i);
+}
+if (!found) console.log("No pair");
+```
+
+:::
+
+Try [5, 5] with target 10, then [5] with target 10. Checking before insertion prevents using one item twice.
+
+## Step through the original trace
+
 <PythonTrace example="hash-maps-and-sets" />
 
 For `[8, 3, 5, 2]`, the first three complement checks miss. At 2, the complement 8 is already stored at index 0. The scan takes expected O(n) time and O(n) space.

@@ -151,6 +151,55 @@ Why is recursion a natural fit for nested comments?
   <p>Every reply can itself have replies, so the same procedure works at each level.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Display nested replies]{direction="vertical"}
+
+```python filename="example.py"
+thread = {"text": "Question", "replies": [
+    {"text": "Answer", "replies": [
+        {"text": "Thanks", "replies": []}]},
+    {"text": "Another answer", "replies": []}]}
+
+def display(comment, depth=0):
+    print("  " * depth + comment["text"])
+    for reply in comment["replies"]:
+        display(reply, depth+1)
+
+display(thread)
+```
+
+```javascript filename="example.js"
+const thread = { text: "Question", replies: [
+  { text: "Answer", replies: [{ text: "Thanks", replies: [] }] },
+  { text: "Another answer", replies: [] }
+]};
+function display(comment, depth = 0) {
+  console.log("  ".repeat(depth) + comment.text);
+  for (const reply of comment.replies) display(reply, depth+1);
+}
+display(thread);
+```
+
+```typescript filename="example.ts"
+type Reply = { text: string; replies: Reply[] };
+const thread: Reply = { text: "Question", replies: [
+  { text: "Answer", replies: [{ text: "Thanks", replies: [] }] },
+  { text: "Another answer", replies: [] }
+]};
+function display(comment: Reply, depth = 0): void {
+  console.log("  ".repeat(depth) + comment.text);
+  for (const reply of comment.replies) display(reply, depth+1);
+}
+display(thread);
+```
+
+:::
+
+## Try it
+
+Add a nested reply. The empty replies array is an implicit base case. Every comment is visited once; traversal work O(n), stack O(h), plus the cost of generating and displaying text and indentation.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/every-person-in-the-company) · [Next page](/docs/foundations/recursion/two-children-per-node-and-the-tree-fans-out)

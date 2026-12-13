@@ -86,6 +86,58 @@ Why not insert the new item directly at the root?
   <p>That would displace the old root and could break the complete-tree shape or heap order.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Sift a new value upward]{direction="vertical"}
+
+```python filename="example.py"
+heap = [2, 5, 3, 9, 7]
+heap.append(1)
+i = len(heap) - 1
+while i > 0:
+    p = (i - 1) // 2
+    if heap[p] <= heap[i]:
+        break
+    heap[p], heap[i] = heap[i], heap[p]
+    i = p
+    print(heap)
+print("Result:", heap)
+```
+
+```javascript filename="example.js"
+const heap = [2, 5, 3, 9, 7];
+heap.push(1);
+let i = heap.length - 1;
+while (i > 0) {
+  const p = Math.floor((i - 1) / 2);
+  if (heap[p] <= heap[i]) break;
+  [heap[p], heap[i]] = [heap[i], heap[p]];
+  i = p;
+  console.log([...heap]);
+}
+console.log("Result:", heap);
+```
+
+```typescript filename="example.ts"
+const heap: number[] = [2, 5, 3, 9, 7];
+heap.push(1);
+let i = heap.length - 1;
+while (i > 0) {
+  const p = Math.floor((i - 1) / 2);
+  if (heap[p] <= heap[i]) break;
+  [heap[p], heap[i]] = [heap[i], heap[p]];
+  i = p;
+  console.log([...heap]);
+}
+console.log("Result:", heap);
+```
+
+:::
+
+## Try it
+
+Insert 8 instead of 1. Only the ancestor path of the new node can violate heap order. Sifting takes O(log n) comparisons and O(1) auxiliary space; dynamic-array append is amortized constant time. Trace printing is excluded.
+
 ---
 
 [Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/one-heap-two-representations) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/trace-a-removal)

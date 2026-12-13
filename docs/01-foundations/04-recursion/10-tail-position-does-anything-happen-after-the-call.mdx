@@ -145,6 +145,46 @@ Does tail recursion guarantee constant stack space in Python?
   <p>No. Tail-call elimination depends on the language and runtime.</p>
 </details>
 
+## Run it yourself
+
+:::preview-code-editor[Move pending work into an accumulator]{direction="vertical"}
+
+```python filename="example.py"
+def ordinary(n):
+    return 1 if n == 0 else n * ordinary(n-1)
+
+def tail(n, acc=1):
+    return acc if n == 0 else tail(n-1, acc*n)
+
+print(ordinary(5), tail(5))
+```
+
+```javascript filename="example.js"
+function ordinary(n) {
+  return n === 0 ? 1 : n * ordinary(n-1);
+}
+function tail(n, acc = 1) {
+  return n === 0 ? acc : tail(n-1, acc*n);
+}
+console.log(ordinary(5), tail(5));
+```
+
+```typescript filename="example.ts"
+function ordinary(n: number): number {
+  return n === 0 ? 1 : n * ordinary(n-1);
+}
+function tail(n: number, acc = 1): number {
+  return n === 0 ? acc : tail(n-1, acc*n);
+}
+console.log(ordinary(5), tail(5));
+```
+
+:::
+
+## Try it
+
+Both return 120. The tail version has no multiplication pending after the recursive call, but tail position alone does not guarantee constant stack usage. Python and most JS engines retain O(n) frames. Use a loop if constant stack usage is required.
+
 ---
 
 [Lesson overview](/docs/foundations/recursion) · [Previous page](/docs/foundations/recursion/two-children-per-node-and-the-tree-fans-out) · [Next page](/docs/foundations/recursion/print-every-frame-as-it-opens-and-closes)
