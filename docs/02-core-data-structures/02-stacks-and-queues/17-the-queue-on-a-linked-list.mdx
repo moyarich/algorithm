@@ -36,61 +36,6 @@ In a timed interview, use the deque from the standard library. Learn these two i
 
 <QueuePatternSimulator mode="linked-queue" />
 
-## The deque: operations at both ends
-
-A **double-ended queue (deque)** has four operations instead of two: push_front, push_back, pop_front and pop_back. All four run in O(1) time.
-
-**A deque is a superset of the stack and the queue.** Use one end only, and it behaves as a stack. Use opposite ends, and it behaves as a queue. For this reason, collections.deque in Python and ArrayDeque in Java are the recommended implementation of both.
-
-```text
-   push_front ↓                              ↓ push_back
-              ┌─────┬─────┬─────┬─────┐
-   pop_front ↑│  B  │  C  │  D  │  E  │↑ pop_back
-              └─────┴─────┴─────┴─────┘
-
-   use only the right end     → STACK
-   push right, pop left       → QUEUE
-   use both, conditionally    → MONOTONIC DEQUE (sliding window maximum)
-```
-
-There are two implementations: a doubly linked list, the variant from the linked list lesson, or a circular array that manages both ends. Both give O(1) operations at both ends. The array version has better cache locality, for the reasons given earlier.
-
-### Where a deque is required
-
-In these four cases, a stack alone or a queue alone cannot do the job:
-
-1
-
-#### Sliding window maximum: the monotonic deque
-
-The two ends do two different jobs. Pop from the back to maintain the monotonic order, as in the monotonic stack from Lecture 1. Pop from the front to remove elements that have left the window. A stack cannot remove from the far end, and a queue cannot maintain the order. The algorithm is the monotonic stack pattern plus removal from the front.
-
-2
-
-#### Palindrome checking
-
-Compare and remove items from both ends at the same time. Each step needs one pop at each end.
-
-3
-
-#### Undo and redo in one structure · work-stealing schedulers
-
-In a work-stealing scheduler, the owning thread takes work from one end and other threads take work from the other end. This reduces contention, because the two ends rarely meet.
-
-4
-
-#### 0-1 BFS
-
-When every edge costs either 0 or 1, push zero-cost moves to the front and unit-cost moves to the back. Plain BFS then handles a weighted graph.
-
-<SequenceSimulator mode="deque" />
-
-## One structure, three behaviors
-
-The previous slide stated that a deque is a superset of the stack and the queue. This simulator drives **the same object as a deque, then as a stack, then as a queue**. Only the methods that are called change.
-
-<QueuePatternSimulator mode="deque" />
-
 ## The queue you already have, and what a queue is not
 
 <table><tbody>
@@ -147,4 +92,4 @@ When a linked queue contains just one node, where do its front and rear point?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/circular-buffer) · [Next page](/docs/core-data-structures/stacks-and-queues/double-ended-queue)

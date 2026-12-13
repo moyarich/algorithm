@@ -1,0 +1,112 @@
+---
+title: "Track the minimum of a stack"
+---
+
+## Pattern B: stacks that carry extra state
+
+**The problem.** Support push, pop, top and get_min, all four in O(1) time. Scanning the stack for its minimum takes O(n) time. The goal is O(1).
+
+### Why a single min variable is not enough
+
+A single min variable works until the first pop. If the item removed was the minimum, you need the previous minimum. A single variable does not store it. Recovering it by scanning takes O(n) time.
+
+**The minimums form a sequence that unwinds in last-in, first-out (LIFO) order.** The most recent minimum is the first one to discard. A stack stores values in exactly that order, so keep the minimums in a second stack.
+
+### Two correct designs
+
+1
+
+#### Pair stack: each entry is (value, min_so_far)
+
+On push, store the value together with the smaller of the value and the minimum in the current top entry. get_min reads the second field of the top entry. **This design has no tie-handling to get wrong.** It costs one extra number per element. Give this design first in an interview.
+
+2
+
+#### Auxiliary min stack: a second stack that records only new minimums
+
+Push to the second stack only when the value is **less than or equal to** the current minimum. Pop from it only when the value leaving the main stack equals its top. The second stack is usually shorter than the main stack. It has one edge case, which the simulator below demonstrates.
+
+```text
+   push 5, 3, 7, 3
+
+   Design 1 · pairs                Design 2 · two stacks
+   ┌──────────────┐                 main        mins
+   │ (3, 3)  top  │                 ┌───┐      ┌───┐
+   │ (7, 3)       │                 │ 3 │      │ 3 │ ← pushed on the TIE
+   │ (3, 3)       │                 │ 7 │      │ 3 │
+   │ (5, 5)       │                 │ 3 │      │ 5 │
+   └──────────────┘                 │ 5 │      └───┘
+   get_min → read top's 2nd field   └───┘   get_min → read mins' top
+
+   mins is SHORTER than main, and that is expected:
+   it only records values that were ever a minimum.
+```
+
+<StackPatternSimulator mode="min-stack" />
+
+## Min Stack
+
+The simulator shows the main stack and minimum-history stack. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
+
+Then enable the broken strict comparison and run the same trace. Compare the step where get_min returns the wrong value.
+
+### Three bugs in this design
+
+- **&lt; instead of &lt;=**: shown above. Duplicated minimums are not recorded.
+
+- **Popping mins unconditionally on every pop.** This is the opposite error. It discards minimums that are still valid, so get_min again reports a value that is too large.
+
+- **Comparing by identity rather than by value.** In Java, Integer objects outside the cached −128…127 range are not interned, so val == mins.peek() can be false for two boxed 1000s. Use .equals(), or keep primitives. This bug passes small test inputs and fails on large ones.
+
+<StackPatternSimulator mode="min-stack" />
+
+## Run it yourself
+
+:::preview-code-editor[Keep a minimum with each entry]{direction="vertical"}
+
+```python filename="example.py"
+stack = []
+for value in [5, 3, 7, 3]:
+    minimum = min(value, stack[-1][1]) if stack else value
+    stack.append((value, minimum))
+    print("Push:", value, "Min:", stack[-1][1])
+while stack:
+    value, _ = stack.pop()
+    print("Pop:", value, "Min:", stack[-1][1] if stack else None)
+```
+
+```javascript filename="example.js"
+const stack = [];
+for (const value of [5, 3, 7, 3]) {
+  const minimum = stack.length ? Math.min(value, stack[stack.length - 1][1]) : value;
+  stack.push([value, minimum]);
+  console.log("Push:", value, "Min:", minimum);
+}
+while (stack.length) {
+  const [value] = stack.pop();
+  console.log("Pop:", value, "Min:", stack.length ? stack[stack.length - 1][1] : null);
+}
+```
+
+```typescript filename="example.ts"
+const stack: [number, number][] = [];
+for (const value of [5, 3, 7, 3]) {
+  const minimum = stack.length ? Math.min(value, stack[stack.length - 1][1]) : value;
+  stack.push([value, minimum]);
+  console.log("Push:", value, "Min:", minimum);
+}
+while (stack.length) {
+  const [value] = stack.pop()!;
+  console.log("Pop:", value, "Min:", stack.length ? stack[stack.length - 1][1] : null);
+}
+```
+
+:::
+
+## Try it
+
+Try duplicate minima and decreasing values. Each entry records the minimum of the prefix ending at that entry. Push is amortized O(1), pop and minimum lookup are O(1) in the usual dynamic-array model; space O(n).
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/evaluate-reverse-polish-notation) · [Next page](/docs/core-data-structures/stacks-and-queues/recursion-and-an-application-stack-stepped-together)

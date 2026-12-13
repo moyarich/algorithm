@@ -74,79 +74,6 @@ If the answer involves a distance or a position, such as "how many days until" o
 
 <StackPatternSimulator mode="temperatures" />
 
-## Daily Temperatures
-
-**The problem.** Given a list of daily temperatures, return for each day the number of days you must wait for a warmer one. If no warmer day comes, the answer is 0.
-
-Bar height is the temperature. The simulator highlights unresolved indices, records each resolved pair, and updates the answer array as warmer days arrive.
-
-**Run the other two inputs.** Strictly increasing: every day resolves the day before it immediately, and the stack never holds more than one entry. Strictly decreasing: no day resolves, the stack grows to the full length, and every answer stays 0. Both extremes still run in O(n) time.
-
-### Five bugs, each with a different wrong answer
-
-<table><tbody>
-    <tr><th>The bug</th><th>What goes wrong</th></tr>
-    <tr><td>Storing temperatures instead of indices</td><td>You cannot compute i - j, so the distance is lost</td></tr>
-    <tr><td>&lt;= instead of &lt; in the while condition</td><td>An equal temperature counts as "warmer". 70, 70 reports a wait of 1</td></tr>
-    <tr><td>if instead of while</td><td>Only one pending day resolves per step; every multi-pop step loses answers</td></tr>
-    <tr><td>Pushing i before the while loop instead of after</td><td>The element is compared against itself and immediately popped</td></tr>
-    <tr><td>Initializing ans with −1 when the problem says 0</td><td>Every unresolved day is wrong. This is the difference between this problem and Next Greater Element</td></tr>
-  </tbody></table>
-
-```python
-# previous greater: read the SURVIVOR, not the popped
-def previous_greater(nums):
-    ans = [-1] * len(nums)
-    stack = []                          # indices, values decreasing
-    for i, v in enumerate(nums):
-        while stack and nums[stack[-1]] <= v:
-            stack.pop()                 # popped, but NOT recorded
-        if stack:
-            ans[i] = i - stack[-1]      # the survivor IS the answer
-        stack.append(i)
-    return ans
-```
-
-```javascript
-// previous greater: read the SURVIVOR, not the popped
-function previousGreater(nums) {
-  const ans = new Array(nums.length).fill(-1);
-  const stack = [];                     // indices, values decreasing
-  for (let i = 0; i < nums.length; i++) {
-    while (stack.length && nums[stack[stack.length - 1]] <= nums[i]) {
-      stack.pop();                      // popped, but NOT recorded
-    }
-    if (stack.length) {
-      ans[i] = i - stack[stack.length - 1];   // the survivor IS the answer
-    }
-    stack.push(i);
-  }
-  return ans;
-}
-```
-
-```java
-// previous greater: read the SURVIVOR, not the popped
-int[] previousGreater(int[] nums) {
-  int[] ans = new int[nums.length];
-  Arrays.fill(ans, -1);
-  Deque<Integer> stack = new ArrayDeque<>();   // indices, values decreasing
-  for (int i = 0; i < nums.length; i++) {
-    while (!stack.isEmpty() && nums[stack.peek()] <= nums[i]) {
-      stack.pop();                             // popped, but NOT recorded
-    }
-    if (!stack.isEmpty()) {
-      ans[i] = i - stack.peek();               // the survivor IS the answer
-    }
-    stack.push(i);
-  }
-  return ans;
-}
-```
-
-<StackPatternSimulator mode="temperatures" />
-
-
 ## Check your understanding
 
 Why is this O(n) even though one day may pop several earlier days?
@@ -158,4 +85,4 @@ Why is this O(n) even though one day may pop several earlier days?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/recursion-and-an-application-stack-stepped-together) · [Next page](/docs/core-data-structures/stacks-and-queues/the-monotonic-stack-family)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/recursion-and-an-application-stack-stepped-together) · [Next page](/docs/core-data-structures/stacks-and-queues/daily-temperatures)

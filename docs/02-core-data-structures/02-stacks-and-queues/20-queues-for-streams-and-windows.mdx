@@ -61,59 +61,6 @@ Real systems use this pattern: **API rate limiting**, rolling p99 latency in a m
 
 <QueuePatternSimulator mode="recent" />
 
-## Number of Recent Calls
-
-**The problem.** Implement ping(t), which records a call at time t and returns how many calls have happened in the inclusive range [t - 3000, t]. Calls arrive with strictly increasing timestamps.
-
-The simulator displays the inclusive window bounds and removes expired timestamps from the queue. Two frames to watch:
-
-- **At ping(3001):** the front of the queue is 1 and the cutoff is exactly 1. 1 &lt; 1 is false, so nothing expires. **This is why the comparison is &lt; and not &lt;=:** the window includes the moment exactly 3000 ms ago.
-
-- **The second input sequence** ends with a large jump in time, and one ping drains almost the entire queue. This is why the expiry uses a while loop.
-
-### The guarantee that makes this work
-
-**The problem guarantees that timestamps arrive in strictly increasing order.** That guarantee is why a queue works here: the oldest timestamp is always at the front. Without it, the timestamp to expire could be at any position, and a queue would not be enough.
-
-**In streaming problems, the ordering guarantee tells you which structure to use.** Look for it in the constraints.
-
-### Four bugs
-
-- **&lt;= instead of &lt;:** expires a call that is exactly 3000 ms old and is still inside the window.
-
-- **if instead of while:** only one old call expires per ping, so the count stays too high after a gap in traffic.
-
-- **Reading q[0] without checking emptiness.** This is safe here only because the code appends before it expires, so the queue always holds at least one item. If you swap those two lines, the read can fail.
-
-- **Recomputing the count by scanning** instead of returning len(q). The length of the queue is the answer, because the queue holds exactly the live calls and nothing else.
-
-<QueuePatternSimulator mode="recent" />
-
-## Moving Average from a Data Stream
-
-**The problem.** Given a window size k, implement next(val), which returns the average of the last k values. If fewer than k values have arrived, it returns the average of all of them.
-
-The simulator displays the queue, its capacity and each eviction. It also shows the running-sum arithmetic with the actual values at each step.
-
-### Two common mistakes
-
-1
-
-#### Dividing by size instead of len(q)
-
-On the first call the window holds one value, not k. If you divide by k, then next(1) with k=3 returns 0.333 instead of 1.0. **Divide by the current number of items in the queue.** Test the warm-up period first, before k values have arrived.
-
-2
-
-#### Re-summing the window every call
-
-Re-summing returns the correct answer, but each call takes O(k) time. With the running sum, each call takes O(1) time regardless of k. For a k of one million, that difference decides whether a rate limiter keeps up with its input.
-
-Two more mistakes: **evicting before appending**, an off-by-one error that keeps k−1 items instead of k, and **integer division truncating the average**. In Java, total / q.size() with both values as int gives 4 where the answer is 4.667.
-
-<QueuePatternSimulator mode="average" />
-
-
 ## Check your understanding
 
 Why keep a running total instead of summing the entire window each time?
@@ -125,4 +72,4 @@ Why keep a running total instead of summing the entire window each time?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement) · [Next page](/docs/core-data-structures/stacks-and-queues/level-by-level-processing)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement) · [Next page](/docs/core-data-structures/stacks-and-queues/recent-calls)

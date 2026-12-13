@@ -165,6 +165,56 @@ Why push the children in reverse order?
   <p>The last item pushed is the first item removed, so reverse pushing preserves left-to-right output.</p>
 </details>
 
+## Pattern C: recursion is a stack
+
+Recursion is not a new technique here. Every recursive function already uses a stack.
+
+Every function call pushes a **frame** onto a stack that the runtime maintains. A frame holds the arguments, the local variables, and the return address, which is the point to resume at when the call finishes. Returning pops the frame and jumps back to that address. The structure is a stack because the call that started most recently must finish first.
+
+```text
+   factorial(4)                      THE CALL STACK  (drawn growing down)
+   ─────────────                     ┌────────────────────────────┐
+   returns 4 * factorial(3)          │ factorial(4)   n=4         │
+     returns 3 * factorial(2)        │ factorial(3)   n=3         │
+       returns 2 * factorial(1)      │ factorial(2)   n=2         │
+         returns 1  ◀── base case    │ factorial(1)   n=1   ◀──── │ top
+   ─────────────                     └────────────────────────────┘
+   unwind: 1 → 2 → 6 → 24            frames pop as values return
+
+   four frames are alive at once. This is the O(depth)
+   space cost of recursion.
+```
+
+### Three consequences
+
+1
+
+#### Why recursion uses O(depth) memory
+
+The memory used is the height of the call stack: n frames for factorial(n), and d frames for a structure nested d levels deep. The call stack is where recursion spends that memory.
+
+2
+
+#### Any recursive algorithm can be rewritten with an application stack, and vice versa
+
+The two forms are equivalent in power. The explicit version keeps in its own stack the data that the runtime keeps in the call stack. The recursive version is shorter and clearer. The iterative version avoids the recursion depth limit and lets you inspect the pending work.
+
+3
+
+#### Walking a nested structure always uses a stack
+
+Whenever you step into a part of a structure and still owe work to the part you came from, that debt is held in a stack. The recursive version keeps it on the call stack. The iterative version keeps it in a stack you allocate. On graphs and trees this walk has a name, **depth-first search**, and it arrives next week; the mechanism is the one on the next slide.
+
+### Why interviewers ask you to convert
+
+There are two reasons:
+
+- **The conversion shows that you understand the mechanism** and not only the pattern. To write the explicit version, you have to state what a single frame holds.
+
+- **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
+
+<NestedTraversalSimulator mode="flatten" />
+
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/evaluate-reverse-polish-notation) · [Next page](/docs/core-data-structures/stacks-and-queues/pattern-d-the-monotonic-stack)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/min-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/pattern-d-the-monotonic-stack)

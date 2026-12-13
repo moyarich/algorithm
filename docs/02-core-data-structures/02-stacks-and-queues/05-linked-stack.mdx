@@ -1,0 +1,15 @@
+---
+title: "Implement a linked stack"
+---
+
+## The same stack on a linked list
+
+This is the diagram from the linked list lesson with one name changed: **the head of the list is the top of the stack.** Push inserts a node at the head. Pop advances the head to the next node.
+
+The simulator separates two frames, because the order of these two assignments matters. node.next = self.head comes first, and self.head = node comes second. The simulator holds the intermediate state between them.
+
+<StackPatternSimulator mode="linked-stack" />
+
+---
+
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/array-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem)

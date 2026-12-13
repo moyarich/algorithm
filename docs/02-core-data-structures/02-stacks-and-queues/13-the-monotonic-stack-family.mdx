@@ -117,78 +117,6 @@ pattern D · **monotonic**: the stack holds sorted elements awaiting an answer
 
 **Lecture 2** changes exactly one thing: items leave from the other end. Breadth-first search is one consequence of that change.
 
-## FIFO: first-in, first-out
-
-A queue differs from a stack in one way: **you remove items from the other end.** Breadth-first search is one consequence of that change.
-
-A queue is a line. You join at the rear and leave from the front. The item that was added first is removed first. This order is called first-in, first-out (FIFO), and sometimes LILO, last-in, last-out. The examples are as common as the stack examples: a checkout line, a printer spool, a support ticket backlog, requests waiting for a web-server worker, and processes waiting for a CPU.
-
-```text
-   dequeue ←  ┌─────┬─────┬─────┬─────┐  ← enqueue
-   (leaves)   │  A  │  B  │  C  │  D  │   (joins)
-              └─────┴─────┴─────┴─────┘
-              front                rear
-
-   STACK vs QUEUE: same input A, B, C, D
-   ───────────────────────────────────────
-   stack out:  D  C  B  A      reversed
-   queue out:  A  B  C  D      preserved
-```
-
-### The fairness guarantee
-
-FIFO order gives a queue a second property: **fairness**. No item can be starved.
-
-Every item that joins a queue reaches the front eventually, because every item ahead of it is removed. A stack gives no such guarantee. In the plate example, the plate at the bottom of the pile can stay unwashed. This is why a task scheduler uses a queue and not a stack. Under sustained load, a stack-based scheduler lets the oldest job wait forever while newly arrived work goes ahead of it.
-
-### The ADT
-
-<table><tbody>
-    <tr><th>Operation</th><th>What it does</th><th>Returns</th><th>Cost</th></tr>
-    <tr><td>enqueue(x) / offer</td><td>Add at the rear</td><td>—</td><td>O(1)</td></tr>
-    <tr><td>dequeue() / poll</td><td>Remove from the front</td><td>The removed item</td><td>O(1)</td></tr>
-    <tr><td>front() / peek</td><td>Look at the front without removing</td><td>The front item</td><td>O(1)</td></tr>
-    <tr><td>is_empty()</td><td>—</td><td>A boolean</td><td>O(1)</td></tr>
-    <tr><td>size()</td><td>—</td><td>An integer</td><td>O(1)</td></tr>
-  </tbody></table>
-
-**Three vocabularies, two operations.** enqueue/dequeue is the textbook naming, offer/poll is the Java naming, and append/popleft is the naming used by the Python deque. All three pairs name the same two operations.
-
-A queue is missing the same operations as a stack: there is no indexing and no search. You must also make the same underflow decision for an empty queue.
-
-### The two pointers
-
-```text
-   enqueue('E')                          dequeue() → 'A'
-   ─────────────                         ────────────────
-   ┌───┬───┬───┬───┬───┐                 ┌───┬───┬───┬───┐
-   │ A │ B │ C │ D │ E │                 │ B │ C │ D │ E │
-   └───┴───┴───┴───┴───┘                 └───┴───┴───┴───┘
-     ▲               ▲                     ▲           ▲
-   front           rear                  front       rear
-   (only rear moved)                     (only front moved)
-
-   EMPTY: front == rear  (or size == 0)   → dequeue() → ERROR
-   FULL in a naive ring:  front == rear   → ambiguous: see slide 28
-```
-
-A queue tracks two pointers instead of one. That is the only structural difference from a stack, and it causes every implementation problem that follows. When queue code is wrong, the fastest diagnostic question is: which pointer moved, and should it have moved?
-
-### What Lecture 2 will cover
-
-- FIFO and the core operations, and why the obvious array implementation is broken
-
-- The circular buffer, the linked queue, and the deque that subsumes both
-
-- Deciding between a stack and a queue from the problem statement alone
-
-- Building a queue out of two stacks, and explaining its amortized cost
-
-- Processing data level by level, and writing BFS on a nested structure and on a grid
-
-<SequenceSimulator mode="queue" />
-
-
 ## Check your understanding
 
 Why store positions rather than only heights when calculating distances?
@@ -200,4 +128,4 @@ Why store positions rather than only heights when calculating distances?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/pattern-d-the-monotonic-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/daily-temperatures) · [Next page](/docs/core-data-structures/stacks-and-queues/fifo-first-in-first-out)
