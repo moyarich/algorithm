@@ -4,7 +4,16 @@ title: "Logarithmic time: halving the search space"
 
 ## Guess a number without trying them all
 
-I am thinking of a number from 1 to 16. Instead of asking whether it is 1, then 2, then 3, ask whether it is greater than 8. You can discard one half of the possibilities.
+Play a number-guessing game. The secret number is 13, but you only know it is between 1 and 16. Ask yes/no questions that cut the possible range in half:
+
+| Question | Answer | Remaining possibilities |
+| --- | --- | --- |
+| Greater than 8? | Yes | 9–16 |
+| Greater than 12? | Yes | 13–16 |
+| Greater than 14? | No | 13–14 |
+| Greater than 13? | No | 13 |
+
+Four questions identify the secret without guessing every number. This is the same elimination idea that makes binary search efficient, although binary search probes a middle element and may find the target before the range has shrunk to one.
 
 | Halvings | Candidates remaining |
 | ---: | ---: |
@@ -16,11 +25,11 @@ I am thinking of a number from 1 to 16. Instead of asking whether it is 1, then 
 
 A logarithm answers the reverse question of exponentiation: how many times must you double 1 to reach n? For 16, the answer is 4 because 2⁴ = 16.
 
-**O(log n), or logarithmic time, describes work that grows by a constant amount when input size is multiplied by a fixed factor.** Repeatedly halving the remaining problem with constant work per step is a common example.
+**O(log n), or logarithmic time, describes work bounded by a logarithm of input size. In a typical halving process, doubling the input adds about one step.** Repeatedly halving the remaining problem with constant work per step is a common example.
 
 ## Binary search
 
-The boxes now have sorted numbers on them. To find a target, inspect the middle number. If it is too small, everything to its left can be ruled out. If too large, rule out the right side.
+Now use an actual sorted array. To find a target, inspect the middle number. If it is too small, everything to its left can be ruled out. If too large, rule out the right side.
 
 <CodeGroup>
 <CodeTab label="Python">

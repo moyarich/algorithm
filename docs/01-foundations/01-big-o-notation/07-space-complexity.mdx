@@ -4,9 +4,9 @@ title: "Space complexity: counting extra memory"
 
 ## Work is not the same as memory
 
-Imagine checking a row of boxes while keeping a running count on a single scrap of paper. You can reuse that paper for every box. Or you could record every result on a separate sheet.
+Imagine a cashier adding up a shopping cart using a calculator. The display holds a running total: enter a price, add it, and reuse the same display. Now imagine also writing every price on a receipt. A larger cart needs a longer receipt, but the calculator still holds just one running total.
 
-Both methods inspect n boxes, but the second method needs more storage.
+Both methods visit every item. One keeps a fixed amount of working information; the other produces a growing record.
 
 **Space complexity describes how peak memory usage grows with input size.** Peak means the largest amount held at the same time, not the sum of all allocations over the entire run.
 
@@ -22,24 +22,23 @@ Distinguish three things:
 <CodeTab label="Python">
 
 ```python
-def count_red(boxes):
-    count = 0
-    for box in boxes:
-        if box == "red":
-            count += 1
-    return count
+def sum_prices(prices):
+    total = 0
+    for price in prices:
+        total += price
+    return total
 ```
 
 </CodeTab>
 <CodeTab label="JavaScript">
 
 ```javascript
-function countRed(boxes) {
-  let count = 0;
-  for (const box of boxes) {
-    if (box === "red") count++;
+function sumPrices(prices) {
+  let total = 0;
+  for (const price of prices) {
+    total += price;
   }
-  return count;
+  return total;
 }
 ```
 
@@ -50,11 +49,16 @@ We inspect n items, but reuse a fixed number of variables. Time Θ(n), auxiliary
 
 <GrowthSimulator kind="constant-space" />
 
-Now keep a new list of all the results:
+Now keep a receipt-like list of the running totals:
 
 ```python
-def mark_red(boxes):
-    return [box == "red" for box in boxes]
+def running_totals(prices):
+    totals = []
+    total = 0
+    for price in prices:
+        total += price
+        totals.append(total)
+    return totals
 ```
 
 The returned list holds n values. Time Θ(n), output space Θ(n); auxiliary space excluding the output is O(1) under the usual model.

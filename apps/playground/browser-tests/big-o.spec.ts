@@ -13,7 +13,7 @@ test("Big O overview compares growth and navigates into the rewritten lesson", a
   await expect(page).toHaveURL(/\/big-o-notation\/what-does-big-o-actually-tell-us$/);
   await expect(page.getByRole("heading", { name: "First, count work instead of seconds" })).toBeVisible();
   await page.getByRole("tab", { name: "TypeScript", exact: true }).click();
-  await expect(page.getByRole("tabpanel").filter({ hasText: "const boxes: string[]" })).toBeVisible();
+  await expect(page.getByRole("tabpanel").filter({ hasText: "const numbers: number[]" })).toBeVisible();
 });
 
 test("binary search demonstrates the remaining search space", async ({ page }) => {

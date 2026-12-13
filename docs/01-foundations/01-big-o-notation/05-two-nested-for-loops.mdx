@@ -4,7 +4,9 @@ title: "Quadratic and linearithmic time: counting nested work"
 
 ## Count pairs instead of counting loop keywords
 
-Suppose each box must be compared with every other box, including itself. For four boxes, there are four choices for the first box and four for the second: 16 ordered pairs.
+Imagine a restaurant lets you choose any one of four flavors of ice cream for the first scoop and any of those same four flavors for the second scoop. Order matters, and you can choose the same flavor twice.
+
+For each first scoop, there are four possible second scoops. That makes 4 × 4 = 16 ordered combinations. With eight flavors, there are 8 × 8 = 64. A program can generate those combinations with two nested loops.
 
 **O(n²), or quadratic time, describes work bounded by the square of the input size.** When n doubles, n² quadruples.
 
@@ -12,10 +14,10 @@ Suppose each box must be compared with every other box, including itself. For fo
 <CodeTab label="Python">
 
 ```python
-boxes = ["A", "B", "C", "D"]
+flavors = ["vanilla", "chocolate", "mint", "strawberry"]
 checks = 0
-for a in boxes:
-    for b in boxes:
+for a in flavors:
+    for b in flavors:
         checks += 1
         print(a, b)
 print("Pairs:", checks)
@@ -25,10 +27,10 @@ print("Pairs:", checks)
 <CodeTab label="JavaScript">
 
 ```javascript
-const boxes = ["A", "B", "C", "D"];
+const flavors = ["vanilla", "chocolate", "mint", "strawberry"];
 let checks = 0;
-for (const a of boxes) {
-  for (const b of boxes) {
+for (const a of flavors) {
+  for (const b of flavors) {
     checks++;
     console.log(a, b);
   }
@@ -43,17 +45,17 @@ console.log("Pairs:", checks);
 
 ## Nested doesn't always mean quadratic
 
-If each box gets five labels, the work is 5n. The inner loop doesn't grow.
+If every flavor is available in exactly five cup sizes, the work is 5n. The inner loop doesn't grow.
 
 ```python
-for box in boxes:
-    for label in range(5):
-        print(box, label)
+for flavor in flavors:
+    for size in range(5):
+        print(flavor, size)
 ```
 
 <GrowthSimulator kind="five" />
 
-If each of n boxes is compared with each of m labels, the work is n × m. Keep both variables unless you know how they relate.
+If each of n flavors can be paired with each of m toppings, the work is n × m. Keep both variables unless you know how they relate.
 
 <GrowthSimulator kind="product" />
 
@@ -61,7 +63,7 @@ If we compare only distinct pairs, the count is n(n − 1)/2, which still grows 
 
 ```python
 left = 0
-for right in range(len(boxes)):
+for right in range(len(flavors)):
     while left < right - 2:
         left += 1
 ```
@@ -70,7 +72,9 @@ The outer loop runs n times and left moves at most n times total. Together they 
 
 ## O(n log n): linear work repeated logarithmically
 
-Imagine a sorting process that splits the items into halves until each group contains one item, then merges the groups back together. At each merge level it visits all n items. The number of levels grows like log₂ n.
+Imagine sorting eight playing cards by splitting them into two piles, then splitting each pile until every pile contains one card. Merge two sorted piles by repeatedly taking the smaller top card. At each merging level, every card is moved once into a merged pile.
+
+With eight cards there are three merging levels: pairs, groups of four, then a group of eight. Each level moves eight cards, so the total is 8 × 3 = 24 card moves. That is the idea behind merge sort.
 
 <GrowthSimulator kind="n-log-n" />
 

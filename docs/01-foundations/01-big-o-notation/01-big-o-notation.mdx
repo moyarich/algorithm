@@ -4,9 +4,11 @@ title: "What does Big O actually tell us?"
 
 ## First, count work instead of seconds
 
-Imagine a row of numbered storage boxes. You need to find the box containing a red ball. If you know its position, you can open it directly. If you don't, you might have to open every box.
+At a supermarket, imagine two tasks. A cashier reads a queue counter to learn how many people are waiting. An employee without a counter counts everyone in the line, one person at a time. Assume the counter is already maintained and accurate; reading it is the only work we count.
 
-| Number of boxes | Known position | Search every box |
+Now translate that into programming: read the length of an existing array, or count its elements by visiting them individually.
+
+| Number of people or elements (n) | Read the existing count | Count individually |
 | ---: | ---: | ---: |
 | 4 | 1 | 4 |
 | 8 | 1 | 8 |
@@ -18,7 +20,7 @@ Both approaches solve the same problem. What changes is how much extra work each
 **Big O describes an upper bound on how quickly an algorithm's resource use grows as its input gets larger.** Usually we count time (work) or extra memory.
 
 - **Input size, n:** the number of items we are given. For a list, n is its length.
-- **Operation:** a chosen unit of work, such as inspecting a box.
+- **Operation:** a chosen unit of work, such as visiting one array element.
 - **Time complexity:** how total work grows with n, rather than how many seconds a particular computer takes.
 - **Space complexity:** how memory grows with n. We will distinguish input, output and extra working memory later.
 
@@ -32,48 +34,51 @@ Move the input-size slider. Compare the fixed count with the growing counts. Don
 <CodeTab label="Python">
 
 ```python
-boxes = ["blue", "green", "red", "yellow"]
-checks = 0
-for box in boxes:
-    checks += 1
-    print("Checked:", box)
-print("Total checks:", checks)
+numbers = [4, 2, 9, 7]
+count = 0
+for number in numbers:
+    count += 1
+    print("Visited:", number, "Count:", count)
+print("Total:", count)
+print("Existing length:", len(numbers))
 ```
 
 </CodeTab>
 <CodeTab label="JavaScript">
 
 ```javascript
-const boxes = ["blue", "green", "red", "yellow"];
-let checks = 0;
-for (const box of boxes) {
-  checks++;
-  console.log("Checked:", box);
+const numbers = [4, 2, 9, 7];
+let count = 0;
+for (const number of numbers) {
+  count++;
+  console.log("Visited:", number, "Count:", count);
 }
-console.log("Total checks:", checks);
+console.log("Total:", count);
+console.log("Existing length:", numbers.length);
 ```
 
 </CodeTab>
 <CodeTab label="TypeScript">
 
 ```typescript
-const boxes: string[] = ["blue", "green", "red", "yellow"];
-let checks = 0;
-for (const box of boxes) {
-  checks++;
-  console.log("Checked:", box);
+const numbers: number[] = [4, 2, 9, 7];
+let count = 0;
+for (const number of numbers) {
+  count++;
+  console.log("Visited:", number, "Count:", count);
 }
-console.log("Total checks:", checks);
+console.log("Total:", count);
+console.log("Existing length:", numbers.length);
 ```
 
 </CodeTab>
 </CodeGroup>
 
-The loop performs four checks. Add four more boxes mentally: now it performs eight. We model the number of checks as T(n) = n.
+Both approaches return 4. The loop visits four elements, while reading the stored length needs one access in Python lists and JavaScript arrays. Add four more numbers: the loop visits eight, but the length still takes one access. Our work models are T(n) = n and T(n) = 1. We are not counting the cost of building the input array or printing the trace.
 
 ## Why do we ignore some details?
 
-Suppose another approach checks every box twice. It makes 2n checks. Both n and 2n double when the input doubles, so both are O(n), called linear time.
+Suppose another approach visits every element twice. It makes 2n checks. Both n and 2n double when the input doubles, so both are O(n), called linear time.
 
 Suppose a program makes n² + 3n + 10 checks. For large inputs the n² term dominates. We describe its growth with O(n²). This does not mean that 3n + 10 checks disappeared.
 

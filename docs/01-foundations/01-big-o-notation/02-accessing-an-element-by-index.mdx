@@ -4,7 +4,9 @@ title: "Constant time: work that stays fixed"
 
 ## Go straight to the answer
 
-Your friend tells you the red ball is in box 3. You don't need to inspect boxes 0, 1 or 2. In an array, the computer can locate an element by its index in constant time under the usual random-access model.
+Think of a spreadsheet. If you know the value you need is in cell B20, you can type B20 into the name box and jump there. You do not have to read cells B1 through B19. The address, not the value, tells you where to go.
+
+An array index works similarly: numbers[2] reads the third element directly under the usual random-access model. The actual implementation is different from a spreadsheet, but both illustrate known-position access.
 
 **O(1), or constant time, means the amount of work is bounded independently of input size.** It does not mean exactly one instruction.
 

@@ -4,7 +4,9 @@ title: "Linear time: one item at a time"
 
 ## When every item matters
 
-You need to count the red balls in all the boxes. Knowing what is in one box cannot tell you what is in the others. You have to inspect each one.
+Imagine adding the prices of every item in a shopping cart. A cart with 4 items needs 4 price readings; a cart with 40 needs 40. Unless a total has already been calculated and stored, you cannot skip a price just because you have read the previous one.
+
+The programming equivalent is summing an array of numbers.
 
 **O(n), or linear time, means work grows at most proportionally to the number of input items.** A full scan is Θ(n): it needs exactly n inspections.
 
@@ -12,42 +14,43 @@ You need to count the red balls in all the boxes. Knowing what is in one box can
 <CodeTab label="Python">
 
 ```python
-boxes = ["red", "blue", "red", "green"]
-red = 0
+prices = [4, 2, 9, 7]
+total = 0
 checks = 0
-for box in boxes:
+for price in prices:
     checks += 1
-    if box == "red":
-        red += 1
-print("Red balls:", red, "Checks:", checks)
+    total += price
+    print("Price:", price, "Running total:", total)
+print("Total:", total, "Checks:", checks)
 ```
 
 </CodeTab>
 <CodeTab label="JavaScript">
 
 ```javascript
-const boxes = ["red", "blue", "red", "green"];
-let red = 0;
+const prices = [4, 2, 9, 7];
+let total = 0;
 let checks = 0;
-for (const box of boxes) {
+for (const price of prices) {
   checks++;
-  if (box === "red") red++;
+  total += price;
+  console.log("Price:", price, "Running total:", total);
 }
-console.log("Red balls:", red, "Checks:", checks);
+console.log("Total:", total, "Checks:", checks);
 ```
 
 </CodeTab>
 </CodeGroup>
 
-The input has four boxes, so there are four checks even though only two contain red balls. Count all visits, not only successful matches.
+The total is 22, but the work counter is 4. Changing a price does not change the number of visits. Adding another item does.
 
 <GrowthSimulator kind="linear" />
 
 ## Half the items is still linear
 
 ```python
-for i in range(len(boxes) // 2):
-    print(boxes[i])
+for i in range(len(prices) // 2):
+    print(prices[i])
 ```
 
 | n | Full scan | First half |
@@ -63,10 +66,10 @@ Both counts approximately double when n doubles. The half scan is still O(n), no
 ## Two loops one after another
 
 ```python
-for box in boxes:
-    print(box)
-for box in boxes:
-    print(box)
+for price in prices:
+    print(price)
+for price in prices:
+    print(price)
 ```
 
 The work is n + n = 2n. Sequential work adds. Since the constant factor does not change growth, the answer is O(n).
@@ -74,18 +77,18 @@ The work is n + n = 2n. Sequential work adds. Since the constant factor does not
 ## What if we stop early?
 
 ```python
-def contains_red(boxes):
-    for box in boxes:
-        if box == "red":
+def contains_price(prices, target):
+    for price in prices:
+        if price == target:
             return True
     return False
 ```
 
-Best case: one check, Θ(1). Worst case: n checks, Θ(n). With a guarantee that the first box contains red, the worst case under that restricted input condition changes.
+Best case: one check, Θ(1). Worst case: n checks, Θ(n). With a guarantee that the first price equals the target, the worst case under that restricted input condition changes.
 
 ## Try it
 
-A loop examines every third box. What happens when the input doubles?
+A loop examines every third array element. What happens when the input doubles?
 
 <details>
 <summary>Check your answer</summary>
