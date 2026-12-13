@@ -10,6 +10,41 @@ To look for cat, follow c, then a, then t. If any step is missing, the word cann
 
 Use a dictionary of children at each node. Walking an existing path answers a prefix query. An exact search additionally checks the terminal marker.
 
+## Run it yourself
+
+Imagine a branching route through a letter maze. Words with the same beginning share the same corridor, then branch at the first different letter. A finish flag marks an actual stored word, so reaching a corridor does not automatically mean you found a word.
+
+:::preview-code-editor[Store words by sharing their prefixes]{direction="vertical"}
+
+```python filename="tries-and-prefix-search.py"
+root = {"children": {}, "end": False}
+def insert(word):
+    node = root
+    for char in word:
+        node = node["children"].setdefault(char, {"children": {}, "end": False})
+    node["end"] = True
+
+def walk(text):
+    node = root
+    for char in text:
+        if char not in node["children"]:
+            return None
+        node = node["children"][char]
+    return node
+
+for word in ["car", "card", "cat"]:
+    insert(word)
+for text in ["ca", "car", "dog"]:
+    node = walk(text)
+    print(text, "prefix:", node is not None, "word:", node is not None and node["end"])
+```
+
+:::
+
+Insert "ca" and run again. Its prefix already existed, but its exact-word result changes from false to true.
+
+## Step through the original trace
+
 <PythonTrace example="tries-and-prefix-search" />
 
 Insert and lookup take expected O(k) time for a word or prefix of length k. Space grows with the number of distinct prefixes stored.
