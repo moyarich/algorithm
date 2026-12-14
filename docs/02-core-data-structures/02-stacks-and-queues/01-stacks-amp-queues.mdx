@@ -20,6 +20,18 @@ A stack uses `push` and `pop` at the same end. A queue adds at the back (`enqueu
 
 With suitable array or linked-list implementations, adding and removing at the supported ends costs O(1). Array-stack push is **O(1) amortized** because the array occasionally needs to grow.
 
+<SequenceSimulator mode="stack" />
+
+## Stack operations
+
+| Operation | Meaning |
+| --- | --- |
+| push | Add to top |
+| pop | Remove top |
+| peek | Read top |
+| isEmpty | Check for no items |
+| size | Count items |
+
 ## Run it yourself: Compare undo history with arrival order
 
 Think of an undo history and a printer queue. Both receive A, B and C, but removing the newest action and serving the oldest job are opposite operations. Watch the output order rather than memorizing the acronyms.
@@ -88,4 +100,4 @@ Which rule should a customer service waiting line use?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Next page](/docs/core-data-structures/stacks-and-queues/lifo-last-in-first-out)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Next page](/docs/core-data-structures/stacks-and-queues/array-stack)
