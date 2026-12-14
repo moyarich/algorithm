@@ -30,6 +30,10 @@ Two variables can refer to the same node. Assigning `b = a` does not copy the no
 | --- | --- | --- |
 | Access by index | O(1) | O(n) |
 | Insert after a known position | O(n) worst case | O(1) |
+| Remove from front | O(n) | O(1) |
+| Append | O(1) amortized | O(n), or O(1) with tail |
+| Remove last | O(1) | O(n), even with tail |
+| Search sorted values | O(log n) | O(n) |
 
 A linked list avoids shifting elements when changing links, but finding the position can still take O(n). This is useful when software already holds references to nodes it frequently moves, such as in an LRU cache.
 
@@ -38,6 +42,10 @@ When changing links, ask: **Which reference must I save before overwriting it?**
 <ListStructureSimulator mode="array-move" />
 
 <ListStructureSimulator mode="list-move" />
+
+Arrays also generally have better cache locality and lower per-element overhead. A singly linked list needs the predecessor to unlink a node; holding only the node is not generally enough.
+
+<CourseExercise exercise="linked-lists-21" />
 
 ## Run it yourself: Insert a delivery stop by changing links
 
