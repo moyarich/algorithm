@@ -1,22 +1,12 @@
 ---
-title: "Insert at the head"
+title: "Insertion"
 ---
 
-## The problem
+## Insert at the head
 
-Add a node before every existing node.
-
-## Build intuition
-
-Imagine adding an urgent delivery before the original first stop. The new stop must record the old first stop before you change the itinerary's starting address.
-
-For 20 → 30, make 10.next point to 20, then set head to 10. If you assign head first and then use the new head as its own successor, you create a self-loop.
+For 20 → 30, point the new node 10 at the old head, then make 10 the head. O(1) time.
 
 <LinkedListSimulator mode="insert" />
-
-## Run it yourself
-
-The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
 
 :::preview-code-editor[Insert at the head]{direction="vertical"}
 
@@ -96,21 +86,195 @@ console.log(values(head));
 
 :::
 
-## Complexity
+## Append at the tail
 
-O(1) time and one new node; O(1) auxiliary space.
+For 10 → 20, find the last node and point it at 30. O(n) with only a head reference, O(1) with a maintained tail.
 
-## Try it
+<LinkedListOperations mode="append" />
 
-Try inserting into an empty list.
+:::preview-code-editor[Insert at the tail]{direction="vertical"}
 
-<details>
-<summary>Does an empty list need a different algorithm?</summary>
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
 
-No. The new node's next reference becomes null and head points to it.
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
 
-</details>
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def append(head, value):
+    new_node = Node(value)
+    if head is None:
+        return new_node
+    current = head
+    while current.next is not None:
+        current = current.next
+    current.next = new_node
+    return head
+
+print(values(append(build([10, 20]), 30)))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function append(head, value) {
+  const newNode = node(value);
+  if (head === null) return newNode;
+  let current = head;
+  while (current.next !== null) current = current.next;
+  current.next = newNode;
+  return head;
+}
+console.log(values(append(build([10, 20]), 30)));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function append(head: ListNode | null, value: number): ListNode {
+  const newNode = node(value);
+  if (head === null) return newNode;
+  let current = head;
+  while (current.next !== null) current = current.next;
+  current.next = newNode;
+  return head;
+}
+console.log(values(append(build([10, 20]), 30)));
+```
+
+:::
+
+## Insert after a known node
+
+For 10 → 30, point 20 at 30 before pointing 10 at 20. O(1) once the predecessor is known.
+
+<LinkedListOperations mode="insert-after" />
+
+:::preview-code-editor[Insert after a known node]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+head = build([10, 30])
+assert head is not None
+held = head
+new_node = Node(20, held.next)
+held.next = new_node
+print(values(head))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+const head = build([10, 30]);
+const held = head;
+const newNode = node(20, held.next);
+held.next = newNode;
+console.log(values(head));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+const head = build([10, 30])!;
+const held = head;
+const newNode = node(20, held.next);
+held.next = newNode;
+console.log(values(head));
+```
+
+:::
 
 ---
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/traversing-a-linked-list) · [Next page](/docs/core-data-structures/linked-lists/insert-at-tail)
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/traversing-a-linked-list) · [Next page](/docs/core-data-structures/linked-lists/delete-by-value)
