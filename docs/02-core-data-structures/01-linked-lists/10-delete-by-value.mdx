@@ -1,22 +1,12 @@
 ---
-title: "Delete the first matching value"
+title: "Removal"
 ---
 
-## The problem
+## Remove the first match
 
-Remove the first occurrence of a target value, leaving other nodes in order.
-
-## Build intuition
-
-Imagine canceling one delivery. You need the previous stop to point to the stop after the canceled one. If the canceled stop is first, change the starting address instead.
-
-For 10 → 20 → 30, deleting 20 means setting 10.next to 30. Walking past 20 with a local cursor does not modify the itinerary.
+For 10 → 20 → 30, point 10 at 30 to remove 20. If the head matches, return its successor. O(n) time, O(1) auxiliary space.
 
 <LinkedListOperations mode="delete" />
-
-## Run it yourself
-
-The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
 
 :::preview-code-editor[Delete the first matching value]{direction="vertical"}
 
@@ -126,21 +116,109 @@ console.log(values(remove(build([10, 20, 30]), 20)));
 
 :::
 
-## Complexity
+## Remove every match
 
-O(n) worst-case time to find the target, O(1) auxiliary space. The actual unlink is constant work.
+A dummy node gives even the head a predecessor. Unlink a matching successor without advancing the predecessor; otherwise advance. Return dummy.next. O(n) time, O(1) auxiliary space.
 
-## Try it
+<LinkedListOperations mode="remove-all" />
 
-Try deleting the first, last, absent and only value; also try duplicate targets.
+:::preview-code-editor[Remove all matching nodes using a sentinel]{direction="vertical"}
 
-<details>
-<summary>Why return head?</summary>
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
 
-Deleting the first node changes the starting reference. The caller must receive the new head.
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
 
-</details>
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def remove_all(head, target):
+    dummy = Node(0, head)
+    prev = dummy
+    while prev.next is not None:
+        if prev.next.value == target:
+            prev.next = prev.next.next
+        else:
+            prev = prev.next
+    return dummy.next
+
+print(values(remove_all(build([20, 20, 10, 20]), 20)))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function removeAll(head, target) {
+  const dummy = node(0, head);
+  let prev = dummy;
+  while (prev.next !== null) {
+    if (prev.next.value === target) prev.next = prev.next.next;
+    else prev = prev.next;
+  }
+  return dummy.next;
+}
+console.log(values(removeAll(build([20, 20, 10, 20]), 20)));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function removeAll(head: ListNode | null, target: number): ListNode | null {
+  const dummy = node(0, head);
+  let prev = dummy;
+  while (prev.next !== null) {
+    if (prev.next.value === target) prev.next = prev.next.next;
+    else prev = prev.next;
+  }
+  return dummy.next;
+}
+console.log(values(removeAll(build([20, 20, 10, 20]), 20)));
+```
+
+:::
 
 ---
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/insert-after-a-node) · [Next page](/docs/core-data-structures/linked-lists/the-five-edge-cases-empty-single-first-last-absent)
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/insert-at-head) · [Next page](/docs/core-data-structures/linked-lists/complexity-of-each-operation)
