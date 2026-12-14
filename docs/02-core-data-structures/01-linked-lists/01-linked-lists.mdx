@@ -14,6 +14,16 @@ head → [A | next] → [B | next] → [C | null]
 
 To reach C from the head, follow two links.
 
+The tail is the last node. An empty list has a null head.
+
+<ListStructureSimulator mode="construct" />
+
+## References
+
+Two variables can refer to the same node. Assigning `b = a` does not copy the node. Changing `b.next` changes the shared object; assigning `b = anotherNode` changes only the variable.
+
+<ListStructureSimulator mode="alias" />
+
 ## The trade-off
 
 | Operation | Array | Singly linked list |
@@ -24,6 +34,10 @@ To reach C from the head, follow two links.
 A linked list avoids shifting elements when changing links, but finding the position can still take O(n). This is useful when software already holds references to nodes it frequently moves, such as in an LRU cache.
 
 When changing links, ask: **Which reference must I save before overwriting it?**
+
+<ListStructureSimulator mode="array-move" />
+
+<ListStructureSimulator mode="list-move" />
 
 ## Run it yourself: Insert a delivery stop by changing links
 
@@ -90,4 +104,4 @@ What happens if B no longer points to C?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Next page](/docs/core-data-structures/linked-lists/node-structure-and-terminology)
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Next page](/docs/core-data-structures/linked-lists/traversing-a-linked-list)
