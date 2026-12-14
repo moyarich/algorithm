@@ -1,37 +1,12 @@
 ---
-title: "In-place reversal of a linked list"
+title: "Reversing linked lists"
 ---
 
-## Start with the idea
+## Reverse the whole list
 
-Imagine reversing a treasure hunt so that the last clue becomes the first. Each arrow must point back toward the clue you just visited.
+To reverse A → B → C, keep three references: previous, current and next. Save the next node, point current back to previous, then advance both pointers. When current is null, previous is the new head.
 
-Start with A → B → C. Save B before changing A.next to None. Then save C before making B point to A. Finally make C point to B and set head to C.
-
-## In-place reversal of a linked list
-
-Everything so far has been one operation on one playlist. This module is different: each technique is a *pattern* you will recognise in problems you have not seen, and each comes with a worked example in a completely different domain — so you see the pattern, not the playlist.
-
-**The scenario.** A delivery driver has a route: depot → Elm → Oak. They have finished, and now need to retrace it back to the depot, stopping at each address again. Rather than build a second list, reverse the one you have.
-
-```text
-STEP 0:  None    [Depot] ──▶ [Elm] ──▶ [Oak] ──▶ None
-          prev      cur
-
-STEP 1:  None ◀── [Depot]    [Elm] ──▶ [Oak] ──▶ None
-                    prev      cur
-
-STEP 2:  None ◀── [Depot] ◀── [Elm]    [Oak] ──▶ None
-                               prev     cur
-
-STEP 3:  None ◀── [Depot] ◀── [Elm] ◀── [Oak]    None
-                                        prev      cur   ← loop ends
-         return prev
-```
-
-Spend real time on those four snapshots — the code is meaningless without them. This simulator steps **one line at a time**, so nxt, prev and cur can each be watched moving on their own step:
-
-**Say the four steps out loud until they are automatic: save, flip, advance, advance.**
+<LinkedListSimulator mode="reverse" />
 
 :::preview-code-editor[Reverse a linked list]{direction="vertical"}
 
@@ -139,61 +114,131 @@ console.log("After:", values(head));
 
 :::
 
-The invariant: prev is the head of the already reversed prefix, and cur is the first unprocessed node. Saving nxt keeps the remaining suffix reachable. Try [], [10], and [10, 20, 30, 40]. The algorithm takes O(n) time and O(1) auxiliary space; building and printing the list are demonstration costs.
+O(n) time and O(1) auxiliary space. Recursive reversal instead uses O(n) call-stack space.
 
-<LinkedListSimulator mode="reverse" />
+## Reverse part of a list
 
-## Compare with recursive reversal
+For 10 → 20 → 30 → 40 → 50, reverse positions 2–4 to get 10 → 40 → 30 → 20 → 50. Keep the predecessor and original segment head so the reversed segment can reconnect to both ends. Positions are one-based and inclusive; assume valid positions.
 
-The recursive version reverses the suffix first, then attaches the current node to its end. It takes O(n) time and O(n) stack space. Unlike iterative reversal, it relies on the call stack to remember the remaining reference updates. The Java method is a reference implementation for use in a Java class.
+<LinkedListOperations mode="sublist" />
 
-```python
-def reverse_recursive(head):
-    if head is None or head.next is None:
-        return head                      # base case: this is the new head
-    new_head = reverse_recursive(head.next)
-    head.next.next = head                # the node ahead points back at me
-    head.next = None                     # I now terminate the list
-    return new_head
+:::preview-code-editor[Reverse a sublist]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def reverse_between(head, left, right):
+    dummy = Node(0, head)
+    before = dummy
+    for _ in range(left - 1):
+        before = before.next
+    tail = cur = before.next
+    prev = None
+    for _ in range(right - left + 1):
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    before.next = prev
+    tail.next = cur
+    return dummy.next
+
+print(values(reverse_between(build([10, 20, 30, 40, 50]), 2, 4)))
 ```
 
-```javascript
-function reverseRecursive(head) {
-  if (head === null || head.next === null) {
-    return head;                         // base case: this is the new head
-  }
-  const newHead = reverseRecursive(head.next);
-  head.next.next = head;                 // the node ahead points back at me
-  head.next = null;                      // I now terminate the list
-  return newHead;
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
 }
-```
-
-```java
-static Node reverseRecursive(Node head) {
-  if (head == null || head.next == null) {
-    return head;                         // base case: this is the new head
-  }
-  Node newHead = reverseRecursive(head.next);
-  head.next.next = head;                 // the node ahead points back at me
-  head.next = null;                      // I now terminate the list
-  return newHead;
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
 }
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function reverseBetween(head, left, right) {
+  const dummy = node(0, head);
+  let before = dummy;
+  for (let i = 1; i < left; i++) before = before.next;
+  let cur = before.next, prev = null;
+  const tail = cur;
+  for (let i = left; i <= right; i++) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  before.next = prev;
+  tail.next = cur;
+  return dummy.next;
+}
+console.log(values(reverseBetween(build([10, 20, 30, 40, 50]), 2, 4)));
 ```
 
-## What happens if you overwrite before saving?
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
 
-<LinkedListOperations mode="reverse-bug" />
+function reverseBetween(head: ListNode | null, left: number, right: number): ListNode | null {
+  const dummy = node(0, head);
+  let before = dummy;
+  for (let i = 1; i < left; i++) before = before.next!;
+  let cur = before.next, prev: ListNode | null = null;
+  const tail = cur!;
+  for (let i = left; i <= right; i++) {
+    const next = cur!.next;
+    cur!.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  before.next = prev;
+  tail.next = cur;
+  return dummy.next;
+}
+console.log(values(reverseBetween(build([10, 20, 30, 40, 50]), 2, 4)));
+```
 
+:::
 
-## Check your understanding
-
-Why must you save the next node before reversing each arrow?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>After rewriting the arrow, it no longer leads to the unprocessed part of the list.</p>
-</details>
+O(n) worst-case time and O(1) auxiliary space.
 
 ---
 
