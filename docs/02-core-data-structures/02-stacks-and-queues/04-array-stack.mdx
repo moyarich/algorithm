@@ -1,24 +1,20 @@
 ---
-title: "Implement a growing array stack"
+title: "Stack implementations"
 ---
 
-## A stack backed by a growing array
+A stack defines removal order, not storage. Use a dynamic array by default; linked nodes offer constant-time push without resizing in the standard allocation model.
 
-This code uses an explicit _resize instead of the built-in Python list, because a built-in list hides the doubling copy. The capacity slots are drawn as dashed cells for the same reason.
+| Operation | Dynamic array | Linked nodes |
+| --- | --- | --- |
+| Push | O(1) amortized | O(1) |
+| Pop | O(1) in this implementation | O(1) |
+| Storage | O(n) peak capacity | O(n) nodes |
 
-The important frame is the fifth push. The array is full, so the code allocates a second block, copies four elements across one at a time, and drops the old block. All of this work happens inside a single push call.
+## Growing array
 
-### Three common bugs in this class
-
-- **Off-by-one between size and the last index.** The write goes to data[size]. The read comes from data[size - 1]. Reversing the two either skips a slot or overwrites the top.
-
-- **Resizing after the write instead of before it.** The capacity check must run first. If the write runs first, every growth raises an index-out-of-bounds error.
-
-- **Not clearing the popped slot.** In a garbage-collected language, a stale reference in an unused slot keeps a dead object alive. That is a memory leak, and a test for correctness will not catch it. The line self.data[self.size] = None releases the reference.
+Append at the end. When capacity is full, double it and copy existing items. A resizing push costs O(n), but pushes average O(1) amortized. Arrays generally have better cache locality.
 
 <StackPatternSimulator mode="array-stack" />
-
-## Run it yourself
 
 :::preview-code-editor[Grow an array-backed stack]{direction="vertical"}
 
@@ -105,8 +101,80 @@ while (stack.size) console.log("Pop:", stack.pop());
 
 :::
 
-Start with capacity two and watch growth to four, then eight. An individual resizing push costs O(n), but doubling makes push amortized O(1). Pop is O(1) in this implementation, which does not shrink storage. Space is O(maximum size reached).
+## Linked stack
+
+The head is the top. Push inserts at the head; pop advances the head to its successor.
+
+<StackPatternSimulator mode="linked-stack" />
+
+:::preview-code-editor[Push and pop at the head]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+class Stack:
+    def __init__(self):
+        self.top = None
+    def push(self, value):
+        self.top = Node(value, self.top)
+    def pop(self):
+        if self.top is None:
+            raise IndexError("Empty stack")
+        value = self.top.value
+        self.top = self.top.next
+        return value
+
+stack = Stack()
+for value in [10, 20, 30]:
+    stack.push(value)
+while stack.top is not None:
+    print(stack.pop())
+```
+
+```javascript filename="example.js"
+class Stack {
+  top = null;
+  push(value) {
+    this.top = { value, next: this.top };
+  }
+  pop() {
+    if (this.top === null) throw new Error("Empty stack");
+    const value = this.top.value;
+    this.top = this.top.next;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30]) stack.push(value);
+while (stack.top !== null) console.log(stack.pop());
+```
+
+```typescript filename="example.ts"
+type StackNode = { value: number; next: StackNode | null };
+class Stack {
+  top: StackNode | null = null;
+  push(value: number) {
+    this.top = { value, next: this.top };
+  }
+  pop(): number {
+    if (this.top === null) throw new Error("Empty stack");
+    const value = this.top.value;
+    this.top = this.top.next;
+    return value;
+  }
+}
+const stack = new Stack();
+for (const value of [10, 20, 30]) stack.push(value);
+while (stack.top !== null) console.log(stack.pop());
+```
+
+:::
+
+For everyday code, use Python list, JavaScript/TypeScript Array, Java ArrayDeque or C++ std::stack.
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/two-ways-to-build-one) · [Next page](/docs/core-data-structures/stacks-and-queues/linked-stack)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stacks-amp-queues) · [Next page](/docs/core-data-structures/stacks-and-queues/valid-parentheses)
