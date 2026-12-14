@@ -10,7 +10,7 @@ In A ⇄ B ⇄ C, removing B requires A to point forward to C and C to point bac
 
 ## Doubly linked lists: a second reference per node
 
-Module 5 ended on a frustration: even holding a node, you cannot remove it in O(1), because you cannot reach its predecessor. The fix is direct. **The feature that demands it: your browser's back and forward buttons.**
+even holding a node, you cannot remove it in O(1), because you cannot reach its predecessor. The fix is direct. **The feature that demands it: your browser's back and forward buttons.**
 
 ```text
 None ◀── ┌────┬───────┬────┐ ◀── ┌────┬───────┬────┐ ◀── ┌────┬───────┬────┐
@@ -35,7 +35,7 @@ the user is viewing [docs] and presses BACK
   O(1) against O(n), for one of the most-pressed buttons in the browser.
 ```
 
-So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is the frustration Module 5 ended on: **removal with no search at all**. Select removal of the current page and watch the reference writes:
+So the back button is answered, and the whole cost was **one extra reference per page**. The second payoff is larger, and it is **removal with no search at all**. Select removal of the current page and watch the reference writes:
 
 ```python
 class DNode:
@@ -71,7 +71,6 @@ Used for **round-robin** turn-taking: whose turn is next in a game, which server
 
 The one thing to remember: **while cur is not None never terminates here.** There is no None. You stop when you arrive back where you started — using is (same object), not == (same value), because duplicate values would stop you early.
 
-You will see a cycle drawn as an actual loop in 7.3, where the loop is a *bug* rather than a design choice — a chain that was never meant to close.
 
 <ListStructureSimulator mode="circular" />
 
@@ -87,4 +86,4 @@ How can you stop walking a circular list?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/complexity-of-each-operation) · [Next page](/docs/core-data-structures/linked-lists/in-place-reversal-of-a-linked-list)
+[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/delete-by-value) · [Next page](/docs/core-data-structures/linked-lists/in-place-reversal-of-a-linked-list)
