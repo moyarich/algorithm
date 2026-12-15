@@ -2,17 +2,9 @@
 title: "Worked example"
 ---
 
-# Hash Maps and Sets: Worked example
+Find two indices whose values add to a target. For each value x, look up target−x in a map of previously seen values and indices. If present, return the pair; otherwise store x and its index. Checking before insertion prevents pairing an item with itself.
 
-Suppose you want two numbers adding to 10. After reading 8, remember it. When you read 2, ask whether 8 is already remembered. You found a pair without comparing 2 against every earlier number.
-
-## Worked example
-
-To find the indices of two values with a target sum, store the values you have already seen. For each new value, look up its complement before inserting it. This order prevents a single element from pairing with itself.
-
-## Run it yourself
-
-Imagine checking whether a matching puzzle piece is already in your labeled tray. Each number tells you exactly which missing partner to look for: target minus the current number. The dictionary records the index of each piece already encountered.
+For [8, 3, 5, 2] and target 10, reading 2 finds its complement 8 at index 0.
 
 :::preview-code-editor[Find two values adding to a target]{direction="vertical"}
 
@@ -71,13 +63,9 @@ if (!found) console.log("No pair");
 
 :::
 
-Try [5, 5] with target 10, then [5] with target 10. Checking before insertion prevents using one item twice.
-
-## Step through the original trace
-
 <PythonTrace example="hash-maps-and-sets" />
 
-For `[8, 3, 5, 2]`, the first three complement checks miss. At 2, the complement 8 is already stored at index 0. The scan takes expected O(n) time and O(n) space.
+Expected time O(n), auxiliary space O(n). Compare [5, 5] and [5] with target 10.
 
 ---
 
