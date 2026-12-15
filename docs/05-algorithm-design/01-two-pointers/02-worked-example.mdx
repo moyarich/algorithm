@@ -67,3 +67,15 @@ if (!found) console.log("No pair");
 <PythonTrace example="two-pointers" />
 
 Each iteration moves one pointer inward. Time O(n), auxiliary space O(1) for already sorted input. Try an unreachable target.
+
+## Practice
+
+For `[1, 2, 4, 7, 11]` and target 9, what are the first two pointer moves?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    Start with 1 and 11. Their sum is 12, so move the right pointer to 7. Then
+    the sum is 8, so move the left pointer to 2. The new sum is 9.
+  </p>
+</details>
