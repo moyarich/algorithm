@@ -2,19 +2,13 @@
 title: "Constant time: work that stays fixed"
 ---
 
-## Go straight to the answer
+Knowing a spreadsheet cell address lets you jump straight to it. An array index similarly provides direct access under the random-access model.
 
-Think of a spreadsheet. If you know the value you need is in cell B20, you can type B20 into the name box and jump there. You do not have to read cells B1 through B19. The address, not the value, tells you where to go.
-
-An array index works similarly: numbers[2] reads the third element directly under the usual random-access model. The actual implementation is different from a spreadsheet, but both illustrate known-position access.
-
-**O(1), or constant time, means the amount of work is bounded independently of input size.** It does not mean exactly one instruction.
+O(1) means work is bounded independently of input size, not that exactly one instruction executes.
 
 <GrowthSimulator kind="constant" />
 
-Increase n. Notice the total stays at one modeled access.
-
-## One access, three accesses, same growth
+## Fixed work
 
 :::preview-code-editor[Read three array positions]{direction="vertical"}
 
@@ -41,11 +35,9 @@ console.log(numbers[2]);
 
 :::
 
-Assume at least three elements. The code reads three positions whether the array has four elements or a million. We count reads, not the time to display arbitrary values.
+Reading three known positions takes constant work regardless of array length (assuming they exist).
 
 <GrowthSimulator kind="first-three" />
-
-## A loop can still be constant time
 
 :::preview-code-editor[Fixed number of iterations]{direction="vertical"}
 
@@ -56,22 +48,7 @@ for i in range(5):
 
 :::
 
-Five iterations do not depend on n. That is O(1) relative to the input size. The loop keyword alone tells us nothing about complexity.
-
-## Don't confuse index with value
-
-Getting the element at a known index is O(1). Finding the index of an unknown value in an unsorted array can take O(n). A linked list also cannot jump directly to index 3 without following links.
-
-## Predict before checking
-
-An array grows from 100 to 10,000 elements. A function reads the first and last element. How many reads now?
-
-<details>
-<summary>Check your answer</summary>
-
-Two reads. The work is still O(1).
-
-</details>
+A loop with five iterations is also O(1). Finding an unknown value in an unsorted array, unlike reading a known index, can take O(n).
 
 ---
 
