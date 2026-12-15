@@ -1,5 +1,5 @@
 ---
-title: "Breadth-first tree traversal"
+title: "Breadth-first and level-order traversal"
 ---
 
 BFS visits nodes by distance from the root. For A with children B and C, and D below B, BFS visits A, B, C, D; preorder DFS visits A, B, D, C. Use a FIFO queue: remove the front node, visit it, append its existing children.
@@ -51,6 +51,20 @@ Time O(n); queue space O(w), where w is maximum level width, with reclaiming sto
 
 <CourseExercise exercise="tree-choice" />
 
+## Group by level
+
+To group nodes by level, snapshot the queue size before processing each level. Process exactly that many nodes; newly appended children belong to the next level. For root 4 with children 2 and 6, and 2's children 1 and 3, the result is [[4], [2, 6], [1, 3]].
+
+<TreeBfsSimulator />
+
+
+
+DFS can also group values by passing depth down and appending to the corresponding bucket.
+
+<TreeBfsSimulator mode="dfs-levels" initialExample={1} />
+
+Time O(n) with constant-time queue operations; output O(n).
+
 ---
 
-[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/binary-tree-level-order-traversal)
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/right-side-view-one-line-at-a-time)
