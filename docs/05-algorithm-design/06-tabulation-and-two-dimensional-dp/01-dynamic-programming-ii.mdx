@@ -1,14 +1,18 @@
 ---
-title: "Bottom-up dynamic programming"
+title: "Bottom-up DP and Climbing Stairs"
 ---
 
-Tabulation evaluates a recurrence from its base cases toward the requested answer. Unlike memoization, it uses an explicit evaluation order rather than recursive calls. Compute a state only after its dependencies are ready. Memoization may visit fewer states; tabulation avoids recursion overhead.
+Tabulation evaluates a recurrence from its base cases toward the requested answer. Compute each state after its dependencies are ready. Unlike memoization, tabulation avoids recursive calls, but may compute states that memoization would skip.
 
 <MemoSimulator mode="stairs" />
 
 <TabulationSimulator compare />
 
-## Run it yourself
+## Climbing Stairs
+
+Count routes to stair n using steps of one or two. Let dp[i] count routes to stair i. The last move comes from i−1 or i−2, so dp[i]=dp[i−1]+dp[i−2]. Set dp[0]=1 (the empty route) and dp[1]=1 when n≥1. Fill increasing indices.
+
+<TabulationSimulator mode="stairs" />
 
 :::preview-code-editor[Count staircase routes from known answers]{direction="vertical"}
 
@@ -50,3 +54,8 @@ console.log("Answer:", ways[n]);
 
 :::
 
+Only the previous two values are needed. Keep two variables instead of the table.
+
+<TabulationSimulator mode="stairs" initialStrategy="rolling" />
+
+Time O(n); space O(n) for the table or O(1) for rolling values.
