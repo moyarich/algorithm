@@ -2,45 +2,13 @@
 title: "Last Stone Weight"
 ---
 
-## When to use a heap
+Repeatedly remove the two heaviest stones. If their weights differ, insert the difference; otherwise discard both. Return the last weight or zero if none remain. A max-heap avoids sorting after every round.
 
-| Need | Choice |
-| --- | --- |
-| One minimum or maximum | Scan |
-| All fixed values in order | Sort |
-| Repeated min/max with updates | Heap |
-| Best k values | Bounded heap |
-
-<HeapStructureSimulator mode="cost" />
-
-## Combine the two largest items
-
-Imagine repeatedly pairing the two heaviest stones in a game. If their weights differ, put back a stone weighing the difference.
-
-For weights 8, 5, 3, 2: smash 8 and 5 to produce 3; smash the two 3s to remove both; the last stone weighs 2. A max-heap retrieves the two heaviest each round.
-
-## Last Stone Weight
-
-The operation needs the two largest weights repeatedly. A max-priority queue gives those values without re-sorting all remaining stones.
-
-### What remains true
-
-At the start of every round, the heap contains exactly the remaining stones. Popping twice and optionally inserting the difference models one round.
-
-### What to watch
-
-Python stores negative weights. The tree can show real weights while the array shows the literal stored values.
+For [8,5,3,2], combine 8 and 5 into 3, discard the two equal 3s, and return 2.
 
 <PriorityQueueSimulator mode="stones" />
 
-## Check your understanding
-
-Why must a new difference be inserted back into the heap?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>It may be among the heaviest remaining stones in a later round.</p>
-</details>
+Python's min-heap can represent a max-heap using negative weights. At most n−1 rounds occur, so time is O(n log(n+1)) and heap storage O(n).
 
 ## Run it yourself
 
@@ -170,9 +138,9 @@ console.log("Remaining:", heap.size ? heap.peek() : 0);
 
 :::
 
-## Try it
+A heap is useful for repeated minimum or maximum queries with updates. For a single extremum, scan; for all values in order, sort.
 
-Try two equal weights, one stone and an empty array. At most n−1 rounds occur. Time O(n log(n+1)); heap storage O(n).
+<HeapStructureSimulator mode="cost" />
 
 ---
 
