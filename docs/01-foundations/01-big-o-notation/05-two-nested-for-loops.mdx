@@ -2,17 +2,9 @@
 title: "Quadratic and linearithmic time: counting nested work"
 ---
 
-## Count pairs instead of counting loop keywords
-
-Imagine a restaurant lets you choose any one of four flavors of ice cream for the first scoop and any of those same four flavors for the second scoop. Order matters, and you can choose the same flavor twice.
-
-For each first scoop, there are four possible second scoops. That makes 4 × 4 = 16 ordered combinations. With eight flavors, there are 8 × 8 = 64. A program can generate those combinations with two nested loops.
+Choose two ice cream scoops from n flavors, allowing repeats and counting order. Each first scoop has n possible second scoops, giving n² pairs. Four flavors give 16 pairs; eight give 64. Doubling n quadruples quadratic work.
 
 <IceCreamCombinations />
-
-Try 2, 4 and 8 flavors. Step through one row, then the next: the first scoop stays fixed while the second scoop changes. The graphic shows the same ordered pairs that the code below generates.
-
-**O(n²), or quadratic time, describes work bounded by the square of the input size.** When n doubles, n² quadruples.
 
 :::preview-code-editor[Two-scoop combinations]{direction="vertical"}
 
@@ -42,9 +34,9 @@ console.log("Pairs:", checks);
 
 <GrowthSimulator kind="square" />
 
-## Nested doesn't always mean quadratic
+## Count actual inner work
 
-If every flavor is available in exactly five cup sizes, the work is 5n. The inner loop doesn't grow.
+Five cup sizes per flavor give 5n choices, or O(n).
 
 :::preview-code-editor[Five cup sizes per flavor]{direction="vertical"}
 
@@ -59,11 +51,11 @@ for flavor in flavors:
 
 <GrowthSimulator kind="five" />
 
-If each of n flavors can be paired with each of m toppings, the work is n × m. Keep both variables unless you know how they relate.
+Pairing n flavors with m toppings gives O(nm).
 
 <GrowthSimulator kind="product" />
 
-If we compare only distinct pairs, the count is n(n − 1)/2, which still grows quadratically. If an inner pointer never resets, count how far it can move across the **whole** run, not just one iteration.
+Distinct unordered pairs number n(n−1)/2, still O(n²). But if an inner pointer never resets, count its total movement across the whole run.
 
 :::preview-code-editor[Two pointers]{direction="vertical"}
 
@@ -78,34 +70,13 @@ print("Left pointer:", left)
 
 :::
 
-The outer loop runs n times and left moves at most n times total. Together they are O(n). There is no list slicing here, which could introduce additional copying work in other examples.
+Here the outer loop and inner pointer each advance at most n times, giving O(n) total.
 
-## O(n log n): linear work repeated logarithmically
+## O(n log n)
 
-Imagine sorting eight playing cards by splitting them into two piles, then splitting each pile until every pile contains one card. Merge two sorted piles by repeatedly taking the smaller top card. At each merging level, every card is moved once into a merged pile.
-
-With eight cards there are three merging levels: pairs, groups of four, then a group of eight. Each level moves eight cards, so the total is 8 × 3 = 24 card moves. That is the idea behind merge sort.
+Merge sort splits cards into halves until each pile has one card, then merges sorted piles. Eight cards have three merging levels, each moving eight cards: 8×3=24 modeled moves. Linear work at each of logarithmically many levels gives O(n log n).
 
 <GrowthSimulator kind="n-log-n" />
-
-For powers of two, the modeled merge work is n × log₂ n. For other sizes the simulator uses n × ceil(log₂ n) as a simple upper work model, not exact merge-sort comparisons.
-
-| n | n | n log₂ n | n² |
-| ---: | ---: | ---: | ---: |
-| 8 | 8 | 24 | 64 |
-| 16 | 16 | 64 | 256 |
-| 32 | 32 | 160 | 1,024 |
-
-## Practice
-
-What is the complexity of a loop of n iterations containing a binary search of n sorted items?
-
-<details>
-<summary>Check your answer</summary>
-
-O(n log n) in the worst case: n searches times O(log n) work per search.
-
-</details>
 
 ---
 
