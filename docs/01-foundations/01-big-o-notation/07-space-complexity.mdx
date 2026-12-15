@@ -2,21 +2,11 @@
 title: "Space complexity: counting extra memory"
 ---
 
-## Work is not the same as memory
+A cashier can sum prices using one running total or keep a list of every running total. Both scan n items, but the list grows with n.
 
-Imagine a cashier adding up a shopping cart using a calculator. The display holds a running total: enter a price, add it, and reuse the same display. Now imagine also writing every price on a receipt. A larger cart needs a longer receipt, but the calculator still holds just one running total.
+Space complexity measures peak memory held simultaneously. Distinguish input storage, auxiliary working memory and output storage; state whether output is included.
 
-Both methods visit every item. One keeps a fixed amount of working information; the other produces a growing record.
-
-**Space complexity describes how peak memory usage grows with input size.** Peak means the largest amount held at the same time, not the sum of all allocations over the entire run.
-
-Distinguish three things:
-
-- Input space: memory that already stores the given data.
-- Auxiliary space: extra working memory required by the algorithm.
-- Output space: memory occupied by the returned result; state whether you include it in your analysis.
-
-## Same scan, different memory
+## Constant working memory
 
 :::preview-code-editor[Sum prices with constant extra space]{direction="vertical"}
 
@@ -44,11 +34,11 @@ console.log(sumPrices([4, 2, 9, 7]));
 
 :::
 
-We inspect n items, but reuse a fixed number of variables. Time Θ(n), auxiliary space Θ(1), assuming fixed-size values and counters.
-
 <GrowthSimulator kind="constant-space" />
 
-Now keep a receipt-like list of the running totals:
+Time Θ(n), auxiliary space Θ(1), assuming fixed-size values.
+
+## Linear output memory
 
 :::preview-code-editor[Store running totals]{direction="vertical"}
 
@@ -66,13 +56,11 @@ print(running_totals([4, 2, 9, 7]))
 
 :::
 
-The returned list holds n values. Time Θ(n), output space Θ(n); auxiliary space excluding the output is O(1) under the usual model.
-
 <GrowthSimulator kind="linear-space" />
 
-These counters model stored values, not actual bytes or Python list capacity. A dynamic array may reserve additional unused slots; its capacity is typically proportional to the number stored.
+Time Θ(n), output space Θ(n), auxiliary space O(1) excluding output.
 
-## A table of results
+## Quadratic output memory
 
 :::preview-code-editor[Create a square table]{direction="vertical"}
 
@@ -85,28 +73,13 @@ print(make_table(4))
 
 :::
 
-The table has n rows and n columns, so it holds n² values. Constructing it takes Θ(n²) time and output space.
-
 <GrowthSimulator kind="square-space" />
 
-## Recursion and memory
+An n-by-n table takes Θ(n²) time and output space. These simulators count stored values, not bytes.
 
-A recursive function can have many calls overall but only a few active simultaneously. If each recursive call holds constant data, a maximum depth of n uses O(n) stack space. A binary tree of calls with 2ⁿ leaves does not need to keep every leaf in memory at once.
+Recursive stack space depends on maximum simultaneous call depth, not total calls. With constant-sized frames, depth n uses O(n) space.
 
-## Trade memory for speed
-
-If you need to test whether many values are present, building a set can use O(n) extra memory but allow expected O(1) membership checks. Repeatedly scanning the original list uses O(1) extra space but O(n) time per check. The better choice depends on how many queries you need and the resources available.
-
-## Practice
-
-A function scans n numbers and stores the largest value seen so far. What are its time and auxiliary space?
-
-<details>
-<summary>Check your answer</summary>
-
-Time Θ(n), auxiliary space Θ(1). It visits every number but only needs one running maximum (plus fixed bookkeeping).
-
-</details>
+A hash set trades O(n) extra space for expected O(1) membership checks instead of O(n) scans.
 
 ---
 
