@@ -16,6 +16,19 @@ A normal queue serves the light first. A **priority queue** serves the outage fi
 
 <PriorityQueueSimulator mode="priority" />
 
+## Priority queue operations
+
+| Operation | Meaning |
+| --- | --- |
+| Push | Add an item |
+| Peek | Read the best priority |
+| Pop | Remove the best priority |
+| Size | Count waiting items |
+
+An unsorted array offers cheap insertion but O(n) minimum removal. A sorted array offers cheap minimum removal but O(n) insertion. A heap balances both costs.
+
+<CourseExercise exercise="heap-7" />
+
 ## How a heap helps
 
 A binary heap implements a priority queue using a complete binary tree, usually stored in an array. In a **min-heap**, every parent is no larger than its children, so the minimum is always at the root. A **max-heap** reverses that rule.
@@ -124,4 +137,4 @@ Must a priority queue serve equal-priority jobs in arrival order?
 
 ---
 
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/the-priority-queue-interface)
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/what-is-a-binary-heap)
