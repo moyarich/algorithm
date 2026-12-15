@@ -1,5 +1,5 @@
 ---
-title: "Worked example"
+title: "Range sum queries"
 ---
 
 For [2,5,3], the range [1,3) sums to 10−2=8. Build the prefix array by starting at zero and adding each value to the previous total.
@@ -45,4 +45,3 @@ for (const [left, right] of [[0, 3], [1, 3], [1, 1]]) {
 <PythonTrace example="prefix-sums" />
 
 Building takes O(n) time and space; each range query takes O(1) time. Empty ranges return zero. If the input changes, update or rebuild the affected prefix sums.
-
