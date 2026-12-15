@@ -99,3 +99,15 @@ for (const text of ["ca", "car", "dog"]) {
 <PythonTrace example="tries-and-prefix-search" />
 
 Insert `ca` and run again: the existing node becomes terminal without adding edges. Insert and lookup take expected O(k) time for length k, assuming constant-time child lookup. Space is proportional to the number of distinct prefixes.
+
+## Practice
+
+What happens to the answers for `ca` after adding it as a word?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    The existing node becomes terminal. No new edges are needed. Both the prefix
+    lookup and the exact search then succeed.
+  </p>
+</details>
