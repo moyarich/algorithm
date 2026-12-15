@@ -16,9 +16,9 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
 
@@ -134,9 +134,9 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
 
