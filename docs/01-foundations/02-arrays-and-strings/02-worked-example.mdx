@@ -1,5 +1,5 @@
 ---
-title: "Worked example"
+title: "Move Zeroes"
 ---
 
 Move all zeroes to the end of a list while preserving nonzero order. For [0, 4, 0, 7], the result is [4, 7, 0, 0]. Scan with a read index and copy each nonzero value to the next write position. The write index never overtakes the read index. Fill the remaining positions with zeroes.
@@ -56,4 +56,3 @@ console.log("Result:", numbers);
 <PythonTrace example="arrays-and-strings" />
 
 Time O(n), auxiliary space O(1). Try [0, 0, 5, 0, 2] and an empty list.
-
