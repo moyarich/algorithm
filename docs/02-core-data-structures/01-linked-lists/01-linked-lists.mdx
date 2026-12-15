@@ -2,54 +2,32 @@
 title: "Linked Lists"
 ---
 
-## Follow the next reference
-
-Imagine a treasure hunt: each clue tells you where to find the next clue. The clues can be scattered around a room, but their links determine the order.
-
-A **linked list** is a sequence of nodes. Each node holds a value and a reference to the next node. The head points to the first node; the last node points to null.
-
-```text
-head → [A | next] → [B | next] → [C | null]
-```
-
-To reach C from the head, follow two links.
-
-The tail is the last node. An empty list has a null head.
+A linked list is like a treasure hunt: each clue points to the next. Each node stores a value and a reference to the next node. The head points to the first node; the tail is the last node, whose next reference is null in a noncircular list. An empty list has a null head.
 
 <ListStructureSimulator mode="construct" />
 
-## References
-
-Two variables can refer to the same node. Assigning `b = a` does not copy the node. Changing `b.next` changes the shared object; assigning `b = anotherNode` changes only the variable.
+Assigning `b = a` copies a reference, not the node. Changing `b.next` changes the shared object; reassigning b changes only that variable.
 
 <ListStructureSimulator mode="alias" />
 
-## The trade-off
-
-| Operation | Array | Singly linked list |
+| Operation | Dynamic array | Singly linked list |
 | --- | --- | --- |
-| Access by index | O(1) | O(n) |
-| Insert after a known position | O(n) worst case | O(1) |
-| Remove from front | O(n) | O(1) |
-| Append | O(1) amortized | O(n), or O(1) with tail |
-| Remove last | O(1) | O(n), even with tail |
+| Index access | O(1) | O(n) |
+| Insert after known position | O(n) worst case | O(1) |
+| Remove front | O(n) | O(1) |
+| Append | O(1) amortized | O(1) with tail; otherwise O(n) |
+| Remove last | O(1) amortized | O(n) |
 | Search sorted values | O(log n) | O(n) |
 
-A linked list avoids shifting elements when changing links, but finding the position can still take O(n). This is useful when software already holds references to nodes it frequently moves, such as in an LRU cache.
-
-When changing links, ask: **Which reference must I save before overwriting it?**
+Linked lists avoid shifting elements, but finding a node or its predecessor can take O(n). Arrays generally have better cache locality.
 
 <ListStructureSimulator mode="array-move" />
 
 <ListStructureSimulator mode="list-move" />
 
-Arrays also generally have better cache locality and lower per-element overhead. A singly linked list needs the predecessor to unlink a node; holding only the node is not generally enough.
+## Run it yourself
 
-<CourseExercise exercise="linked-lists-21" />
-
-## Run it yourself: Insert a delivery stop by changing links
-
-Imagine a delivery itinerary where each stop records the next address. Insert a stop between A and B by first making the new stop point to B, then making A point to the new stop. If you overwrite A's link first without saving B, the rest of the route is lost.
+To insert X after A, first set X.next to A.next, then A.next to X. This preserves the remaining chain.
 
 :::preview-code-editor[Insert a delivery stop by changing links]{direction="vertical"}
 
@@ -98,17 +76,6 @@ while (current !== null) {
 ```
 
 :::
-
-The output is A, X, B, C. Try inserting after B instead. Updating links after a known node is O(1); finding that node and printing the list are O(n).
-
-## Check your understanding
-
-What happens if B no longer points to C?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Starting from A, you can no longer reach C through that chain.</p>
-</details>
 
 ---
 
