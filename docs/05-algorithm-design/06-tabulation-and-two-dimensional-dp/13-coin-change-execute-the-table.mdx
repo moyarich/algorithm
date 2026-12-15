@@ -1,10 +1,11 @@
 ---
-title: "Coin Change"
+title: "Coin Change: Bottom-up table"
 ---
 
-Find the minimum coins for amount A with unlimited positive denominations. Set dp[0]=0 and other entries to infinity. For each amount a from 1 to A, try every coin c≤a: dp[a]=min(dp[a],1+dp[a−c]). Return -1 if dp[A] remains infinite.
+The memoized recurrence for minimum coins depends only on smaller amounts because denominations are positive. Evaluate those amounts in increasing order instead of recursively.
+
+Set dp[0]=0 and all other entries to infinity. For each amount a from 1 to A, try each coin c≤a: dp[a]=min(dp[a],1+dp[a−c]). Return -1 if dp[A] remains infinite.
 
 <TabulationSimulator mode="coins" />
 
-For m denominations, time O(A·m), space O(A).
-
+For m denominations, time O(A·m), space O(A). The table avoids the recursive call stack.
