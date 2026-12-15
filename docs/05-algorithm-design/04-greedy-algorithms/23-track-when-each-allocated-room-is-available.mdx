@@ -1,14 +1,15 @@
 ---
-title: "Meeting Rooms II"
+title: "Meeting Rooms II: Sweep line"
 ---
 
-Schedule every meeting using the fewest rooms. The answer is the maximum number of simultaneous meetings. Sort by start; maintain a min-heap of active meeting end times. Remove all ends at or before the next start, push its end, and track the maximum heap size.
-
-<IntervalSimulator mode="heap" initialExample={5} />
-
-Alternatively sort starts and ends separately and sweep through events, processing departures before arrivals at equal times for half-open intervals.
+The minimum number of rooms equals the maximum number of simultaneous meetings. Treat each start as an arrival and each end as a departure. Sort the events by time, process departures before arrivals at equal times, and track the maximum number of active meetings.
 
 <IntervalSimulator mode="sweep" initialExample={5} />
 
-Time O(n log n), space O(n).
+## Compare with a heap
 
+A min-heap can track active meeting end times instead. Remove all ends at or before the next start, push the new end, and track the maximum heap size. Unlike a heap of allocated rooms, this heap counts only currently active meetings.
+
+<IntervalSimulator mode="heap" initialExample={5} />
+
+Both approaches take O(n log n) time and O(n) auxiliary space.
