@@ -1,94 +1,70 @@
 ---
-title: "What is a binary heap?"
+title: "Binary heap structure"
 ---
 
-## A local rule with a global result
-
-Imagine a tournament of numbered cards arranged in a tree. Every parent in a min-heap has a number no larger than either child. Following any path from the top therefore never leads to a smaller number.
-
-```text
-        2
-      /   \
-     5     3
-    / \
-   9   7
-```
-
-The smallest number is 2, even though 5 is to the left of 3. The shape is complete: all levels are filled except possibly the last, which fills left to right.
-
-## What is a binary heap?
-
-A **binary heap** is a binary tree with two separate rules:
-
-1. **Shape:** the tree is complete. Fill each level from left to right before starting the next.
-1. **Order:** each parent has at least as much priority as its children.
-
-In a min-heap, smaller values have higher priority, so every parent is less than or equal to each child.
-
-min heap: [1, 3, 2, 7, 4, 5]
-
-The root is the minimum, although the rest of the values are not fully sorted.  
-
-The heap data structure is unrelated to the region of memory also called the heap.
-
-<HeapSimulator mode="build" />
-
-## Min-Heap vs Max-Heap
-
-### Min-heap · smallest at the root
-
-min heap: [1, 3, 2, 7, 4, 5]
-
-### Max-heap · largest at the root
-
-max heap: [9, 7, 8, 3, 6, 5]
-
-<table><thead><tr><th></th><th>Min-heap</th><th>Max-heap</th></tr></thead><tbody><tr><td>Order rule</td><td>parent ≤ each child</td><td>parent ≥ each child</td></tr><tr><td>Root</td><td>Minimum</td><td>Maximum</td></tr><tr><td>Repeated pop order</td><td>1, 2, 3, 4, 5, 7</td><td>9, 8, 7, 6, 5, 3</td></tr><tr><td>Example</td><td>Earliest deadline</td><td>Heaviest stone</td></tr></tbody></table>
-
-Both use the same shape. Reversing the priority comparison changes a min-heap into a max-heap.
+A binary heap follows two rules: fill the tree level by level from left to right, and keep every parent at least as high priority as its children. A min-heap puts the smallest value at the root; a max-heap puts the largest there. Siblings need not be ordered.
 
 <HeapStructureSimulator mode="order" />
 
-## The Heap Property, Precisely
+<HeapStructureSimulator mode="shape" />
 
-For a min-heap, every parent p and child c satisfy **value(p) ≤ value(c)**. Following any path downward gives values in nondecreasing order: each next value is at least as large as the preceding one.
+A complete tree with n nodes has height floor(log₂ n) for n ≥ 1. This bounds the length of a repair path. Unlike a balanced binary search tree, a heap cannot guide a search for an arbitrary value: that takes O(n).
 
-There is **no required order between siblings**, between different branches, or across an entire level.
+## Store the tree in an array
 
-min heap: [1, 10, 2, 11, 12, 3, 4]
+Number nodes in level order, starting at zero. For [2, 5, 3, 9, 7], index 1 has children 3 and 4.
 
-The highlighted path is 1 → 2 → 3. The value 10 may sit above 3 in another branch.  
+| Relationship | Index |
+| --- | --- |
+| Left child | 2i + 1 |
+| Right child | 2i + 2 |
+| Parent (i > 0) | floor((i - 1) / 2) |
 
-This is enough to guarantee that the root is a minimum. It does not tell us which branch contains an arbitrary value.
+A child index outside the array means no child exists. Indices floor(n / 2) through n - 1 are leaves.
 
-<HeapStructureSimulator mode="property" />
+<HeapStructureSimulator mode="indices" />
 
-## Heap order is different from BST order
+## Validate a min-heap
 
-### Binary search tree
+A dense array already satisfies the shape rule. Check every non-root value against its parent. This takes O(n) time and O(1) auxiliary space.
 
-Level-order array: [5, 3, 8, 1, 4, 7, 9]
+:::preview-code-editor[Validate heap order]{direction="vertical"}
 
-### Min-heap
+```python filename="example.py"
+def valid(heap):
+    for i in range(1, len(heap)):
+        if heap[(i - 1) // 2] > heap[i]:
+            return False
+    return True
 
-min heap: [1, 3, 2, 5, 4, 8, 7]
+for items in [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]:
+    print(items, valid(items))
+```
 
-<table><thead><tr><th>Question</th><th>Balanced BST</th><th>Binary heap</th></tr></thead><tbody><tr><td>Ordering</td><td>Left subtree &lt; node &lt; right subtree, under the chosen duplicate policy</td><td>Parent ≤ children in a min-heap</td></tr><tr><td>Find an arbitrary value</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Find minimum</td><td>O(log n), without a cached minimum</td><td>O(1)</td></tr><tr><td>In-order traversal</td><td>Sorted</td><td>Does not produce sorted order</td></tr></tbody></table>
+```javascript filename="example.js"
+function valid(heap) {
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) return false;
+  }
+  return true;
+}
+for (const items of [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]) console.log(items, valid(items));
+```
 
-A BST’s left/right ordering guides a search. A heap only guides us toward the highest-priority item at the root.
+```typescript filename="example.ts"
+function valid(heap: number[]): boolean {
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) return false;
+  }
+  return true;
+}
+for (const items of [[1, 3, 2, 5, 4], [1, 4, 2, 3], []]) console.log(items, valid(items));
+```
 
-<HeapStructureSimulator mode="bst" />
+:::
 
-
-## Check your understanding
-
-Does a min-heap guarantee that the left child is smaller than the right child?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>No. Each parent must be no larger than its own children; siblings have no required order.</p>
-</details>
+<CourseExercise exercise="heaps-priority-queues-19" />
 
 ---
 
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/the-priority-queue-interface) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/check-valid-min-heap)
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/heaps-priority-queues) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/push-the-idea)
