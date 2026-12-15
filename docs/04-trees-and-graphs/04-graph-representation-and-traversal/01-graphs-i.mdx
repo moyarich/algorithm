@@ -1,31 +1,26 @@
 ---
-title: "Graphs I"
+title: "Graph fundamentals"
 ---
 
-## Places and connections
-
-Imagine four houses connected by roads:
-
-```text
-C — A — B — D
-```
-
-A **graph** consists of vertices (houses) and edges (roads). Unlike a tree, a graph may contain cycles or disconnected groups.
-
-A tree is a connected, undirected graph without cycles. General graphs introduce two new challenges:
-
-- There may be no designated root, so choose a starting vertex.
-- Following edges may lead back to a vertex already visited.
-
-A **visited set** records vertices you have already explored. Mark each vertex before exploring its neighbors to avoid revisiting it indefinitely.
+A graph contains vertices (places) and edges (roads). A two-way road is an undirected edge; a one-way road is directed; travel time is a weight. A tree is a connected undirected graph without cycles.
 
 <GraphRepresentationSimulator mode="inspect" />
 
-DFS explores a branch before returning; BFS explores vertices in increasing distance from the start in an unweighted graph. Both can reach only vertices connected to their starting point.
+| Term | Meaning |
+| --- | --- |
+| Neighbors | Vertices joined by an edge |
+| Degree | Number of incident edges |
+| In-degree / out-degree | Incoming / outgoing edges |
+| Path | Sequence of adjacent vertices |
+| Distance | Fewest edges in an unweighted graph |
+| Cycle | Closed route without repeated internal vertices or edges |
+| Connected component | Maximal mutually reachable group in an undirected graph |
 
-## Run it yourself: Explore a road network without revisiting junctions
+For A—B—C and D—E, there are two components. Add isolated F and there are three. In an undirected graph, the sum of degrees is twice the edge count. A traversal from A cannot reach D or F.
 
-Imagine checking which towns you can reach along roads. A road can return you to a town you already checked, so unlike a tree, a graph needs a visited set. Mark a town before adding its neighbors to the search.
+<GraphWalkSimulator mode="components-bfs" />
+
+Graphs can contain cycles, so mark discovered vertices before exploring their neighbors.
 
 :::preview-code-editor[Explore a road network without revisiting junctions]{direction="vertical"}
 
@@ -72,17 +67,8 @@ console.log("Reached:", [...visited].sort());
 
 :::
 
-Why is D missing? It is a vertex but cannot be reached from A. Change the starting town to D. DFS with adjacency lists takes O(V + E) time in the worst case, excluding the final demonstration sort, and O(V) working space.
-
-## Check your understanding
-
-If a fifth house has no road, is it still a vertex?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Yes. It is an isolated vertex.</p>
-</details>
+With adjacency lists, traversal takes O(V + E) worst-case time and O(V) working space, excluding demonstration sorting.
 
 ---
 
-[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/why-graphs)
+[Lesson overview](/docs/trees-and-graphs/graph-representation-and-traversal) · [Next page](/docs/trees-and-graphs/graph-representation-and-traversal/the-edge-list)
