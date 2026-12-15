@@ -2,6 +2,17 @@
 title: "Last Stone Weight"
 ---
 
+## When to use a heap
+
+| Need | Choice |
+| --- | --- |
+| One minimum or maximum | Scan |
+| All fixed values in order | Sort |
+| Repeated min/max with updates | Heap |
+| Best k values | Bounded heap |
+
+<HeapStructureSimulator mode="cost" />
+
 ## Combine the two largest items
 
 Imagine repeatedly pairing the two heaviest stones in a game. If their weights differ, put back a stone weighing the difference.
@@ -165,4 +176,4 @@ Try two equal weights, one stone and an empty array. At most n−1 rounds occur.
 
 ---
 
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-heap-problems) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-a-bounded-min-heap)
+[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/built-in-priority-queues-java-priorityqueue) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-a-bounded-min-heap)
