@@ -1,6 +1,5 @@
 ---
-title: "Understand the idea"
+title: "Shared prefixes and terminal markers"
 ---
 
 A trie stores words by sharing their prefixes, like paths in a letter maze. Insert `car`, `card` and `cat`: all share the path c → a, then branch. Each edge represents a character. A terminal marker distinguishes complete words from prefixes: `car` is both a word and a prefix of `card`, while `ca` is only a prefix.
-
