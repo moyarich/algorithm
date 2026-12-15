@@ -1,64 +1,17 @@
 ---
-title: "Track the minimum of a stack"
+title: "Min Stack"
 ---
 
-## Pattern B: stacks that carry extra state
+Support push, pop, top and minimum lookup without scanning the stack. A single minimum variable is insufficient: popping the minimum must restore the previous one.
 
-**The problem.** Support push, pop, top and get_min, all four in O(1) time. Scanning the stack for its minimum takes O(n) time. The goal is O(1).
+Two designs work:
 
-### Why a single min variable is not enough
-
-A single min variable works until the first pop. If the item removed was the minimum, you need the previous minimum. A single variable does not store it. Recovering it by scanning takes O(n) time.
-
-**The minimums form a sequence that unwinds in last-in, first-out (LIFO) order.** The most recent minimum is the first one to discard. A stack stores values in exactly that order, so keep the minimums in a second stack.
-
-### Two correct designs
-
-1
-
-#### Pair stack: each entry is (value, min_so_far)
-
-On push, store the value together with the smaller of the value and the minimum in the current top entry. get_min reads the second field of the top entry. **This design has no tie-handling to get wrong.** It costs one extra number per element. Give this design first in an interview.
-
-2
-
-#### Auxiliary min stack: a second stack that records only new minimums
-
-Push to the second stack only when the value is **less than or equal to** the current minimum. Pop from it only when the value leaving the main stack equals its top. The second stack is usually shorter than the main stack. It has one edge case, which the simulator below demonstrates.
-
-```text
-   push 5, 3, 7, 3
-
-   Design 1 · pairs                Design 2 · two stacks
-   ┌──────────────┐                 main        mins
-   │ (3, 3)  top  │                 ┌───┐      ┌───┐
-   │ (7, 3)       │                 │ 3 │      │ 3 │ ← pushed on the TIE
-   │ (3, 3)       │                 │ 7 │      │ 3 │
-   │ (5, 5)       │                 │ 3 │      │ 5 │
-   └──────────────┘                 │ 5 │      └───┘
-   get_min → read top's 2nd field   └───┘   get_min → read mins' top
-
-   mins is SHORTER than main, and that is expected:
-   it only records values that were ever a minimum.
-```
+- Store (value, minimum so far) in every entry. The top entry exposes the current minimum.
+- Keep a second stack of minimums. Push a value there when it is less than or equal to its top (including ties); pop it only when the removed main-stack value equals that minimum.
 
 <StackPatternSimulator mode="min-stack" />
 
-## Min Stack
-
-The simulator shows the main stack and minimum-history stack. At the frame for push(7), **the main stack grows and the min stack does not**. The min stack records only new minimums, so it holds fewer entries than the main stack.
-
-Then enable the broken strict comparison and run the same trace. Compare the step where get_min returns the wrong value.
-
-### Three bugs in this design
-
-- **&lt; instead of &lt;=**: shown above. Duplicated minimums are not recorded.
-
-- **Popping mins unconditionally on every pop.** This is the opposite error. It discards minimums that are still valid, so get_min again reports a value that is too large.
-
-- **Comparing by identity rather than by value.** In Java, Integer objects outside the cached −128…127 range are not interned, so val == mins.peek() can be false for two boxed 1000s. Use .equals(), or keep primitives. This bug passes small test inputs and fails on large ones.
-
-<StackPatternSimulator mode="min-stack" />
+For pushes 5, 3, 7, 3, the second stack contains 5, 3, 3. Popping the final 3 leaves another 3 as the minimum. Both designs use O(n) space and O(1) operations (amortized push for a growing array).
 
 ## Run it yourself
 
@@ -102,10 +55,6 @@ while (stack.length) {
 ```
 
 :::
-
-## Try it
-
-Try duplicate minima and decreasing values. Each entry records the minimum of the prefix ending at that entry. Push is amortized O(1), pop and minimum lookup are O(1) in the usual dynamic-array model; space O(n).
 
 ---
 
