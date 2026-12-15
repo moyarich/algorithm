@@ -1,10 +1,8 @@
 ---
-title: "Trees I"
+title: "Tree fundamentals"
 ---
 
-## A folder inside a folder
-
-Imagine a folder named School with smaller folders inside it:
+A tree is a hierarchy, like folders containing subfolders.
 
 ```text
 School
@@ -15,34 +13,20 @@ School
     └── Projects
 ```
 
-This is a **tree**: a hierarchy of connected items.
+- Node: an item; root: the top node.
+- Parent and child: directly connected nodes on adjacent levels.
+- Leaf: a node without children; subtree: a node and all its descendants.
+- Depth: number of edges from the root; height: longest downward path in edges. Homework has depth 2, and School has height 2.
 
-- **Node:** one item, such as Math.
-- **Root:** the top item, School.
-- **Parent / child:** Math is the parent of Homework and Tests.
-- **Leaf:** a node without children, such as Homework.
-- **Subtree:** a node and everything below it.
-- **Depth:** edges from the root; Homework has depth 2.
-- **Height:** longest downward path; the tree above has height 2.
-
-Every non-root node in a tree has exactly one parent, and the structure has no cycles. There is exactly one path from the root to each node.
-
-Math and Science are siblings. School is their ancestor; Homework is a descendant of School. Internal nodes have children. A tree with n nodes has n − 1 edges.
+Each non-root node has exactly one parent. There are no cycles, and a tree with n nodes has n−1 edges. A binary tree allows at most two children per node.
 
 <TreeLearningSimulator mode="terms" />
 
-## Why recursion fits
-
-Each folder can hold smaller folder trees. **Depth-first search (DFS)** enters one branch, finishes it, and then returns for the next. **Breadth-first search (BFS)** instead explores one level at a time with a queue.
-
-A **binary tree** allows at most two children per node, conventionally `left` and `right`. The main recursive pattern is **base case → visit children → combine their results**.
+DFS explores one branch before returning for the next; BFS explores one level at a time. Recursive traversal works because each child is itself the root of a smaller subtree.
 
 <TreeLearningSimulator mode="inspect" />
 
-
-## Run it yourself: Explore a folder hierarchy depth first
-
-Imagine opening a folder, then exploring its first subfolder completely before opening the next. A tree gives each non-root node one parent; DFS follows a branch before returning to explore siblings. The folder names below stand for tree node values.
+## Run it yourself
 
 :::preview-code-editor[Explore a folder hierarchy depth first]{direction="vertical"}
 
@@ -97,16 +81,7 @@ dfs("root");
 
 :::
 
-Predict which folder is entered after photos. Swap root's child order and run again. Every node is visited once, O(n) time; maximum recursion depth determines stack space.
-
-## Check your understanding
-
-Which folders are leaves?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Homework, Tests, and Projects, because none has a child.</p>
-</details>
+Visiting every node takes O(n) time and O(h+1) recursive stack space for edge-height h.
 
 ---
 
