@@ -18,18 +18,11 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
-
-def values(head):
-    result = []
-    while head is not None:
-        result.append(head.value)
-        head = head.next
-    return result
 
 def middle(head):
     slow = fast = head
@@ -50,14 +43,6 @@ function build(items) {
   let head = null;
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
-}
-function values(head) {
-  const result = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
 }
 
 function middle(head) {
@@ -80,14 +65,6 @@ function build(items: number[]): ListNode | null {
   let head: ListNode | null = null;
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
-}
-function values(head: ListNode | null): number[] {
-  const result: number[] = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
 }
 
 function middle(head: ListNode | null): ListNode | null {
@@ -117,18 +94,11 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
-
-def values(head):
-    result = []
-    while head is not None:
-        result.append(head.value)
-        head = head.next
-    return result
 
 def has_cycle(head):
     slow = fast = head
@@ -153,14 +123,6 @@ function build(items) {
   let head = null;
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
-}
-function values(head) {
-  const result = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
 }
 
 function hasCycle(head) {
@@ -187,14 +149,6 @@ function build(items: number[]): ListNode | null {
   let head: ListNode | null = null;
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
-}
-function values(head: ListNode | null): number[] {
-  const result: number[] = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
 }
 
 function hasCycle(head: ListNode | null): boolean {
@@ -228,9 +182,9 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
 
