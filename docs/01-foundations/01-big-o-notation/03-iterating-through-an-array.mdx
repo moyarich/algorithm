@@ -2,13 +2,7 @@
 title: "Linear time: one item at a time"
 ---
 
-## When every item matters
-
-Imagine adding the prices of every item in a shopping cart. A cart with 4 items needs 4 price readings; a cart with 40 needs 40. Unless a total has already been calculated and stored, you cannot skip a price just because you have read the previous one.
-
-The programming equivalent is summing an array of numbers.
-
-**O(n), or linear time, means work grows at most proportionally to the number of input items.** A full scan is Θ(n): it needs exactly n inspections.
+Adding every price in a shopping cart requires one visit per item. Doubling the cart doubles the visits. A full array scan takes Θ(n) work, hence O(n).
 
 :::preview-code-editor[Sum shopping cart prices]{direction="vertical"}
 
@@ -37,11 +31,9 @@ console.log("Total:", total, "Checks:", checks);
 
 :::
 
-The total is 22, but the work counter is 4. Changing a price does not change the number of visits. Adding another item does.
-
 <GrowthSimulator kind="linear" />
 
-## Half the items is still linear
+## Half a scan is still linear
 
 :::preview-code-editor[Visit half the array]{direction="vertical"}
 
@@ -53,17 +45,11 @@ for i in range(len(prices) // 2):
 
 :::
 
-| n | Full scan | First half |
-| ---: | ---: | ---: |
-| 4 | 4 | 2 |
-| 8 | 8 | 4 |
-| 16 | 16 | 8 |
-
-Both counts approximately double when n doubles. The half scan is still O(n), not O(log n).
-
 <GrowthSimulator kind="half" />
 
-## Two loops one after another
+Scanning n/2 items is O(n), because the work still doubles as n doubles.
+
+## Sequential loops
 
 :::preview-code-editor[Two sequential scans]{direction="vertical"}
 
@@ -77,9 +63,9 @@ for price in prices:
 
 :::
 
-The work is n + n = 2n. Sequential work adds. Since the constant factor does not change growth, the answer is O(n).
+Two full scans cost n+n=2n, or O(n).
 
-## What if we stop early?
+## Early stopping
 
 :::preview-code-editor[Search for a price]{direction="vertical"}
 
@@ -95,18 +81,7 @@ print(contains_price([4, 2, 9, 7], 9))
 
 :::
 
-Best case: one check, Θ(1). Worst case: n checks, Θ(n). With a guarantee that the first price equals the target, the worst case under that restricted input condition changes.
-
-## Try it
-
-A loop examines every third array element. What happens when the input doubles?
-
-<details>
-<summary>Check your answer</summary>
-
-The number of visits approximately doubles. The work is O(n).
-
-</details>
+Searching until a match takes Θ(1) in the best case and Θ(n) in the worst case.
 
 ---
 
