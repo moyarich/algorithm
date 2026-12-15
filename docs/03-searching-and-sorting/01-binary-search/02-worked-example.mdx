@@ -1,5 +1,5 @@
 ---
-title: "Worked example"
+title: "Lower bound"
 ---
 
 Find the first index whose value is at least the target (lower bound). In [2,4,4,8], target 4 gives index 1; target 5 gives index 3. Start with lo=0 and hi=n. While lo is less than hi, inspect mid. If the value is smaller than the target, set lo=mid+1; otherwise set hi=mid. Return lo, which may equal n.
@@ -57,4 +57,3 @@ console.log("Insertion position:", lo);
 <PythonTrace example="binary-search" />
 
 Time O(log n), auxiliary space O(1). Try targets below, within and above the array.
-
