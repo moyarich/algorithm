@@ -1,5 +1,5 @@
 ---
-title: "Level-order variants"
+title: "Level-order variants and minimum depth"
 ---
 
 Reuse the level-size snapshot. Change only what you collect from each level.
@@ -20,8 +20,20 @@ Reuse the level-size snapshot. Change only what you collect from each level.
 
 Keep discovery order left to right even when output order alternates. All variants take O(n) time with efficient queue operations.
 
-<TreeOrderAssessment mode="bfs" />
+
+
+## Find the nearest leaf
+
+BFS reaches the nearest leaf first. Return its depth immediately, counting nodes from one at the root. A leaf has no children; a missing child is not a leaf. An empty tree has depth zero.
+
+<TreeBfsSimulator mode="minimum" initialExample={2} />
+
+
+
+Worst-case time O(n), queue space O(w) with reclaiming storage. DFS can also solve this by considering only existing children, but BFS may stop earlier.
+
+
 
 ---
 
-[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/binary-tree-level-order-traversal) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/minimum-depth-and-the-early-exit)
+[Lesson overview](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees) · [Previous page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/trees-ii) · [Next page](/docs/trees-and-graphs/tree-bfs-and-binary-search-trees/the-binary-search-tree-property)
