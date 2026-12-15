@@ -1,8 +1,19 @@
 ---
-title: "Memoization"
+title: "Memoization and DP states"
 ---
 
-Memoization caches the result of a recursive state so repeated calls reuse it. For example, Fibonacci repeatedly asks for the same smaller Fibonacci numbers. Cache completed answers, including zero and false. Memoization helps when states overlap, not merely because recursion is used.
+Memoization caches completed results of recursive calls. Fibonacci, for example, repeatedly asks for the same smaller Fibonacci numbers. Reusing those answers avoids repeated work.
 
 <MemoSimulator compare />
 
+## Define the state
+
+A cache key must contain every changing input that determines the answer. A search constrained by an index and remaining budget generally needs both in its key; fixed inputs need not be included.
+
+<MemoSimulator mode="cache-key" />
+
+## Top-down dynamic programming
+
+Define the state's meaning, base cases and recurrence. Recursively evaluate the dependencies and cache completed answers, including zero and false. Use an array for dense integer states or a map for sparse states.
+
+Time is the total work across reachable states and transitions. Space includes the cache and recursion depth. Memoization helps when states overlap, but does not automatically make an exponential state space polynomial. Bottom-up tabulation evaluates the same dependencies in an explicit order.
