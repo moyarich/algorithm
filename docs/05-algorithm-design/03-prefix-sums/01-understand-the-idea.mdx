@@ -2,15 +2,7 @@
 title: "Understand the idea"
 ---
 
-# Prefix Sums: Understand the idea
-
-Imagine saving coins every day and writing down your total savings after each day. To find how much you saved during a particular period, subtract the earlier total from the later total.
-
-If you save 2, then 5, then 3 coins, your running totals are 0, 2, 7, 10. Savings during the last two days equal 10 minus 2, which is 8.
-
-## Technical explanation
-
-Build an array where `prefix[i]` is the sum of the first i values. Start it with zero so a range beginning at index zero uses the same formula as every other range. The sum of indices in the half-open interval `[left, right)` is `prefix[right] - prefix[left]`.
+Imagine recording your total savings each day. Subtract two recorded totals to find savings during a period. For [2,5,3], prefix sums are [0,2,7,10]. Define prefix[i] as the sum of the first i values. The sum over the half-open range [left,right) is prefix[right]−prefix[left]. The initial zero makes ranges starting at zero work too.
 
 ---
 
