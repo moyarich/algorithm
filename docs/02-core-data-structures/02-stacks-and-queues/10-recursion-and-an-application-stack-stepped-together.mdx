@@ -1,93 +1,14 @@
 ---
-title: "Recursion and an application stack, stepped together"
+title: "Recursion and explicit stacks"
 ---
 
-## Who remembers the unfinished work?
+Recursive calls store unfinished work in call frames. An iterative algorithm can store the same information in its own stack.
 
-Imagine unpacking boxes that contain more boxes. While opening a smaller box, you must remember which items in the outer box remain.
-
-Recursion remembers those items in **call frames**. An iterative solution can remember them in an **explicit stack**.
-
-Consider flattening `[1, [2, 3], 4]` into `[1, 2, 3, 4]`:
-
-1. Push 4, then `[2, 3]`, then 1.
-2. Pop 1 and output it.
-3. Pop the nested list, then push 3 followed by 2.
-4. Pop 2, 3, and 4 in order.
-
-Why push backward? A stack removes the **last** item pushed first.
+To flatten [1, [2, 3], 4], push the elements in reverse order. Pop 1 and output it; pop the nested list and push 3 then 2; pop and output 2, 3, 4. Reverse pushing preserves left-to-right order because stacks are LIFO.
 
 <NestedTraversalSimulator mode="flatten" />
 
-## Convert recursion into iteration
-
-Each recursive call needs enough information to resume. To replace recursion:
-
-1. **Identify the frame:** what arguments, position, or partial result must be remembered?
-2. **Push the initial work** onto your own stack.
-3. **Pop and process** one item at a time, pushing new work in reverse order when order matters.
-4. **Represent any work after the recursive call** explicitly. For example, to print a closing bracket after visiting nested contents, push a marker that means “close this bracket later.”
-
-An explicit stack avoids recursive call-stack limits, but does **not** automatically reduce memory usage. It still stores unfinished work. Recursive frames and explicit entries may also hold different amounts of information.
-
-## Check your understanding
-
-Why push the children in reverse order?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>The last item pushed is the first item removed, so reverse pushing preserves left-to-right output.</p>
-</details>
-
-## Pattern C: recursion is a stack
-
-Recursion is not a new technique here. Every recursive function already uses a stack.
-
-Every function call pushes a **frame** onto a stack that the runtime maintains. A frame holds the arguments, the local variables, and the return address, which is the point to resume at when the call finishes. Returning pops the frame and jumps back to that address. The structure is a stack because the call that started most recently must finish first.
-
-```text
-   factorial(4)                      THE CALL STACK  (drawn growing down)
-   ─────────────                     ┌────────────────────────────┐
-   returns 4 * factorial(3)          │ factorial(4)   n=4         │
-     returns 3 * factorial(2)        │ factorial(3)   n=3         │
-       returns 2 * factorial(1)      │ factorial(2)   n=2         │
-         returns 1  ◀── base case    │ factorial(1)   n=1   ◀──── │ top
-   ─────────────                     └────────────────────────────┘
-   unwind: 1 → 2 → 6 → 24            frames pop as values return
-
-   four frames are alive at once. This is the O(depth)
-   space cost of recursion.
-```
-
-### Three consequences
-
-1
-
-#### Why recursion uses O(depth) memory
-
-The memory used is the height of the call stack: n frames for factorial(n), and d frames for a structure nested d levels deep. The call stack is where recursion spends that memory.
-
-2
-
-#### Any recursive algorithm can be rewritten with an application stack, and vice versa
-
-The two forms are equivalent in power. The explicit version keeps in its own stack the data that the runtime keeps in the call stack. The recursive version is shorter and clearer. The iterative version avoids the recursion depth limit and lets you inspect the pending work.
-
-3
-
-#### Walking a nested structure always uses a stack
-
-Whenever you step into a part of a structure and still owe work to the part you came from, that debt is held in a stack. The recursive version keeps it on the call stack. The iterative version keeps it in a stack you allocate. On graphs and trees this walk has a name, **depth-first search**, and it arrives next week; the mechanism is the one on the next slide.
-
-### Why interviewers ask you to convert
-
-There are two reasons:
-
-- **The conversion shows that you understand the mechanism** and not only the pattern. To write the explicit version, you have to state what a single frame holds.
-
-- **The explicit version avoids a real production failure.** Give a recursive walker an input nested 100,000 levels deep, such as a JSON payload that is nothing but 100,000 opening brackets. Python raises RecursionError at about frame 1,000. The iterative version keeps its application stack on the heap, so it completes. This input is a standard adversarial test case, and real parsers cap the depth for exactly this reason.
-
-<NestedTraversalSimulator mode="flatten" />
+When converting recursion, store the arguments, position and any pending operations needed to resume. For example, push a closing-bracket marker before pushing nested contents if the closing bracket must be printed afterward. An explicit stack avoids runtime recursion-depth limits, but still consumes memory for pending work. Its size depends on what is stored; recursive traversal with constant-sized frames uses O(depth) stack space.
 
 ---
 
