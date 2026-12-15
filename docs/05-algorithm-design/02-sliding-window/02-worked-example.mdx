@@ -1,5 +1,5 @@
 ---
-title: "Worked example"
+title: "Maximum fixed-size window sum"
 ---
 
 Find the largest sum of exactly k consecutive values, with 1 ≤ k ≤ n. Sum the first k items and initialize best to that sum. Slide right, subtracting the outgoing value and adding the incoming one; update best after each move. This works with negative values too.
@@ -68,4 +68,3 @@ console.log("Best:", best);
 <PythonTrace example="sliding-window" />
 
 Time O(n), auxiliary space O(1). Try k=1, k=n and all-negative input.
-
