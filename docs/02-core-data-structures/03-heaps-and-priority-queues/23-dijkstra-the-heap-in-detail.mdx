@@ -2,15 +2,13 @@
 title: "Dijkstra: the heap in detail"
 ---
 
-Dijkstra finds shortest paths with nonnegative edge weights. Start with distance zero at the source and infinity elsewhere. A min-heap stores (distance, node) candidates. Pop the smallest candidate and relax its outgoing edges: if a route through this node improves a neighbor's distance, update the distance and push a new candidate.
+A priority queue can contain multiple candidates for the same item. Instead of finding and updating an old heap entry, push the improved candidate and ignore outdated entries when they reach the top. This is called lazy deletion.
 
-For edges A→B=7, A→C=2, C→B=1, the heap processes C before B and improves B to 3. The older B=7 entry is stale; skip it when popped if it differs from the current distance.
-
-<GraphAlgorithmsSimulator mode="dijkstra" />
+Dijkstra's shortest-path algorithm uses this technique. For edges A→B=7, A→C=2, C→B=1, processing C improves B to 3. Both B=7 and B=3 can remain in the heap; skip B=7 because it no longer matches the recorded distance.
 
 <PriorityQueueSimulator mode="lazy" />
 
-Unlike BFS, which uses a FIFO queue for equal-cost edges, Dijkstra prioritizes tentative distance. Nonnegative weights guarantee that a valid minimum-distance pop is final. With lazy deletion, time O(V+E log(E+1)), auxiliary space O(V+E).
+Each improvement adds a heap entry, so at most O(E) entries are pushed for E edges. Each heap operation costs O(log(E+1)).
 
 ## Run it yourself
 
