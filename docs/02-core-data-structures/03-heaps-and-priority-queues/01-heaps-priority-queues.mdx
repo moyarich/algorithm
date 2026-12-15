@@ -2,44 +2,22 @@
 title: "Heaps & Priority Queues"
 ---
 
-## Urgency instead of arrival order
-
-Three repair jobs arrive in this order:
-
-| Job | Priority |
-| --- | ---: |
-| Broken light | 3 |
-| Leaking pipe | 2 |
-| Power outage | 1 |
-
-A normal queue serves the light first. A **priority queue** serves the outage first because smaller numbers represent greater urgency here.
+A FIFO queue serves the oldest item. A priority queue serves the item with the best priority. For repair jobs with priorities light=3, pipe=2, outage=1, a minimum-priority queue serves the outage first.
 
 <PriorityQueueSimulator mode="priority" />
 
-## Priority queue operations
+| Operation | Meaning | Binary heap cost |
+| --- | --- | --- |
+| Push | Add an item | O(log n) amortized |
+| Peek | Read best item | O(1) |
+| Pop | Remove best item | O(log n) |
+| Size | Count items | O(1) |
 
-| Operation | Meaning |
-| --- | --- |
-| Push | Add an item |
-| Peek | Read the best priority |
-| Pop | Remove the best priority |
-| Size | Count waiting items |
-
-An unsorted array offers cheap insertion but O(n) minimum removal. A sorted array offers cheap minimum removal but O(n) insertion. A heap balances both costs.
-
-<CourseExercise exercise="heap-7" />
-
-## How a heap helps
-
-A binary heap implements a priority queue using a complete binary tree, usually stored in an array. In a **min-heap**, every parent is no larger than its children, so the minimum is always at the root. A **max-heap** reverses that rule.
-
-The entire array does not need to be sorted. Peek takes O(1); insertion takes O(log n) amortized for a growable array, and removal takes O(log n) when no resizing is needed.
+A binary heap is a complete binary tree usually stored in an array. In a min-heap each parent is no larger than its children; a max-heap reverses the rule. The root is the best item, but the entire array is not sorted. Equal priorities need an explicit tie-breaker if arrival order matters.
 
 <HeapStructureSimulator mode="peek" />
 
-## Run it yourself: Serve the most urgent job first
-
-Imagine a support desk with tickets of different urgency. A FIFO queue serves the oldest ticket, but a priority queue selects the ticket with the best priority. Here smaller numbers mean more urgent. A binary min-heap keeps the smallest value at its root without fully sorting the array.
+## Run it yourself
 
 :::preview-code-editor[Serve the most urgent job first]{direction="vertical"}
 
@@ -123,17 +101,6 @@ while (heap.length) console.log("Serve:", pop());
 ```
 
 :::
-
-Try priorities [5, 2, 5, 1]. The heap layout need not be sorted, but repeated removal produces ascending priorities. Peek is O(1); heap repair after insertion or removal takes O(log n). The displayed copies of the heap are only for tracing.
-
-## Check your understanding
-
-Must a priority queue serve equal-priority jobs in arrival order?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Not unless its implementation includes a tie-breaking rule, such as an arrival counter.</p>
-</details>
 
 ---
 
