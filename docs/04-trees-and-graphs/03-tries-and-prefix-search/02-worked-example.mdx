@@ -1,5 +1,5 @@
 ---
-title: "Worked example"
+title: "Trie insertion and search"
 ---
 
 Store a dictionary of children at each node. To insert a word, follow its characters, creating missing nodes, then mark the last node terminal. To search, follow the same path; a missing edge means failure. A prefix query only needs the path to exist, while exact search also requires the terminal marker.
@@ -99,4 +99,3 @@ for (const text of ["ca", "car", "dog"]) {
 <PythonTrace example="tries-and-prefix-search" />
 
 Insert `ca` and run again: the existing node becomes terminal without adding edges. Insert and lookup take expected O(k) time for length k, assuming constant-time child lookup. Space is proportional to the number of distinct prefixes.
-
