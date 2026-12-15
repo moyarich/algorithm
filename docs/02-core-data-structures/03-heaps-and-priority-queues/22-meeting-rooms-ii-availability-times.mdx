@@ -64,10 +64,6 @@ class Heap {
       i = child;
     }
   }
-  build(items) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
 const meetings = [[0, 30], [5, 10], [15, 20], [10, 15]];
@@ -119,10 +115,6 @@ class Heap<T> {
       [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
       i = child;
     }
-  }
-  build(items: T[]) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
   }
 }
 
