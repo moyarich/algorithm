@@ -68,10 +68,6 @@ class Heap {
       i = child;
     }
   }
-  build(items) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
 const sources = [[1, 4, 5], [1, 3, 4], [], [2, 6]];
@@ -127,10 +123,6 @@ class Heap<T> {
       [this.data[i], this.data[child]] = [this.data[child], this.data[i]];
       i = child;
     }
-  }
-  build(items: T[]) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
   }
 }
 
