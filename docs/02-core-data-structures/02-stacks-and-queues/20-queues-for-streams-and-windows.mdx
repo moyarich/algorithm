@@ -1,75 +1,102 @@
 ---
-title: "Queues for streams and windows"
+title: "Streaming windows"
 ---
 
-## Keep just the recent measurements
+A queue keeps recent data because the oldest item expires first.
 
-Imagine a weather station that reports the average of its latest three measurements. Each new measurement joins the back. When a fourth arrives, discard the oldest.
+## Count recent calls
 
-For readings 4, 8, 6, 10, the first full average is (4 + 8 + 6) / 3 = 6. When 10 arrives, remove 4 and add 10 to the running total: 24 / 3 = 8. A time-based window works similarly but removes all readings older than the cutoff.
-
-## Queues for streams and windows
-
-One pattern covers two problems: a time-based window and a count-based window.
-
-### The pattern
-
-Data arrives one item at a time, without end. You must answer a question about a recent window of that data. Older items become irrelevant, and you discard them.
-
-A queue fits this pattern, because **items expire in arrival order.** For windows ordered by arrival time or count, the oldest item is the first to become irrelevant, so the item to remove is always at the front, and a queue removes the front item in O(1) time. With a stack, you would have to remove the new items first to reach the old ones.
-
-### Two kinds of window
-
-<table><tbody>
-    <tr><th></th><th>Time-based window</th><th>Count-based window</th></tr>
-    <tr><td><strong>Example</strong></td><td>Number of Recent Calls: every call in the last 3000 ms</td><td>Moving Average: the last k values</td></tr>
-    <tr><td><strong>Window size</strong></td><td>Varies: from 0 items to a million</td><td>Fixed at k</td></tr>
-    <tr><td><strong>Expiry test</strong></td><td>while q[0] &lt; t - 3000</td><td>if len(q) &gt; k</td></tr>
-    <tr><td><strong>Why while vs if</strong></td><td>One arrival can expire many old items at once</td><td>One arrival can displace only one item</td></tr>
-    <tr><td><strong>Cost</strong></td><td>O(1) amortized</td><td>O(1) worst case</td></tr>
-  </tbody></table>
-
-The choice between while and if depends on one question: can one arrival make more than one existing item irrelevant? For a time window, yes. One arrival after a long silence can expire the whole queue. For a count window, no. One new item can push out only one item. If you use the wrong test, the code is wrong, and ordinary test data will not show the error.
-
-### The running-sum optimization
-
-For Moving Average, do not add up the window again on every call. Add the arriving value and subtract the departing value:
-
-total += arriving
-total −= departing &nbsp; (in the same statement as the eviction)
-
-**O(1) instead of O(k):** the cost is the same whether k is 3 or 3 million. These two lines are the difference between an accepted answer and a correct but slow one.
-
-```text
-   TIME-BASED (last 3000 ms), now = 3002
-   ┌──────┬──────┬──────┬──────┐
-   │  1   │ 100  │ 3001 │ 3002 │   expire while front < 3002-3000 = 2
-   └──────┴──────┴──────┴──────┘
-      ✗ drop   ✓      ✓      ✓     → 3 live
-      (1 < 2)
-
-   COUNT-BASED (k = 3), incoming 9
-   ┌──────┬──────┬──────┐            ┌──────┬──────┬──────┐
-   │  4   │  6   │  2   │   + 9  →   │  6   │  2   │  9   │
-   └──────┴──────┴──────┘            └──────┴──────┴──────┘
-   sum = 12                          sum = 12 + 9 - 4 = 17
-                                     avg = 17 / 3 = 5.667
-                                     ↑ one add, one subtract. never re-summed.
-```
-
-Real systems use this pattern: **API rate limiting**, rolling p99 latency in a monitoring dashboard, moving averages in trading systems, DDoS detection, and any "requests in the last minute" metric.
+For increasing timestamps, retain calls in the inclusive interval [t - 3000, t]. Append the new timestamp and remove every timestamp strictly older than the cutoff. Each timestamp enters and leaves once, giving amortized O(1) time per call.
 
 <QueuePatternSimulator mode="recent" />
 
-## Check your understanding
+:::preview-code-editor[Count requests in the last 3000 ms]{direction="vertical"}
 
-Why keep a running total instead of summing the entire window each time?
+```python filename="example.py"
+from collections import deque
+queue = deque()
+for t in [1, 100, 3001, 3002]:
+    queue.append(t)
+    while queue[0] < t - 3000:
+        queue.popleft()
+    print(t, len(queue))
+```
 
-<details>
-  <summary>Check your answer</summary>
-  <p>Removing the outgoing value and adding the incoming value updates the sum in constant time.</p>
-</details>
+```javascript filename="example.js"
+const queue = [];
+let front = 0;
+for (const t of [1, 100, 3001, 3002]) {
+  queue.push(t);
+  while (queue[front] < t - 3000) front++;
+  console.log(t, queue.length - front);
+}
+```
+
+```typescript filename="example.ts"
+const queue: number[] = [];
+let front = 0;
+for (const t of [1, 100, 3001, 3002]) {
+  queue.push(t);
+  while (queue[front] < t - 3000) front++;
+  console.log(t, queue.length - front);
+}
+```
+
+:::
+
+The JS/TS teaching arrays retain consumed slots; a long-lived queue should reclaim storage.
+
+## Moving average
+
+For a positive window size k, keep at most k readings. Add the incoming value to a running sum and subtract the oldest when the window exceeds k. Divide by the current count. For k = 3 and readings 4, 8, 6, 10, the full-window average changes from 6 to 8. O(1) time per update and O(k) storage.
+
+<QueuePatternSimulator mode="average" />
+
+:::preview-code-editor[Maintain a running total]{direction="vertical"}
+
+```python filename="example.py"
+from collections import deque
+size = 3
+window = deque()
+total = 0
+for value in [1, 10, 3, 5]:
+    window.append(value)
+    total += value
+    if len(window) > size:
+        total -= window.popleft()
+    print(total / len(window))
+```
+
+```javascript filename="example.js"
+const size = 3;
+const buffer = Array(size).fill(0);
+let count = 0, next = 0, total = 0;
+for (const value of [1, 10, 3, 5]) {
+  if (count === size) total -= buffer[next];
+  else count++;
+  buffer[next] = value;
+  total += value;
+  next = (next + 1) % size;
+  console.log(total / count);
+}
+```
+
+```typescript filename="example.ts"
+const size = 3;
+const buffer: number[] = Array(size).fill(0);
+let count = 0, next = 0, total = 0;
+for (const value of [1, 10, 3, 5]) {
+  if (count === size) total -= buffer[next];
+  else count++;
+  buffer[next] = value;
+  total += value;
+  next = (next + 1) % size;
+  console.log(total / count);
+}
+```
+
+:::
 
 ---
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement) · [Next page](/docs/core-data-structures/stacks-and-queues/recent-calls)
+[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/stack-or-queue-deciding-from-the-problem-statement) · [Next page](/docs/core-data-structures/stacks-and-queues/level-by-level-processing)
