@@ -2,42 +2,13 @@
 title: "Recursion"
 ---
 
-## Solve a smaller version of the same problem
-
-Imagine counting people in a line. Ask the next person how many people remain, then add one for yourself. An empty line has zero people.
-
-A **recursive function** calls itself to solve a smaller instance of its problem. Each call has its own local variables and waits for the next call to return.
-
-Two rules make this work:
-
-- **Base case:** return an answer without another call.
-- **Recursive case:** move toward the base case and use the smaller answer.
-
-<RecursionSimulator mode="count" />
-
-## Follow the calls and returns
-
-```text
-count(3) = 1 + count(2)
-                 = 1 + count(1)
-                          = 1 + count(0)
-                                   = 0
-Returns: 0 → 1 → 2 → 3
-```
-
-When writing a recursive function, assume the smaller call returns the correct answer. Check that the base case is correct and every call gets closer to it.
+Recursion solves a problem by calling the same function on a smaller version. A base case returns directly; every recursive step must move toward a base case. Imagine asking the next person in a line how many people are behind them, then adding one to their answer.
 
 <RecursiveTreeSimulator mode="people-line" />
 
-## A recursion tree
+<RecursionSimulator mode="count" />
 
-Each node represents one call; its children represent the recursive calls it makes. A factorial call makes one smaller call, while naive Fibonacci branches into two. Counting all calls and measuring the deepest active path are different tasks.
-
-<RecursionSimulator mode="factorial" />
-
-## Run it yourself: Count people using smaller questions
-
-Imagine a line of people. Each person asks the next person how many people remain behind them, then adds one for themselves. The last person answers one without asking anybody. In code, an integer represents the number of people still to count; zero represents an empty line. Each paused call has its own n.
+## Run it yourself
 
 :::preview-code-editor[Count people using smaller questions]{direction="vertical"}
 
@@ -76,17 +47,6 @@ console.log("Total:", count(4));
 ```
 
 :::
-
-Change 4 to 0, then 6. Predict the order of the Enter and Return messages. Assume a nonnegative integer input. There are n + 1 calls and at most n + 1 active frames: O(n) time and stack space. Passing a reference as an argument does not copy the referenced object.
-
-## Check your understanding
-
-What two things must a terminating recursive procedure have in this example?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>A stopping condition and a recursive step that moves toward it.</p>
-</details>
 
 ---
 
