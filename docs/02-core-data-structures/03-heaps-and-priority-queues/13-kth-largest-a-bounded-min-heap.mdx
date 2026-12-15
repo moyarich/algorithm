@@ -46,16 +46,14 @@ for x in [4, 9, 2, 7, 8, 3]:
 ```
 
 ```javascript filename="example.js"
+// Heap operations (reused from the heap lesson).
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -67,7 +65,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -85,6 +83,7 @@ class Heap {
   }
 }
 
+// Algorithm
 const k = 3;
 const heap = new Heap();
 function add(score) {
@@ -96,6 +95,7 @@ for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
 ```
 
 ```typescript filename="example.ts"
+// Heap operations (reused from the heap lesson).
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -104,10 +104,7 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -119,7 +116,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -137,6 +134,7 @@ class Heap<T> {
   }
 }
 
+// Algorithm
 const k = 3;
 const heap = new Heap<number>((a, b) => a - b);
 function add(score: number): number | null {
