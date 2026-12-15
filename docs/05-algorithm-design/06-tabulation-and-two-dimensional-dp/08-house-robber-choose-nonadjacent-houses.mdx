@@ -1,14 +1,17 @@
 ---
-title: "House Robber"
+title: "House Robber: Table and rolling values"
 ---
 
-Let dp[i] be the maximum sum from the first i houses without taking adjacent houses. Set dp[0]=0 and dp[1]=max(0,nums[0]) for a nonempty input. For i≥2, dp[i]=max(dp[i−1],dp[i−2]+nums[i−1]). Return dp[n]. A suffix formulation can instead fill from right to left.
-
-<TabulationSimulator mode="robber" />
+Convert the memoized suffix recurrence into a table filled from right to left. Set dp[n]=dp[n+1]=0, then compute dp[i]=max(dp[i+1],nums[i]+dp[i+2]).
 
 <TabulationSimulator mode="robber" initialStrategy="suffix" />
 
+Alternatively, let dp[i] represent the best sum from the first i houses. Set dp[0]=0 and dp[1]=max(0,nums[0]) for nonempty input. Fill forward using dp[i]=max(dp[i−1],dp[i−2]+nums[i−1]).
+
+<TabulationSimulator mode="robber" />
+
+Only two previous answers are needed, so replace the table with two variables.
+
 <TabulationSimulator mode="robber" initialStrategy="rolling" />
 
-Time O(n), space O(n) or O(1) with rolling values.
-
+Time O(n); space O(n) for the table or O(1) for rolling values.
