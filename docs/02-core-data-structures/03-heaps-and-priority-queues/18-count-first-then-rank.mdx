@@ -22,7 +22,21 @@ print("Top:", [value for count, value in heap])
 ```
 
 ```javascript filename="example.js"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const k = 2;
+  const counts = new Map();
+  for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const heap = new Heap((a, b) => a[0] - b[0]);
+  for (const [value, count] of counts) {
+    heap.push([count, value]);
+    if (heap.size > k) heap.pop();
+  }
+  console.log("Top:", heap.data.map(x => x[1]));
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
@@ -58,22 +72,25 @@ class Heap {
   }
 }
 
-// Algorithm
-const k = 2;
-const counts = new Map();
-for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
-  counts.set(value, (counts.get(value) ?? 0) + 1);
-}
-const heap = new Heap((a, b) => a[0] - b[0]);
-for (const [value, count] of counts) {
-  heap.push([count, value]);
-  if (heap.size > k) heap.pop();
-}
-console.log("Top:", heap.data.map(x => x[1]));
+main();
 ```
 
 ```typescript filename="example.ts"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const k = 2;
+  const counts = new Map<string, number>();
+  for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
+  for (const [value, count] of counts) {
+    heap.push([count, value]);
+    if (heap.size > k) heap.pop();
+  }
+  console.log("Top:", heap.data.map(x => x[1]));
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -111,18 +128,7 @@ class Heap<T> {
   }
 }
 
-// Algorithm
-const k = 2;
-const counts = new Map<string, number>();
-for (const value of ["apple", "pear", "apple", "plum", "pear", "apple"]) {
-  counts.set(value, (counts.get(value) ?? 0) + 1);
-}
-const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
-for (const [value, count] of counts) {
-  heap.push([count, value]);
-  if (heap.size > k) heap.pop();
-}
-console.log("Top:", heap.data.map(x => x[1]));
+main();
 ```
 
 :::
