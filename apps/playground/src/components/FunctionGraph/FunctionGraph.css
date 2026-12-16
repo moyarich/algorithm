@@ -16,3 +16,5 @@
 /* Board positioning and interaction styles are owned by this component. */
 .function-graph-board.jxgbox { position:relative; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
 .function-graph-board .JXGtext { position:absolute; white-space:nowrap; margin:0; padding:0; font-family:inherit; }
+
+.function-graph-viewport { width:100%; height:100%; }
