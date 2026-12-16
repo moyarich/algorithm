@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "./render.js";
-import { GrowthComparison } from "../src/components/GrowthSimulator/GrowthComparison.js";
+import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
 
@@ -44,9 +44,32 @@ test("the comparison starts with simple growth on a linear axis and supports log
   render(<GrowthComparison />);
   await expect.element(page.getByRole("button", { name: "O(1) vs O(n)", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect.element(page.getByRole("button", { name: "Linear scale", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect.element(page.getByRole("img", { name: "Representative operation counts by input size, linear vertical axis" })).toBeVisible();
+  await expect.element(page.getByRole("img", { name: "Growth functions by input size, linear vertical axis" })).toBeVisible();
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect.element(page.getByRole("rowheader", { name: "O(n!)", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Logarithmic scale", exact: true }).click();
-  await expect.element(page.getByRole("img", { name: "Representative operation counts by input size, logarithmic vertical axis" })).toBeVisible();
+  await expect.element(page.getByRole("img", { name: "Growth functions by input size, logarithmic vertical axis" })).toBeVisible();
+});
+
+test.each([
+  ["constant", 1], ["binary", 3], ["linear", 8], ["n-log-n", 24],
+  ["square", 64], ["subsets", 256], ["permutations", 40320],
+] as const)("plots the mathematical %s function", (kind, expected) => {
+  expect(growthValue(kind, 8)).toBe(expected);
+});
+
+test("logarithmic curves use mathematical values rather than rounded probe counts", () => {
+  expect(growthValue("binary", 1)).toBe(0);
+  expect(growthValue("binary", 3)).toBeCloseTo(Math.log2(3));
+  expect(growthValue("n-log-n", 3)).toBeCloseTo(3 * Math.log2(3));
+});
+
+test("each individual complexity resets to a linear axis", async () => {
+  render(<GrowthComparison />);
+  for (const label of ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)", "O(n!)"]) {
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect.element(page.getByRole("button", { name: "Linear scale", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect.element(page.getByRole("rowheader", { name: label, exact: true })).toBeVisible();
+  }
 });
