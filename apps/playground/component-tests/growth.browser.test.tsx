@@ -39,3 +39,14 @@ test("changing combination size resets traversal and updates the grid", async ()
   await expect.element(table.getByRole("cell")).toHaveLength(4);
   await expect.element(reset).toBeDisabled();
 });
+
+test("the comparison starts with simple growth on a linear axis and supports logarithmic scaling", async () => {
+  render(<GrowthComparison />);
+  await expect.element(page.getByRole("button", { name: "O(1) vs O(n)", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("button", { name: "Linear scale", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.element(page.getByRole("img", { name: "Representative operation counts by input size, linear vertical axis" })).toBeVisible();
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect.element(page.getByRole("rowheader", { name: "O(n!)", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Logarithmic scale", exact: true }).click();
+  await expect.element(page.getByRole("img", { name: "Representative operation counts by input size, logarithmic vertical axis" })).toBeVisible();
+});
