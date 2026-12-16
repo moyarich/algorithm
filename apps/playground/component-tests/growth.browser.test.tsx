@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
 import { FunctionGraph, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
@@ -92,10 +92,10 @@ test("sidebar divider supports keyboard resizing within configured limits", asyn
   render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25 }} />);
   const divider = page.getByRole("separator", { name: "Resize graph sidebar" });
   await expect.element(divider).toHaveAttribute("aria-valuenow", "25");
-  await divider.click();
-  await page.keyboard.press("End");
+  (divider.element() as HTMLElement).focus();
+  await userEvent.keyboard("{End}");
   await expect.element(divider).toHaveAttribute("aria-valuenow", "60");
-  await page.keyboard.press("Home");
+  await userEvent.keyboard("{Home}");
   await expect.element(divider).toHaveAttribute("aria-valuenow", "15");
 });
 
