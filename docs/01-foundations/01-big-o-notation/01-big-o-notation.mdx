@@ -6,15 +6,15 @@ title: "What does Big O actually tell us?"
 
 Big O helps us answer one question: **How much more work will my code do when the input gets bigger?**
 
-Imagine a supermarket with a display showing how many people are in a queue.
+Imagine a stack of books.
 
-- Reading the display takes one look, no matter how long the queue is.
-- Counting the people yourself takes longer as the queue grows.
+- Picking up the top book takes the same effort whether there are 10 or 1,000 books.
+- Counting every book takes more effort as the stack grows.
 
-| People in the queue | Read the display | Count each person |
+| Books in the stack | Pick up the top book | Count every book |
 | ---: | ---: | ---: |
-| 4 | 1 | 4 |
-| 16 | 1 | 16 |
+| 10 | 1 | 10 |
+| 100 | 1 | 100 |
 | 1,000 | 1 | 1,000 |
 
 Big O describes this difference in growth. It does not tell you exactly how many seconds a task will take.
@@ -23,11 +23,11 @@ Big O describes this difference in growth. It does not tell you exactly how many
 
 ## Run it yourself
 
-The same idea applies to an array. Reading its stored length is like reading the display. Counting its elements one by one is like counting the people.
+The same idea applies to an array. Reading its first element is like picking up the top book. Counting every element is like counting every book.
 
 Add more numbers to the array and run the code again. Notice which approach does more work.
 
-:::preview-code-editor[Count the elements]{direction="vertical"}
+:::preview-code-editor[Compare the work]{direction="vertical"}
 
 ```python filename="example.py"
 numbers = [4, 2, 9, 7]
@@ -36,7 +36,7 @@ for number in numbers:
     count += 1
     print("Visited:", number, "Count:", count)
 print("Total:", count)
-print("Existing length:", len(numbers))
+print("First element:", numbers[0])
 ```
 
 ```javascript filename="example.js"
@@ -47,7 +47,7 @@ for (const number of numbers) {
   console.log("Visited:", number, "Count:", count);
 }
 console.log("Total:", count);
-console.log("Existing length:", numbers.length);
+console.log("First element:", numbers[0]);
 ```
 
 ```typescript filename="example.ts"
@@ -58,7 +58,7 @@ for (const number of numbers) {
   console.log("Visited:", number, "Count:", count);
 }
 console.log("Total:", count);
-console.log("Existing length:", numbers.length);
+console.log("First element:", numbers[0]);
 ```
 
 :::
@@ -74,8 +74,8 @@ Let `n` be the number of elements in the array.
 
 | Operation | Complexity |
 | --- | --- |
-| Read the stored length | O(1) |
-| Visit every element | O(n) |
+| Access the first element by index | O(1) — constant time |
+| Visit every element | O(n) — linear time |
 
 ### Simplifying complexity
 
