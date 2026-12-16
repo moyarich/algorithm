@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import JXG from "jsxgraph";
 import { Eye, EyeOff, Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
-import "jsxgraph/distrib/jsxgraph.css";
 import "./FunctionGraph.css";
 
 export type GraphValue = {
