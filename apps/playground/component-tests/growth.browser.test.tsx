@@ -5,15 +5,18 @@ import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
 
-test("selecting a growth pattern and changing input updates the comparison", async () => {
+test("growth functions toggle independently without moving the axes", async () => {
   render(<GrowthComparison />);
-  const choice = page.getByRole("button", { name: "O(n log n)", exact: true });
-  await choice.click();
-  await expect.element(choice).toHaveAttribute("aria-pressed", "true");
-  const row = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "O(n log n)", exact: true }) });
-  await expect.element(row.getByRole("cell", { name: "24", exact: true })).toBeVisible();
-  await page.getByRole("slider").fill("16");
-  await expect.element(row.getByRole("cell", { name: "64", exact: true })).toBeVisible();
+  const linear = page.getByRole("button", { name: "O(n)", exact: true });
+  const constant = page.getByRole("button", { name: "O(1)", exact: true });
+  const graph = page.getByRole("img", { name: "Big O Cartesian growth graph" });
+  await expect.element(graph).toBeVisible();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "true");
+  await linear.click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "false");
+  await expect.element(constant).toHaveAttribute("aria-pressed", "true");
+  await linear.click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "true");
 });
 
 test("binary search playback reduces the remaining candidates", async () => {
@@ -40,17 +43,6 @@ test("changing combination size resets traversal and updates the grid", async ()
   await expect.element(reset).toBeDisabled();
 });
 
-test("the comparison starts with simple growth on a linear axis and supports logarithmic scaling", async () => {
-  render(<GrowthComparison />);
-  await expect.element(page.getByRole("button", { name: "O(1) vs O(n)", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect.element(page.getByRole("button", { name: "Linear scale", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect.element(page.getByRole("img", { name: "Growth functions by input size, linear vertical axis" })).toBeVisible();
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect.element(page.getByRole("rowheader", { name: "O(n!)", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Logarithmic scale", exact: true }).click();
-  await expect.element(page.getByRole("img", { name: "Growth functions by input size, logarithmic vertical axis" })).toBeVisible();
-});
-
 test.each([
   ["constant", 1], ["binary", 3], ["linear", 8], ["n-log-n", 24],
   ["square", 64], ["subsets", 256], ["permutations", 40320],
@@ -64,12 +56,13 @@ test("logarithmic curves use mathematical values rather than rounded probe count
   expect(growthValue("n-log-n", 3)).toBeCloseTo(3 * Math.log2(3));
 });
 
-test("each individual complexity resets to a linear axis", async () => {
+
+test("graph navigation preserves curve visibility and supports resetting the view", async () => {
   render(<GrowthComparison />);
-  for (const label of ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)", "O(n!)"]) {
-    await page.getByRole("button", { name: "All", exact: true }).click();
-    await page.getByRole("button", { name: label, exact: true }).click();
-    await expect.element(page.getByRole("button", { name: "Linear scale", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect.element(page.getByRole("rowheader", { name: label, exact: true })).toBeVisible();
-  }
+  const curve = page.getByRole("button", { name: "O(n²)", exact: true });
+  await curve.click();
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await page.getByRole("button", { name: "Pan right", exact: true }).click();
+  await page.getByRole("button", { name: "Reset view", exact: true }).click();
+  await expect.element(curve).toHaveAttribute("aria-pressed", "false");
 });
