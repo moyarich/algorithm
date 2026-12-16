@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import JXG from "jsxgraph";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import { Eye, EyeOff, Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
 import "./FunctionGraph.css";
 
 export type GraphValue = {
   id: string;
   label: string;
+  /** LaTeX expression displayed in the sidebar. */
   equation: string;
   color: string;
   evaluate: (x: number) => number;
@@ -95,7 +98,7 @@ export function FunctionGraph({ values, bounds = defaultBounds }: {
         const Icon = visible ? Eye : EyeOff;
         return <div className="function-graph-expression" key={value.id}>
           <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />
-          <span className="function-graph-equation" title={value.label}>{value.equation}</span>
+          <span className="function-graph-equation" title={value.label} dangerouslySetInnerHTML={{ __html: katex.renderToString(value.equation, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />
           <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
             onClick={() => setHidden(previous => visible ? [...previous, value.id] : previous.filter(id => id !== value.id))}><Icon size={19} /></button>
         </div>;
