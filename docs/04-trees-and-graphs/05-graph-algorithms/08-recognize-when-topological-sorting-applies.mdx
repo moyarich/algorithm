@@ -1,76 +1,92 @@
 ---
-title: "Recognize when topological sorting applies"
+title: "Course Schedule II and Kahn's algorithm"
 ---
 
-## Find which tasks are ready
+Course dependencies use pairs `[course, prerequisite]`, so build the edge **prerequisite → course**. For `[[1,0],[2,0],[3,1],[3,2]]`, valid orders include `[0,1,2,3]` and `[0,2,1,3]`. Adding `[0,3]` creates a cycle.
 
-Imagine building a toy: attach wheels after preparing the frame and wheels. A task becomes ready only when all its prerequisites are complete.
+**Course Schedule I** asks whether all courses are possible. Return false if directed DFS detects a cycle; otherwise true. Count isolated courses too.
 
-Frame and Wheels each have zero incoming prerequisite edges. Build either first. Once both are finished, Attach becomes ready. This is the idea behind Kahn's topological sort.
+<GraphAlgorithmsSimulator mode="directed-cycle" initialExample={2} />
 
-## Recognize when topological sorting applies
+**Course Schedule II** asks for one valid order. Run Kahn's algorithm, returning the order only when all courses are processed, or an empty list otherwise. Remaining blocked vertices need not all be on a cycle.
 
-Look for tasks, items, or decisions linked by statements such as “must happen before,” “depends on,” or “requires.” If those requirements are directed edges and the requested output is a valid overall order, topological sorting is a likely fit.
+<GraphAlgorithmsSimulator mode="kahn" initialExample={1} />
 
-Examples include compiling packages after their dependencies, running build steps in a valid sequence, and listing courses after their prerequisites. In each case, the edge states a requirement that the output order must respect.
-
-Read the required output carefully. **Course Schedule** asks whether all courses can be completed, so directed cycle detection is enough. **Course Schedule II** asks for one valid order, so we must construct and return the sequence. If no order exists, its required result is an empty list.
-
-A directed graph alone does not imply topological sorting. A question about the fewest moves still calls for an appropriate shortest-path method. A question about reachability may need only DFS or BFS. Also, a topological order does not by itself compute the fastest schedule with durations, deadlines, or limited workers; those are additional constraints.
-
-Before choosing this method, state the vertices, define the arrow direction, and identify which precedence rule the returned list must satisfy.
-
-| Required result | Suitable approach |
-| --- | --- |
-| Can every prerequisite be satisfied? | Directed cycle detection or Kahn’s processed-count test. |
-| Return one valid prerequisite order. | DFS topological sort or Kahn’s algorithm. |
-| Can one vertex reach another? | DFS or BFS. |
-| Return a minimum travel cost. | A shortest-path algorithm with the right weight assumptions. |
-
-## DFS builds the order when calls return
-
-DFS can construct a topological order by recording when each vertex finishes. Keep the same UNSEEN, ACTIVE, and DONE states so that a directed cycle is still detected. Add one list called `finish`.
-
-When DFS has successfully processed every outgoing neighbor of `u`, mark `u` DONE and append it to `finish`. The append belongs after the neighbor loop. In a DAG, each dependent reached from `u` has finished before `u` is appended.
-
-For every edge `u → v`, either DFS recursively finishes `v` before `u`, or `v` was already DONE. An ACTIVE destination would be a cycle and would stop the algorithm. Therefore, in a successful run, `v` appears before `u` in the finish list.
-
-Reverse the completed finish list to put `u` before `v` for every edge. That reversed list is a topological order. With increasing neighbor order in our diamond, the finish list is `[3,1,2,0]` and the result is `[0,2,1,3]`.
-
-Do not append on first visit and call it a topological order. DFS discovery order can place a shared dependent before one of its other prerequisites.
-
-| Event | Finish list |
-| --- | --- |
-| Return from 3 | [3] |
-| Return from 1 | [3,1] |
-| Return from 2 | [3,1,2] |
-| Return from 0 | [3,1,2,0] |
-| Reverse after all calls finish | [0,2,1,3] |
-
-<GraphAlgorithmsSimulator mode="dfs-topological" />
-
-## Execute DFS topological sorting
-
-Step through the DFS program and compare three displays: the call stack, the vertex states, and the finish list. A vertex enters the finish list only when its call has processed all outgoing neighbors.
-
-For the diamond, watch 3 finish before 1. Later, when DFS visits 2, its neighbor 3 is already DONE. Vertex 2 then finishes, followed by 0. Reverse the list only after the outer loop has checked every vertex.
-
-Try the cyclic input as well. A partial finish list is not a valid answer if another part of the graph contains a directed cycle. The algorithm must report failure and return the problem’s failure result.
-
-Stop at the source line that appends a vertex. Check that its outgoing work is complete, then follow the new entry in the finish list. Use Back to compare this event with the earlier call-entry event.
-
-<GraphAlgorithmsSimulator mode="dfs-topological" />
+Time O(V + E); adjacency-list storage O(V + E), additional state O(V).
 
 
-## Check your understanding
+## Run Kahn's algorithm
 
-Can a topological ordering exist for a directed graph containing a cycle?
+:::preview-code-editor[Schedule tasks by completed prerequisites]{direction="vertical"}
 
-<details>
-  <summary>Check your answer</summary>
-  <p>No. The cycle requires some task to come before itself.</p>
-</details>
+```python filename="example.py"
+from collections import deque
 
----
+tasks = ["bread", "toast", "coffee", "serve"]
+edges = [("bread", "toast"), ("toast", "serve"), ("coffee", "serve")]
+next_tasks = {task: [] for task in tasks}
+pending = {task: 0 for task in tasks}
+for a, b in edges:
+    next_tasks[a].append(b)
+    pending[b] += 1
+ready = deque(t for t in tasks if pending[t] == 0)
+order = []
+while ready:
+    task = ready.popleft()
+    order.append(task)
+    print("Complete:", task)
+    for dependent in next_tasks[task]:
+        pending[dependent] -= 1
+        if pending[dependent] == 0:
+            ready.append(dependent)
+print("Order:", order if len(order) == len(tasks) else "Cycle")
+```
 
-[Lesson overview](/docs/trees-and-graphs/graph-algorithms) · [Previous page](/docs/trees-and-graphs/graph-algorithms/directed-acyclic-graphs) · [Next page](/docs/trees-and-graphs/graph-algorithms/predict-the-dfs-finish-order)
+```javascript filename="example.js"
+const tasks = ["bread", "toast", "coffee", "serve"];
+const edges = [["bread", "toast"], ["toast", "serve"], ["coffee", "serve"]];
+const nextTasks = new Map(tasks.map(t => [t, []]));
+const pending = new Map(tasks.map(t => [t, 0]));
+for (const [a, b] of edges) {
+  nextTasks.get(a).push(b);
+  pending.set(b, pending.get(b) + 1);
+}
+const ready = tasks.filter(t => pending.get(t) === 0);
+const order = [];
+for (let i = 0; i < ready.length; i++) {
+  const task = ready[i];
+  order.push(task);
+  console.log("Complete:", task);
+  for (const dependent of nextTasks.get(task)) {
+    pending.set(dependent, pending.get(dependent) - 1);
+    if (pending.get(dependent) === 0) ready.push(dependent);
+  }
+}
+console.log("Order:", order.length === tasks.length ? order : "Cycle");
+```
+
+```typescript filename="example.ts"
+const tasks = ["bread", "toast", "coffee", "serve"];
+const edges = [["bread", "toast"], ["toast", "serve"], ["coffee", "serve"]];
+const nextTasks = new Map<string, string[]>(tasks.map(t => [t, []]));
+const pending = new Map<string, number>(tasks.map(t => [t, 0]));
+for (const [a, b] of edges) {
+  nextTasks.get(a)!.push(b);
+  pending.set(b, pending.get(b)! + 1);
+}
+const ready = tasks.filter(t => pending.get(t) === 0);
+const order: string[] = [];
+for (let i = 0; i < ready.length; i++) {
+  const task = ready[i];
+  order.push(task);
+  console.log("Complete:", task);
+  for (const dependent of nextTasks.get(task)!) {
+    pending.set(dependent, pending.get(dependent)! - 1);
+    if (pending.get(dependent) === 0) ready.push(dependent);
+  }
+}
+console.log("Order:", order.length === tasks.length ? order : "Cycle");
+```
+
+:::
+

@@ -1,22 +1,14 @@
 ---
-title: "Find the middle node"
+title: "Two pointers"
 ---
 
-## The problem
+Two pointers let you find a position without counting the entire list first. Use different speeds or a fixed gap. Each technique below takes O(n) time and O(1) auxiliary space.
 
-Return the middle node of an acyclic list; for even lengths return the second middle.
+## Find the middle
 
-## Build intuition
-
-Imagine two walkers following the same path. One takes two steps for each step of the other. When the faster walker reaches the end, the slower has traveled half as far.
-
-For 10 → 20 → 30 → 40 → 50, both start at 10. After two rounds, slow is at 30 and fast at 50. Fast has no next node, so stop.
+Move slow one step and fast two. When fast reaches the end, slow is halfway through. For an even-length list this returns the second middle.
 
 <LinkedListSimulator mode="middle" />
-
-## Run it yourself
-
-The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
 
 :::preview-code-editor[Find the middle node]{direction="vertical"}
 
@@ -26,18 +18,11 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
-
-def values(head):
-    result = []
-    while head is not None:
-        result.append(head.value)
-        head = head.next
-    return result
 
 def middle(head):
     slow = fast = head
@@ -58,14 +43,6 @@ function build(items) {
   let head = null;
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
-}
-function values(head) {
-  const result = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
 }
 
 function middle(head) {
@@ -89,14 +66,6 @@ function build(items: number[]): ListNode | null {
   for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
   return head;
 }
-function values(head: ListNode | null): number[] {
-  const result: number[] = [];
-  while (head !== null) {
-    result.push(head.value);
-    head = head.next;
-  }
-  return result;
-}
 
 function middle(head: ListNode | null): ListNode | null {
   let slow = head, fast = head;
@@ -111,21 +80,211 @@ console.log(middle(build([10, 20, 30, 40, 50]))?.value ?? null);
 
 :::
 
-## Complexity
+## Detect a cycle
 
-O(n) time and O(1) auxiliary space.
+On a circular track a faster runner eventually catches a slower runner. If fast reaches null, there is no cycle. Compare node identity, not values.
 
-## Try it
+<LinkedListOperations mode="cycle" />
 
-Try 4 values, 1 value and an empty list.
+:::preview-code-editor[Detect a linked-list cycle]{direction="vertical"}
 
-<details>
-<summary>Which middle does an even-length list return?</summary>
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
 
-The second. For four nodes, slow advances twice from index 0 to index 2.
+def build(items):
+    head = None
+    for value in reversed(items):
+        head = Node(value, head)
+    return head
 
-</details>
+def has_cycle(head):
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
 
----
+head = build([10, 20, 30, 40])
+print("Before:", has_cycle(head))
+head.next.next.next.next = head.next
+print("After:", has_cycle(head))
+```
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/in-place-reversal-of-a-linked-list) · [Next page](/docs/core-data-structures/linked-lists/detect-a-cycle)
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+
+function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+const head = build([10, 20, 30, 40]);
+console.log("Before:", hasCycle(head));
+head.next.next.next.next = head.next;
+console.log("After:", hasCycle(head));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+
+function hasCycle(head: ListNode | null): boolean {
+  let slow = head, fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow!.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+const head = build([10, 20, 30, 40])!;
+console.log("Before:", hasCycle(head));
+head.next!.next!.next!.next = head.next;
+console.log("After:", hasCycle(head));
+```
+
+:::
+
+## Remove the nth node from the end
+
+Start both pointers at a dummy node. Advance fast n steps, then move both until fast is last. Slow is now the predecessor of the node to remove. Invalid positions leave the list unchanged.
+
+<LinkedListOperations mode="nth" />
+
+:::preview-code-editor[Remove the nth node from the end]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(items):
+    head = None
+    for value in reversed(items):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def remove_nth(head, n):
+    if n < 1:
+        return head
+    dummy = Node(0, head)
+    slow = fast = dummy
+    for _ in range(n):
+        if fast.next is None:
+            return head
+        fast = fast.next
+    while fast.next is not None:
+        fast = fast.next
+        slow = slow.next
+    slow.next = slow.next.next
+    return dummy.next
+
+print(values(remove_nth(build([10, 20, 30, 40]), 2)))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function removeNth(head, n) {
+  if (!Number.isInteger(n) || n < 1) return head;
+  const dummy = node(0, head);
+  let slow = dummy, fast = dummy;
+  for (let i = 0; i < n; i++) {
+    if (fast.next === null) return head;
+    fast = fast.next;
+  }
+  while (fast.next !== null) {
+    fast = fast.next;
+    slow = slow.next;
+  }
+  slow.next = slow.next.next;
+  return dummy.next;
+}
+console.log(values(removeNth(build([10, 20, 30, 40]), 2)));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function removeNth(head: ListNode | null, n: number): ListNode | null {
+  if (!Number.isInteger(n) || n < 1) return head;
+  const dummy = node(0, head);
+  let slow = dummy, fast = dummy;
+  for (let i = 0; i < n; i++) {
+    if (fast.next === null) return head;
+    fast = fast.next;
+  }
+  while (fast.next !== null) {
+    fast = fast.next;
+    slow = slow.next!;
+  }
+  slow.next = slow.next!.next;
+  return dummy.next;
+}
+console.log(values(removeNth(build([10, 20, 30, 40]), 2)));
+```
+
+:::
+

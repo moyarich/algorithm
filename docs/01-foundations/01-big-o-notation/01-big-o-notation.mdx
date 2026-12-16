@@ -2,33 +2,19 @@
 title: "What does Big O actually tell us?"
 ---
 
-## First, count work instead of seconds
+At a supermarket, reading an existing queue counter takes one read. Counting the people individually takes n visits. Likewise, reading an array's stored length takes constant work, while counting its elements one by one takes linear work.
 
-At a supermarket, imagine two tasks. A cashier reads a queue counter to learn how many people are waiting. An employee without a counter counts everyone in the line, one person at a time. Assume the counter is already maintained and accurate; reading it is the only work we count.
-
-Now translate that into programming: read the length of an existing array, or count its elements by visiting them individually.
-
-| Number of people or elements (n) | Read the existing count | Count individually |
+| Input size n | Read count | Count individually |
 | ---: | ---: | ---: |
 | 4 | 1 | 4 |
-| 8 | 1 | 8 |
 | 16 | 1 | 16 |
 | 1,000 | 1 | 1,000 |
 
-Both approaches solve the same problem. What changes is how much extra work each needs when the input grows.
-
-**Big O describes an upper bound on how quickly an algorithm's resource use grows as its input gets larger.** Usually we count time (work) or extra memory.
-
-- **Input size, n:** the number of items we are given. For a list, n is its length.
-- **Operation:** a chosen unit of work, such as visiting one array element.
-- **Time complexity:** how total work grows with n, rather than how many seconds a particular computer takes.
-- **Space complexity:** how memory grows with n. We will distinguish input, output and extra working memory later.
+Big O describes an upper bound on how resource use grows with input size. Time complexity counts work, not seconds; space complexity counts memory. Define n and the operation being counted before analyzing code.
 
 <GrowthSimulator kind="chart" />
 
-Move the input-size slider. Compare the fixed count with the growing counts. Don't memorize the notation yet; notice what changes.
-
-## Read the code like a detective
+## Run it yourself
 
 :::preview-code-editor[Count the elements]{direction="vertical"}
 
@@ -66,37 +52,8 @@ console.log("Existing length:", numbers.length);
 
 :::
 
-Both approaches return 4. The loop visits four elements, while reading the stored length needs one access in Python lists and JavaScript arrays. Add four more numbers: the loop visits eight, but the length still takes one access. Our work models are T(n) = n and T(n) = 1. We are not counting the cost of building the input array or printing the trace.
+## Simplify the growth
 
-## Why do we ignore some details?
+Drop constant factors and lower-order terms: 12 is O(1), 3n+5 is O(n), and n²+n+8 is O(n²). Big O is an upper bound; Θ denotes a tight growth bound. We normally report a useful tight upper bound.
 
-Suppose another approach visits every element twice. It makes 2n checks. Both n and 2n double when the input doubles, so both are O(n), called linear time.
-
-Suppose a program makes n² + 3n + 10 checks. For large inputs the n² term dominates. We describe its growth with O(n²). This does not mean that 3n + 10 checks disappeared.
-
-| Exact work model | Common tight growth bound |
-| --- | --- |
-| 12 | O(1) |
-| 3n + 5 | O(n) |
-| n² + n + 8 | O(n²) |
-
-Big O is an upper bound, not automatically an exact growth rate. Technically a linear algorithm is also O(n²), but that bound is less informative. We usually aim for a tight description, written Θ (Theta) when making the formal distinction. For this course we use Big O as the usual concise upper bound, often tight.
-
-## Which input are we talking about?
-
-A search that stops when it finds the answer can do different amounts of work with the same n. If the target is first, one check is enough. If it is absent, the search checks all n items. Those are the best and worst cases. Average-case analysis needs assumptions about the input distribution. Big O itself does not mean worst case; we explicitly use worst case unless stated otherwise.
-
-## Try explaining it yourself
-
-Two algorithms make 10n and n² checks. Which grows faster? Is the faster-growing one necessarily slower on a tiny input?
-
-<details>
-<summary>Check your answer</summary>
-
-n² grows faster. But at n = 2, 10n is 20 and n² is only 4. Big O describes growth, not the winner at every input size.
-
-</details>
-
----
-
-[Chapter overview](/docs/foundations/big-o-notation) · [Next page](/docs/foundations/big-o-notation/constant-time-work-that-stays-fixed)
+Searching an array may take one check if the target is first or n checks if absent. These are best and worst cases. Average-case analysis requires assumptions about inputs. Big O itself does not mean worst case; this course uses worst case unless stated otherwise.

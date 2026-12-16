@@ -2,102 +2,32 @@
 title: "Linked Lists"
 ---
 
-## Start with the idea
+A linked list is like a treasure hunt: each clue points to the next. Each node stores a value and a reference to the next node. The head points to the first node; the tail is the last node, whose next reference is null in a noncircular list. An empty list has a null head.
 
-Imagine a treasure hunt. Each clue tells you where to find the next clue. The clues can be scattered around a room, but their instructions give them an order.
+<ListStructureSimulator mode="construct" />
 
-If A points to B and B points to C, begin at A and follow the arrows. You cannot reach C directly from A unless another reference already points there.
+Assigning `b = a` copies a reference, not the node. Changing `b.next` changes the shared object; reassigning b changes only that variable.
 
-## Linked Lists
+<ListStructureSimulator mode="alias" />
 
-A **linked list** is a sequence built from separate objects. Each object is a **node** that stores a value and a reference to the next node. This chain of references determines the order: the nodes are not stored contiguously, and they have no indices.
+| Operation | Dynamic array | Singly linked list |
+| --- | --- | --- |
+| Index access | O(1) | O(n) |
+| Insert after known position | O(n) worst case | O(1) |
+| Remove front | O(n) | O(1) |
+| Append | O(1) amortized | O(1) with tail; otherwise O(n) |
+| Remove last | O(1) amortized | O(n) |
+| Search sorted values | O(log n) | O(n) |
 
-```text
-head
- │
- ▼
-┌───────┬──────┐   ┌───────┬──────┐   ┌───────┬──────┐
-│   A   │  ●───┼──▶│   B   │  ●───┼──▶│   C   │ None │
-└───────┴──────┘   └───────┴──────┘   └───────┴──────┘
-  value    next      value    next      value    next
+Linked lists avoid shifting elements, but finding a node or its predecessor can take O(n). Arrays generally have better cache locality.
 
-a node is one box: a value, and a reference to the next box
-the boxes may sit anywhere in memory — the arrows are the only record of the order
-reaching C means starting at head and following two references; there is no C at index 2
-```
+<ListStructureSimulator mode="array-move" />
 
-This design creates the linked list's central trade-off. An array can calculate the address of element *k* and jump directly to it, but inserting an element may require shifting existing values to make room. A linked list cannot jump directly to element *k*; reaching it requires following references one at a time. In return, once the relevant position has been found, an element can be inserted or removed by updating only a few references—without moving any other element.
+<ListStructureSimulator mode="list-move" />
 
-Most linked-list operations therefore revolve around three questions: **which reference is read, which reference is overwritten, and in what order**. That ordering is also the source of much of the difficulty. An expression such as cur.next.next = prev is challenging not because its syntax is unusual, but because understanding it requires tracking several references—and the relationships between them—at once.
+## Run it yourself
 
-**So this lesson leads with the picture and follows with the code.** Each operation appears first as a diagram of the references — the state before, the state after, and which arrows changed — and only then as a function. Several are stepped through one line at a time, and a few are shown going *wrong*, because a broken diagram demonstrates an ordering rule better than a correct one does.
-
-What transfers out of this is not the code. It is the ability to look at an unfamiliar problem and picture which references a change touches, and in what order they have to be written.
-
-### How to use this lesson
-
-- Every concept arrives attached to something real: a music player's up-next playlist, a delivery route driven backwards, an org chart where someone reports to themselves, two servers' logs merged into one timeline.
-
-- Use the inline simulators to inspect pointer states. **Step** advances the trace, **Back** revisits a state, and **Reset** starts over.
-
-- Questions marked **Predict** and **Self-check** hide their answers. Answer before you open one; even a few seconds of thinking first changes what you get from the explanation.
-
-- Compare the source examples in Python, JavaScript and Java where provided; the reference semantics are the same.
-
-### Learning objectives
-
-- Explain how a linked list stores data, and why that differs from an array
-
-- Trace the pointer state through any operation, step by step
-
-- Read traversal, insertion, deletion and search code and say what each line does to the arrows
-
-- Derive the complexity of each operation and justify it
-
-- Choose between an array and a linked list for a described workload
-
-- Recognise when a problem calls for a dummy head, fast/slow pointers, or an offset pair
-
-## Where linked lists are actually used
-
-Linked lists are not just textbook structures. They appear inside software and platforms used by millions of people.
-
-<table><tbody>
-    <tr><th>Product or feature</th><th>What forms the linked list</th><th>Why links are useful</th></tr>
-    <tr><td><strong>Chrome rendering a web page</strong></td>
-        <td>Sibling HTML elements contain links to the previous and next sibling</td>
-        <td>Elements can be inserted or removed without shifting every sibling</td></tr>
-    <tr><td><strong>Android app caches</strong></td>
-        <td>Android's LruCache keeps cached objects in usage order using a LinkedHashMap</td>
-        <td>A recently used image can move to the front, while the oldest item can be evicted</td></tr>
-    <tr><td><strong>Blender's video-editing timeline</strong></td>
-        <td>Video and audio strips are stored in a linked list</td>
-        <td>Strips can be added, removed, and rearranged as a project changes</td></tr>
-    <tr><td><strong>Redis-powered app queues</strong></td>
-        <td>Redis Lists use a linked structure made of compact blocks</td>
-        <td>Apps can quickly add and remove jobs, notifications, or messages at either end</td></tr>
-    <tr><td><strong>Linux and Android background work</strong></td>
-        <td>Pending jobs and idle workers are kept in kernel linked lists</td>
-        <td>The operating system constantly queues, removes, and moves work items</td></tr>
-    <tr><td><strong>Bitcoin's block history</strong></td>
-        <td>Each block header contains the hash of the previous block</td>
-        <td>Starting from a block, software can follow the chain backward through its history</td></tr>
-  </tbody></table>
-
-Notice the common workload: **items are inserted, removed, reordered, or followed through connections.**
-
-That is where linked lists help. They trade away fast access to "item number 4,000" in exchange for cheap changes to already-known nodes.
-
-### A note on the example used throughout this lesson
-
-The running example here is a **music player playlist**. Be clear about why: a real playlist is small enough that **an array is the right choice**, and that is what a real player would use. It is used here because it is concrete and easy to picture, and because it lets us reason about what would happen to a *theoretically large* playlist — the scale at which the trade-off in the table above starts to matter.
-
-The next slide defines that structure precisely. The one after it makes the trade-off visible, by performing the same reordering on an array and on a linked list.
-
-
-## Run it yourself: Insert a delivery stop by changing links
-
-Imagine a delivery itinerary where each stop records the next address. Insert a stop between A and B by first making the new stop point to B, then making A point to the new stop. If you overwrite A's link first without saving B, the rest of the route is lost.
+To insert X after A, first set X.next to A.next, then A.next to X. This preserves the remaining chain.
 
 :::preview-code-editor[Insert a delivery stop by changing links]{direction="vertical"}
 
@@ -147,17 +77,3 @@ while (current !== null) {
 
 :::
 
-The output is A, X, B, C. Try inserting after B instead. Updating links after a known node is O(1); finding that node and printing the list are O(n).
-
-## Check your understanding
-
-What happens if B no longer points to C?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Starting from A, you can no longer reach C through that chain.</p>
-</details>
-
----
-
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Next page](/docs/core-data-structures/linked-lists/node-structure-and-terminology)

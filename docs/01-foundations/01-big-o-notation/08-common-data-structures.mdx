@@ -2,57 +2,24 @@
 title: "Choosing the right data structure"
 ---
 
-## Choose by the job, not by the name
-
-Think of a cafeteria: a stack of trays makes taking the top tray easy, while a checkout line serves the person who arrived first. A numbered seating chart makes finding a known seat easy. These three arrangements serve different purposes. You would not use a stack of trays to model a fair checkout line.
-
-Likewise, an array, stack, queue and hash table make different operations efficient.
-
-A data structure organizes data; an algorithm performs work on it. Complexity belongs to the operation under stated assumptions, not just to the name of the structure.
+Choose a data structure by the operations you need. Complexity depends on the implementation and assumptions.
 
 | Structure | Operation | Typical bound |
 | --- | --- | --- |
-| Array / dynamic array | Read known index | O(1) |
-| Unsorted array | Search by value | O(n) worst case |
-| Dynamic array | Append | O(1) amortized; O(n) individual resize |
-| Array | Insert/remove at front | O(n), shift elements |
-| Linked list | Find by index | O(n) |
+| Array | Known index | O(1) |
+| Unsorted array | Search | O(n) worst case |
+| Dynamic array | Append | O(1) amortized |
+| Array | Insert/remove front | O(n) |
+| Linked list | Index access | O(n) |
 | Linked list | Insert after known node | O(1) |
-| Stack | Push/pop at top | O(1) amortized with dynamic array |
-| Queue | Enqueue/dequeue | O(1) with suitable implementation |
-| Hash table | Lookup/insert/remove | Expected O(1); worst case can be O(n) |
+| Stack / queue | Push/pop or enqueue/dequeue | O(1) amortized with suitable implementation |
+| Hash table | Lookup/insert/remove | Expected O(1), worst O(n) |
 | Balanced BST | Search/insert/remove | O(log n) worst case |
 | Unbalanced BST | Search | O(n) worst case |
-| Binary heap | Peek minimum or maximum | O(1) |
+| Binary heap | Peek | O(1) |
 | Binary heap | Insert/remove root | O(log n) |
 
-Amortized means averaging the cost across a sequence of operations, not averaging random inputs. For example, an occasional expensive array resize can be spread across many cheap appends.
+Amortized cost spreads occasional expensive operations, such as array resizing, across a sequence of operations.
 
-## Example: repeated membership queries
+For q membership queries on n unsorted IDs, repeated scans take O(nq) worst-case time. Building a hash set uses O(n) extra space and expected O(n+q) total time under ordinary hashing assumptions. For just one lookup, setup may not pay off.
 
-An unsorted list of n IDs requires up to n comparisons per lookup. If we run q lookups, the worst-case work is O(nq).
-
-Building a hash set first takes expected O(n) work and O(n) extra space. With expected O(1) lookup, q lookups take expected O(n + q) total including setup, assuming constant-cost hashing and ordinary collision behavior.
-
-If there is only one lookup, the extra setup may not be worthwhile.
-
-## Review the growth ladder
-
-<GrowthSimulator kind="chart" />
-
-Use the slider and compare the work models. The figures are representative counts, not timings, and the exact order at small n can differ.
-
-## Try it
-
-You want to remove the oldest item repeatedly. Should you use a stack or a queue?
-
-<details>
-<summary>Check your answer</summary>
-
-A queue, using an implementation that supports efficient removal at the front. A stack removes the newest item.
-
-</details>
-
----
-
-[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/space-complexity-counting-extra-memory) · [Next page](/docs/foundations/big-o-notation/practice-derive-big-o-instead-of-memorizing-it)

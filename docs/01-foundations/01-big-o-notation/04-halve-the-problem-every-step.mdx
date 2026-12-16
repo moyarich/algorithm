@@ -2,34 +2,15 @@
 title: "Logarithmic time: halving the search space"
 ---
 
-## Guess a number without trying them all
+Guess a secret number between 1 and 16 using yes/no questions that halve the possibilities. For secret 13, ask whether it exceeds 8, 12, 14 and 13. Four answers narrow the range to one number.
 
-Play a number-guessing game. The secret number is 13, but you only know it is between 1 and 16. Ask yes/no questions that cut the possible range in half:
+16 → 8 → 4 → 2 → 1
 
-| Question | Answer | Remaining possibilities |
-| --- | --- | --- |
-| Greater than 8? | Yes | 9–16 |
-| Greater than 12? | Yes | 13–16 |
-| Greater than 14? | No | 13–14 |
-| Greater than 13? | No | 13 |
-
-Four questions identify the secret without guessing every number. This is the same elimination idea that makes binary search efficient, although binary search probes a middle element and may find the target before the range has shrunk to one.
-
-| Halvings | Candidates remaining |
-| ---: | ---: |
-| 0 | 16 |
-| 1 | 8 |
-| 2 | 4 |
-| 3 | 2 |
-| 4 | 1 |
-
-A logarithm answers the reverse question of exponentiation: how many times must you double 1 to reach n? For 16, the answer is 4 because 2⁴ = 16.
-
-**O(log n), or logarithmic time, describes work bounded by a logarithm of input size. In a typical halving process, doubling the input adds about one step.** Repeatedly halving the remaining problem with constant work per step is a common example.
+A logarithm counts how many doublings reach a size: log₂16=4. Repeatedly halving a problem with constant work per step takes O(log n). Doubling n adds about one step.
 
 ## Binary search
 
-Now use an actual sorted array. To find a target, inspect the middle number. If it is too small, everything to its left can be ruled out. If too large, rule out the right side.
+Inspect the middle of a sorted array and discard the half that cannot contain the target. Repeat until found or the range is empty.
 
 :::preview-code-editor[Binary search]{direction="vertical"}
 
@@ -71,34 +52,12 @@ console.log("Checks:", checks);
 
 :::
 
-The example checks 8, then 12, then 14. Changing the target changes the path, but the worst-case number of inspected middle elements is floor(log₂ n) + 1 for n ≥ 1.
-
 <GrowthSimulator kind="binary" />
 
-The simulator counts a worst-case number of probes, not the duration of the actual program.
-
-## One more doubling, one more probe
-
-| n | Full scan (worst case) | Binary search (worst case) |
+| n | Worst-case linear probes | Worst-case binary probes |
 | ---: | ---: | ---: |
-| 8 | 8 | 4 |
 | 16 | 16 | 5 |
 | 32 | 32 | 6 |
 | 1,024 | 1,024 | 11 |
 
-This is why ordered data can be valuable. Sorting itself takes work, so sorting an unsorted list just to perform one search may not pay off.
-
-## Try explaining it
-
-Does checking the first half of a list once have the same complexity as repeatedly halving the search range?
-
-<details>
-<summary>Check your answer</summary>
-
-No. Scanning n/2 items is O(n). Inspecting one item then discarding half of the remaining range repeatedly is O(log n).
-
-</details>
-
----
-
-[Chapter overview](/docs/foundations/big-o-notation) · [Previous page](/docs/foundations/big-o-notation/linear-time-one-item-at-a-time) · [Next page](/docs/foundations/big-o-notation/quadratic-and-linearithmic-time-counting-nested-work)
+Binary search needs sorted data. Scanning half an array once is O(n), not O(log n).

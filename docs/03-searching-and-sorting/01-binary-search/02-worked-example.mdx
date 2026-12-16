@@ -1,18 +1,8 @@
 ---
-title: "Worked example"
+title: "Lower bound"
 ---
 
-# Binary Search: Worked example
-
-Sometimes we want the first place a number could be inserted, even if it is absent. In [2, 4, 4, 8], the first position for 4 is index 1, not index 2. For 5 the answer is index 3.
-
-## Worked example
-
-Find the leftmost position where a value is at least the target. Keep a half-open search interval `[lo, hi)`. The boundary may be `hi`, including the position just after the last item.
-
-## Run it yourself
-
-Imagine inserting a new numbered ticket into a sorted rack before all tickets with the same number. A middle ticket tells you whether the correct gap is farther right or at its position or earlier. The answer is a gap, not necessarily an existing item.
+Find the first index whose value is at least the target (lower bound). In [2,4,4,8], target 4 gives index 1; target 5 gives index 3. Start with lo=0 and hi=n. While lo is less than hi, inspect mid. If the value is smaller than the target, set lo=mid+1; otherwise set hi=mid. Return lo, which may equal n.
 
 :::preview-code-editor[Find the first valid insertion position]{direction="vertical"}
 
@@ -64,14 +54,18 @@ console.log("Insertion position:", lo);
 
 :::
 
-Try targets 1, 4, 5 and 10. The insertion position may be zero or the array length.
-
-## Step through the original trace
-
 <PythonTrace example="binary-search" />
 
-For target 3, the first middle value is at index 2. Because it matches, keep searching to the left by setting `hi = 2`. Setting `hi = mid` retains the possibility that the boundary itself is at `mid`. The algorithm takes O(log n) time and O(1) auxiliary space.
+Time O(log n), auxiliary space O(1). Try targets below, within and above the array.
 
----
+## Practice
 
-[Lesson overview](/docs/searching-and-sorting/binary-search) · [Previous page](/docs/searching-and-sorting/binary-search/understand-the-idea) · [Next page](/docs/searching-and-sorting/binary-search/practice)
+How would you return the index of an exact match or `None`?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    Compute the lower bound. Return its index only if it is below the list
+    length and the value at that index equals the target.
+  </p>
+</details>

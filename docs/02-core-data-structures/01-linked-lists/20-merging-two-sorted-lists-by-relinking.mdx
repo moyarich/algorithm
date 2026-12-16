@@ -1,22 +1,12 @@
 ---
-title: "Merge two sorted linked lists"
+title: "Linked list practice"
 ---
 
-## The problem
+## Merge sorted lists
 
-Combine two disjoint ascending linked lists into one sorted list by reusing their nodes.
-
-## Build intuition
-
-Imagine combining two chronological server logs. Each log's first remaining entry is its earliest remaining timestamp. Choose the earlier of those entries, then repeat.
-
-Merge 1 → 4 and 2 → 3. Take 1, then 2, then 3, then attach the remaining 4. A dummy head simplifies attaching the first selected node.
+Merge 1 → 4 and 2 → 3 by repeatedly taking the smaller head. Attach the remaining chain when one input is exhausted. Inputs must be disjoint and sorted. O(m+n) time, O(1) auxiliary space.
 
 <LinkedListOperations mode="merge" />
-
-## Run it yourself
-
-The helper functions build a list and display its values. They are demonstration setup, not part of the operation being analyzed. Each language tab runs independently.
 
 :::preview-code-editor[Merge two sorted linked lists]{direction="vertical"}
 
@@ -26,9 +16,9 @@ class Node:
         self.value = value
         self.next = next
 
-def build(values):
+def build(items):
     head = None
-    for value in reversed(values):
+    for value in reversed(items):
         head = Node(value, head)
     return head
 
@@ -130,21 +120,280 @@ console.log(values(merge(build([1, 4]), build([2, 3]))));
 
 :::
 
-## Complexity
+## Remove adjacent duplicates
 
-O(m+n) time, O(1) auxiliary space. The original nodes are reused, so merging changes their links.
+For 1 → 1 → 2, bypass the second 1. Keep the current node still after unlinking its successor. O(n) time, O(1) auxiliary space.
 
-## Try it
+<LinkedListOperations mode="dedupe" />
 
-Try an empty input and equal values. Inputs must be sorted and must not share nodes.
+:::preview-code-editor[Remove adjacent duplicates]{direction="vertical"}
 
-<details>
-<summary>Why attach the remaining chain directly?</summary>
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
 
-Once one input is exhausted, every remaining node in the other chain is already in order.
+def build(items):
+    head = None
+    for value in reversed(items):
+        head = Node(value, head)
+    return head
 
-</details>
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
 
----
+def dedupe(head):
+    cur = head
+    while cur is not None and cur.next is not None:
+        if cur.value == cur.next.value:
+            cur.next = cur.next.next
+        else:
+            cur = cur.next
+    return head
 
-[Lesson overview](/docs/core-data-structures/linked-lists) · [Previous page](/docs/core-data-structures/linked-lists/remove-nth-node-from-end) · [Next page](/docs/core-data-structures/linked-lists/remove-adjacent-duplicates)
+print(values(dedupe(build([21, 21, 22, 23, 23]))))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function dedupe(head) {
+  let cur = head;
+  while (cur !== null && cur.next !== null) {
+    if (cur.value === cur.next.value) cur.next = cur.next.next;
+    else cur = cur.next;
+  }
+  return head;
+}
+console.log(values(dedupe(build([21, 21, 22, 23, 23]))));
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+
+function dedupe(head: ListNode | null): ListNode | null {
+  let cur = head;
+  while (cur !== null && cur.next !== null) {
+    if (cur.value === cur.next.value) cur.next = cur.next.next;
+    else cur = cur.next;
+  }
+  return head;
+}
+console.log(values(dedupe(build([21, 21, 22, 23, 23]))));
+```
+
+:::
+
+## Check for a palindrome
+
+Find the middle, reverse the second half, compare corresponding values, then restore the links. For 1 → 2 → 2 → 1, both halves read 1 → 2 after reversal. O(n) time, O(1) auxiliary space.
+
+<LinkedListOperations mode="palindrome" />
+
+:::preview-code-editor[Check a palindrome and restore the list]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def build(items):
+    head = None
+    for value in reversed(items):
+        head = Node(value, head)
+    return head
+
+def values(head):
+    result = []
+    while head is not None:
+        result.append(head.value)
+        head = head.next
+    return result
+
+def reverse(head):
+    prev, cur = None, head
+    while cur is not None:
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    return prev
+
+def is_palindrome(head):
+    if head is None or head.next is None:
+        return True
+    slow = fast = head
+    while fast.next is not None and fast.next.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+    second = reverse(slow.next)
+    slow.next = second
+    left, right = head, second
+    same = True
+    while right is not None:
+        if left.value != right.value:
+            same = False
+            break
+        left, right = left.next, right.next
+    slow.next = reverse(second)
+    return same
+
+for items in [[1, 2, 2, 1], [1, 2, 3], [1, 2, 1], []]:
+    head = build(items)
+    print(items, "Palindrome:", is_palindrome(head))
+    print("Restored:", values(head))
+```
+
+```javascript filename="example.js"
+function node(value, next = null) {
+  return { value, next };
+}
+function build(items) {
+  let head = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head) {
+  const result = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+function reverse(head) {
+  let prev = null, cur = head;
+  while (cur !== null) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+
+function isPalindrome(head) {
+  if (head === null || head.next === null) return true;
+  let slow = head, fast = head;
+  while (fast.next !== null && fast.next.next !== null) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  const second = reverse(slow.next);
+  slow.next = second;
+  let left = head, right = second;
+  let same = true;
+  while (right !== null) {
+    if (left.value !== right.value) {
+      same = false;
+      break;
+    }
+    left = left.next;
+    right = right.next;
+  }
+  slow.next = reverse(second);
+  return same;
+}
+for (const items of [[1, 2, 2, 1], [1, 2, 3], [1, 2, 1], []]) {
+  const head = build(items);
+  console.log(items, "Palindrome:", isPalindrome(head));
+  console.log("Restored:", values(head));
+}
+```
+
+```typescript filename="example.ts"
+type ListNode = { value: number; next: ListNode | null };
+function node(value: number, next: ListNode | null = null): ListNode {
+  return { value, next };
+}
+function build(items: number[]): ListNode | null {
+  let head: ListNode | null = null;
+  for (let i = items.length - 1; i >= 0; i--) head = node(items[i], head);
+  return head;
+}
+function values(head: ListNode | null): number[] {
+  const result: number[] = [];
+  while (head !== null) {
+    result.push(head.value);
+    head = head.next;
+  }
+  return result;
+}
+function reverse(head: ListNode | null): ListNode | null {
+  let prev: ListNode | null = null, cur = head;
+  while (cur !== null) {
+    const next: ListNode | null = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+
+function isPalindrome(head: ListNode | null): boolean {
+  if (head === null || head.next === null) return true;
+  let slow = head, fast = head;
+  while (fast.next !== null && fast.next.next !== null) {
+    slow = slow.next!;
+    fast = fast.next.next;
+  }
+  const second = reverse(slow.next);
+  slow.next = second;
+  let left: ListNode | null = head, right = second;
+  let same = true;
+  while (right !== null) {
+    if (left!.value !== right.value) {
+      same = false;
+      break;
+    }
+    left = left!.next;
+    right = right.next;
+  }
+  slow.next = reverse(second);
+  return same;
+}
+for (const items of [[1, 2, 2, 1], [1, 2, 3], [1, 2, 1], []]) {
+  const head = build(items);
+  console.log(items, "Palindrome:", isPalindrome(head));
+  console.log("Restored:", values(head));
+}
+```
+
+:::
+

@@ -1,18 +1,8 @@
 ---
-title: "Worked example"
+title: "Insertion sort"
 ---
 
-# Sorting Algorithms: Worked example
-
-Take cards [4, 2, 3]. Keep 4 as your sorted hand. Insert 2 before 4. Then insert 3 between them. You have performed insertion sort by hand.
-
-## Worked example
-
-Insertion sort grows a sorted prefix one item at a time. Save the new value, shift larger values right, and insert it into the gap.
-
-## Run it yourself
-
-Think of arranging cards in your hand. Pick up the next card, slide larger cards aside, then place it in the gap. Your hand stays sorted after each insertion; the remaining pile has not yet been processed.
+Insertion sort grows a sorted prefix, like arranging cards in your hand. For [4,2,3], insert 2 before 4, then 3 between them. Save each new value, shift larger values right, and place it in the gap. Equal values retain their order.
 
 :::preview-code-editor[Insert each item into the sorted prefix]{direction="vertical"}
 
@@ -61,14 +51,18 @@ console.log("Result:", numbers);
 
 :::
 
-Try already sorted and reverse-sorted arrays. Notice that a sorted input needs no shifts. The trace slices and printing are for demonstration, not part of the in-place algorithm's auxiliary-space bound.
-
-## Step through the original trace
-
 <PythonTrace example="sorting-algorithms" />
 
-The prefixes evolve as `[4]`, `[2, 4]`, `[2, 2, 4]`, and `[1, 2, 2, 4]`. The second 2 stays after the first 2 because only larger values are shifted.
+Time O(n) best case and O(n²) worst case; auxiliary space O(1), excluding demonstration traces. Compare sorted and reverse-sorted inputs.
 
----
+## Practice
 
-[Lesson overview](/docs/searching-and-sorting/sorting-algorithms) · [Previous page](/docs/searching-and-sorting/sorting-algorithms/understand-the-idea) · [Next page](/docs/searching-and-sorting/sorting-algorithms/practice)
+If a list is already sorted, how many value comparisons does insertion sort make?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    For a nonempty list of length n, it makes n − 1 value comparisons. Each
+    insertion checks its immediate predecessor and stops without shifting it.
+  </p>
+</details>

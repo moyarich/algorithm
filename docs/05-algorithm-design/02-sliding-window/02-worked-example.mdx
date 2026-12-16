@@ -1,18 +1,8 @@
 ---
-title: "Worked example"
+title: "Maximum fixed-size window sum"
 ---
 
-# Sliding Window: Worked example
-
-A fixed window keeps the same number of items. A variable window may grow or shrink, but you need a rule that proves it is safe to discard items.
-
-## Worked example
-
-Find the largest sum of exactly k consecutive values. A fixed-length window works with negative values too. A variable-length window that shrinks whenever the sum rises needs a separate argument that shrinking cannot skip a valid answer.
-
-## Run it yourself
-
-Imagine tracking the total sales over the last seven days. Tomorrow you do not need to add all seven days again: subtract the oldest day's sales and add the newest day's sales. The window is always contiguous and its size stays fixed.
+Find the largest sum of exactly k consecutive values, with 1 ≤ k ≤ n. Sum the first k items and initialize best to that sum. Slide right, subtracting the outgoing value and adding the incoming one; update best after each move. This works with negative values too.
 
 :::preview-code-editor[Find the largest fixed-size window sum]{direction="vertical"}
 
@@ -75,14 +65,18 @@ console.log("Best:", best);
 
 :::
 
-Try k = 1, k equal to the array length, and negative numbers. Initialize best from the first window rather than zero.
-
-## Step through the original trace
-
 <PythonTrace example="sliding-window" />
 
-After the initial sum, each move takes O(1) time. The whole scan takes O(n) time and uses O(1) auxiliary space.
+Time O(n), auxiliary space O(1). Try k=1, k=n and all-negative input.
 
----
+## Practice
 
-[Lesson overview](/docs/algorithm-design/sliding-window) · [Previous page](/docs/algorithm-design/sliding-window/understand-the-idea) · [Next page](/docs/algorithm-design/sliding-window/practice)
+Move a size-2 window over `[4, -2, 3, 1]`. Which window has the largest sum?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    The window sums are 2, 1, and 4. The final window, containing 3 and 1, has
+    the largest sum.
+  </p>
+</details>

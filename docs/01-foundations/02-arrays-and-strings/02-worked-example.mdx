@@ -1,18 +1,8 @@
 ---
-title: "Worked example"
+title: "Move Zeroes"
 ---
 
-# Arrays and Strings: Worked example
-
-Try moving zeroes in [0, 4, 0, 7]. Keep a finger on the next empty destination. Read 4 and move it there; do the same for 7. Fill the remaining positions with zeroes. The result is [4, 7, 0, 0].
-
-## Worked example
-
-Compact a list by moving nonzero values toward the front while preserving their order. The read position scans the list. The write position marks the end of the kept prefix. It never overtakes the read position, so the scan cannot overwrite a value it still needs.
-
-## Run it yourself
-
-Think of moving occupied seats toward the front of a row while keeping everyone in their original order. The write index points to the next available seat; the read index checks every original seat. The write index never passes the read index.
+Move all zeroes to the end of a list while preserving nonzero order. For [0, 4, 0, 7], the result is [4, 7, 0, 0]. Scan with a read index and copy each nonzero value to the next write position. The write index never overtakes the read index. Fill the remaining positions with zeroes.
 
 :::preview-code-editor[Move zeros without losing order]{direction="vertical"}
 
@@ -63,14 +53,18 @@ console.log("Result:", numbers);
 
 :::
 
-Try [0, 0, 5, 0, 2] and an empty list. The output must preserve nonzero order and length.
-
-## Step through the original trace
-
 <PythonTrace example="arrays-and-strings" />
 
-The two passes take O(n) time and use O(1) auxiliary space.
+Time O(n), auxiliary space O(1). Try [0, 0, 5, 0, 2] and an empty list.
 
----
+## Practice
 
-[Lesson overview](/docs/foundations/arrays-and-strings) · [Previous page](/docs/foundations/arrays-and-strings/understand-the-idea) · [Next page](/docs/foundations/arrays-and-strings/practice)
+Move the zeroes in `[0, 0, 4, 0, 5]` by hand. How many writes target the kept prefix?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    Two writes place 4 and 5 at positions 0 and 1. The second pass fills
+    positions 2, 3, and 4 with zeroes.
+  </p>
+</details>

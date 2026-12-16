@@ -2,36 +2,17 @@
 title: "Last Stone Weight"
 ---
 
-## Combine the two largest items
+Repeatedly remove the two heaviest stones. If their weights differ, insert the difference; otherwise discard both. Return the last weight or zero if none remain. A max-heap avoids sorting after every round.
 
-Imagine repeatedly pairing the two heaviest stones in a game. If their weights differ, put back a stone weighing the difference.
-
-For weights 8, 5, 3, 2: smash 8 and 5 to produce 3; smash the two 3s to remove both; the last stone weighs 2. A max-heap retrieves the two heaviest each round.
-
-## Last Stone Weight
-
-The operation needs the two largest weights repeatedly. A max-priority queue gives those values without re-sorting all remaining stones.
-
-### What remains true
-
-At the start of every round, the heap contains exactly the remaining stones. Popping twice and optionally inserting the difference models one round.
-
-### What to watch
-
-Python stores negative weights. The tree can show real weights while the array shows the literal stored values.
+For [8,5,3,2], combine 8 and 5 into 3, discard the two equal 3s, and return 2.
 
 <PriorityQueueSimulator mode="stones" />
 
-## Check your understanding
-
-Why must a new difference be inserted back into the heap?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>It may be among the heaviest remaining stones in a later round.</p>
-</details>
+Python's min-heap can represent a max-heap using negative weights. At most n−1 rounds occur, so time is O(n log(n+1)) and heap storage O(n).
 
 ## Run it yourself
+
+In JavaScript and TypeScript, the stone-smashing loop comes first; the heap helper follows.
 
 :::preview-code-editor[Smash the two heaviest stones]{direction="vertical"}
 
@@ -48,16 +29,25 @@ print("Remaining:", -heap[0] if heap else 0)
 ```
 
 ```javascript filename="example.js"
+function main() {
+  const heap = new Heap((a, b) => b - a);
+  heap.build([8, 5, 3, 2]);
+  while (heap.size > 1) {
+    const a = heap.pop(), b = heap.pop();
+    console.log("Pair:", a, b);
+    if (a !== b) heap.push(a - b);
+  }
+  console.log("Remaining:", heap.size ? heap.peek() : 0);
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -69,7 +59,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -91,17 +81,22 @@ class Heap {
   }
 }
 
-const heap = new Heap((a, b) => b - a);
-heap.build([8, 5, 3, 2]);
-while (heap.size > 1) {
-  const a = heap.pop(), b = heap.pop();
-  console.log("Pair:", a, b);
-  if (a !== b) heap.push(a - b);
-}
-console.log("Remaining:", heap.size ? heap.peek() : 0);
+main();
 ```
 
 ```typescript filename="example.ts"
+function main() {
+  const heap = new Heap<number>((a, b) => b - a);
+  heap.build([8, 5, 3, 2]);
+  while (heap.size > 1) {
+    const a = heap.pop(), b = heap.pop();
+    console.log("Pair:", a, b);
+    if (a !== b) heap.push(a - b);
+  }
+  console.log("Remaining:", heap.size ? heap.peek() : 0);
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -110,10 +105,7 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -125,7 +117,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -147,22 +139,9 @@ class Heap<T> {
   }
 }
 
-const heap = new Heap<number>((a, b) => b - a);
-heap.build([8, 5, 3, 2]);
-while (heap.size > 1) {
-  const a = heap.pop(), b = heap.pop();
-  console.log("Pair:", a, b);
-  if (a !== b) heap.push(a - b);
-}
-console.log("Remaining:", heap.size ? heap.peek() : 0);
+main();
 ```
 
 :::
 
-## Try it
 
-Try two equal weights, one stone and an empty array. At most n−1 rounds occur. Time O(n log(n+1)); heap storage O(n).
-
----
-
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/recognizing-heap-problems) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/kth-largest-a-bounded-min-heap)

@@ -1,81 +1,12 @@
 ---
-title: "Implement a circular buffer"
+title: "Queue implementations"
 ---
 
-## The circular buffer
+## Circular buffer
 
-Treat the array as a **ring**: after the last index, the next index is 0 again. This removes both problems from the previous slide. Nothing is shifted, and no slot is abandoned, because the indexes never run past the end.
-
-### The formula
-
-next = (current + 1) % capacity
-
-Apply the formula to front and to the position of the next write. That is all of the arithmetic. Index 6 in a 6-slot array does not exist, and 6 % 6 = 0, so **the modulo operator turns a line into a ring.**
-
-```text
-   capacity = 6, front = 4, size = 4      (the write position has wrapped)
-
-    index:   0     1     2     3     4     5
-          ┌─────┬─────┬─────┬─────┬─────┬─────┐
-          │  E  │  F  │  ·  │  ·  │  C  │  D  │
-          └─────┴─────┴─────┴─────┴─────┴─────┘
-             ▲     ▲                 ▲
-             │  next write          front
-             └──── logical order: C, D, E, F ────┘
-
-   enqueue slot   = (front + size) % 6 = (4 + 4) % 6 = 2
-   dequeue: front = (front + 1)    % 6 = 5,   size 4 → 3
-
-   on a flat row this looks like two pieces.
-   on a circle it is one unbroken arc.
-```
-
-### The empty-versus-full ambiguity, and three ways to fix it
-
-With only front and rear pointers, the condition front == rear is true when the queue is **empty** and also true when it is **full**. The pointers are identical in both states, so they cannot distinguish the two. There are three standard fixes:
-
-<table><tbody>
-    <tr><th>Fix</th><th>Cost</th><th>Verdict</th></tr>
-    <tr><td><strong>Keep an explicit size counter</strong></td><td>One integer</td><td>Recommended: simplest to reason about, and size() becomes O(1)</td></tr>
-    <tr><td><strong>Leave one slot permanently empty</strong></td><td>One wasted slot; full means (rear + 1) % cap == front</td><td>Workable: common in C, and one fewer field to keep in sync</td></tr>
-    <tr><td><strong>Keep a boolean is_full flag</strong></td><td>One byte, and a flag to maintain on both operations</td><td>Not recommended: more state to get wrong than the counter, for no gain</td></tr>
-  </tbody></table>
-
-The simulator uses the counter. It also computes the write position from (front + size) % cap instead of storing a separate rear, so only one pointer can be wrong instead of two.
-
-### Fixed capacity as a feature
-
-Fixed capacity looks like a limitation, but many real systems require it. **Ring buffers hold audio streams, network packet queues, log rotation, telemetry buffers and rate limiters, because their memory use is known in advance and cannot spike.** A queue that grows without bound under load can exhaust memory and stop the process. A bounded queue drops items instead, which is a defined behavior.
-
-One design question remains: **what should enqueue do when the buffer is full?** It can refuse the item and return false, overwrite the oldest item, or grow the array. Each of the three is correct for some systems, and the answer for an audio buffer is the opposite of the answer for a job queue.
+Treat an array as a ring. Track front and size; enqueue at (front + size) % capacity and advance front with (front + 1) % capacity on dequeue. Size distinguishes empty from full. A bounded buffer can reject new items when full.
 
 <QueuePatternSimulator mode="ring" />
-
-## The circular array queue
-
-The simulator draws the array twice and keeps both views in sync: **as a circle, and as the flat row that the code indexes.** The circle explains the modulo arithmetic, and the row explains the index values.
-
-The modulo readout below shows the arithmetic for the current operation with the real values substituted. Look closely at three frames:
-
-- **The write that wraps past the last index:** (2 + 4) % 6 = 0. On the flat row the data looks like two pieces. On the circle it is one arc.
-
-- **The frame where the buffer is full.** Here front and the write position are equal, as they were when the queue was empty. This frame is the reason for the size counter.
-
-- **The dequeue where front wraps** from index 5 to 0. Both positions move around the ring by the same rule.
-
-### Four common bugs
-
-- **Forgetting % capacity on one of the two pointers.** The code works until the first wrap, and then it corrupts data. There is no exception and no crash, only wrong values, so a test is unlikely to catch it.
-
-- **Using front == rear as the emptiness test with no size counter.** Empty and full become indistinguishable, and the queue reports one when it is the other.
-
-- **Off-by-one between (front + size) % cap and maintaining a separate rear that you advance before or after writing.** Both approaches work, but mixing them does not.
-
-- **Not handling enqueue on a full buffer.** Overwriting the front item without a check is a common bug in audio ring buffers. The symptom is an audible click instead of an error.
-
-<QueuePatternSimulator mode="ring" />
-
-## Run it yourself
 
 :::preview-code-editor[Reuse freed queue slots]{direction="vertical"}
 
@@ -159,8 +90,101 @@ while (size) console.log("Remove:", dequeue());
 
 :::
 
-The slots become [40, 20, 30], but logical removal order remains 20, 30, 40. Try capacity one with a matching input sequence. Every operation takes O(1) time, and storage is O(capacity).
+Each operation takes O(1) time; storage is O(capacity).
 
----
+## Linked queue
 
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/enqueue-dequeue-and-peek-the-same-driver-as-a-stack) · [Next page](/docs/core-data-structures/stacks-and-queues/the-queue-on-a-linked-list)
+Keep references to the first and last nodes. Append at the tail and remove from the head. Both references are null when empty. This gives O(1) enqueue and dequeue in the standard allocation model, with O(n) storage.
+
+<QueuePatternSimulator mode="linked-queue" />
+
+:::preview-code-editor[Maintain head and tail together]{direction="vertical"}
+
+```python filename="example.py"
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+class Queue:
+    def __init__(self):
+        self.head = self.tail = None
+    def enqueue(self, value):
+        node = Node(value)
+        if self.tail is None:
+            self.head = node
+        else:
+            self.tail.next = node
+        self.tail = node
+    def dequeue(self):
+        if self.head is None:
+            raise IndexError("Empty queue")
+        value = self.head.value
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        return value
+
+q = Queue()
+for x in [10, 20]:
+    q.enqueue(x)
+print(q.dequeue(), q.dequeue())
+q.enqueue(30)
+print(q.dequeue())
+```
+
+```javascript filename="example.js"
+class Queue {
+  head = null;
+  tail = null;
+  enqueue(value) {
+    const node = { value, next: null };
+    if (this.tail === null) this.head = node;
+    else this.tail.next = node;
+    this.tail = node;
+  }
+  dequeue() {
+    if (this.head === null) throw new Error("Empty queue");
+    const value = this.head.value;
+    this.head = this.head.next;
+    if (this.head === null) this.tail = null;
+    return value;
+  }
+}
+const q = new Queue();
+for (const x of [10, 20]) q.enqueue(x);
+console.log(q.dequeue(), q.dequeue());
+q.enqueue(30);
+console.log(q.dequeue());
+```
+
+```typescript filename="example.ts"
+type QueueNode = { value: number; next: QueueNode | null };
+class Queue {
+  head: QueueNode | null = null;
+  tail: QueueNode | null = null;
+  enqueue(value: number) {
+    const node: QueueNode = { value, next: null };
+    if (this.tail === null) this.head = node;
+    else this.tail.next = node;
+    this.tail = node;
+  }
+  dequeue(): number {
+    if (this.head === null) throw new Error("Empty queue");
+    const value = this.head.value;
+    this.head = this.head.next;
+    if (this.head === null) this.tail = null;
+    return value;
+  }
+}
+const q = new Queue();
+for (const x of [10, 20]) q.enqueue(x);
+console.log(q.dequeue(), q.dequeue());
+q.enqueue(30);
+console.log(q.dequeue());
+```
+
+:::
+
+A ring offers fixed storage and good locality; linked nodes grow as needed. In everyday code use Python collections.deque, Java ArrayDeque, C++ std::queue, or a suitable JavaScript/TypeScript deque.
+

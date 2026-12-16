@@ -1,53 +1,14 @@
 ---
-title: "Meeting Rooms II: availability times"
+title: "Meeting Rooms II"
 ---
 
-## Reuse a room as soon as it is free
+Find the minimum rooms needed for all meetings. Sort intervals by start time. A min-heap stores the latest end time of each allocated room. If the earliest end is at or before the next start, pop it and reuse that room. Otherwise allocate a room. Push the new end. The final heap size is the number of allocated rooms, not necessarily the number currently occupied.
 
-Imagine a community center scheduling meetings. A room occupied from 9 to 11 cannot host a meeting starting at 10, but can host one beginning at 11 if there is no required turnaround time.
-
-For intervals `[9, 11]`, `[10, 12]`, `[11, 13]`, sort by start time. The first needs a room ending at 11; the second needs another ending at 12. The third can reuse the first room. Two rooms suffice. A min-heap tracks the earliest room availability.
-
-## Meeting Rooms II: availability times
-
-Find the minimum number of rooms for fixed meeting intervals. A meeting ending at t releases its room for one starting at t, so **end ≤ start** allows reuse.
-
-Example: [[0,30], [5,10], [15,20], [10,15]] needs **two rooms**.
-
-Sort meetings by start time. Maintain a min-heap of the **latest end time for each allocated room**. For each meeting, reuse the earliest available room if possible; otherwise allocate a new room. Push the meeting’s end time.
-
-This version removes at most one entry per meeting. The heap records allocated rooms, including ones already free; it is **not a count of currently occupied rooms**. Its final size is the total number allocated.
+For [9,11], [10,12], [11,13], two rooms suffice because the third meeting reuses the first room. Assume positive durations and allow touching endpoints to share a room.
 
 <PriorityQueueSimulator mode="rooms" />
 
-## Meeting Rooms II
-
-Sort meetings by start. The heap keeps one availability time per allocated room. Reuse the earliest room if its end time is no later than the new start.
-
-### What remains true
-
-After assigning a meeting, one heap entry represents each allocated room. Allocate another room only when every existing room is still unavailable.
-
-### What to watch
-
-The count is allocated rooms, not currently occupied rooms. With one pop followed by one push, the size cannot decrease between completed assignments.
-
-<PriorityQueueSimulator mode="rooms" />
-
-## Sort or count first, then manage candidates
-
-<table><thead><tr><th>Problem</th><th>Static preparation</th><th>Changing heap choice</th></tr></thead><tbody><tr><td>Single-Threaded CPU</td><td>Sort by arrival time</td><td>Insert arrived tasks, choose shortest duration with an index tie-breaker</td></tr><tr><td>IPO</td><td>Sort by capital required</td><td>Insert affordable projects, choose maximum profit</td></tr><tr><td>Task Scheduler / Reorganize String</td><td>Count occurrences</td><td>Choose a high remaining frequency among items currently allowed</td></tr></tbody></table>
-
-These are pattern previews. Each problem has additional constraints, such as cooldowns or forbidden adjacent characters. Define which candidates are eligible before selecting from a heap.
-
-## Check your understanding
-
-Why does checking the earliest ending room suffice?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>If even that room ends after the next meeting begins, all currently allocated rooms are still busy.</p>
-</details>
+Time O(n log(n+1)), auxiliary space O(n).
 
 ## Run it yourself
 
@@ -66,16 +27,25 @@ print("Minimum:", len(rooms))
 ```
 
 ```javascript filename="example.js"
+function main() {
+  const meetings = [[0, 30], [5, 10], [15, 20], [10, 15]];
+  const rooms = new Heap();
+  for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
+    if (rooms.size && rooms.peek() <= start) rooms.pop();
+    rooms.push(end);
+    console.log("Meeting:", start, end, "Rooms:", rooms.size);
+  }
+  console.log("Minimum:", rooms.size);
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -87,7 +57,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -103,23 +73,24 @@ class Heap {
       i = child;
     }
   }
-  build(items) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
-const meetings = [[0, 30], [5, 10], [15, 20], [10, 15]];
-const rooms = new Heap();
-for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
-  if (rooms.size && rooms.peek() <= start) rooms.pop();
-  rooms.push(end);
-  console.log("Meeting:", start, end, "Rooms:", rooms.size);
-}
-console.log("Minimum:", rooms.size);
+main();
 ```
 
 ```typescript filename="example.ts"
+function main() {
+  const meetings: [number, number][] = [[0, 30], [5, 10], [15, 20], [10, 15]];
+  const rooms = new Heap<number>((a, b) => a - b);
+  for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
+    if (rooms.size && rooms.peek() <= start) rooms.pop();
+    rooms.push(end);
+    console.log("Meeting:", start, end, "Rooms:", rooms.size);
+  }
+  console.log("Minimum:", rooms.size);
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -128,10 +99,7 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -143,7 +111,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -159,28 +127,10 @@ class Heap<T> {
       i = child;
     }
   }
-  build(items: T[]) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
-const meetings: [number, number][] = [[0, 30], [5, 10], [15, 20], [10, 15]];
-const rooms = new Heap<number>((a, b) => a - b);
-for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
-  if (rooms.size && rooms.peek() <= start) rooms.pop();
-  rooms.push(end);
-  console.log("Meeting:", start, end, "Rooms:", rooms.size);
-}
-console.log("Minimum:", rooms.size);
+main();
 ```
 
 :::
 
-## Try it
-
-Assume each interval has positive duration and touching endpoints may share a room. Try fully overlapping, non-overlapping and empty inputs. The heap counts allocated rooms, not just occupied rooms. Time O(n log(n+1)); space O(n) worst case.
-
----
-
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/merge-k-sorted-lists-approaches) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/dijkstra-the-heap-in-detail)

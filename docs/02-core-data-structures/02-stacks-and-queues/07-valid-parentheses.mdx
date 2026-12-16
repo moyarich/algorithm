@@ -1,59 +1,14 @@
 ---
-title: "Validate nested brackets"
+title: "Valid Parentheses"
 ---
 
-## Valid Parentheses
+Determine whether a string of brackets is correctly balanced and nested. Push each opening bracket onto a stack. For each closing bracket, require a nonempty stack whose top is the matching opener, then pop it. At the end the stack must be empty.
 
-**The problem.** Given a string containing only ( ) &#123; &#125; [ ], return whether it is validly balanced *and* correctly nested.
-
-The simulator records every matched pair and highlights the current character. Run the balanced input and each failure case.
-
-### Why the dictionary maps closer → opener
-
-The direction is not arbitrary. Mapping *closer to opener* lets the single test ch not in pairs separate openers from closers, so there is no second collection to keep in sync. The other direction needs either two lookups or a separate set of openers. That adds state and gives no benefit.
-
-### Four bugs and what each one accepts
-
-<table><tbody>
-    <tr><th>The bug</th><th>What it wrongly accepts or does</th></tr>
-    <tr><td>Counting brackets instead of stacking them</td><td>Accepts ([)]: crossed pairs look balanced to a counter</td></tr>
-    <tr><td>Omitting the final len(stack) == 0</td><td>Accepts ((: the loop ended with no error, which looks like success</td></tr>
-    <tr><td>Reading stack[-1] before the empty guard</td><td>Raises IndexError on ")" instead of returning False</td></tr>
-    <tr><td>Comparing stack[-1] == ch rather than through pairs</td><td>Accepts nothing: an opener never equals a closer, so every input fails</td></tr>
-  </tbody></table>
-
-```python
-for ch in s:
-    if ch in '([{':          # explicitly an opener
-        stack.append(ch)
-    elif ch in pairs:        # explicitly a closer
-        ...                  # unchanged
-    # anything else: ignore it
-```
-
-```javascript
-for (const ch of s) {
-  if ('([{'.includes(ch)) {      // explicitly an opener
-    stack.push(ch);
-  } else if (ch in pairs) {      // explicitly a closer
-    // ... unchanged
-  }
-  // anything else: ignore it
-}
-```
-
-```java
-for (char ch : s.toCharArray()) {
-  if (ch == '(' || ch == '[' || ch == '{') {   // explicitly an opener
-    stack.push(ch);
-  } else if (pairs.containsKey(ch)) {          // explicitly a closer
-    // ... unchanged
-  }
-  // anything else: ignore it
-}
-```
+A mapping from closing brackets to opening brackets makes matching direct. For example, `([])` is valid but `([)]` is not: equal counts alone cannot detect crossing pairs.
 
 <StackPatternSimulator mode="parentheses" />
+
+Time O(n), worst-case stack space O(n).
 
 ## Run it yourself
 
@@ -109,10 +64,3 @@ for (const text of ["([])", "([)]", "(", ""]) console.log(text, valid(text));
 
 :::
 
-## Try it
-
-Try an unmatched closer, an unmatched opener, and crossing brackets. Only a matching closer may remove the last opener. O(n) time and O(n) worst-case stack space.
-
----
-
-[Lesson overview](/docs/core-data-structures/stacks-and-queues) · [Previous page](/docs/core-data-structures/stacks-and-queues/how-to-recognize-a-stack-problem) · [Next page](/docs/core-data-structures/stacks-and-queues/evaluate-reverse-polish-notation)

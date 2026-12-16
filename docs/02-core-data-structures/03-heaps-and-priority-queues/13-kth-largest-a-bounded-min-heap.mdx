@@ -1,103 +1,70 @@
 ---
-title: "Kth Largest: a bounded min-heap"
+title: "Top-k selection and streams"
 ---
 
-## Keep only the strongest candidates
+Keep only the best k candidates. For the three largest scores in [4, 9, 2, 7, 8], retain 7, 8, 9. The root exposes 7, the third largest. Duplicates count separately.
 
-Imagine awarding three prizes while scores arrive one at a time. Keep the best three scores and remember the smallest score among them: that is the cutoff for a new candidate.
+| Goal | Bounded heap |
+| --- | --- |
+| Largest k | Min-heap |
+| Smallest k | Max-heap |
+| Closest k points | Max-heap keyed by squared distance |
 
-For scores 4, 9, 2, 7, 8, keep a min-heap of size three. After the first three, the cutoff is 2; 7 replaces 2; 8 replaces 4. The retained scores are 7, 8, 9, so the third largest is 7.
+<PriorityQueueSimulator mode="scoreboard" />
 
-## Kth Largest: the problem
+## Kth largest in an array
 
-Given an array and an integer k, return the kth value in descending sorted order. **Duplicates count as separate positions.**
-
-For nums = [3, 2, 1, 5, 6, 4] and k = 2, the answer is 5.
-
-**6** 1st   **5** 2nd ← answer   **4** 3rd   **3** 4th   **2** 5th   **1** 6th   
-
-For [3, 2, 3, 1, 2, 4, 5, 5, 6] and k = 4, descending order begins 6, 5, 5, 4. The answer is 4, not the fourth distinct value.
-
-Assume 1 ≤ k ≤ n. This is Kth Largest Element in an Array (LeetCode 215).
+Insert each value, then remove the root if size exceeds k. Assume 1 ≤ k ≤ n. Time O(n log(k+1)), space O(k). Alternatively heapify all n values and remove k-1 maxima in O(n + k log n) time.
 
 <PriorityQueueSimulator mode="kth-min" />
 
-## Kth Largest: compare the approaches
+The live ranking example below also works for a fixed array: after all values arrive, its cutoff is the kth largest.
 
-<table><thead><tr><th>Approach</th><th>Time</th><th>Extra storage</th></tr></thead><tbody><tr><td>Sort descending, read index k−1</td><td>O(n log n)</td><td>Depends on sorting implementation</td></tr><tr><td>Build a max-heap, pop k−1 times</td><td>O(n + k log n) with O(n) heapify</td><td>O(n) if copying input</td></tr><tr><td>Keep the k largest in a min-heap</td><td>O(n log(k+1))</td><td>O(k)</td></tr></tbody></table>
+## Kth largest in a stream
 
-We will trace both heap approaches. The full max-heap removes larger values until the answer reaches the root. The bounded min-heap removes values that do not belong in the top k.
+Keep the same heap across arrivals. The cutoff never decreases, so discarded values cannot become winners later. Until k values arrive, the kth result is undefined. Each arrival costs O(log(k+1)) time and storage is O(k).
 
-You may also see quickselect used for this problem. It is outside the scope of this lesson.
+<PriorityQueueSimulator mode="stream" />
 
-The Java full-heap simulation uses repeated insertion with a reverse comparator; its build cost is O(n log n).
-
-<HeapStructureSimulator mode="cost" />
-
-## Kth Largest: a full max-heap
-
-Place every value in a max-heap. Remove k−1 values; the next maximum is the kth largest. Duplicate values occupy separate ranks.
-
-### What remains true
-
-After r removals, the heap contains every original value except the r largest occurrences.
-
-### What to watch
-
-Compare the discarded tray with the root. Java uses repeated offer calls for setup; Python and the supplied JavaScript class use bottom-up heapify.
-
-<PriorityQueueSimulator mode="kth-max" />
-
-## Kth Largest: a bounded min-heap
-
-Keep only the k largest values seen so far. Insert the current value, then remove the smallest if the heap exceeds k entries.
-
-### What remains true
-
-After overflow is removed, the heap contains the largest min(k, items seen) values. With k entries, the minimum is the kth largest.
-
-### What to watch
-
-A newly inserted value may immediately be removed. The invariant applies after repair, not during the temporary k+1 state.
-
-<PriorityQueueSimulator mode="kth-min" />
-
-## Check your understanding
-
-Why use a min-heap to keep the largest three values?
-
-<details>
-  <summary>Check your answer</summary>
-  <p>Its root exposes the weakest retained candidate, which is the one to replace.</p>
-</details>
-
-## Run it yourself
-
-:::preview-code-editor[Keep the k largest occurrences]{direction="vertical"}
+:::preview-code-editor[Maintain a live ranking]{direction="vertical"}
 
 ```python filename="example.py"
 from heapq import heappush, heappop
-k = 3
-heap = []
-for value in [4, 9, 2, 7, 8]:
-    heappush(heap, value)
-    if len(heap) > k:
-        heappop(heap)
-    print("Candidates:", heap)
-print("Kth largest:", heap[0])
+class Ranking:
+    def __init__(self, k):
+        self.k = k
+        self.heap = []
+    def add(self, score):
+        heappush(self.heap, score)
+        if len(self.heap) > self.k:
+            heappop(self.heap)
+        return self.heap[0] if len(self.heap) == self.k else None
+
+ranking = Ranking(3)
+for x in [4, 9, 2, 7, 8, 3]:
+    print(x, "Cutoff:", ranking.add(x))
 ```
 
 ```javascript filename="example.js"
+function main() {
+  const k = 3;
+  const heap = new Heap();
+  function add(score) {
+    heap.push(score);
+    if (heap.size > k) heap.pop();
+    return heap.size === k ? heap.peek() : null;
+  }
+  for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -109,7 +76,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -125,23 +92,24 @@ class Heap {
       i = child;
     }
   }
-  build(items) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
-const k = 3;
-const heap = new Heap();
-for (const value of [4, 9, 2, 7, 8]) {
-  heap.push(value);
-  if (heap.size > k) heap.pop();
-  console.log("Candidates:", [...heap.data]);
-}
-console.log("Kth largest:", heap.peek());
+main();
 ```
 
 ```typescript filename="example.ts"
+function main() {
+  const k = 3;
+  const heap = new Heap<number>((a, b) => a - b);
+  function add(score: number): number | null {
+    heap.push(score);
+    if (heap.size > k) heap.pop();
+    return heap.size === k ? heap.peek() : null;
+  }
+  for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -150,10 +118,7 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -165,7 +130,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -181,28 +146,14 @@ class Heap<T> {
       i = child;
     }
   }
-  build(items: T[]) {
-    this.data = [...items];
-    for (let i = Math.floor(this.size / 2) - 1; i >= 0; i--) this.siftDown(i);
-  }
 }
 
-const k = 3;
-const heap = new Heap<number>((a, b) => a - b);
-for (const value of [4, 9, 2, 7, 8]) {
-  heap.push(value);
-  if (heap.size > k) heap.pop();
-  console.log("Candidates:", [...heap.data]);
-}
-console.log("Kth largest:", heap.peek());
+main();
 ```
 
 :::
 
-## Try it
+<CourseExercise exercise="heaps-priority-queues-61" />
 
-Assume 1 ≤ k ≤ input length. Try k = 1 and duplicate largest values. O(n log(k+1)) time and O(k) heap storage, excluding trace snapshots.
+<CourseExercise exercise="heaps-priority-queues-54" />
 
----
-
-[Lesson overview](/docs/core-data-structures/heaps-and-priority-queues) · [Previous page](/docs/core-data-structures/heaps-and-priority-queues/last-stone-weight) · [Next page](/docs/core-data-structures/heaps-and-priority-queues/k-closest-points)

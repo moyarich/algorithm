@@ -1,18 +1,8 @@
 ---
-title: "Worked example"
+title: "Trie insertion and search"
 ---
 
-# Tries and Prefix Search: Worked example
-
-To look for cat, follow c, then a, then t. If any step is missing, the word cannot be stored. If all steps exist, check the end marker.
-
-## Worked example
-
-Use a dictionary of children at each node. Walking an existing path answers a prefix query. An exact search additionally checks the terminal marker.
-
-## Run it yourself
-
-Imagine a branching route through a letter maze. Words with the same beginning share the same corridor, then branch at the first different letter. A finish flag marks an actual stored word, so reaching a corridor does not automatically mean you found a word.
+Store a dictionary of children at each node. To insert a word, follow its characters, creating missing nodes, then mark the last node terminal. To search, follow the same path; a missing edge means failure. A prefix query only needs the path to exist, while exact search also requires the terminal marker.
 
 :::preview-code-editor[Store words by sharing their prefixes]{direction="vertical"}
 
@@ -106,14 +96,18 @@ for (const text of ["ca", "car", "dog"]) {
 
 :::
 
-Insert "ca" and run again. Its prefix already existed, but its exact-word result changes from false to true.
-
-## Step through the original trace
-
 <PythonTrace example="tries-and-prefix-search" />
 
-Insert and lookup take expected O(k) time for a word or prefix of length k. Space grows with the number of distinct prefixes stored.
+Insert `ca` and run again: the existing node becomes terminal without adding edges. Insert and lookup take expected O(k) time for length k, assuming constant-time child lookup. Space is proportional to the number of distinct prefixes.
 
----
+## Practice
 
-[Lesson overview](/docs/trees-and-graphs/tries-and-prefix-search) · [Previous page](/docs/trees-and-graphs/tries-and-prefix-search/understand-the-idea) · [Next page](/docs/trees-and-graphs/tries-and-prefix-search/practice)
+What happens to the answers for `ca` after adding it as a word?
+
+<details>
+  <summary>Check your answer</summary>
+  <p>
+    The existing node becomes terminal. No new edges are needed. Both the prefix
+    lookup and the exact search then succeed.
+  </p>
+</details>
