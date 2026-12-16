@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import JXG from "jsxgraph";
 import katex from "katex";
 import "katex/dist/katex.min.css";
@@ -24,7 +24,12 @@ export type GraphSidebarConfig = {
   ids?: readonly string[];
   showColor?: boolean;
   showVisibility?: boolean;
+  /** Initial sidebar size as a percentage of the available space (15–60). */
+  initialWidth?: number;
+  resizable?: boolean;
 };
+
+const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
 
 const defaultSidebarFields = ["equation"] as const;
 
@@ -42,6 +47,18 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean }) => unknown }[]>());
   const [hidden, setHidden] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
+  const [sidebarSize, setSidebarSize] = useState(() => clampSidebar(sidebar && sidebar.initialWidth !== undefined ? sidebar.initialWidth : 30));
+  const [stacked, setStacked] = useState(false);
+  const resizeDrag = useRef<{ position: number; size: number; extent: number; stacked: boolean } | null>(null);
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const update = () => setStacked(node.clientWidth <= 520);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const [axis, setAxis] = useState<"both" | "x" | "y">("both");
   const hiddenRef = useRef(hidden);
   hiddenRef.current = hidden;
@@ -108,9 +125,10 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   const sidebarValues = values.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
   const sidebarFields = sidebarConfig.fields ?? defaultSidebarFields;
   const hasSidebar = sidebar !== false && sidebarValues.length > 0;
+  const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
-  return <div ref={container} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}`}>
-    {hasSidebar && <aside className="function-graph-sidebar" aria-label="Graph expressions">
+  return <div ref={container} style={{ "--graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
+    {hasSidebar && <aside id={`function-graph-sidebar-${id}`} className="function-graph-sidebar" aria-label="Graph expressions">
       {sidebarValues.map(value => {
         const visible = !hidden.includes(value.id);
         const Icon = visible ? Eye : EyeOff;
@@ -132,6 +150,47 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
         </div>;
       })}
     </aside>}
+    {resizable && <div
+      className="function-graph-divider"
+      role="separator"
+      tabIndex={0}
+      aria-label="Resize graph sidebar"
+      aria-controls={`function-graph-sidebar-${id}`}
+      aria-orientation={stacked ? "horizontal" : "vertical"}
+      aria-valuemin={15}
+      aria-valuemax={60}
+      aria-valuenow={Math.round(sidebarSize)}
+      aria-valuetext={`${Math.round(sidebarSize)}%`}
+      onPointerDown={event => {
+        if (event.button !== 0 || !container.current) return;
+        const extent = (stacked ? container.current.clientHeight : container.current.clientWidth) - 8;
+        if (extent <= 0) return;
+        resizeDrag.current = { position: stacked ? event.clientY : event.clientX, size: sidebarSize, extent, stacked };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }}
+      onPointerMove={event => {
+        const drag = resizeDrag.current;
+        if (!drag) return;
+        const delta = (drag.stacked ? event.clientY : event.clientX) - drag.position;
+        setSidebarSize(clampSidebar(drag.size + delta / drag.extent * 100));
+      }}
+      onPointerUp={() => { resizeDrag.current = null; }}
+      onPointerCancel={() => { resizeDrag.current = null; }}
+      onLostPointerCapture={() => { resizeDrag.current = null; }}
+      onDoubleClick={() => setSidebarSize(clampSidebar(sidebarConfig.initialWidth ?? 30))}
+      onKeyDown={event => {
+        const decrease = stacked ? "ArrowUp" : "ArrowLeft";
+        const increase = stacked ? "ArrowDown" : "ArrowRight";
+        if (event.key === decrease || event.key === increase) {
+          event.preventDefault();
+          setSidebarSize(size => clampSidebar(size + (event.key === decrease ? -5 : 5)));
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          setSidebarSize(event.key === "Home" ? 15 : 60);
+        }
+      }}
+    ><span aria-hidden="true" /></div>}
     <div className="function-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><div id={`function-graph-${id}`} ref={graph} className="jxgbox function-graph-board" /></div>
       <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
