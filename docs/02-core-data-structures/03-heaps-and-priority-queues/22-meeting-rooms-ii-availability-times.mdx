@@ -27,16 +27,25 @@ print("Minimum:", len(rooms))
 ```
 
 ```javascript filename="example.js"
+function main() {
+  const meetings = [[0, 30], [5, 10], [15, 20], [10, 15]];
+  const rooms = new Heap();
+  for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
+    if (rooms.size && rooms.peek() <= start) rooms.pop();
+    rooms.push(end);
+    console.log("Meeting:", start, end, "Rooms:", rooms.size);
+  }
+  console.log("Minimum:", rooms.size);
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -48,7 +57,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -66,17 +75,22 @@ class Heap {
   }
 }
 
-const meetings = [[0, 30], [5, 10], [15, 20], [10, 15]];
-const rooms = new Heap();
-for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
-  if (rooms.size && rooms.peek() <= start) rooms.pop();
-  rooms.push(end);
-  console.log("Meeting:", start, end, "Rooms:", rooms.size);
-}
-console.log("Minimum:", rooms.size);
+main();
 ```
 
 ```typescript filename="example.ts"
+function main() {
+  const meetings: [number, number][] = [[0, 30], [5, 10], [15, 20], [10, 15]];
+  const rooms = new Heap<number>((a, b) => a - b);
+  for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
+    if (rooms.size && rooms.peek() <= start) rooms.pop();
+    rooms.push(end);
+    console.log("Meeting:", start, end, "Rooms:", rooms.size);
+  }
+  console.log("Minimum:", rooms.size);
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -85,10 +99,7 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
+  peek() { return this.data[0]; }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -100,7 +111,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -118,14 +129,7 @@ class Heap<T> {
   }
 }
 
-const meetings: [number, number][] = [[0, 30], [5, 10], [15, 20], [10, 15]];
-const rooms = new Heap<number>((a, b) => a - b);
-for (const [start, end] of meetings.sort((a, b) => a[0] - b[0])) {
-  if (rooms.size && rooms.peek() <= start) rooms.pop();
-  rooms.push(end);
-  console.log("Meeting:", start, end, "Rooms:", rooms.size);
-}
-console.log("Minimum:", rooms.size);
+main();
 ```
 
 :::
