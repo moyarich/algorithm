@@ -11,16 +11,29 @@ export type GraphValue = {
   /** LaTeX expression displayed in the sidebar. */
   equation: string;
   color: string;
+  description?: string;
   evaluate: (x: number) => number;
   domain?: readonly [number, number?];
   integerOnly?: boolean;
 };
 
+export type GraphSidebarConfig = {
+  /** Fields to display, in order. Defaults to the equation only. */
+  fields?: readonly ("label" | "equation" | "description" | "domain")[];
+  /** Restrict sidebar rows without removing plotted functions. */
+  ids?: readonly string[];
+  showColor?: boolean;
+  showVisibility?: boolean;
+};
+
+const defaultSidebarFields = ["equation"] as const;
+
 const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
-export function FunctionGraph({ values, bounds = defaultBounds }: {
+export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
+  sidebar?: GraphSidebarConfig | false;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -91,19 +104,34 @@ export function FunctionGraph({ values, bounds = defaultBounds }: {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  return <div ref={container} className={`function-graph${expanded ? " function-graph-expanded" : ""}`}>
-    <aside className="function-graph-sidebar" aria-label="Graph expressions">
-      {values.map(value => {
+  const sidebarConfig = sidebar === false ? {} : sidebar ?? {};
+  const sidebarValues = values.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
+  const sidebarFields = sidebarConfig.fields ?? defaultSidebarFields;
+  const hasSidebar = sidebar !== false && sidebarValues.length > 0;
+
+  return <div ref={container} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}`}>
+    {hasSidebar && <aside className="function-graph-sidebar" aria-label="Graph expressions">
+      {sidebarValues.map(value => {
         const visible = !hidden.includes(value.id);
         const Icon = visible ? Eye : EyeOff;
         return <div className="function-graph-expression" key={value.id}>
-          <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />
-          <span className="function-graph-equation" title={value.label} dangerouslySetInnerHTML={{ __html: katex.renderToString(value.equation, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />
-          <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
-            onClick={() => setHidden(previous => visible ? [...previous, value.id] : previous.filter(id => id !== value.id))}><Icon size={19} /></button>
+          {sidebarConfig.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
+          <div className="function-graph-fields">
+            {sidebarFields.map(field => {
+              if (field === "equation") return <span key={field} className="function-graph-equation" title={value.label} dangerouslySetInnerHTML={{ __html: katex.renderToString(value.equation, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />;
+              if (field === "label") return <span key={field} className="function-graph-label">{value.label}</span>;
+              if (field === "description") return value.description ? <span key={field} className="function-graph-detail">{value.description}</span> : null;
+              if (!value.domain) return null;
+              const [min, max] = value.domain;
+              const latex = max === undefined ? String.raw`x \ge ${min}` : String.raw`${min} \le x \le ${max}`;
+              return <span key={field} className="function-graph-detail" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false }) }} />;
+            })}
+          </div>
+          {sidebarConfig.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
+            onClick={() => setHidden(previous => visible ? [...previous, value.id] : previous.filter(id => id !== value.id))}><Icon size={19} /></button>}
         </div>;
       })}
-    </aside>
+    </aside>}
     <div className="function-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><div id={`function-graph-${id}`} ref={graph} className="jxgbox function-graph-board" /></div>
       <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
