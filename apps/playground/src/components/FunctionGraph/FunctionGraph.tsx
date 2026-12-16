@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import JXG from "jsxgraph";
-import katex from "katex";
-import "katex/dist/katex.min.css";
-import { Eye, EyeOff, Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
+import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
+export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
+import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
 import "./FunctionGraph.css";
 
 export type GraphValue = {
@@ -17,21 +17,7 @@ export type GraphValue = {
   integerOnly?: boolean;
 };
 
-export type GraphSidebarConfig = {
-  /** Fields to display, in order. Defaults to the equation only. */
-  fields?: readonly ("label" | "equation" | "description" | "domain")[];
-  /** Restrict sidebar rows without removing plotted functions. */
-  ids?: readonly string[];
-  showColor?: boolean;
-  showVisibility?: boolean;
-  /** Initial sidebar size as a percentage of the available space (15–60). */
-  initialWidth?: number;
-  resizable?: boolean;
-};
-
 const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
-
-const defaultSidebarFields = ["equation"] as const;
 
 const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
@@ -123,33 +109,11 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
 
   const sidebarConfig = sidebar === false ? {} : sidebar ?? {};
   const sidebarValues = values.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
-  const sidebarFields = sidebarConfig.fields ?? defaultSidebarFields;
   const hasSidebar = sidebar !== false && sidebarValues.length > 0;
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <div ref={container} style={{ "--graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <aside id={`function-graph-sidebar-${id}`} className="function-graph-sidebar" aria-label="Graph expressions">
-      {sidebarValues.map(value => {
-        const visible = !hidden.includes(value.id);
-        const Icon = visible ? Eye : EyeOff;
-        return <div className="function-graph-expression" key={value.id}>
-          {sidebarConfig.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
-          <div className="function-graph-fields">
-            {sidebarFields.map(field => {
-              if (field === "equation") return <span key={field} className="function-graph-equation" title={value.label} dangerouslySetInnerHTML={{ __html: katex.renderToString(value.equation, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />;
-              if (field === "label") return <span key={field} className="function-graph-label">{value.label}</span>;
-              if (field === "description") return value.description ? <span key={field} className="function-graph-detail">{value.description}</span> : null;
-              if (!value.domain) return null;
-              const [min, max] = value.domain;
-              const latex = max === undefined ? String.raw`x \ge ${min}` : String.raw`${min} \le x \le ${max}`;
-              return <span key={field} className="function-graph-detail" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false }) }} />;
-            })}
-          </div>
-          {sidebarConfig.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
-            onClick={() => setHidden(previous => visible ? [...previous, value.id] : previous.filter(id => id !== value.id))}><Icon size={19} /></button>}
-        </div>;
-      })}
-    </aside>}
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
     {resizable && <div
       className="function-graph-divider"
       role="separator"
