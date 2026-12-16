@@ -9,7 +9,7 @@ test("growth functions toggle independently without moving the axes", async () =
   render(<GrowthComparison />);
   const linear = page.getByRole("button", { name: "O(n)", exact: true });
   const constant = page.getByRole("button", { name: "O(1)", exact: true });
-  const graph = page.getByRole("img", { name: "Big O Cartesian growth graph" });
+  const graph = page.getByRole("img", { name: "Interactive Cartesian graph" });
   await expect.element(graph).toBeVisible();
   await expect.element(linear).toHaveAttribute("aria-pressed", "true");
   await linear.click();
@@ -62,7 +62,7 @@ test("graph navigation preserves curve visibility and supports resetting the vie
   const curve = page.getByRole("button", { name: "O(n²)", exact: true });
   await curve.click();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await page.getByRole("button", { name: "Pan right", exact: true }).click();
+  await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   await page.getByRole("button", { name: "Reset view", exact: true }).click();
   await expect.element(curve).toHaveAttribute("aria-pressed", "false");
 });
