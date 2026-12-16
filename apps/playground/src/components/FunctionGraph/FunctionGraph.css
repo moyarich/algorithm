@@ -23,3 +23,21 @@
 .function-graph-label { font-size:15px; font-weight:600; }
 .function-graph-detail { font-size:13px; opacity:0.75; overflow-wrap:anywhere; }
 .function-graph-no-sidebar { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+
+/* The divider consumes 8px; the remaining space is shared by the panes. */
+.function-graph { grid-template-columns:minmax(0,var(--graph-sidebar-size,30%)) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+.function-graph-resizable { grid-template-columns:minmax(0,calc(var(--graph-sidebar-size,30%) - 4px)) 8px minmax(0,1fr); }
+.function-graph-resizable .function-graph-sidebar { border-right:0; border-bottom:0; }
+.function-graph-divider { display:flex; align-items:center; justify-content:center; cursor:col-resize; touch-action:none; user-select:none; background:color-mix(in srgb,currentColor 7%,transparent); outline-offset:-2px; }
+.function-graph-divider span { width:2px; height:30px; border-radius:2px; background:currentColor; opacity:.35; }
+.function-graph-divider:hover,.function-graph-divider:focus-visible { background:color-mix(in srgb,currentColor 16%,transparent); }
+.function-graph-expression { gap:8px; padding:10px 8px; min-height:48px; }
+.function-graph-equation { font-size:clamp(14px,1.6vw,19px); }
+.function-graph-sidebar { padding:8px 0; }
+.function-graph-expression button { padding:5px; flex-shrink:0; }
+.function-graph-stacked { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,var(--graph-sidebar-size,30%)) minmax(0,1fr); }
+.function-graph-stacked.function-graph-resizable { grid-template-rows:minmax(0,calc(var(--graph-sidebar-size,30%) - 4px)) 8px minmax(0,1fr); }
+.function-graph-stacked .function-graph-divider { cursor:row-resize; }
+.function-graph-stacked .function-graph-divider span { width:30px; height:2px; }
+.function-graph-stacked .function-graph-sidebar { border-right:0; }
+.function-graph-no-sidebar { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
