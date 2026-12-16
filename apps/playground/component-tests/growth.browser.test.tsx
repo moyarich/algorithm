@@ -87,3 +87,19 @@ test("sidebar can be hidden without removing the graph", async () => {
   await expect.element(page.getByRole("complementary", { name: "Graph expressions" })).not.toBeInTheDocument();
   await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" })).toBeVisible();
 });
+
+test("sidebar divider supports keyboard resizing within configured limits", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25 }} />);
+  const divider = page.getByRole("separator", { name: "Resize graph sidebar" });
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "25");
+  await divider.click();
+  await page.keyboard.press("End");
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "60");
+  await page.keyboard.press("Home");
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "15");
+});
+
+test("sidebar resizing can be disabled", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25, resizable: false }} />);
+  await expect.element(page.getByRole("separator", { name: "Resize graph sidebar" })).not.toBeInTheDocument();
+});
