@@ -36,7 +36,7 @@ export function FunctionGraph({ values, bounds = defaultBounds }: {
       boundingbox: [...bounds], axis: true, grid: true,
       keepaspectratio: false, showNavigation: false, showCopyright: false,
       pan: { enabled: true, needShift: false },
-      zoom: { enabled: true, wheel: true, needShift: false, pinch: true },
+      zoom: { wheel: true, needShift: false, pinchHorizontal: true, pinchVertical: true },
     });
     boardRef.current = board;
     const entries = objects.current;
@@ -54,7 +54,8 @@ export function FunctionGraph({ values, bounds = defaultBounds }: {
         entries.set(value.id, points);
       } else {
         const curve = board.create("functiongraph", [(x: number) => x >= min && x <= max ? value.evaluate(x) : NaN], attributes);
-        entries.set(value.id, [curve]);
+        if (!Array.isArray(curve) && "setAttribute" in curve) entries.set(value.id, [curve]);
+        else throw new Error("Expected a JSXGraph function curve");
       }
     }
     const observer = new ResizeObserver(() => {
@@ -101,7 +102,7 @@ export function FunctionGraph({ values, bounds = defaultBounds }: {
       })}
     </aside>
     <div className="function-graph-main">
-      <div id={`function-graph-${id}`} ref={graph} className="jxgbox function-graph-board" role="img" aria-label="Interactive Cartesian graph" />
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><div id={`function-graph-${id}`} ref={graph} className="jxgbox function-graph-board" /></div>
       <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
       <div className="function-graph-controls" role="group" aria-label="Graph navigation">
         <button type="button" aria-label="Horizontal zoom" aria-pressed={axis === "x"} onClick={() => setAxis(v => v === "x" ? "both" : "x")}><MoveHorizontal size={19}/></button>
