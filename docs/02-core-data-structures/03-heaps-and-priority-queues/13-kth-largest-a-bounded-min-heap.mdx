@@ -46,7 +46,18 @@ for x in [4, 9, 2, 7, 8, 3]:
 ```
 
 ```javascript filename="example.js"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const k = 3;
+  const heap = new Heap();
+  function add(score) {
+    heap.push(score);
+    if (heap.size > k) heap.pop();
+    return heap.size === k ? heap.peek() : null;
+  }
+  for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
@@ -83,19 +94,22 @@ class Heap {
   }
 }
 
-// Algorithm
-const k = 3;
-const heap = new Heap();
-function add(score) {
-  heap.push(score);
-  if (heap.size > k) heap.pop();
-  return heap.size === k ? heap.peek() : null;
-}
-for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+main();
 ```
 
 ```typescript filename="example.ts"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const k = 3;
+  const heap = new Heap<number>((a, b) => a - b);
+  function add(score: number): number | null {
+    heap.push(score);
+    if (heap.size > k) heap.pop();
+    return heap.size === k ? heap.peek() : null;
+  }
+  for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -134,15 +148,7 @@ class Heap<T> {
   }
 }
 
-// Algorithm
-const k = 3;
-const heap = new Heap<number>((a, b) => a - b);
-function add(score: number): number | null {
-  heap.push(score);
-  if (heap.size > k) heap.pop();
-  return heap.size === k ? heap.peek() : null;
-}
-for (const x of [4, 9, 2, 7, 8, 3]) console.log(x, "Cutoff:", add(x));
+main();
 ```
 
 :::
