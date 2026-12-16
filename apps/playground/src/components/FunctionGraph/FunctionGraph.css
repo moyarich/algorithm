@@ -12,3 +12,7 @@
 .function-graph-controls button+button { border-left:1px solid color-mix(in srgb,currentColor 10%,transparent); }
 .function-graph-expanded { position:fixed; inset:12px; height:auto; z-index:1000; }
 @media(max-width:650px) { .function-graph { grid-template-columns:minmax(0,1fr); grid-template-rows:135px minmax(0,1fr); height:440px; } .function-graph-sidebar { border-right:0; border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent); padding:4px 0; } .function-graph-expression { min-height:42px; padding:4px 14px; } .function-graph-expanded { height:auto; } }
+
+/* Board positioning and interaction styles are owned by this component. */
+.function-graph-board.jxgbox { position:relative; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+.function-graph-board .JXGtext { position:absolute; white-space:nowrap; margin:0; padding:0; font-family:inherit; }
