@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "./render.js";
+import { FunctionGraph, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -65,4 +66,24 @@ test("graph navigation preserves curve visibility and supports resetting the vie
   await page.getByRole("button", { name: "Zoom out", exact: true }).click();
   await page.getByRole("button", { name: "Reset view", exact: true }).click();
   await expect.element(curve).toHaveAttribute("aria-pressed", "false");
+});
+
+const sidebarValues: readonly GraphValue[] = [
+  { id: "a", label: "Linear function", equation: "y = x", description: "Linear growth", color: "#2563eb", evaluate: x => x, domain: [1] },
+  { id: "b", label: "Constant function", equation: "y = 1", color: "#16a34a", evaluate: () => 1 },
+];
+
+test("sidebar supports selected fields and rows", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["label", "description"], ids: ["a"], showVisibility: false, showColor: false }} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  await expect.element(sidebar.getByText("Linear function", { exact: true })).toBeVisible();
+  await expect.element(sidebar.getByText("Linear growth", { exact: true })).toBeVisible();
+  await expect.element(sidebar.getByText("Constant function", { exact: true })).not.toBeInTheDocument();
+  await expect.element(sidebar.getByRole("button", { name: "Linear function" })).not.toBeInTheDocument();
+});
+
+test("sidebar can be hidden without removing the graph", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={false} />);
+  await expect.element(page.getByRole("complementary", { name: "Graph expressions" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" })).toBeVisible();
 });
