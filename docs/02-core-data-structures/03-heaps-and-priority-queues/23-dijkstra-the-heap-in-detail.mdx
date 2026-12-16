@@ -4,7 +4,7 @@ title: "Dijkstra: the heap in detail"
 
 A priority queue can contain multiple candidates for the same item. Instead of finding and updating an old heap entry, push the improved candidate and ignore outdated entries when they reach the top. This is called lazy deletion.
 
-Dijkstra's shortest-path algorithm uses this technique. For edges A→B=7, A→C=2, C→B=1, processing C improves B to 3. Both B=7 and B=3 can remain in the heap; skip B=7 because it no longer matches the recorded distance.
+Dijkstra's shortest-path algorithm uses this technique. For edges A→B=5, A→C=1, C→B=1, processing C improves B to 2. Both B=5 and B=2 can remain in the heap; skip B=5 because it no longer matches the recorded distance.
 
 <PriorityQueueSimulator mode="lazy" />
 
@@ -35,16 +35,36 @@ print(dist)
 ```
 
 ```javascript filename="example.js"
+function main() {
+  const graph = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
+  const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
+  dist.set("A", 0);
+  const heap = new Heap((a, b) => a[0] - b[0]);
+  heap.push([0, "A"]);
+  while (heap.size) {
+    const [d, node] = heap.pop();
+    if (d !== dist.get(node)) {
+      console.log("Stale:", node, d);
+      continue;
+    }
+    for (const [neighbor, weight] of graph[node]) {
+      const candidate = d + weight;
+      if (candidate < dist.get(neighbor)) {
+        dist.set(neighbor, candidate);
+        heap.push([candidate, neighbor]);
+      }
+    }
+  }
+  console.log([...dist]);
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
   push(value) {
     this.data.push(value);
     let i = this.size - 1;
@@ -56,7 +76,7 @@ class Heap {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop();
     if (!this.size) return first;
     this.data[0] = last;
@@ -74,29 +94,34 @@ class Heap {
   }
 }
 
-const graph = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
-const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
-dist.set("A", 0);
-const heap = new Heap((a, b) => a[0] - b[0]);
-heap.push([0, "A"]);
-while (heap.size) {
-  const [d, node] = heap.pop();
-  if (d !== dist.get(node)) {
-    console.log("Stale:", node, d);
-    continue;
-  }
-  for (const [neighbor, weight] of graph[node]) {
-    const candidate = d + weight;
-    if (candidate < dist.get(neighbor)) {
-      dist.set(neighbor, candidate);
-      heap.push([candidate, neighbor]);
-    }
-  }
-}
-console.log([...dist]);
+main();
 ```
 
 ```typescript filename="example.ts"
+function main() {
+  const graph: Record<string, [string, number][]> = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
+  const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
+  dist.set("A", 0);
+  const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
+  heap.push([0, "A"]);
+  while (heap.size) {
+    const [d, node] = heap.pop();
+    if (d !== dist.get(node)) {
+      console.log("Stale:", node, d);
+      continue;
+    }
+    for (const [neighbor, weight] of graph[node]) {
+      const candidate = d + weight;
+      if (candidate < dist.get(neighbor)!) {
+        dist.set(neighbor, candidate);
+        heap.push([candidate, neighbor]);
+      }
+    }
+  }
+  console.log([...dist]);
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -105,10 +130,6 @@ class Heap<T> {
     this.compare = compare;
   }
   get size() { return this.data.length; }
-  peek() {
-    if (!this.size) throw new Error("Empty heap");
-    return this.data[0];
-  }
   push(value: T) {
     this.data.push(value);
     let i = this.size - 1;
@@ -120,7 +141,7 @@ class Heap<T> {
     }
   }
   pop() {
-    const first = this.peek();
+    const first = this.data[0];
     const last = this.data.pop()!;
     if (!this.size) return first;
     this.data[0] = last;
@@ -138,26 +159,7 @@ class Heap<T> {
   }
 }
 
-const graph: Record<string, [string, number][]> = { A: [["B", 5], ["C", 1]], B: [["D", 2]], C: [["B", 1], ["D", 8]], D: [] };
-const dist = new Map(Object.keys(graph).map(node => [node, Infinity]));
-dist.set("A", 0);
-const heap = new Heap<[number, string]>((a, b) => a[0] - b[0]);
-heap.push([0, "A"]);
-while (heap.size) {
-  const [d, node] = heap.pop();
-  if (d !== dist.get(node)) {
-    console.log("Stale:", node, d);
-    continue;
-  }
-  for (const [neighbor, weight] of graph[node]) {
-    const candidate = d + weight;
-    if (candidate < dist.get(neighbor)!) {
-      dist.set(neighbor, candidate);
-      heap.push([candidate, neighbor]);
-    }
-  }
-}
-console.log([...dist]);
+main();
 ```
 
 :::
