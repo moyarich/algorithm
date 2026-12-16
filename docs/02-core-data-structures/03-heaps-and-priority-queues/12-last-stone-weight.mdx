@@ -12,7 +12,7 @@ Python's min-heap can represent a max-heap using negative weights. At most n−1
 
 ## Run it yourself
 
-In JavaScript and TypeScript, the heap helper comes first; the stone-smashing loop follows.
+In JavaScript and TypeScript, the stone-smashing loop comes first; the heap helper follows.
 
 :::preview-code-editor[Smash the two heaviest stones]{direction="vertical"}
 
@@ -29,7 +29,18 @@ print("Remaining:", -heap[0] if heap else 0)
 ```
 
 ```javascript filename="example.js"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const heap = new Heap((a, b) => b - a);
+  heap.build([8, 5, 3, 2]);
+  while (heap.size > 1) {
+    const a = heap.pop(), b = heap.pop();
+    console.log("Pair:", a, b);
+    if (a !== b) heap.push(a - b);
+  }
+  console.log("Remaining:", heap.size ? heap.peek() : 0);
+}
+
+// Binary heap helper
 class Heap {
   constructor(compare = (a, b) => a - b) {
     this.data = [];
@@ -70,19 +81,22 @@ class Heap {
   }
 }
 
-// Algorithm
-const heap = new Heap((a, b) => b - a);
-heap.build([8, 5, 3, 2]);
-while (heap.size > 1) {
-  const a = heap.pop(), b = heap.pop();
-  console.log("Pair:", a, b);
-  if (a !== b) heap.push(a - b);
-}
-console.log("Remaining:", heap.size ? heap.peek() : 0);
+main();
 ```
 
 ```typescript filename="example.ts"
-// Heap operations (reused from the heap lesson).
+function main() {
+  const heap = new Heap<number>((a, b) => b - a);
+  heap.build([8, 5, 3, 2]);
+  while (heap.size > 1) {
+    const a = heap.pop(), b = heap.pop();
+    console.log("Pair:", a, b);
+    if (a !== b) heap.push(a - b);
+  }
+  console.log("Remaining:", heap.size ? heap.peek() : 0);
+}
+
+// Binary heap helper
 class Heap<T> {
   data: T[];
   compare: (a: T, b: T) => number;
@@ -125,15 +139,7 @@ class Heap<T> {
   }
 }
 
-// Algorithm
-const heap = new Heap<number>((a, b) => b - a);
-heap.build([8, 5, 3, 2]);
-while (heap.size > 1) {
-  const a = heap.pop(), b = heap.pop();
-  console.log("Pair:", a, b);
-  if (a !== b) heap.push(a - b);
-}
-console.log("Remaining:", heap.size ? heap.peek() : 0);
+main();
 ```
 
 :::
