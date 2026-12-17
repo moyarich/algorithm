@@ -15,7 +15,7 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates 
   if (fields === false) return null;
   const showDetails = !!fields?.length;
   if (!showCoordinates && !showDetails) return null;
-  const below = hit.sy < 64;
+  const below = hit.sy < (showDetails ? 120 : 36);
   const center = Math.max(0, Math.min(width, hit.sx));
   const left = Math.max(Math.min(60,width/2), Math.min(width-Math.min(60,width/2),center));
   return <>
