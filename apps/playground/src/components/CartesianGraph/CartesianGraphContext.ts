@@ -17,7 +17,6 @@ export type CartesianGraphContextValue = GraphActionContext & {
   axis: GraphAxis;
   expanded: boolean;
   setViewport: (bounds: GraphBounds) => void;
-  zoom: (factor?: number, axis?: GraphAxis) => void;
   zoomIn: () => void;
   zoomOut: () => void;
   setAxis: (axis: GraphAxis) => void;

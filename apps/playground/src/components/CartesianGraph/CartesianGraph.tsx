@@ -7,7 +7,7 @@ import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, 
 export { compileGraphValue } from "./compileGraphValue.js";
 export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphAxis, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
-import { sameGraphBounds, zoomNativeBoard } from "./jsxGraphEngine.js";
+import { sameGraphBounds } from "./jsxGraphEngine.js";
 import { useControllableGraphState } from "./useControllableGraphState.js";
 import type { GraphBoard, GraphBoardReadyHandler } from "./jsxGraphEngine.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./jsxGraphEngine.js";
@@ -166,7 +166,6 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   const [expanded, setExpanded] = useState(false);
   const { sidebarSize, setSidebarSize, stacked, resizeDrag } = useGraphSidebarResize(container, sidebar ? sidebar.initialWidth : undefined);
   const [axis, setAxis] = useState<"both" | "x" | "y">("both");
-  const zoom = (factor?: number, restriction = axis) => { if (board) zoomNativeBoard(board, factor, restriction); };
   const [inspectionReset, setInspectionReset] = useState(0);
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
@@ -189,7 +188,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     if (interaction?.selection === false || !values.some(value => value.id === id)) return;
     setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous);
   };
-  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, axis, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, zoom, zoomIn: () => { if (board) board.zoomIn(); }, zoomOut: () => { if (board) board.zoomOut(); }, setAxis, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
+  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, axis, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, zoomIn: () => { if (board) board.zoomIn(); }, zoomOut: () => { if (board) board.zoomOut(); }, setAxis, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
