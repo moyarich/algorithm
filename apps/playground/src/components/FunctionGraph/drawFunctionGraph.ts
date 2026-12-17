@@ -1,9 +1,8 @@
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import { sampleCurve } from "./graphGeometry.js";
-import { drawGraphMarkers } from "./drawGraphMarkers.js";
 import { tickStep, graphTransform } from "./graphViewport.js";
 
-export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, showEndpoints: boolean) {
+export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null) {
   const {w,h} = size;
   if (!w || !h) return;
     const dpr = window.devicePixelRatio || 1;
@@ -54,7 +53,5 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
       }
       ctx.stroke();
     }
-    const background = getComputedStyle(el.closest(".function-graph") ?? el).backgroundColor;
-    drawGraphMarkers(ctx,ordered,view,px,py,background,focused,showEndpoints);
     ctx.globalAlpha=1;
 }
