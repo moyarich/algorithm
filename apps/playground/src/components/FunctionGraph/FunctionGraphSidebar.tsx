@@ -77,7 +77,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const actions = config.actions ?? (config.showVisibility === false ? [] : ["visibility"] as const);
   return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_fg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
-    <button type="button" className="function-graph-fields function-graph-tooltip-trigger"
+    <button type="button" className="function-graph-button function-graph-fields function-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
       aria-pressed={selected}
       aria-disabled={!visible}
@@ -102,7 +102,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, graphActions, selected, debugKeepTooltips }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, graphActions, inspectionReset, selected, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
