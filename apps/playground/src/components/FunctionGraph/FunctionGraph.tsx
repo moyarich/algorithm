@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { useMemo } from "react";
+import { useEffect, useId, useRef, useState, useMemo, type CSSProperties } from "react";
 import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
 import { FunctionGraphDivider } from "./FunctionGraphDivider.js";
 import { compileGraphValue } from "./compileGraphValue.js";
@@ -11,7 +10,7 @@ import { FunctionGraphCanvas } from "./FunctionGraphCanvas.js";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
+import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
 export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true }: {
@@ -48,14 +47,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={sidebarConfig.tooltipFields} /></div>
-      <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
-      <div className="function-graph-controls" role="group" aria-label="Graph navigation">
-        <button type="button" aria-label="Horizontal zoom" aria-pressed={axis === "x"} onClick={() => setAxis(v => v === "x" ? "both" : "x")}><MoveHorizontal size={19}/></button>
-        <button type="button" aria-label="Vertical zoom" aria-pressed={axis === "y"} onClick={() => setAxis(v => v === "y" ? "both" : "y")}><MoveVertical size={19}/></button>
-        <button type="button" aria-label="Zoom in" onClick={() => zoom(0.8)}><Plus size={19}/></button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoom(1.25)}><Minus size={19}/></button>
-        <button type="button" aria-label="Reset view" onClick={() => setView([...bounds])}><RotateCcw size={18}/></button>
-      </div>
+      <FunctionGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => setView([...bounds])} />
     </div>
   </div>;
 }
