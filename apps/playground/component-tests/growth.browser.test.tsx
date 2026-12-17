@@ -629,3 +629,23 @@ test("native container resize preserves the navigated viewport", async () => {
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(1);
   expect(board?.getBoundingBox()[2]).toBeCloseTo(9);
 });
+
+test("optional toolbar navigation delegates to native board operations", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph options={{boundingbox:[-5,5,5,-5]}} onBoardReady={native => {board=native;}}
+    toolbar={{actions:["pan-left","pan-right","pan-up","pan-down","zoom-100","fit-points","clear-traces","screenshot"]}} />);
+  await expect.poll(() => !!board).toBe(true);
+  await page.getByRole("button",{name:"Pan left",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-6);
+  await page.getByRole("button",{name:"Pan right",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
+  await page.getByRole("button",{name:"Pan up",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(6);
+  await page.getByRole("button",{name:"Pan down",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5);
+  await page.getByRole("button",{name:"Zoom to 100%",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
+  await expect.element(page.getByRole("button",{name:"Fit visible points",exact:true})).toBeEnabled();
+  await expect.element(page.getByRole("button",{name:"Clear traces",exact:true})).toBeEnabled();
+  await expect.element(page.getByRole("button",{name:"Screenshot",exact:true})).toBeEnabled();
+});

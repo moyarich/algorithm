@@ -1,4 +1,4 @@
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
+import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera } from "lucide-react";
 import type { ComponentType, MouseEvent, ReactNode } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
@@ -18,7 +18,7 @@ export type GraphToolbarAction = {
   className?: ActionOption<string>;
 };
 
-export type GraphToolbarBuiltin = "fullscreen" | "zoom-x" | "zoom-y" | "zoom-in" | "zoom-out" | "reset";
+export type GraphToolbarBuiltin = "fullscreen" | "zoom-x" | "zoom-y" | "zoom-in" | "zoom-out" | "reset" | "pan-left" | "pan-right" | "pan-up" | "pan-down" | "zoom-100" | "fit-points" | "clear-traces" | "screenshot";
 export type GraphToolbarActionEntry = "default" | "separator" | GraphToolbarBuiltin | GraphToolbarAction;
 
 export type GraphToolbarConfig = {
@@ -43,6 +43,17 @@ function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): Gra
     case "zoom-y": return { id, label: "Vertical zoom", icon: MoveVertical, active: graph => graph.axis === "y", onClick: graph => graph.setAxis(graph.axis === "y" ? "both" : "y") };
     case "zoom-in": return { id, label: "Zoom in", icon: Plus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomIn(); } };
     case "zoom-out": return { id, label: "Zoom out", icon: Minus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomOut(); } };
+    case "pan-left": return { id, label: "Pan left", icon: ArrowLeft, disabled: graph => !graph.board, onClick: ({board}) => { board?.clickLeftArrow(); } };
+    case "pan-right": return { id, label: "Pan right", icon: ArrowRight, disabled: graph => !graph.board, onClick: ({board}) => { board?.clickRightArrow(); } };
+    case "pan-up": return { id, label: "Pan up", icon: ArrowUp, disabled: graph => !graph.board, onClick: ({board}) => { board?.clickDownArrow(); } };
+    case "pan-down": return { id, label: "Pan down", icon: ArrowDown, disabled: graph => !graph.board, onClick: ({board}) => { board?.clickUpArrow(); } };
+    case "zoom-100": return { id, label: "Zoom to 100%", icon: Scan, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoom100(); } };
+    case "fit-points": return { id, label: "Fit visible points", icon: Focus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomAllPoints(); } };
+    case "clear-traces": return { id, label: "Clear traces", icon: Eraser, disabled: graph => !graph.board, onClick: ({board}) => { board?.clearTraces(); } };
+    case "screenshot": return { id, label: "Screenshot", icon: Camera, disabled: ({board}) => !board || typeof (board.renderer as {screenshot?:unknown}).screenshot !== "function", onClick: ({board}) => {
+      // Native renderer screenshot is missing from the upstream TypeScript declaration.
+      if (board) (board.renderer as unknown as {screenshot?: (board:NonNullable<CartesianGraphContextValue["board"]>, imageId:string, ignoreTexts:boolean) => void}).screenshot?.(board,"",false);
+    } };
     case "reset": return { id, label: resetOptions === undefined ? "Reset view" : "Reset graph", icon: RotateCcw, onClick: graph => graph.reset(resetOptions ?? { view: true }) };
   }
 }
