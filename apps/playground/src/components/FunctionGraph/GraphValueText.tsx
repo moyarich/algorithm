@@ -11,7 +11,7 @@ export function GraphValueText({ value, fields }: {
   return <>{fields.map(field => {
     if (field === "label") return <span key={field} className="function-graph-label">{value.label}</span>;
     if (field === "description") return value.description ? <span key={field} className="function-graph-detail">{value.description}</span> : null;
-    let latex = value.equation;
+    let latex = value.equation ?? value.expression ?? "";
     if (field === "domain") {
       if (!value.domain) return null;
       const [min, max] = value.domain;
