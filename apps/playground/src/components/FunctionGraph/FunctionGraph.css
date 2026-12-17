@@ -4,6 +4,7 @@
 @import "./FunctionGraphControls.css";
 @import "./FunctionGraphDivider.css";
 @import "./GraphCurveTooltip.css";
+@import "./GraphMarkers.css";
 
 .function-graph {
   --fg-border: var(--border, color-mix(in srgb, currentColor 15%, transparent));
