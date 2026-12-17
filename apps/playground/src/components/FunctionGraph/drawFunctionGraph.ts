@@ -1,5 +1,6 @@
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
-import { inDomain, safeEvaluate, sampleCurve, graphEndpoints } from "./graphGeometry.js";
+import { sampleCurve } from "./graphGeometry.js";
+import { drawGraphMarkers } from "./drawGraphMarkers.js";
 import { tickStep, graphTransform } from "./graphViewport.js";
 
 export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, showEndpoints: boolean) {
@@ -44,12 +45,7 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
       ctx.globalAlpha=focused && active.some(v=>v.id===focused) && value.id!==focused ? .35 : 1;
       const min=Math.max(l,value.domain?.[0]??l),max=Math.min(r,value.domain?.[1]??r);
       if(max<min)continue;
-      const evaluate=(x:number)=>safeEvaluate(value,x);
-      if(value.integerOnly){
-        const start=Math.ceil(min),end=Math.floor(max),step=Math.max(1,Math.ceil((end-start)/2000));
-        for(let x=start;x<=end;x+=step){const y=evaluate(x);if(!inDomain(value,x)||!Number.isFinite(y)||y<b||y>t)continue;ctx.beginPath();ctx.arc(px(x),py(y),3,0,Math.PI*2);ctx.stroke();}
-        continue;
-      }
+      if (value.integerOnly) continue;
       ctx.beginPath();
       let previous: {x:number;y:number} | undefined;
       for (const [a,b] of sampleCurve(value,min,max,px,py,w,h)) {
@@ -58,22 +54,7 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
       }
       ctx.stroke();
     }
-    // Draw endpoints after every curve, so later curves cannot paint over their rings.
-    if (showEndpoints) {
-      const background = getComputedStyle(el.closest(".function-graph") ?? el).backgroundColor;
-      for (const value of ordered) {
-        ctx.globalAlpha = focused && active.some(v=>v.id===focused) && value.id!==focused ? .35 : 1;
-        for (const {x,y,open} of graphEndpoints(value)) {
-          if (x<l || x>r || y<b || y>t) continue;
-          ctx.lineWidth=1.8;
-          ctx.strokeStyle=value.color;
-          ctx.fillStyle=open ? background : value.color;
-          ctx.beginPath();
-          ctx.arc(px(x),py(y),4,0,Math.PI*2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-    }
+    const background = getComputedStyle(el.closest(".function-graph") ?? el).backgroundColor;
+    drawGraphMarkers(ctx,ordered,view,px,py,background,focused,showEndpoints);
     ctx.globalAlpha=1;
 }
