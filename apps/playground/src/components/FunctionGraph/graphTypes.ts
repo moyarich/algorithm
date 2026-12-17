@@ -114,3 +114,32 @@ export type GraphActionContext = {
    */
   reset: (options?: GraphResetOptions) => void;
 };
+
+/** Pointer and inspection policies. Wheel zoom can be disabled in scrolling pages. */
+export type GraphInteractionConfig = {
+  /** Allow pointer dragging. @default true */
+  pan?: boolean;
+  /** Allow wheel zoom. @default true */
+  wheelZoom?: boolean;
+  /** Allow touch pinch zoom. @default true */
+  pinchZoom?: boolean;
+  /** Inspect curves under the pointer. @default true */
+  hover?: boolean;
+  /** Allow persistent sidebar selection. @default true */
+  selection?: boolean;
+  /** Hit distance in CSS pixels. @default 9 */
+  hitTolerance?: number;
+  /** Significant digits in coordinate labels (1–15). @default 5 */
+  coordinatePrecision?: number;
+};
+
+/** Per-axis presentation. */
+export type GraphAxisConfig = {
+  visible?: boolean;
+  showTicks?: boolean;
+  label?: string;
+};
+export type GraphAxesConfig = { x?: GraphAxisConfig; y?: GraphAxisConfig };
+export type GraphGridConfig = { visible?: boolean };
+/** Override the built-in mathematical compiler. */
+export type GraphCompiler = (value: GraphValue) => CompiledGraphValue;
