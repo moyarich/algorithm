@@ -1,21 +1,59 @@
-import katex from "katex";
-import "katex/dist/katex.min.css";
+import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import type { GraphValue } from "./FunctionGraph.js";
+import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
 export type GraphSidebarConfig = {
-  /** Fields to display, in order. Defaults to the equation only. */
-  fields?: readonly ("label" | "equation" | "description" | "domain")[];
-  /** Restrict sidebar rows without removing plotted functions. */
+  /** Fields displayed in each row, in order. Defaults to the concise label. */
+  fields?: readonly GraphTextField[];
+  /** Rich tooltip fields, in order. False disables tooltips. */
+  tooltipFields?: readonly GraphTextField[] | false;
   ids?: readonly string[];
   showColor?: boolean;
   showVisibility?: boolean;
-  /** Initial sidebar size as a percentage of the available space (15–60). */
+  /** Initial sidebar size as a percentage of available space (15–60). */
   initialWidth?: number;
   resizable?: boolean;
 };
 
-const defaultSidebarFields = ["equation"] as const;
+const defaultSidebarFields = ["label"] as const;
+const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
+
+function SidebarItem({ value, config, visible, onToggle }: {
+  value: GraphValue;
+  config: GraphSidebarConfig;
+  visible: boolean;
+  onToggle: () => void;
+}) {
+  const tooltipId = useId();
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const fields = config.fields ?? defaultSidebarFields;
+  const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
+  const enabled = tooltipFields !== false && tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain);
+  const Icon = visible ? Eye : EyeOff;
+  return <div className="function-graph-expression">
+    {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
+    <div className="function-graph-fields function-graph-tooltip-trigger"
+      tabIndex={enabled ? 0 : undefined}
+      aria-describedby={anchor && enabled ? tooltipId : undefined}
+      onMouseEnter={event => setAnchor(event.currentTarget.getBoundingClientRect())}
+      onMouseLeave={() => setAnchor(null)}
+      onFocus={event => setAnchor(event.currentTarget.getBoundingClientRect())}
+      onBlur={() => setAnchor(null)}
+      onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
+      <GraphValueText value={value} fields={fields} />
+    </div>
+    {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={19} /></button>}
+    {anchor && enabled && tooltipFields !== false && createPortal(
+      <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
+        left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
+        ...(anchor.bottom + 180 < window.innerHeight ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }),
+      }}>
+        <GraphValueText value={value} fields={tooltipFields} />
+      </div>, document.body)}
+  </div>;
+}
 
 export function FunctionGraphSidebar({ id, values, config, hidden, onToggle }: {
   id: string;
@@ -24,27 +62,7 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle }: {
   hidden: readonly string[];
   onToggle: (id: string) => void;
 }) {
-  const sidebarFields = config.fields ?? defaultSidebarFields;
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
-      {values.map(value => {
-        const visible = !hidden.includes(value.id);
-        const Icon = visible ? Eye : EyeOff;
-        return <div className="function-graph-expression" key={value.id}>
-          {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
-          <div className="function-graph-fields">
-            {sidebarFields.map(field => {
-              if (field === "equation") return <span key={field} className="function-graph-equation" title={value.label} dangerouslySetInnerHTML={{ __html: katex.renderToString(value.equation, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />;
-              if (field === "label") return <span key={field} className="function-graph-label">{value.label}</span>;
-              if (field === "description") return value.description ? <span key={field} className="function-graph-detail">{value.description}</span> : null;
-              if (!value.domain) return null;
-              const [min, max] = value.domain;
-              const latex = max === undefined ? String.raw`x \ge ${min}` : String.raw`${min} \le x \le ${max}`;
-              return <span key={field} className="function-graph-detail" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false }) }} />;
-            })}
-          </div>
-          {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
-            onClick={() => onToggle(value.id)}><Icon size={19} /></button>}
-        </div>;
-      })}
-    </aside>;
+    {values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} />)}
+  </aside>;
 }
