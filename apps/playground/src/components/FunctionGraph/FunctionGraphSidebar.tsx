@@ -100,10 +100,11 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onH
   onRemove: (id: string) => boolean;
   canRemove: boolean;
   graphActions: GraphActionContext;
+  inspectionReset: number;
   selected: string | null;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} graphActions={graphActions} canRemove={canRemove} onRemove={() => onRemove(value.id)} />)}</div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={`${value.id}:${inspectionReset}`} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} graphActions={graphActions} canRemove={canRemove} onRemove={() => onRemove(value.id)} />)}</div>
   </aside>;
 }
