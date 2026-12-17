@@ -1,6 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphValue } from "./FunctionGraph.js";
+import type { GraphValue } from "./graphTypes.js";
 
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
