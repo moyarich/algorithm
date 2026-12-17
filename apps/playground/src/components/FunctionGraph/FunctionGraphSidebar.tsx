@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, FunctionSquare } from "lucide-react";
-import type { GraphValue } from "./graphTypes.js";
+import type { GraphValue, SidebarTooltipRenderer } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
 export type GraphSidebarConfig = {
@@ -9,6 +9,8 @@ export type GraphSidebarConfig = {
   fields?: readonly GraphTextField[];
   /** Rich tooltip fields, in order. False disables tooltips. */
   tooltipFields?: readonly GraphTextField[] | false;
+  /** Replaces the default tooltip fields with custom React content. */
+  renderTooltip?: SidebarTooltipRenderer;
   ids?: readonly string[];
   showColor?: boolean;
   showVisibility?: boolean;
@@ -31,7 +33,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const fields = config.fields ?? defaultSidebarFields;
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
-  const enabled = tooltipFields !== false && tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain);
+  const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const Icon = visible ? Eye : EyeOff;
   return <div className="function-graph-expression" data-hidden={!visible} onMouseEnter={() => onFocusCurve(value.id)} onMouseLeave={() => onFocusCurve(null)} onFocus={() => onFocusCurve(value.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusCurve(null); }}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
@@ -51,7 +53,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
         left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
         ...(anchor.bottom + 180 < window.innerHeight ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }),
       }}>
-        <GraphValueText value={value} fields={tooltipFields} />
+        {config.renderTooltip ? config.renderTooltip({ value, visible }) : <GraphValueText value={value} fields={tooltipFields} />}
       </div>, document.body)}
   </div>;
 }
