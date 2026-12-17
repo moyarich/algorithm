@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type JXG from "jsxgraph";
 import { useJSXGraphBoard } from "./CartesianGraphContext.js";
-import type { GraphBoard } from "./jsxGraphEngine.js";
+import { registerGraphBoardCleanup, type GraphBoard } from "./jsxGraphEngine.js";
 
 /** Native JSXGraph creation arguments. Parents can contain coordinates, functions or native objects. */
 export type GraphElementProps = {
@@ -10,6 +10,8 @@ export type GraphElementProps = {
   attributes?: Record<string, unknown>;
   /** Native JSXGraph events. Handlers are refreshed without recreating geometry. */
   events?: GraphElementEvents;
+  /** Apply controlled geometry using the native API after creation and subsequent React commits. */
+  update?: (element: NativeElement, board: GraphBoard) => void;
   /** Called after creation. Return optional cleanup for subscriptions. */
   onCreate?: (element: JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition, board: GraphBoard) => void | (() => void);
 };
@@ -98,7 +100,7 @@ const emptyAttributes: Record<string, unknown> = {};
  * preserve native identity. Changed parents recreate the element; changed attributes
  * are applied using native setAttribute. Removed options restore the native\n * defaults captured at creation, including nested options.
  */
-export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, events, onCreate }: GraphElementProps) {
+export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, events, onCreate, update }: GraphElementProps) {
   const board = useJSXGraphBoard();
   const handlers = useRef(events);
   handlers.current = events;
@@ -124,10 +126,18 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
       applyAttributes(targets,{},normalized);
       board.update();
       const cleanup = onCreate?.(element,board);
-      instance.current = {board,type,parents,attributes:normalized,element,targets,release: () => {
+      let active = true;
+      let unregister = () => {};
+      const release = () => {
+        if (!active) return;
+        active = false;
+        unregister();
+        clearSubscriptions();
         try { if (typeof cleanup === "function") cleanup(); }
         finally { removeNativeElement(board,element); }
-      }};
+      };
+      instance.current = {board,type,parents,attributes:normalized,element,targets,release};
+      unregister = registerGraphBoardCleanup(board,release);
     } else {
       const normalized = normalizeOptions(attributes);
       if (!sameInput(instance.current.attributes,normalized)) {
@@ -136,6 +146,7 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
         board.update();
       }
     }
+    if (instance.current && update) update(instance.current.element,board);
   });
 
   useLayoutEffect(() => {

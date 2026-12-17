@@ -61,7 +61,7 @@ function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): 
       drawZero: false,
       insertTicks: true,
       minorTicks: 0,
-      minTicksDistance: theme.tickDistance,
+      minTicksDistance: Math.max(1, Math.round(theme.tickDistance)),
       majorHeight: 4,
       strokeColor: theme.tickColor,
       strokeOpacity: theme.tickOpacity,
@@ -187,6 +187,27 @@ export function resizeGraphEngine(engine: GraphEngine, size: { w: number; h: num
   }
 }
 
+const boardCleanups = new WeakMap<GraphBoard, Set<() => void>>();
+const disposedBoards = new WeakSet<GraphBoard>();
+
+/** Release child-owned geometry before JSXGraph destroys its renderer. */
+export function registerGraphBoardCleanup(board: GraphBoard, cleanup: () => void): () => void {
+  if (disposedBoards.has(board)) { cleanup(); return () => {}; }
+  let cleanups = boardCleanups.get(board);
+  if (!cleanups) { cleanups = new Set(); boardCleanups.set(board, cleanups); }
+  cleanups.add(cleanup);
+  return () => { cleanups.delete(cleanup); };
+}
+
 export function disposeGraphEngine(engine: GraphEngine) {
-  JXG.JSXGraph.freeBoard(engine.board);
+  const board = engine.board;
+  if (disposedBoards.has(board)) return;
+  disposedBoards.add(board);
+  const cleanups = boardCleanups.get(board);
+  boardCleanups.delete(board);
+  try {
+    for (const cleanup of [...(cleanups ?? [])].reverse()) cleanup();
+  } finally {
+    JXG.JSXGraph.freeBoard(board);
+  }
 }
