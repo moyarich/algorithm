@@ -5,20 +5,36 @@ import { GraphSidebarActions, type GraphSidebarActionEntry } from "./GraphSideba
 import type { GraphValue, SidebarTooltipRenderer, GraphActionContext } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
+/** Display, tooltip, action and resize options for the expression sidebar. */
 export type GraphSidebarConfig = {
-  /** Fields displayed in each row, in order. Defaults to the concise label. */
+  /** Ordered fields in each row. @default ["label"] */
   fields?: readonly GraphTextField[];
-  /** Rich tooltip fields, in order. False disables tooltips. */
+  /** Ordered tooltip fields. False disables tooltips. @default ["label", "equation", "description", "domain"] */
   tooltipFields?: readonly GraphTextField[] | false;
-  /** Replaces the default tooltip fields with custom React content. */
+  /** Replace the default sidebar tooltip with custom React content. */
   renderTooltip?: SidebarTooltipRenderer;
+  /** Limit sidebar rows to these expression IDs; other expressions remain plotted. */
   ids?: readonly string[];
+  /** Show the curve color indicator. @default true */
   showColor?: boolean;
+  /** Show the default visibility action when actions is omitted. @default true */
   showVisibility?: boolean;
-  /** Ordered actions. Omit for default visibility; [] hides all actions. */
+  /**
+   * Ordered built-in and custom row actions. An explicit array takes precedence
+   * over showVisibility. Pass [] to hide all row actions.
+   * @default ["visibility"]
+   * @example
+   * actions: ["visibility", {
+   *   id: "remove",
+   *   label: "Delete expression",
+   *   disabled: ({ canRemove }) => !canRemove,
+   *   onClick: ({ remove }) => { remove(); },
+   * }]
+   */
   actions?: readonly GraphSidebarActionEntry[];
-  /** Initial sidebar size as a percentage of available space (15–60). */
+  /** Initial sidebar percentage of available space, clamped to 15–60. @default 30 */
   initialWidth?: number;
+  /** Enable the keyboard- and pointer-operated resize divider. @default true */
   resizable?: boolean;
 };
 
