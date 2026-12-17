@@ -1,6 +1,6 @@
 @import "./CartesianGraphSidebar.css";
 @import "./GraphValueText.css";
-@import "./CartesianGraphCanvas.css";
+@import "./CartesianGraphBoard.css";
 @import "./CartesianGraphControls.css";
 @import "./CartesianGraphDivider.css";
 @import "./GraphCurveTooltip.css";
@@ -35,7 +35,7 @@
   --_cg-axis-opacity: var(--cartesian-graph-axis-opacity, .45);
   --_cg-tick-opacity: var(--cartesian-graph-tick-opacity, .65);
   --_cg-tick-font: var(--cartesian-graph-tick-font, 11px system-ui);
-  --_cg-axis-dash: var(--cartesian-graph-axis-dash, 4 3);
+  --_cg-axis-dash: var(--cartesian-graph-axis-dash, 2);
   --_cg-grid-width: var(--cartesian-graph-grid-width, 1);
   --_cg-grid-density: var(--cartesian-graph-grid-density, 1.35);
   --_cg-curve-width: var(--cartesian-graph-curve-width, 1.8);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { CartesianGraph, compileGraphValue, type GraphValue } from "../src/components/CartesianGraph/CartesianGraph.js";
+import { CartesianGraph, compileGraphValue, type GraphValue, type GraphBoard } from "../src/components/CartesianGraph/CartesianGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -140,9 +140,9 @@ test("math expressions compile to the correct real-valued function and LaTeX", (
   expect(Number.isNaN(log.evaluate(-1))).toBe(true);
 });
 
-test("function graph uses a canvas surface", async () => {
+test("Cartesian graph uses a native JSXGraph SVG board", async () => {
   render(<CartesianGraph values={sidebarValues} />);
-  await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" }).locator("canvas")).toBeVisible();
+  await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" }).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
 });
 
 test("inline domain restrictions and y= expressions evaluate correctly", () => {
@@ -246,4 +246,29 @@ test("custom reset with specific options preserves other interaction state", asy
   await page.getByRole("button",{name:"Reset visibility from Linear function",exact:true}).click();
   await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toHaveAttribute("aria-pressed","true");
   await expect.element(page.getByRole("button",{name:"Constant function",exact:true})).toHaveAttribute("aria-pressed","true");
+});
+
+test("native board stays mounted across navigation and selection resets", async () => {
+  let board: GraphBoard | undefined;
+  let mounts = 0;
+  const initial: [number, number, number, number] = [-5, 5, 5, -5];
+  render(<CartesianGraph values={sidebarValues} bounds={initial} resetOptions={{}}
+    onBoardReady={next => { board = next; mounts++; }} />);
+  await expect.element(page.getByRole("img", {name:"Interactive Cartesian graph"}).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
+  await page.getByRole("button", {name:"Zoom in",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-4);
+  await page.getByRole("button", {name:"Select Linear function",exact:true}).click();
+  await page.getByRole("button", {name:"Reset graph",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
+  expect(mounts).toBe(1);
+});
+
+test("empty graph supports native geometry without requiring function expressions", async () => {
+  render(<CartesianGraph bounds={[-5,5,5,-5]} onBoardReady={board => {
+    const point = board.create("point", [2,3], {name:"P",size:4,fixed:false});
+    return () => { board.removeObject(point); };
+  }} />);
+  await expect.element(page.getByRole("img",{name:"Interactive Cartesian graph"}).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
+  await expect.element(page.getByRole("complementary",{name:"Graph expressions"})).not.toBeInTheDocument();
 });

@@ -27,3 +27,10 @@ export function graphTransform([l,t,r,b]: GraphBounds, {w,h}: {w:number;h:number
     y: (py:number) => t-py*(t-b)/h,
   };
 }
+
+/** Reject non-finite, reversed, degenerate or numerically unusable coordinate ranges. */
+export function isGraphBounds(bounds: GraphBounds): boolean {
+  const [left, top, right, bottom] = bounds;
+  const width = right - left, height = top - bottom;
+  return bounds.every(Number.isFinite) && Number.isFinite(width) && Number.isFinite(height) && width >= 1e-8 && height >= 1e-8 && width <= 1e12 && height <= 1e12;
+}
