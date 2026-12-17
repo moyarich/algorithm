@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { createGraphEngine, disposeGraphEngine, navigationOptions, sameGraphBounds, updateGraphEngine, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
+import { createGraphEngine, disposeGraphEngine, navigationOptions, sameGraphBounds, updateGraphEngine, updateGraphTheme, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphBoardTheme.js";
+import { reconcileNativeMarkers } from "./nativeGraphMarkers.js";
 import { isGraphBounds } from "./graphViewport.js";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 
@@ -119,8 +120,24 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    updateGraphEngine(engine, values, hidden, focused, theme, boardOptions, showEndpoints);
-  }, [engine, values, hidden, focused, view, size, theme, boardOptions, showEndpoints]);
+    updateGraphTheme(engine,theme,boardOptions);
+  }, [engine,theme,boardOptions]);
+
+  useLayoutEffect(() => {
+    if (!engine || !theme) return;
+    updateGraphEngine(engine,values,hidden,focused,theme);
+  }, [engine,values,hidden,focused,theme]);
+
+  useLayoutEffect(() => {
+    if (!engine || !theme) return;
+    const {board,markers} = engine;
+    board.suspendUpdate();
+    try {
+      reconcileNativeMarkers(board,markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
+    } finally {
+      board.unsuspendUpdate();
+    }
+  }, [engine,values,hidden,focused,view,size,theme,showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;

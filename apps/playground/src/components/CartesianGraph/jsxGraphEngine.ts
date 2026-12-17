@@ -1,7 +1,7 @@
 import JXG from "jsxgraph";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
-import { reconcileNativeMarkers, type NativeMarker } from "./nativeGraphMarkers.js";
+import { type NativeMarker } from "./nativeGraphMarkers.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 
 /** Native JSXGraph board. Use this only for functionality not exposed by CartesianGraph. */
@@ -118,11 +118,9 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Function
   return board.create("functiongraph", [evaluate, Number.isFinite(min) ? min : undefined, Number.isFinite(max) ? max : undefined], attributes as JXG.FunctiongraphAttributes);
 }
 
-/** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: GraphBoardTheme, options?: GraphBoardOptions, showEndpoints = true) {
-  const { board, curves } = engine;
-  const continuous = values.filter(value => !value.integerOnly);
-  const desired = new Map(continuous.map(value => [value.id, value]));
+/** Apply theme only when theme or board options change, not during navigation. */
+export function updateGraphTheme(engine: GraphEngine, theme: GraphBoardTheme, options?: GraphBoardOptions) {
+  const {board} = engine;
   board.suspendUpdate();
   try {
     // Runtime defaultAxes contains native elements (upstream declares the options shape).
@@ -136,7 +134,18 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
     }
     const nativeGrid = gridAttributes(theme,options?.grid);
     for (const grid of engine.defaultGrids) grid.setAttribute({ ...nativeGrid, ...nativeGrid.major } as JXG.GridAttributes);
+  } finally {
+    board.unsuspendUpdate();
+  }
+}
 
+/** Reconcile only owned elements. Native objects added by consumers are left intact. */
+export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: GraphBoardTheme) {
+  const { board, curves } = engine;
+  const continuous = values.filter(value => !value.integerOnly);
+  const desired = new Map(continuous.map(value => [value.id, value]));
+  board.suspendUpdate();
+  try {
     for (const [id, managed] of curves) {
       if (desired.get(id) !== managed.source) {
         board.removeObject(managed.element);
@@ -159,7 +168,6 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
         visible: !hidden.includes(value.id),
       });
     }
-    reconcileNativeMarkers(board,engine.markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
   } finally {
     board.unsuspendUpdate();
   }

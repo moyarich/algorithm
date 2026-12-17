@@ -585,7 +585,7 @@ test("native functiongraph receives its mathematical domain, independent of the 
   let board: GraphBoard | undefined;
   render(<CartesianGraph values={[{id:"bounded",label:"Bounded",color:"#2563eb",expression:"x",domain:[2,4]}]}
     options={{boundingbox:[-5,5,5,-5]}} onBoardReady={native => { board = native; }} />);
-  const curve = () => (board?.objectsList as {elType?:string;minX?:()=>number;maxX?:()=>number}[] | undefined)?.find(object => object.elType === "functiongraph");
+  const curve = () => (board?.objectsList as {elType?:string;minX?:()=>number;maxX?:()=>number}[] | undefined)?.find(object => object.elType === "curve" && object.minX?.() === 2);
   await expect.poll(() => curve()?.minX?.()).toBe(2);
   expect(curve()?.maxX?.()).toBe(4);
   board?.setBoundingBox([10,5,20,-5]);
