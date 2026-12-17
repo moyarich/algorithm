@@ -45,11 +45,11 @@ export type CartesianGraphProps = {
   values?: readonly GraphValue[];
   /**
    * Access the native JSXGraph board for additional geometry. Return a cleanup function
-   * to remove owned objects and listeners. Memoize the callback to avoid recreating them.
-   * The component owns the board lifetime, viewport, axes and managed expression curves.
+   * to remove owned objects and listeners. The callback is invoked once per board lifetime.
+   * The component owns the board lifetime and managed expression curves; native operations remain available.
    */
   onBoardReady?: GraphBoardReadyHandler;
-  /** Native JSXGraph initBoard options. JSXGraph resizes the surface; React synchronizes layout and controlled viewport state. */
+  /** Native JSXGraph initialization options. Use the board API for subsequent native configuration changes. */
   options?: GraphBoardOptions;
   /**
    * Receives a new expression array when a custom action removes or restores values.

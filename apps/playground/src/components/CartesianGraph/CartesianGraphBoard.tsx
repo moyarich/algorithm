@@ -71,14 +71,29 @@ export type GraphEngine = {
   markers: Map<string, NativeMarker>;
 };
 
-export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
-  const zoom = typeof options?.zoom === "object" ? options.zoom : {};
+/** Initial UI defaults. Native options take precedence. */
+function navigationOptions(options?: GraphBoardOptions) {
   return {
     pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
-    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
-      ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : zoom.factorX ?? 1.25, factorY: axis === "x" ? 1 : zoom.factorY ?? 1.25,
-        pinch: false, pinchHorizontal: axis === "x" && zoom.pinch !== false, pinchVertical: axis === "y" && zoom.pinch !== false }) },
+    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...(typeof options?.zoom === "object" ? options.zoom : {}) },
   };
+}
+
+type NativeZoom = { factorx:number; factory:number; pinch:boolean; pinchhorizontal:boolean; pinchvertical:boolean };
+function nativeZoom(board:GraphBoard) {
+  // JSXGraph normalizes attribute names to lowercase internally.
+  return board.attr.zoom as unknown as NativeZoom;
+}
+
+/** Axis selection is a temporary UI override, not a replacement for native zoom configuration. */
+function restrictZoom(board:GraphBoard, axis:GraphAxis, baseline:NativeZoom) {
+  board.setAttribute({zoom:{
+    factorX: axis === "y" ? 1 : baseline.factorx,
+    factorY: axis === "x" ? 1 : baseline.factory,
+    pinch: axis === "both" ? baseline.pinch : false,
+    pinchHorizontal: axis === "both" ? baseline.pinchhorizontal : axis === "x" && baseline.pinch,
+    pinchVertical: axis === "both" ? baseline.pinchvertical : axis === "y" && baseline.pinch,
+  }});
 }
 
 // Native merge preserves functions and geometry references and handles nested attributes.
@@ -128,7 +143,7 @@ function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
-export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axis: GraphAxis = "both", options?: GraphBoardOptions): GraphEngine {
+export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions): GraphEngine {
   // JSXGraph initializes its own default axes and grid, including their dependencies.
   const { boundingBox: _alias, boundingbox: _initial, ...native } = options ?? {};
   const attributes = {
@@ -145,7 +160,7 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x, typeof options?.axis === "object" ? options.axis : undefined), y: axisAttributes(theme, options?.defaultAxes?.y, typeof options?.axis === "object" ? options.axis : undefined) },
     grid: options?.grid === false ? false : gridAttributes(theme,options?.grid),
     resize: { enabled: false, throttle: 0 },
-    ...navigationOptions(axis,options),
+    ...navigationOptions(options),
   } as Partial<JXG.BoardAttributes>);
   return { board, curves: new Map(), markers: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
 }
@@ -246,7 +261,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
         }
       } else {
         const initial = current.current;
-        owned = createGraphEngine(element, initial.view, refreshTheme(), initial.axis, initial.boardOptions);
+        owned = createGraphEngine(element, initial.view, refreshTheme(), initial.boardOptions);
         const board = owned.board;
         board.on("boundingbox", () => {
           if (syncing.current) return;
@@ -308,10 +323,19 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     finally { syncing.current = false; }
   }, [engine, view]);
 
+  const zoomBaseline = useRef<{board:GraphBoard; zoom:NativeZoom} | null>(null);
   useLayoutEffect(() => {
     if (!engine) return;
-    engine.board.setAttribute(navigationOptions(axis, boardOptions));
-  }, [engine, axis, boardOptions]);
+    const {board} = engine;
+    if (zoomBaseline.current && zoomBaseline.current.board !== board) zoomBaseline.current = null;
+    if (axis === "both") {
+      if (zoomBaseline.current) restrictZoom(board,axis,zoomBaseline.current.zoom);
+      zoomBaseline.current = null;
+    } else {
+      zoomBaseline.current ??= {board,zoom:{...nativeZoom(board)}};
+      restrictZoom(board,axis,zoomBaseline.current.zoom);
+    }
+  }, [engine, axis]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
