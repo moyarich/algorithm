@@ -3,7 +3,7 @@ import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
 import { FunctionGraphDivider } from "./FunctionGraphDivider.js";
 import { compileGraphValue } from "./compileGraphValue.js";
 import { defaultBounds, zoomBounds, clampSidebar } from "./graphViewport.js";
-import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext } from "./graphTypes.js";
+import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler } from "./graphTypes.js";
 export { compileGraphValue } from "./compileGraphValue.js";
 export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext } from "./graphTypes.js";
 import { FunctionGraphCanvas } from "./FunctionGraphCanvas.js";
@@ -16,6 +16,20 @@ import "./FunctionGraph.css";
 
 /** Configuration for the interactive Cartesian graph. */
 export type FunctionGraphProps = {
+  /** Root DOM identifier. */
+  id?: string;
+  /** Additional root classes. */
+  className?: string;
+  /** Root inline styles and public theme variables. */
+  style?: CSSProperties & Record<`--${string}`, string | number>;
+  /** Pointer and selection policies. */
+  interaction?: GraphInteractionConfig;
+  /** Independent axis presentation. */
+  axes?: GraphAxesConfig;
+  /** Grid presentation. */
+  grid?: GraphGridConfig;
+  /** Override the default Math.js compiler. */
+  compileValue?: GraphCompiler;
   /** Expressions to plot, in sidebar order. IDs must be unique and stable. */
   values: readonly GraphValue[];
   /**
@@ -84,11 +98,11 @@ export type FunctionGraphProps = {
  *   }}
  * />
  */
-export function FunctionGraph({ values: inputValues, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: FunctionGraphProps) {
+export function FunctionGraph({ id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: FunctionGraphProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const originalValues = useRef(inputValues.slice());
-  const values = useMemo(() => inputValues.map(compileGraphValue), [inputValues]);
+  const values = useMemo(() => inputValues.map(compileValue), [inputValues, compileValue]);
   const [view, setView] = useState<GraphBounds>(() => [...bounds]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -125,7 +139,7 @@ export function FunctionGraph({ values: inputValues, initialValues, onValuesChan
   const graphActions: GraphActionContext = { reset, canResetValues: !!onValuesChange };
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setExpanded(false); setSelected(null); } };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -135,11 +149,11 @@ export function FunctionGraph({ values: inputValues, initialValues, onValuesChan
   const hasSidebar = sidebar !== false && sidebarValues.length > 0;
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
-  return <div ref={container} style={{ "--_fg-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} graphActions={graphActions} inspectionReset={inspectionReset} canRemove={!!onValuesChange} onRemove={removeValue} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (!hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
+  return <div id={rootId} ref={container} tabIndex={-1} onPointerDownCapture={event => { if (event.target instanceof HTMLCanvasElement) container.current?.focus({preventScroll:true}); }} style={{ ...style, "--_fg-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${className ? ` ${className}` : ""}${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} graphActions={graphActions} inspectionReset={inspectionReset} canRemove={!!onValuesChange} onRemove={removeValue} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => interaction?.selection !== false && setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (interaction?.selection !== false && !hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas key={inspectionReset} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas key={inspectionReset} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       <FunctionGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => reset(resetOptions ?? { view: true })} resetLabel={resetOptions === undefined ? "Reset view" : "Reset graph"} />
     </div>
   </div>;
