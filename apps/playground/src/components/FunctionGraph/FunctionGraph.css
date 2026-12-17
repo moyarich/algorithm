@@ -6,7 +6,6 @@
 .function-graph button { background:transparent; color:inherit; border:0; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; padding:8px; cursor:pointer; }
 .function-graph button:hover,.function-graph button[aria-pressed="true"]:not(.function-graph-expression button) { background:color-mix(in srgb,currentColor 9%,transparent); }
 .function-graph-main { min-width:0; min-height:0; position:relative; overflow:hidden; }
-.function-graph-board.jxgbox { width:100%; height:100%; border:0; border-radius:0; background:transparent; }
 .function-graph-expand { position:absolute; right:10px; top:10px; z-index:10; }
 .function-graph-controls { position:absolute; right:12px; bottom:12px; z-index:10; display:flex; background:var(--background,#fff); border:1px solid color-mix(in srgb,currentColor 14%,transparent); border-radius:12px; box-shadow:0 2px 8px #0001; }
 .function-graph-controls button+button { border-left:1px solid color-mix(in srgb,currentColor 10%,transparent); }
@@ -14,8 +13,6 @@
 @media(max-width:650px) { .function-graph { grid-template-columns:minmax(0,1fr); grid-template-rows:135px minmax(0,1fr); height:440px; } .function-graph-sidebar { border-right:0; border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent); padding:4px 0; } .function-graph-expression { min-height:42px; padding:4px 14px; } .function-graph-expanded { height:auto; } }
 
 /* Board positioning and interaction styles are owned by this component. */
-.function-graph-board.jxgbox { position:relative; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
-.function-graph-board .JXGtext { position:absolute; white-space:nowrap; margin:0; padding:0; font-family:inherit; }
 
 .function-graph-viewport { width:100%; height:100%; }
 
@@ -45,3 +42,6 @@
 .function-graph-tooltip-trigger:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:3px; }
 .function-graph-tooltip { position:fixed; z-index:1100; box-sizing:border-box; width:max-content; max-width:min(320px,calc(100vw - 16px)); display:flex; flex-direction:column; gap:6px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--foreground,#262626) 18%,transparent); border-radius:10px; background:var(--background,#fff); color:var(--foreground,#262626); box-shadow:0 4px 18px #0002; pointer-events:none; }
 .function-graph-tooltip .function-graph-equation { font-size:18px; overflow:hidden; }
+
+.function-graph-canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+.function-graph-canvas:active { cursor:grabbing; }
