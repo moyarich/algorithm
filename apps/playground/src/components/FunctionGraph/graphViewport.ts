@@ -1,0 +1,20 @@
+import type { GraphBounds } from "./graphTypes.js";
+
+export function zoomBounds(view: GraphBounds, factor: number, axis: "both" | "x" | "y", fx = .5, fy = .5): GraphBounds {
+  const [l,t,r,b] = view;
+  const x = l + (r-l)*fx, y = t - (t-b)*fy;
+  const sx = axis === "y" ? 1 : factor, sy = axis === "x" ? 1 : factor;
+  if ((r-l)*sx < 1e-8 || (t-b)*sy < 1e-8 || (r-l)*sx > 1e12 || (t-b)*sy > 1e12) return view;
+  return [x+(l-x)*sx,y+(t-y)*sy,x+(r-x)*sx,y+(b-y)*sy];
+}
+
+export function tickStep(range: number, pixels: number) {
+  const raw = range / Math.max(2,pixels/65);
+  const base = 10 ** Math.floor(Math.log10(raw));
+  return ([1,2,5,10].find(n => n*base >= raw) ?? 10)*base;
+}
+
+export const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
+
+export const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
+

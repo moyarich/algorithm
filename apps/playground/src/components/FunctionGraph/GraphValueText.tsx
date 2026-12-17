@@ -1,6 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphValue } from "./FunctionGraph.js";
+import type { GraphValue } from "./graphTypes.js";
 
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
@@ -15,7 +15,9 @@ export function GraphValueText({ value, fields }: {
     if (field === "domain") {
       if (!value.domain) return null;
       const [min, max] = value.domain;
-      latex = max === undefined ? String.raw`x \ge ${min}` : String.raw`${min} \le x \le ${max}`;
+      const lower = value.openStart ? "<" : String.raw`\le`;
+      const upper = value.openEnd ? "<" : String.raw`\le`;
+      latex = max === undefined ? `${min} ${lower} x` : `${min} ${lower} x ${upper} ${max}`;
     }
     return <span key={field} className={field === "equation" ? "function-graph-equation" : "function-graph-detail"} dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />;
   })}</>;

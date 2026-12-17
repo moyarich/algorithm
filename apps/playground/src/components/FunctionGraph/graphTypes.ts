@@ -1,0 +1,20 @@
+export type GraphValue = {
+  id: string;
+  label: string;
+  /** LaTeX expression displayed in the sidebar. */
+  equation?: string;
+  expression?: string;
+  color: string;
+  description?: string;
+  evaluate?: (x: number) => number;
+  domain?: readonly [number, number?];
+  /** If true, only integer input values are plotted. */
+  integerOnly?: boolean;
+  openStart?: boolean;
+  openEnd?: boolean;
+};
+
+export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
+
+export type GraphBounds = [number, number, number, number];
+export type GraphAxis = "both" | "x" | "y";

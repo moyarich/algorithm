@@ -1,52 +1,24 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { useMemo } from "react";
-import { parse } from "mathjs";
-import { FunctionGraphCanvas, zoomBounds, type GraphBounds } from "./FunctionGraphCanvas.js";
+import { useEffect, useId, useRef, useState, useMemo, type CSSProperties } from "react";
+import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
+import { FunctionGraphDivider } from "./FunctionGraphDivider.js";
+import { compileGraphValue } from "./compileGraphValue.js";
+import { defaultBounds, zoomBounds } from "./graphViewport.js";
+import type { GraphValue, GraphBounds } from "./graphTypes.js";
+export { compileGraphValue } from "./compileGraphValue.js";
+export type { GraphValue, CompiledGraphValue } from "./graphTypes.js";
+import { FunctionGraphCanvas } from "./FunctionGraphCanvas.js";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
+import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
-export type GraphValue = {
-  id: string;
-  label: string;
-  /** LaTeX expression displayed in the sidebar. */
-  equation?: string;
-  expression?: string;
-  color: string;
-  description?: string;
-  evaluate?: (x: number) => number;
-  domain?: readonly [number, number?];
-  integerOnly?: boolean;
-};
-
-export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
-
-export function compileGraphValue(value: GraphValue): CompiledGraphValue {
-  if (value.expression !== undefined) {
-    try {
-      const node = parse(value.expression);
-      const compiled = node.compile();
-      return { ...value, equation: value.equation ?? "y = " + node.toTex(), evaluate: x => {
-        try {
-          const result: unknown = compiled.evaluate({ x });
-          return typeof result === "number" ? result : NaN;
-        } catch { return NaN; }
-      } };
-    } catch { return { ...value, equation: value.equation ?? value.expression, evaluate: () => NaN }; }
-  }
-  return { ...value, equation: value.equation ?? "", evaluate: value.evaluate ?? (() => NaN) };
-}
-
-const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
-
-const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
-
-export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar }: {
+export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
+  showCoordinates?: boolean;
+  showEndpoints?: boolean;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -55,18 +27,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [sidebarSize, setSidebarSize] = useState(() => clampSidebar(sidebar && sidebar.initialWidth !== undefined ? sidebar.initialWidth : 30));
-  const [stacked, setStacked] = useState(false);
-  const resizeDrag = useRef<{ position: number; size: number; extent: number; stacked: boolean } | null>(null);
-  useEffect(() => {
-    const node = container.current;
-    if (!node) return;
-    const update = () => setStacked(node.clientWidth <= 520);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  const { sidebarSize, setSidebarSize, stacked, resizeDrag } = useGraphSidebarResize(container, sidebar ? sidebar.initialWidth : undefined);
   const [axis, setAxis] = useState<"both" | "x" | "y">("both");
   const zoom = (factor: number) => setView(v => zoomBounds(v, factor, axis));
 
@@ -83,57 +44,10 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
 
   return <div ref={container} style={{ "--graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
     {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onFocusCurve={setFocused} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
-    {resizable && <div
-      className="function-graph-divider"
-      role="separator"
-      tabIndex={0}
-      aria-label="Resize graph sidebar"
-      aria-controls={`function-graph-sidebar-${id}`}
-      aria-orientation={stacked ? "horizontal" : "vertical"}
-      aria-valuemin={15}
-      aria-valuemax={60}
-      aria-valuenow={Math.round(sidebarSize)}
-      aria-valuetext={`${Math.round(sidebarSize)}%`}
-      onPointerDown={event => {
-        if (event.button !== 0 || !container.current) return;
-        const extent = (stacked ? container.current.clientHeight : container.current.clientWidth) - 8;
-        if (extent <= 0) return;
-        resizeDrag.current = { position: stacked ? event.clientY : event.clientX, size: sidebarSize, extent, stacked };
-        event.currentTarget.setPointerCapture(event.pointerId);
-        event.preventDefault();
-      }}
-      onPointerMove={event => {
-        const drag = resizeDrag.current;
-        if (!drag) return;
-        const delta = (drag.stacked ? event.clientY : event.clientX) - drag.position;
-        setSidebarSize(clampSidebar(drag.size + delta / drag.extent * 100));
-      }}
-      onPointerUp={() => { resizeDrag.current = null; }}
-      onPointerCancel={() => { resizeDrag.current = null; }}
-      onLostPointerCapture={() => { resizeDrag.current = null; }}
-      onDoubleClick={() => setSidebarSize(clampSidebar(sidebarConfig.initialWidth ?? 30))}
-      onKeyDown={event => {
-        const decrease = stacked ? "ArrowUp" : "ArrowLeft";
-        const increase = stacked ? "ArrowDown" : "ArrowRight";
-        if (event.key === decrease || event.key === increase) {
-          event.preventDefault();
-          setSidebarSize(size => clampSidebar(size + (event.key === decrease ? -5 : 5)));
-        } else if (event.key === "Home" || event.key === "End") {
-          event.preventDefault();
-          setSidebarSize(event.key === "Home" ? 15 : 60);
-        }
-      }}
-    ><span aria-hidden="true" /></div>}
+    {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} /></div>
-      <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
-      <div className="function-graph-controls" role="group" aria-label="Graph navigation">
-        <button type="button" aria-label="Horizontal zoom" aria-pressed={axis === "x"} onClick={() => setAxis(v => v === "x" ? "both" : "x")}><MoveHorizontal size={19}/></button>
-        <button type="button" aria-label="Vertical zoom" aria-pressed={axis === "y"} onClick={() => setAxis(v => v === "y" ? "both" : "y")}><MoveVertical size={19}/></button>
-        <button type="button" aria-label="Zoom in" onClick={() => zoom(0.8)}><Plus size={19}/></button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoom(1.25)}><Minus size={19}/></button>
-        <button type="button" aria-label="Reset view" onClick={() => setView([...bounds])}><RotateCcw size={18}/></button>
-      </div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={sidebarConfig.tooltipFields} /></div>
+      <FunctionGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => setView([...bounds])} />
     </div>
   </div>;
 }
