@@ -1,4 +1,4 @@
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis, MoveHorizontal as ResizeIcon } from "lucide-react";
+import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis, Scaling } from "lucide-react";
 import { useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
@@ -185,7 +185,7 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
           event.preventDefault();
           setWidth(event.key === "End" ? limits.limit : boundedWidth(limits.node.offsetWidth+(event.key === "ArrowRight" ? 24 : -24),limits.minimum,limits.limit));
         }
-      }}><ResizeIcon size={16} aria-hidden /></button>}
+      }}><Scaling size={16} aria-hidden /></button>}
     {collapsible && <button type="button" className="cartesian-graph-button"
       aria-label={minimized ? "Show toolbar" : "Minimize toolbar"} title={minimized ? "Show toolbar" : "Minimize toolbar"}
       aria-expanded={!minimized} onClick={() => setCollapsed(!collapsed)}>
