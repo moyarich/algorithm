@@ -103,7 +103,7 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Function
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, axes?: GraphAxesConfig, grid?: GraphGridConfig) {
+export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions) {
   const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
