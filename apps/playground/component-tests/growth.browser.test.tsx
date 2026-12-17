@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
@@ -190,4 +191,29 @@ test("sidebar actions can be empty or combine built-in and custom buttons", asyn
   render(<FunctionGraph values={sidebarValues} sidebar={{actions:[]}} />);
   await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).not.toBeInTheDocument();
   await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toBeVisible();
+});
+
+test("custom removal updates the controlled expression list and removes graph markers", async () => {
+  function EditableGraph() {
+    const [values,setValues] = useState<readonly GraphValue[]>(sidebarValues);
+    return <FunctionGraph values={values} onValuesChange={setValues} sidebar={{actions:[
+      "visibility",
+      {id:"remove",label:({value})=>`Remove ${value.label}`,disabled:({canRemove})=>!canRemove,onClick:({remove})=>{remove();}},
+    ]}} />;
+  }
+  render(<EditableGraph />);
+  const selection = page.getByRole("button",{name:"Select Linear function",exact:true});
+  await selection.click();
+  await expect.element(selection).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Remove Linear function",exact:true}).click();
+  await expect.element(selection).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button",{name:"Select Constant function",exact:true})).toBeVisible();
+  await expect.element(page.getByRole("img",{name:"Interactive Cartesian graph"}).locator('[data-curves~="a"]')).not.toBeInTheDocument();
+});
+
+test("custom removal is unavailable for a read-only expression list", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[
+    {id:"remove",label:({value})=>`Remove ${value.label}`,disabled:({canRemove})=>!canRemove,onClick:({remove})=>{remove();}},
+  ]}} />);
+  await expect.element(page.getByRole("button",{name:"Remove Linear function",exact:true})).toBeDisabled();
 });
