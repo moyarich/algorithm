@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import JXG from "jsxgraph";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
+export type { GraphTextField } from "./GraphValueText.js";
 import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
 import "./FunctionGraph.css";
 
