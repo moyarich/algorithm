@@ -17,7 +17,8 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
 }) {
   const tooltip = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState({width: 120, height: 28});
-  const showDetails = fields !== false && !!fields?.length;
+  const displayFields = fields === false ? [] : fields ?? ["label"] as const;
+  const showDetails = displayFields.length > 0;
   const custom = fields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
   const enabled = fields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || showDetails);
   useLayoutEffect(() => {
@@ -41,15 +42,15 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
     : Math.min(height, Math.max(measured.height + 4, hit.sy - 10));
   return <>
     {showPoint && <span aria-hidden="true" className="function-graph-coordinate-point" style={{left:hit.sx,top:hit.sy, "--curve-color":hit.value.color} as CSSProperties} />}
-    <div ref={tooltip} role="tooltip" className="function-graph-hit-tooltip" data-custom={!!renderTooltip} data-below={below} style={{
+    <div ref={tooltip} role="tooltip" className="function-graph-hit-tooltip" data-curve-id={hit.value.id} data-custom={!!renderTooltip} data-below={below} style={{
       "--curve-color":hit.value.color,
       left,
       "--arrow-offset": `${hit.sx-left}px`,
       top,
     } as CSSProperties}>
       {renderTooltip ? custom : <>
-      {showCoordinates && <span className="function-graph-hit-coordinates">{Number(hit.x.toPrecision(5))}, {Number(hit.y.toPrecision(5))}</span>}
-      {showDetails && fields && <div className="function-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
+      {showDetails && <div className="function-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
+      {showCoordinates && <span className="function-graph-hit-coordinates">({Number(hit.x.toPrecision(5))}, {Number(hit.y.toPrecision(5))})</span>}
       </>}
     </div>
   </>;
