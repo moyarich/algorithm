@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { GraphBoard } from "./jsxGraphEngine.js";
+import type { GraphBoard } from "./CartesianGraphBoard.js";
 import type { GraphActionContext, GraphAxis, GraphBounds, GraphValue, CompiledGraphValue } from "./graphTypes.js";
 
 /** Shared state and operations for components inside a CartesianGraph. */

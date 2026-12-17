@@ -1,7 +1,7 @@
 import type { CompiledGraphValue } from "./graphTypes.js";
 import JXG from "jsxgraph";
-import { inDomain, type Point } from "./graphGeometry.js";
-import type { GraphBoard, GraphEngine } from "./jsxGraphEngine.js";
+import { inDomain, type Point } from "./graphExpressions.js";
+import type { GraphBoard, GraphEngine } from "./CartesianGraphBoard.js";
 
 
 // Native geometry utility is available at runtime but absent from the upstream declarations.

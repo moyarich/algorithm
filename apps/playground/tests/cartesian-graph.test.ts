@@ -1,7 +1,7 @@
-import { collectGraphMarkers } from "../src/components/CartesianGraph/graphMarkers.js";
+import { collectGraphMarkers } from "../src/components/CartesianGraph/graphExpressions.js";
 import { describe, expect, it } from "vitest";
-import { compileGraphValue } from "../src/components/CartesianGraph/compileGraphValue.js";
-import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
+import { compileGraphValue } from "../src/components/CartesianGraph/graphExpressions.js";
+import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphExpressions.js";
 import { clampSidebar } from "../src/components/CartesianGraph/graphViewport.js";
 import { nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
 
