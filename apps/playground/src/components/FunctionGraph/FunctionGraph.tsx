@@ -19,6 +19,8 @@ export type GraphValue = {
   evaluate?: (x: number) => number;
   domain?: readonly [number, number?];
   integerOnly?: boolean;
+  openStart?: boolean;
+  openEnd?: boolean;
 };
 
 export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
@@ -43,10 +45,12 @@ const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite
 
 const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
-export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar }: {
+export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
+  showCoordinates?: boolean;
+  showEndpoints?: boolean;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -99,6 +103,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
         const extent = (stacked ? container.current.clientHeight : container.current.clientWidth) - 8;
         if (extent <= 0) return;
         resizeDrag.current = { position: stacked ? event.clientY : event.clientX, size: sidebarSize, extent, stacked };
+        event.currentTarget.focus();
         event.currentTarget.setPointerCapture(event.pointerId);
         event.preventDefault();
       }}
@@ -125,7 +130,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
       }}
     ><span aria-hidden="true" /></div>}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={sidebarConfig.tooltipFields} /></div>
       <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
       <div className="function-graph-controls" role="group" aria-label="Graph navigation">
         <button type="button" aria-label="Horizontal zoom" aria-pressed={axis === "x"} onClick={() => setAxis(v => v === "x" ? "both" : "x")}><MoveHorizontal size={19}/></button>
