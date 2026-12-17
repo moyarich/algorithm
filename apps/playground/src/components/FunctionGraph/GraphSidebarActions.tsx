@@ -65,7 +65,7 @@ export type GraphSidebarAction = {
 };
 
 /** Built-in visibility toggle or a custom action definition. */
-export type GraphSidebarActionEntry = "visibility" | GraphSidebarAction;
+export type GraphSidebarActionEntry = "default" | "visibility" | GraphSidebarAction;
 
 function resolve<T>(option: ActionOption<T> | undefined, context: GraphSidebarActionContext, fallback: T): T {
   return option === undefined ? fallback : typeof option === "function" ? (option as (context: GraphSidebarActionContext) => T)(context) : option;
@@ -75,18 +75,23 @@ export function GraphSidebarActions({ actions, context }: {
   actions: readonly GraphSidebarActionEntry[];
   context: GraphSidebarActionContext;
 }) {
+  const entries = actions.flatMap(action => action === "default" ? ["visibility" as const] : [action]);
+  const seen = new Set<string>();
   return <div className="function-graph-sidebar-actions">
-    {actions.map(action => {
+    {entries.map(action => {
+      const id = typeof action === "string" ? action : action.id;
+      if (seen.has(id)) return null;
+      seen.add(id);
       if (action === "visibility") {
         const Icon = context.visible ? Eye : EyeOff;
-        return <button key="visibility" type="button" className="function-graph-sidebar-action" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide curve" : "Show curve"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
+        return <button key="visibility" type="button" className="function-graph-button function-graph-sidebar-action" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide curve" : "Show curve"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
       }
       if (!resolve(action.visible, context, true)) return null;
       const label = resolve(action.label, context, "");
       const active = action.active === undefined ? undefined : resolve(action.active, context, false);
       const Icon = action.icon;
       return <button key={action.id} type="button"
-        className={["function-graph-sidebar-action", resolve(action.className, context, "")].filter(Boolean).join(" ")}
+        className={["function-graph-button function-graph-sidebar-action", resolve(action.className, context, "")].filter(Boolean).join(" ")}
         data-action-id={action.id}
         aria-label={label}
         title={label}
