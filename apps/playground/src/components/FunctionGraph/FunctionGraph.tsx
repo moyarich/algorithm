@@ -14,8 +14,10 @@ export type { GraphTextField } from "./GraphValueText.js";
 import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
-export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: {
+export function FunctionGraph({ values: inputValues, onValuesChange, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: {
   values: readonly GraphValue[];
+  /** Accepts expression-list changes requested by custom sidebar actions. */
+  onValuesChange?: (values: GraphValue[]) => void;
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
   showCoordinates?: boolean;
@@ -35,6 +37,18 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const focused = [hovered, selected].find(id => id !== null && !hidden.includes(id) && values.some(value => value.id === id)) ?? null;
+  // Prune interaction state only after the controlled list actually changes.
+  useEffect(() => {
+    const ids = new Set(inputValues.map(value => value.id));
+    setHidden(previous => previous.every(id => ids.has(id)) ? previous : previous.filter(id => ids.has(id)));
+    setSelected(previous => previous !== null && !ids.has(previous) ? null : previous);
+    setHovered(previous => previous !== null && !ids.has(previous) ? null : previous);
+  }, [inputValues]);
+  const removeValue = (id: string) => {
+    if (!onValuesChange || !inputValues.some(value => value.id === id)) return false;
+    onValuesChange(inputValues.filter(value => value.id !== id));
+    return true;
+  };
   const [expanded, setExpanded] = useState(false);
   const { sidebarSize, setSidebarSize, stacked, resizeDrag } = useGraphSidebarResize(container, sidebar ? sidebar.initialWidth : undefined);
   const [axis, setAxis] = useState<"both" | "x" | "y">("both");
@@ -52,7 +66,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <div ref={container} style={{ "--_fg-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (!hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} canRemove={!!onValuesChange} onRemove={removeValue} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (!hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
