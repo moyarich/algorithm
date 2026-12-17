@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/FunctionGraph/compileGraphValue.js";
-import { clipSegment, inDomain, sampleCurve } from "../src/components/FunctionGraph/graphGeometry.js";
+import { clipSegment, inDomain, sampleCurve, graphEndpoints } from "../src/components/FunctionGraph/graphGeometry.js";
 import { clampSidebar, tickStep, zoomBounds, graphTransform } from "../src/components/FunctionGraph/graphViewport.js";
 import { inspectGraph, nearestGraphHit } from "../src/components/FunctionGraph/inspectGraph.js";
 import type { GraphBounds } from "../src/components/FunctionGraph/graphTypes.js";
@@ -67,4 +67,20 @@ it("chooses the closest curve rather than every nearby curve", () => {
   expect(nearestGraphHit(hits,null)?.value.id).toBe("linear");
   expect(nearestGraphHit(hits,null)?.sy).toBe(70);
   expect(nearestGraphHit([],null)).toBeUndefined();
+});
+
+it("renders finite endpoints of strict and inclusive inline restrictions", () => {
+  const value = compileGraphValue({id:"interval",label:"Interval",color:"#2563eb",expression:"y = x^2 {1 < x <= 3}"});
+  expect(value.evaluate(1)).toBeNaN();
+  expect(graphEndpoints(value)).toEqual([{x:1,y:1,open:true},{x:3,y:9,open:false}]);
+});
+
+it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
+  const value = compileGraphValue({id:"upper",label:"Upper",color:"#2563eb",expression:"y = x {x < 2}"});
+  expect(graphEndpoints(value)).toEqual([{x:2,y:2,open:true}]);
+});
+
+it("uses callback evaluations for explicit open endpoints", () => {
+  const value = compileGraphValue({id:"callback",label:"Callback",color:"#2563eb",evaluate:x=>x*2,domain:[1,4],openEnd:true});
+  expect(graphEndpoints(value)).toEqual([{x:1,y:2,open:false},{x:4,y:8,open:true}]);
 });
