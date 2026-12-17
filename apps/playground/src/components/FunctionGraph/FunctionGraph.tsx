@@ -14,25 +14,77 @@ export type { GraphTextField } from "./GraphValueText.js";
 import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
-export function FunctionGraph({ values: inputValues, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: {
+/** Configuration for the interactive Cartesian graph. */
+export type FunctionGraphProps = {
+  /** Expressions to plot, in sidebar order. IDs must be unique and stable. */
   values: readonly GraphValue[];
-  /** Accepts expression-list changes requested by custom sidebar actions. */
+  /**
+   * Receives a new expression array when a custom action removes or restores values.
+   * Update `values` to accept the change. Omit for a read-only expression list.
+   * @example
+   * onValuesChange={setValues}
+   */
   onValuesChange?: (values: GraphValue[]) => void;
-  /** Explicit baseline for restoring controlled expressions; defaults to the first supplied list. */
+  /**
+   * Baseline for expression resets. When omitted, the list from the first mount is used.
+   * Restoring values requires `onValuesChange`.
+   */
   initialValues?: readonly GraphValue[];
-  /** Categories reset by the toolbar reset button; defaults to view only. */
+  /**
+   * Categories reset by the toolbar button. An empty object resets everything;
+   * a nonempty object resets only flags explicitly set to true.
+   * @default { view: true }
+   * @example
+   * resetOptions={{ values: true, visibility: true }}
+   */
   resetOptions?: GraphResetOptions;
-  bounds?: [number, number, number, number];
+  /** Initial and reset viewport in [left, top, right, bottom] order. */
+  bounds?: GraphBounds;
+  /** Sidebar configuration. Pass false to hide the entire sidebar. */
   sidebar?: GraphSidebarConfig | false;
+  /** Display numerical coordinates in the default curve tooltip. @default true */
   showCoordinates?: boolean;
+  /** Display open and closed endpoints of continuous curves. Discrete points are unaffected. @default true */
   showEndpoints?: boolean;
-  /** Optional rich fields in the plot tooltip; defaults to the function label alongside coordinates. */
+  /**
+   * Fields displayed in the default curve tooltip, in order.
+   * Use [] for coordinates only, or false to disable the tooltip entirely.
+   * @default ["label"]
+   * @example
+   * curveTooltipFields={["label", "equation"]}
+   */
   curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
-  /** Replaces the default plot tooltip content with a React node. */
+  /** Replace the default curve tooltip with custom React content. Return null to hide it. */
   renderCurveTooltip?: CurveTooltipRenderer;
-  /** Retain the last hovered tooltip for browser developer tools; Escape clears it. */
+  /** Retain the last hovered tooltip for browser developer tools; Escape clears it. @default false */
   debugKeepTooltips?: boolean;
-}) {
+};
+
+/**
+ * Interactive Cartesian graph with mathematical expressions, domain restrictions,
+ * pan/zoom, optional sidebar, and customizable actions and tooltips.
+ *
+ * @example
+ * <FunctionGraph values={[
+ *   { id: "linear", label: "Linear", expression: "x", color: "#2563eb", domain: [1] },
+ * ]} />
+ *
+ * @example
+ * <FunctionGraph
+ *   values={values}
+ *   onValuesChange={setValues}
+ *   resetOptions={{}}
+ *   sidebar={{
+ *     actions: ["visibility", {
+ *       id: "delete",
+ *       label: "Delete expression",
+ *       disabled: ({ canRemove }) => !canRemove,
+ *       onClick: ({ remove }) => { remove(); },
+ *     }],
+ *   }}
+ * />
+ */
+export function FunctionGraph({ values: inputValues, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: FunctionGraphProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const originalValues = useRef(inputValues.slice());
