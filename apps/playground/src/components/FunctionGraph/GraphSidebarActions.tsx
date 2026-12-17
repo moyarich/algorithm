@@ -10,6 +10,10 @@ export type GraphSidebarActionContext = {
   setSelected: (selected: boolean) => void;
   toggleVisibility: () => void;
   toggleSelection: () => void;
+  /** Whether the graph consumer accepts expression updates. */
+  canRemove: boolean;
+  /** Request removal of this expression; returns false if removal is unavailable. */
+  remove: () => boolean;
 };
 
 type ActionOption<T> = T | ((context: GraphSidebarActionContext) => T);
