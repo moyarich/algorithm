@@ -1,5 +1,5 @@
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
-import { inDomain, safeEvaluate, sampleCurve } from "./graphGeometry.js";
+import { inDomain, safeEvaluate, sampleCurve, graphEndpoints } from "./graphGeometry.js";
 import { tickStep, graphTransform } from "./graphViewport.js";
 
 export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, showEndpoints: boolean) {
@@ -57,15 +57,21 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
         ctx.lineTo(b.x,b.y);previous=b;
       }
       ctx.stroke();
-      if (showEndpoints && value.domain) {
-        for (const [x,open] of [[value.domain[0],value.openStart],[value.domain[1],value.openEnd]] as const) {
-          if (x === undefined || x<l || x>r) continue;
-          const y=evaluate(x);
-          if (!Number.isFinite(y) || y<b || y>t) continue;
-          ctx.beginPath();ctx.arc(px(x),py(y),2.5,0,Math.PI*2);
-          ctx.fillStyle=open ? getComputedStyle(el).backgroundColor : value.color;
-          if(open && (ctx.fillStyle === "rgba(0, 0, 0, 0)" || ctx.fillStyle === "transparent")) ctx.fillStyle = getComputedStyle(el).getPropertyValue("--background").trim() || "#fff";
-          ctx.fill();ctx.stroke();
+    }
+    // Draw endpoints after every curve, so later curves cannot paint over their rings.
+    if (showEndpoints) {
+      const background = getComputedStyle(el.closest(".function-graph") ?? el).backgroundColor;
+      for (const value of ordered) {
+        ctx.globalAlpha = focused && active.some(v=>v.id===focused) && value.id!==focused ? .35 : 1;
+        for (const {x,y,open} of graphEndpoints(value)) {
+          if (x<l || x>r || y<b || y>t) continue;
+          ctx.lineWidth=1.8;
+          ctx.strokeStyle=value.color;
+          ctx.fillStyle=open ? background : value.color;
+          ctx.beginPath();
+          ctx.arc(px(x),py(y),4,0,Math.PI*2);
+          ctx.fill();
+          ctx.stroke();
         }
       }
     }
