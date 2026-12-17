@@ -451,3 +451,30 @@ test("native point retains its identity and moved coordinates when styling chang
   expect(created).toBe(count);
   expect(readX?.()).toBeCloseTo(4);
 });
+
+test("removing a native point style restores its board default without recreating the point", async () => {
+  let created = 0;
+  let readColor: (() => unknown) | undefined;
+  let expected: unknown;
+  function Example() {
+    const [custom,setCustom] = useState(true);
+    return <CartesianGraph onBoardReady={board => {
+      const reference = board.create("point",[0,0],{visible:false});
+      if ("getAttribute" in reference && typeof reference.getAttribute === "function") expected = reference.getAttribute("strokecolor");
+      return () => { board.removeObject(reference as Parameters<GraphBoard["removeObject"]>[0]); };
+    }}>
+      <GraphElement type="point" parents={[2,3]} attributes={custom ? {strokeColor:"#123456"} : {}}
+        onCreate={element => {
+          created++;
+          if (!Array.isArray(element) && "getAttribute" in element && typeof element.getAttribute === "function") readColor = () => (element as {getAttribute:(key:string)=>unknown}).getAttribute("strokecolor");
+        }} />
+      <button onClick={() => setCustom(false)}>Restore point style</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => readColor?.()).toBe("#123456");
+  const count = created;
+  await page.getByRole("button",{name:"Restore point style"}).click();
+  await expect.poll(() => readColor?.()).toEqual(expected);
+  expect(created).toBe(count);
+});

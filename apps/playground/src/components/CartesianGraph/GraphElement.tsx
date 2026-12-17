@@ -39,11 +39,51 @@ function sameInput(a: unknown, b: unknown): boolean {
 
 type NativeElement = JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition;
 
-function updateNativeAttributes(element: NativeElement, attributes: Record<string,unknown>) {
-  if (Array.isArray(element)) {
-    for (const child of element) updateNativeAttributes(child,attributes);
-  } else {
-    element.setAttribute(attributes);
+/** Attributes are merged by JSXGraph, including nested sub-element options. */
+function isOptions(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function normalizeOptions(value: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([,v]) => v !== undefined).map(([key,v]) => [
+    key.replace(/\s+/g, "").toLowerCase(), isOptions(v) ? normalizeOptions(v) : v,
+  ]));
+}
+
+function attributePatch(previous: Record<string, unknown>, next: Record<string, unknown>, defaults: Record<string, unknown>): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(previous), ...Object.keys(next)])) {
+    if (!Object.hasOwn(next,key)) {
+      if (Object.hasOwn(defaults,key)) patch[key] = defaults[key];
+      else patch[key] = undefined;
+    } else if (isOptions(next[key])) {
+      const nested = attributePatch(isOptions(previous[key]) ? previous[key] : {}, next[key], isOptions(defaults[key]) ? defaults[key] : {});
+      if (Object.keys(nested).length) patch[key] = nested;
+    } else if (!sameInput(previous[key],next[key])) {
+      patch[key] = next[key];
+    }
+  }
+  return patch;
+}
+
+type NativeTarget = { element: JXG.GeometryElement; defaults: Record<string,unknown> };
+
+function captureTargets(element: unknown, seen = new Set<unknown>()): NativeTarget[] {
+  if (!element || typeof element !== "object" || seen.has(element)) return [];
+  seen.add(element);
+  if (Array.isArray(element)) return element.flatMap(child => captureTargets(child,seen));
+  if ("getAttributes" in element && typeof element.getAttributes === "function" && "id" in element) {
+    const native = element as JXG.GeometryElement;
+    return [{element:native, defaults:normalizeOptions(element.getAttributes() as Record<string,unknown>)}];
+  }
+  if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,seen));
+  return [];
+}
+
+function applyAttributes(targets: NativeTarget[], previous: Record<string,unknown>, next: Record<string,unknown>) {
+  for (const {element,defaults} of targets) {
+    const patch = attributePatch(previous,next,defaults);
+    if (Object.keys(patch).length) element.setAttribute(patch);
   }
 }
 
@@ -53,12 +93,11 @@ const emptyAttributes: Record<string, unknown> = {};
 /**
  * Declarative lifetime for native JSXGraph elements. Equivalent coordinate arrays
  * preserve native identity. Changed parents recreate the element; changed attributes
- * are applied using native setAttribute. Removing an attribute requires a new key
- * when the JSXGraph default must be restored.
+ * are applied using native setAttribute. Removed options restore the native\n * defaults captured at creation, including nested options.
  */
 export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, onCreate }: GraphElementProps) {
   const board = useJSXGraphBoard();
-  const instance = useRef<{board: GraphBoard; type: string; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; release: () => void} | null>(null);
+  const instance = useRef<{board: GraphBoard; type: string; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
 
   useLayoutEffect(() => {
     const current = instance.current;
@@ -68,17 +107,23 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
     }
     if (!board) return;
     if (!instance.current) {
-      const element = board.create(type,[...parents],attributes);
+      const element = board.create(type,[...parents],{});
+      const targets = captureTargets(element);
+      const normalized = normalizeOptions(attributes);
+      applyAttributes(targets,{},normalized);
+      board.update();
       const cleanup = onCreate?.(element,board);
-      instance.current = {board,type,parents,attributes,element,release: () => {
+      instance.current = {board,type,parents,attributes:normalized,element,targets,release: () => {
         try { if (typeof cleanup === "function") cleanup(); }
         finally { removeNativeElement(board,element); }
       }};
-    } else if (!sameInput(instance.current.attributes,attributes)) {
-      const changed = Object.fromEntries(Object.entries(attributes).filter(([key,value]) => !sameInput(instance.current?.attributes[key],value)));
-      updateNativeAttributes(instance.current.element,changed);
-      instance.current.attributes = attributes;
-      board.update();
+    } else {
+      const normalized = normalizeOptions(attributes);
+      if (!sameInput(instance.current.attributes,normalized)) {
+        applyAttributes(instance.current.targets,instance.current.attributes,normalized);
+        instance.current.attributes = normalized;
+        board.update();
+      }
     }
   });
 
