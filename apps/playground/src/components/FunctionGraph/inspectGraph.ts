@@ -17,3 +17,9 @@ export function inspectGraph(values: readonly CompiledGraphValue[], hidden: read
     return Number.isFinite(y) && sx >= 0 && sx <= w && sy >= 0 && sy <= h && distance <= 9 ? [{value,x,y,sx,sy,distance}] : [];
   });
 }
+
+/** Choose the nearest visible curve, preferring the sidebar selection at exact ties. */
+export function nearestGraphHit(hits: ReturnType<typeof inspectGraph>, focused: string | null) {
+  return hits.reduce<(typeof hits)[number] | undefined>((best, hit) =>
+    !best || hit.distance < best.distance || (hit.distance === best.distance && hit.value.id === focused) ? hit : best, undefined);
+}
