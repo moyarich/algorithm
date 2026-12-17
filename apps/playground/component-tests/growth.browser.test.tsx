@@ -143,3 +143,10 @@ test("function graph uses a canvas surface", async () => {
   render(<FunctionGraph values={sidebarValues} />);
   await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" }).locator("canvas")).toBeVisible();
 });
+
+test("inline domain restrictions and y= expressions evaluate correctly", () => {
+  const curve = compileGraphValue({ id: "restricted", label: "Restricted", color: "#2563eb", expression: "y = x^2 {x >= 1}" });
+  expect(curve.evaluate(1)).toBe(1);
+  expect(curve.evaluate(3)).toBe(9);
+  expect(Number.isNaN(curve.evaluate(0))).toBe(true);
+});
