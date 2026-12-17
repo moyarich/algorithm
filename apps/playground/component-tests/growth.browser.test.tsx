@@ -559,7 +559,7 @@ test("expression endpoints and integer samples are native JSXGraph points", asyn
     {id:"integer",label:"Integer",color:"#16a34a",expression:"x^2",domain:[1,2],integerOnly:true},
   ];
   render(<CartesianGraph values={values} options={{boundingbox:[0,6,6,0]}} />);
-  const native = page.locator("[data-engine=jsxgraph]");
+  const native = page.getByRole("img",{name:"Interactive Cartesian graph"});
   await expect.element(native.locator('svg [data-curves~="open"][data-marker="open"]')).toBeVisible();
   await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).toBeVisible();
   await page.getByRole("button",{name:"Integer",exact:true}).click();

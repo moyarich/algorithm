@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import type JXG from "jsxgraph";
+import JXG from "jsxgraph";
 import { useJSXGraphBoard } from "./CartesianGraphContext.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./jsxGraphEngine.js";
 
@@ -73,13 +73,13 @@ function attributePatch(previous: Record<string, unknown>, next: Record<string, 
 
 type NativeTarget = { element: JXG.GeometryElement; defaults: Record<string,unknown> };
 
-function captureTargets(element: unknown, seen = new Set<unknown>()): NativeTarget[] {
+function captureTargets(element: unknown, defaults: Record<string,unknown>, seen = new Set<unknown>()): NativeTarget[] {
   if (!element || typeof element !== "object" || seen.has(element)) return [];
   seen.add(element);
-  if (Array.isArray(element)) return element.flatMap(child => captureTargets(child,seen));
+  if (Array.isArray(element)) return element.flatMap(child => captureTargets(child,defaults,seen));
   if ("getAttributes" in element && typeof element.getAttributes === "function" && "id" in element) {
     const native = element as unknown as JXG.GeometryElement;
-    return [{element:native, defaults:normalizeOptions(element.getAttributes() as Record<string,unknown>)}];
+    return [{element:native, defaults}];
   }
   if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,seen));
   return [];
@@ -98,7 +98,8 @@ const emptyAttributes: Record<string, unknown> = {};
 /**
  * Declarative lifetime for native JSXGraph elements. Equivalent coordinate arrays
  * preserve native identity. Changed parents recreate the element; changed attributes
- * are applied using native setAttribute. Removed options restore the native\n * defaults captured at creation, including nested options.
+ * are applied using native setAttribute. Removed options restore the native
+ * defaults resolved from board options, including nested options.
  */
 export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, events, onCreate, update }: GraphElementProps) {
   const board = useJSXGraphBoard();
@@ -120,11 +121,10 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
     }
     if (!board) return;
     if (!instance.current) {
-      const element = board.create(type,[...parents],{});
-      const targets = captureTargets(element);
       const normalized = normalizeOptions(attributes);
-      applyAttributes(targets,{},normalized);
-      board.update();
+      const defaults = normalizeOptions(JXG.copyAttributes({},board.options,type) as Record<string,unknown>);
+      const element = board.create(type,[...parents],attributes);
+      const targets = captureTargets(element,defaults);
       const cleanup = onCreate?.(element,board);
       let active = true;
       let unregister = () => {};

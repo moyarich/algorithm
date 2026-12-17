@@ -14,7 +14,7 @@ export function inspectGraph(values: readonly CompiledGraphValue[], hidden: read
     if (value.integerOnly && markers) {
       return [...markers.values()].flatMap(({point,markers: members}) => {
         const marker = members.find(item => item.value.id === value.id);
-        if (!marker || !point.hasPoint(hover.x,hover.y)) return [];
+        if (!marker || !(point as unknown as {hasPoint:(x:number,y:number)=>boolean}).hasPoint(hover.x,hover.y)) return [];
         const x = marker.x, y = marker.y, sx = transform.px(x), sy = transform.py(y);
         return [{value,x,y,sx,sy,distance:Math.hypot(sx-hover.x,sy-hover.y)}];
       });
