@@ -13,12 +13,14 @@ export type { GraphTextField } from "./GraphValueText.js";
 import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
-export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true }: {
+export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
   showCoordinates?: boolean;
   showEndpoints?: boolean;
+  /** Optional rich fields in the plot tooltip; by default only coordinates are shown. */
+  curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -46,7 +48,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
     {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onFocusCurve={setFocused} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={sidebarConfig.tooltipFields === false ? false : undefined} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields ?? (sidebarConfig.tooltipFields === false ? false : undefined)} /></div>
       <FunctionGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => setView([...bounds])} />
     </div>
   </div>;
