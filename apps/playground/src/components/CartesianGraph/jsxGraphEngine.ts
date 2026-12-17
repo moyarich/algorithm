@@ -1,7 +1,7 @@
 import JXG from "jsxgraph";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
-import { type NativeMarker } from "./nativeGraphMarkers.js";
+import type { NativeMarker } from "./nativeGraphMarkers.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 
 /** Native JSXGraph board. Use this only for functionality not exposed by CartesianGraph. */
@@ -46,6 +46,11 @@ export function zoomNativeBoard(board: GraphBoard, factor: number | undefined, a
   }
 }
 
+// Native merge preserves functions and geometry references and handles nested attributes.
+const {mergeAttr} = JXG as unknown as {
+  mergeAttr: (defaults:object, overrides:object, toLower:boolean, ignoreUndefined:boolean) => void;
+};
+
 function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, common?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
   const defaults = {
     name: "",
@@ -73,14 +78,18 @@ function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, com
       label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     },
   };
-  return { ...defaults, ...common, ...native, label: { ...defaults.label, ...common?.label, ...native?.label }, ticks: { ...defaults.ticks, ...common?.ticks, ...native?.ticks, label: { ...defaults.ticks.label, ...common?.ticks?.label, ...native?.ticks?.label } } } as ReturnTypeAxis;
+  mergeAttr(defaults, common ?? {}, false, true);
+  mergeAttr(defaults, native ?? {}, false, true);
+  return defaults as ReturnTypeAxis;
 }
 
 type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes };
 
 function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]) {
-  return { visible: true, highlight: false, fixed: true, majorStep: "auto", minorElements: 0, ...(typeof grid === "object" ? grid : {}),
-    major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false, ...(typeof grid === "object" && "major" in grid ? grid.major as Record<string,unknown> : {}) } };
+  const defaults = { visible: true, highlight: false, fixed: true, majorStep: "auto", minorElements: 0,
+    major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false } };
+  if (typeof grid === "object") mergeAttr(defaults,grid,false,true);
+  return defaults;
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */

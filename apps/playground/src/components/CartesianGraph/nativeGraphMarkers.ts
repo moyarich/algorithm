@@ -4,7 +4,7 @@ import type { GraphBoardTheme } from "./graphBoardTheme.js";
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import { collectGraphMarkers, type GraphMarker } from "./graphMarkers.js";
 
-export type NativeMarker = { point: JXG.Point; markers: readonly GraphMarker[] };
+export type NativeMarker = { point: JXG.Point; markers: readonly GraphMarker[]; appearance: string };
 
 /** Own only expression markers. JSXGraph renders, clips and hit-tests each point. */
 export function reconcileNativeMarkers(board: GraphBoard, owned: Map<string, NativeMarker>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: GraphBoardTheme) {
@@ -32,19 +32,26 @@ export function reconcileNativeMarkers(board: GraphBoard, owned: Map<string, Nat
         strokeWidth: open ? theme.endpointRingWidth : 0,
         strokeOpacity: opacity, fillOpacity: opacity, layer: open ? 9 : 10,
       } as JXG.PointAttributes;
+      const appearance = JSON.stringify(attributes);
       let native = owned.get(key);
       if (!native) {
-        native = {point:board.create("point",[x,y],attributes),markers:members};
+        native = {point:board.create("point",[x,y],attributes),markers:members,appearance};
         owned.set(key,native);
       } else {
-        native.point.setAttribute(attributes);
+        if (native.appearance !== appearance) {
+          native.point.setAttribute(attributes);
+          native.appearance = appearance;
+        }
         native.markers = members;
       }
       const node = (native.point as unknown as {rendNode?: Element}).rendNode;
-      node?.setAttribute("data-curves",group.map(marker => marker.value.id).join(" "));
-      node?.setAttribute("data-x",String(x));
-      node?.setAttribute("data-y",String(y));
-      node?.setAttribute("data-marker",open ? "open" : "closed");
+      const ids = group.map(marker => marker.value.id).join(" ");
+      if (node && node.getAttribute("data-curves") !== ids) node.setAttribute("data-curves",ids);
+      if (node && !node.hasAttribute("data-marker")) {
+        node.setAttribute("data-x",String(x));
+        node.setAttribute("data-y",String(y));
+        node.setAttribute("data-marker",open ? "open" : "closed");
+      }
     }
   }
   for (const [key,native] of owned) if (!desired.has(key)) { board.removeObject(native.point); owned.delete(key); }
