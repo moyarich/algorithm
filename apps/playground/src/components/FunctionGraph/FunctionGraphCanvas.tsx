@@ -1,22 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { inDomain, safeEvaluate, sampleCurve } from "./graphGeometry.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import type { CompiledGraphValue } from "./FunctionGraph.js";
-
-export type GraphBounds = [number, number, number, number];
-export function zoomBounds(view: GraphBounds, factor: number, axis: "both" | "x" | "y", fx = .5, fy = .5): GraphBounds {
-  const [l,t,r,b] = view;
-  const x = l + (r-l)*fx, y = t - (t-b)*fy;
-  const sx = axis === "y" ? 1 : factor, sy = axis === "x" ? 1 : factor;
-  if ((r-l)*sx < 1e-8 || (t-b)*sy < 1e-8 || (r-l)*sx > 1e12 || (t-b)*sy > 1e12) return view;
-  return [x+(l-x)*sx,y+(t-y)*sy,x+(r-x)*sx,y+(b-y)*sy];
-}
-
-function tickStep(range: number, pixels: number) {
-  const raw = range / Math.max(2,pixels/65);
-  const base = 10 ** Math.floor(Math.log10(raw));
-  return ([1,2,5,10].find(n => n*base >= raw) ?? 10)*base;
-}
+import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
+import { zoomBounds, tickStep } from "./graphViewport.js";
 
 export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields }: {
   values: readonly CompiledGraphValue[];
