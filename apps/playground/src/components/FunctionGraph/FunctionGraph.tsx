@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import JXG from "jsxgraph";
+import { useMemo } from "react";
+import { parse } from "mathjs";
+import { FunctionGraphCanvas, zoomBounds, type GraphBounds } from "./FunctionGraphCanvas.js";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
@@ -10,28 +12,46 @@ export type GraphValue = {
   id: string;
   label: string;
   /** LaTeX expression displayed in the sidebar. */
-  equation: string;
+  equation?: string;
+  expression?: string;
   color: string;
   description?: string;
-  evaluate: (x: number) => number;
+  evaluate?: (x: number) => number;
   domain?: readonly [number, number?];
   integerOnly?: boolean;
 };
+
+export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
+
+export function compileGraphValue(value: GraphValue): CompiledGraphValue {
+  if (value.expression !== undefined) {
+    try {
+      const node = parse(value.expression);
+      const compiled = node.compile();
+      return { ...value, equation: value.equation ?? "y = " + node.toTex(), evaluate: x => {
+        try {
+          const result: unknown = compiled.evaluate({ x });
+          return typeof result === "number" ? result : NaN;
+        } catch { return NaN; }
+      } };
+    } catch { return { ...value, equation: value.equation ?? value.expression, evaluate: () => NaN }; }
+  }
+  return { ...value, equation: value.equation ?? "", evaluate: value.evaluate ?? (() => NaN) };
+}
 
 const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
 
 const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
-export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
+export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
-  const graph = useRef<HTMLDivElement>(null);
-  const boardRef = useRef<ReturnType<typeof JXG.JSXGraph.initBoard> | null>(null);
-  const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean; strokeOpacity?: number; strokeWidth?: number; fillOpacity?: number; dash?: number }) => unknown }[]>());
+  const values = useMemo(() => inputValues.map(compileGraphValue), [inputValues]);
+  const [view, setView] = useState<GraphBounds>(() => [...bounds]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -48,67 +68,7 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
     return () => observer.disconnect();
   }, []);
   const [axis, setAxis] = useState<"both" | "x" | "y">("both");
-  const hiddenRef = useRef(hidden);
-  hiddenRef.current = hidden;
-
-  useEffect(() => {
-    if (!graph.current) return;
-    const board = JXG.JSXGraph.initBoard(graph.current.id, {
-      boundingbox: [...bounds], axis: true, grid: true,
-      keepaspectratio: false, showNavigation: false, showCopyright: false,
-      pan: { enabled: true, needShift: false },
-      zoom: { wheel: true, needShift: false, pinchHorizontal: true, pinchVertical: true },
-    });
-    boardRef.current = board;
-    const entries = objects.current;
-    for (const [index, value] of values.entries()) {
-      const visible = !hiddenRef.current.includes(value.id);
-      const min = value.domain?.[0] ?? -Infinity;
-      const max = value.domain?.[1] ?? Infinity;
-      const attributes = { strokeColor: value.color, strokeWidth: 2.5, strokeOpacity: 0.85, highlight: false, visible, dash: index === 0 ? 0 : 1 + (index - 1) % 6 };
-      if (value.integerOnly) {
-        const first = Math.max(-100, Math.ceil(min));
-        const last = Math.min(170, Math.floor(max));
-        const points = Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i)
-          .filter(x => Number.isFinite(value.evaluate(x)))
-          .map(x => board.create("point", [x, value.evaluate(x)], { ...attributes, name: "", fixed: true, size: 3, fillColor: value.color, fillOpacity: 0.15, dash: 0 }));
-        entries.set(value.id, points);
-      } else {
-        const curve = board.create("functiongraph", [(x: number) => x >= min && x <= max ? value.evaluate(x) : NaN], attributes);
-        if (!Array.isArray(curve) && "setAttribute" in curve) entries.set(value.id, [curve]);
-        else throw new Error("Expected a JSXGraph function curve");
-      }
-    }
-    const observer = new ResizeObserver(() => {
-      if (graph.current?.clientWidth && graph.current.clientHeight) {
-        board.resizeContainer(graph.current.clientWidth, graph.current.clientHeight);
-      }
-    });
-    observer.observe(graph.current);
-    return () => { observer.disconnect(); entries.clear(); JXG.JSXGraph.freeBoard(board); boardRef.current = null; };
-  }, [values, bounds]);
-
-  useEffect(() => {
-    for (const [id, items] of objects.current) {
-      const emphasized = focused === id && !hidden.includes(id);
-      const index = values.findIndex(value => value.id === id);
-      const integerOnly = values[index]?.integerOnly;
-      const dash = integerOnly || emphasized || index <= 0 ? 0 : 1 + (index - 1) % 6;
-      const dimmed = focused !== null && focused !== id && !hidden.includes(focused);
-      for (const item of items) item.setAttribute({ visible: !hidden.includes(id), strokeOpacity: dimmed ? 0.12 : emphasized ? 1 : 0.85, strokeWidth: emphasized ? 4 : 2.5, dash, ...(integerOnly ? { fillOpacity: dimmed ? 0.02 : 0.15 } : {}) });
-    }
-    boardRef.current?.update();
-  }, [hidden, focused, values, bounds]);
-
-  const zoom = (factor: number) => {
-    const board = boardRef.current;
-    if (!board) return;
-    const [left, top, right, bottom] = board.getBoundingBox();
-    const cx = (left + right) / 2, cy = (top + bottom) / 2;
-    const dx = (right - left) / 2 * (axis === "y" ? 1 : factor);
-    const dy = (top - bottom) / 2 * (axis === "x" ? 1 : factor);
-    board.setBoundingBox([cx - dx, cy + dy, cx + dx, cy - dy], false);
-  };
+  const zoom = (factor: number) => setView(v => zoomBounds(v, factor, axis));
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setExpanded(false); };
@@ -165,14 +125,14 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
       }}
     ><span aria-hidden="true" /></div>}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><div id={`function-graph-${id}`} ref={graph} className="jxgbox function-graph-board" /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} /></div>
       <button className="function-graph-expand" type="button" aria-label={expanded ? "Exit fullscreen" : "Fullscreen"} onClick={() => setExpanded(v => !v)}>{expanded ? <Minimize size={20}/> : <Maximize size={20}/>}</button>
       <div className="function-graph-controls" role="group" aria-label="Graph navigation">
         <button type="button" aria-label="Horizontal zoom" aria-pressed={axis === "x"} onClick={() => setAxis(v => v === "x" ? "both" : "x")}><MoveHorizontal size={19}/></button>
         <button type="button" aria-label="Vertical zoom" aria-pressed={axis === "y"} onClick={() => setAxis(v => v === "y" ? "both" : "y")}><MoveVertical size={19}/></button>
         <button type="button" aria-label="Zoom in" onClick={() => zoom(0.8)}><Plus size={19}/></button>
         <button type="button" aria-label="Zoom out" onClick={() => zoom(1.25)}><Minus size={19}/></button>
-        <button type="button" aria-label="Reset view" onClick={() => boardRef.current?.setBoundingBox([...bounds], false)}><RotateCcw size={18}/></button>
+        <button type="button" aria-label="Reset view" onClick={() => setView([...bounds])}><RotateCcw size={18}/></button>
       </div>
     </div>
   </div>;
