@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, FunctionSquare } from "lucide-react";
 import type { GraphValue, SidebarTooltipRenderer } from "./graphTypes.js";
@@ -22,15 +22,22 @@ export type GraphSidebarConfig = {
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
-function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
+function SidebarItem({ value, config, visible, onToggle, onFocusCurve, debugKeepTooltips }: {
   value: GraphValue;
   config: GraphSidebarConfig;
   visible: boolean;
+  debugKeepTooltips?: boolean;
   onToggle: () => void;
   onFocusCurve: (id: string | null) => void;
 }) {
   const tooltipId = useId();
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  useEffect(() => {
+    if (!debugKeepTooltips) return;
+    const clear = (event: KeyboardEvent) => { if (event.key === "Escape") setAnchor(null); };
+    window.addEventListener("keydown", clear);
+    return () => window.removeEventListener("keydown", clear);
+  }, [debugKeepTooltips]);
   const fields = config.fields ?? defaultSidebarFields;
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
@@ -41,9 +48,9 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
       tabIndex={enabled ? 0 : undefined}
       aria-describedby={anchor && enabled ? tooltipId : undefined}
       onMouseEnter={event => setAnchor(event.currentTarget.getBoundingClientRect())}
-      onMouseLeave={() => setAnchor(null)}
+      onMouseLeave={() => { if (!debugKeepTooltips) setAnchor(null); }}
       onFocus={event => setAnchor(event.currentTarget.getBoundingClientRect())}
-      onBlur={() => setAnchor(null)}
+      onBlur={() => { if (!debugKeepTooltips) setAnchor(null); }}
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
     </div>
@@ -58,16 +65,17 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onFocusCurve }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onFocusCurve, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
+  debugKeepTooltips?: boolean;
   hidden: readonly string[];
   onToggle: (id: string) => void;
   onFocusCurve: (id: string | null) => void;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}</div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}</div>
   </aside>;
 }
