@@ -17,13 +17,32 @@ export type GraphEngine = {
 };
 
 export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
-  const zoom = typeof options?.zoom === "object" ? options.zoom as JXG.ZoomOptions & {pinch?: boolean; pinchHorizontal?: boolean; pinchVertical?: boolean} : {};
+  const zoom = options?.zoom ?? {};
   return {
     pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
-    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
+    zoom: { enabled: true, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
       ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : zoom.factorX ?? 1.25, factorY: axis === "x" ? 1 : zoom.factorY ?? 1.25,
         pinch: false, pinchHorizontal: axis === "x" && zoom.pinch !== false, pinchVertical: axis === "y" && zoom.pinch !== false }) },
   };
+}
+
+/** Native zoom uses the board's configured factors, limits and aspect ratio. An
+ * explicit factor is a temporary override for custom React actions. */
+export function zoomNativeBoard(board: GraphBoard, factor: number | undefined, axis: GraphAxis, out = false) {
+  if (factor !== undefined && (!Number.isFinite(factor) || factor <= 0 || factor === 1)) return;
+  // JSXGraph stores option keys in lowercase internally.
+  const zoom = board.attr.zoom as unknown as { factorx: number; factory: number };
+  const oldX = zoom.factorx, oldY = zoom.factory;
+  const magnitude = factor === undefined ? undefined : Math.max(factor,1/factor);
+  try {
+    zoom.factorx = axis === "y" ? 1 : magnitude ?? oldX;
+    zoom.factory = axis === "x" ? 1 : magnitude ?? oldY;
+    if (out || (factor !== undefined && factor > 1)) board.zoomOut();
+    else board.zoomIn();
+  } finally {
+    zoom.factorx = oldX;
+    zoom.factory = oldY;
+  }
 }
 
 function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, common?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {

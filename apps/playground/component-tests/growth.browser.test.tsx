@@ -424,7 +424,7 @@ test("controlled viewport remains authoritative when the parent rejects navigati
   render(<CartesianGraph viewport={[-5,5,5,-5]} onBoardReady={native => { board = native; }} />);
   await expect.poll(() => !!board).toBe(true);
   await page.getByRole("button",{name:"Zoom in",exact:true}).click();
-  expect(board?.getBoundingBox()[0]).toBeCloseTo(-5);
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
 });
 
 test("native point retains its identity and moved coordinates when styling changes", async () => {
@@ -539,4 +539,16 @@ test("native board options create and configure axes without wrapper aliases", a
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-3);
   expect(board?.attr.pan.enabled).toBe(false);
   expect(board?.grids.length).toBe(0);
+});
+
+test("toolbar zoom delegates to native configured zoom factors", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph options={{boundingbox:[-6,6,6,-6],zoom:{factorX:2,factorY:3}}}
+    onBoardReady={native => { board = native; }} />);
+  await expect.poll(() => !!board).toBe(true);
+  await page.getByRole("button",{name:"Zoom in",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-3);
+  expect(board?.getBoundingBox()[1]).toBeCloseTo(2);
+  await page.getByRole("button",{name:"Zoom out",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-6);
 });

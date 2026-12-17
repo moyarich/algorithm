@@ -2,7 +2,7 @@ import { collectGraphMarkers } from "../src/components/CartesianGraph/graphMarke
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/CartesianGraph/compileGraphValue.js";
 import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
-import { clampSidebar, zoomBounds, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
+import { clampSidebar, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
 import { inspectGraph, nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
 import type { GraphBounds } from "../src/components/CartesianGraph/graphTypes.js";
 
@@ -21,12 +21,6 @@ describe("graph utilities", () => {
     expect(inDomain(curve, 1)).toBe(true);
     expect(inDomain(curve, 5)).toBe(false);
     expect(inDomain(curve, 0)).toBe(false);
-  });
-
-  it("keeps the zoom anchor stationary and supports axis selection", () => {
-    expect(zoomBounds(view,.5,"both",0,0)).toEqual([0,10,5,5]);
-    expect(zoomBounds(view,.5,"x")).toEqual([2.5,10,7.5,0]);
-    expect(zoomBounds(view,.5,"y")).toEqual([0,7.5,10,2.5]);
   });
 
   it("clamps sidebar dimensions", () => {
