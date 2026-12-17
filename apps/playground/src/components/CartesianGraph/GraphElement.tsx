@@ -8,6 +8,8 @@ export type GraphElementProps = {
   type: string;
   parents?: readonly unknown[];
   attributes?: Record<string, unknown>;
+  /** Native JSXGraph events. Handlers are refreshed without recreating geometry. */
+  events?: GraphElementEvents;
   /** Called after creation. Return optional cleanup for subscriptions. */
   onCreate?: (element: JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition, board: GraphBoard) => void | (() => void);
 };
@@ -37,7 +39,8 @@ function sameInput(a: unknown, b: unknown): boolean {
   return Object.keys(left).length === Object.keys(right).length && Object.keys(left).every(key => Object.hasOwn(right,key) && sameInput(left[key],right[key]));
 }
 
-type NativeElement = JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition;
+export type NativeElement = JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition;
+export type GraphElementEvents = Record<string, (element: JXG.GeometryElement, ...args: unknown[]) => void>;
 
 /** Attributes are merged by JSXGraph, including nested sub-element options. */
 function isOptions(value: unknown): value is Record<string, unknown> {
@@ -73,7 +76,7 @@ function captureTargets(element: unknown, seen = new Set<unknown>()): NativeTarg
   seen.add(element);
   if (Array.isArray(element)) return element.flatMap(child => captureTargets(child,seen));
   if ("getAttributes" in element && typeof element.getAttributes === "function" && "id" in element) {
-    const native = element as JXG.GeometryElement;
+    const native = element as unknown as JXG.GeometryElement;
     return [{element:native, defaults:normalizeOptions(element.getAttributes() as Record<string,unknown>)}];
   }
   if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,seen));
@@ -95,8 +98,11 @@ const emptyAttributes: Record<string, unknown> = {};
  * preserve native identity. Changed parents recreate the element; changed attributes
  * are applied using native setAttribute. Removed options restore the native\n * defaults captured at creation, including nested options.
  */
-export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, onCreate }: GraphElementProps) {
+export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, events, onCreate }: GraphElementProps) {
   const board = useJSXGraphBoard();
+  const handlers = useRef(events);
+  handlers.current = events;
+  const subscriptions = useRef<(() => void)[]>([]);
   const instance = useRef<{board: GraphBoard; type: string; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
 
   useLayoutEffect(() => {
@@ -125,6 +131,19 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
         board.update();
       }
     }
+  });
+
+  useLayoutEffect(() => {
+    for (const unsubscribe of subscriptions.current) unsubscribe();
+    subscriptions.current = [];
+    for (const {element} of instance.current?.targets ?? []) {
+      for (const name of Object.keys(handlers.current ?? {})) {
+        const listener = (...args: unknown[]) => handlers.current?.[name]?.(element,...args);
+        element.on(name,listener);
+        subscriptions.current.push(() => { element.off(name,listener); });
+      }
+    }
+    return () => { for (const unsubscribe of subscriptions.current) unsubscribe(); subscriptions.current = []; };
   });
 
   useLayoutEffect(() => () => {

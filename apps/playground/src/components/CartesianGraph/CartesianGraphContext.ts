@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./jsxGraphEngine.js";
-import type { GraphActionContext, GraphAxis, GraphBounds, GraphValue } from "./graphTypes.js";
+import type { GraphActionContext, GraphAxis, GraphBounds, GraphValue, CompiledGraphValue } from "./graphTypes.js";
 
 /** Shared state and operations for components inside a CartesianGraph. */
 export type CartesianGraphContextValue = GraphActionContext & {
@@ -8,6 +8,10 @@ export type CartesianGraphContextValue = GraphActionContext & {
   board: GraphBoard | null;
   viewport: GraphBounds;
   values: readonly GraphValue[];
+  compiledValues: readonly CompiledGraphValue[];
+  inspectionReset: number;
+  debugKeepTooltips: boolean;
+  setHovered: (id: string | null) => void;
   hiddenIds: readonly string[];
   selectedId: string | null;
   axis: GraphAxis;

@@ -11,8 +11,9 @@ import { sameGraphBounds } from "./jsxGraphEngine.js";
 import { useControllableGraphState } from "./useControllableGraphState.js";
 import type { GraphBoard, GraphBoardReadyHandler } from "./jsxGraphEngine.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./jsxGraphEngine.js";
-import { CartesianGraphSidebar, type GraphSidebarConfig } from "./CartesianGraphSidebar.js";
+import { GraphSidebar, type GraphSidebarConfig } from "./CartesianGraphSidebar.js";
 export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebarActions.js";
+export { GraphSidebar, GraphSidebarRow } from "./CartesianGraphSidebar.js";
 export type { GraphSidebarConfig } from "./CartesianGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./CartesianGraphControls.js";
@@ -22,7 +23,9 @@ import { CartesianGraphContext, type CartesianGraphContextValue } from "./Cartes
 export { useCartesianGraph, useJSXGraphBoard } from "./CartesianGraphContext.js";
 export type { CartesianGraphContextValue } from "./CartesianGraphContext.js";
 export { GraphElement } from "./GraphElement.js";
-export type { GraphElementProps } from "./GraphElement.js";
+export type { GraphElementProps, GraphElementEvents, NativeElement } from "./GraphElement.js";
+export { GraphPoint } from "./GraphPoint.js";
+export type { GraphPointProps, GraphPointPosition } from "./GraphPoint.js";
 import "./CartesianGraph.css";
 
 /** Configuration for the interactive Cartesian graph. */
@@ -89,6 +92,8 @@ export type CartesianGraphProps = {
   onSelectedIdChange?: (id: string | null) => void;
   /** Sidebar configuration. Pass false to hide the entire sidebar. */
   sidebar?: GraphSidebarConfig | false;
+  /** Replace the sidebar contents while retaining its layout and resize divider. */
+  renderSidebar?: (graph: CartesianGraphContextValue) => ReactNode;
   /** Display numerical coordinates in the default curve tooltip. @default true */
   showCoordinates?: boolean;
   /** Display open and closed endpoints of continuous curves. Discrete points are unaffected. @default true */
@@ -133,7 +138,7 @@ export type CartesianGraphProps = {
  */
 const emptyValues: readonly GraphValue[] = [];
 
-export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, boardOptions, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, boardOptions, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const [board, setBoard] = useState<GraphBoard | null>(null);
@@ -189,7 +194,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     if (interaction?.selection === false || !values.some(value => value.id === id)) return;
     setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous);
   };
-  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, hiddenIds: hidden, selectedId: selected, axis, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, zoom, setAxis, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
+  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, axis, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, zoom, setAxis, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
@@ -199,11 +204,11 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
 
   const sidebarConfig = sidebar === false ? {} : sidebar ?? {};
   const sidebarValues = values.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
-  const hasSidebar = sidebar !== false && sidebarValues.length > 0;
+  const hasSidebar = sidebar !== false && (sidebarValues.length > 0 || !!renderSidebar);
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <CartesianGraphContext.Provider value={context}><div id={rootId} ref={container} tabIndex={-1} onPointerDownCapture={event => { if (event.target instanceof Element && event.target.closest(".cartesian-graph-board")) container.current?.focus({preventScroll:true}); }} style={{ ...style, "--_cg-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`cartesian-graph${className ? ` ${className}` : ""}${expanded ? " cartesian-graph-expanded" : ""}${hasSidebar ? "" : " cartesian-graph-no-sidebar"}${stacked ? " cartesian-graph-stacked" : ""}${resizable ? " cartesian-graph-resizable" : ""}`}>
-    {hasSidebar && <CartesianGraphSidebar id={`cartesian-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} graphActions={graphActions} inspectionReset={inspectionReset} canRemove={!!onValuesChange} onRemove={removeValue} onHoverCurve={setHovered} onSetVisible={setVisible} onSetSelected={selectValue} onSelectCurve={id => { if (interaction?.selection !== false && !hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
+    {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={boardOptions} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
