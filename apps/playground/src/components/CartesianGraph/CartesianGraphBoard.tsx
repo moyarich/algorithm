@@ -30,7 +30,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, interaction, axes, grid, onBoardReady, boardOptions, controlledViewport });
+  const { size, board } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -80,7 +80,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className="cartesian-graph-board" data-engine="jsxgraph" data-cursor={cursor}
-      style={{ touchAction: interaction?.pan === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
+      style={{ touchAction: boardOptions?.pan?.enabled === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
     <GraphMarkerLayer values={values} hidden={hidden} focused={focused} view={view} size={size} showEndpoints={showEndpoints} board={board} />
     {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;

@@ -13,19 +13,20 @@ type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph };
 export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ManagedCurve>;
+  defaultGrids: JXG.Grid[];
 };
 
 export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
-  const zoom = typeof options?.zoom === "object" ? options.zoom : {};
+  const zoom = typeof options?.zoom === "object" ? options.zoom as JXG.ZoomOptions & {pinch?: boolean; pinchHorizontal?: boolean; pinchVertical?: boolean} : {};
   return {
     pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
-    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, ...zoom,
+    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
       ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : zoom.factorX ?? 1.25, factorY: axis === "x" ? 1 : zoom.factorY ?? 1.25,
         pinch: false, pinchHorizontal: axis === "x" && zoom.pinch !== false, pinchVertical: axis === "y" && zoom.pinch !== false }) },
   };
 }
 
-function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
+function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, common?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
   const defaults = {
     name: "",
     withLabel: false,
@@ -52,7 +53,7 @@ function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes): JX
       label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     },
   };
-  return { ...defaults, ...native, label: { ...defaults.label, ...native?.label }, ticks: { ...defaults.ticks, ...native?.ticks, label: { ...defaults.ticks.label, ...native?.ticks?.label } } } as ReturnTypeAxis;
+  return { ...defaults, ...common, ...native, label: { ...defaults.label, ...common?.label, ...native?.label }, ticks: { ...defaults.ticks, ...common?.ticks, ...native?.ticks, label: { ...defaults.ticks.label, ...common?.ticks?.label, ...native?.ticks?.label } } } as ReturnTypeAxis;
 }
 
 type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes };
@@ -72,12 +73,12 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     showFullscreen: false, showScreenshot: false,
     ...native,
     boundingbox: [...view],
-    defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x), y: axisAttributes(theme, options?.defaultAxes?.y) },
+    defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x, typeof options?.axis === 'object' ? options.axis : undefined), y: axisAttributes(theme, options?.defaultAxes?.y, typeof options?.axis === 'object' ? options.axis : undefined) },
     grid: options?.grid === false ? false : gridAttributes(theme,options?.grid),
     resize: { enabled: false, throttle: 0 },
     ...navigationOptions(axis,options),
   } as Partial<JXG.BoardAttributes>);
-  return { board, curves: new Map() };
+  return { board, curves: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
 }
 
 function domainInView(value: CompiledGraphValue, view: GraphBounds): [number, number] | null {
@@ -114,12 +115,12 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
     for (const key of ["x","y"] as const) {
       const nativeAxis = axes?.[key];
       if (!nativeAxis) continue;
-      const attrs = axisAttributes(theme,options?.defaultAxes?.[key]);
+      const attrs = axisAttributes(theme,options?.defaultAxes?.[key],typeof options?.axis === 'object' ? options.axis : undefined);
       nativeAxis.setAttribute(attrs);
       nativeAxis.defaultTicks?.setAttribute(attrs.ticks);
     }
     const nativeGrid = gridAttributes(theme,options?.grid);
-    for (const grid of board.grids) (grid as JXG.Grid).setAttribute({ ...nativeGrid, ...nativeGrid.major } as JXG.GridAttributes);
+    for (const grid of engine.defaultGrids) grid.setAttribute({ ...nativeGrid, ...nativeGrid.major } as JXG.GridAttributes);
 
     for (const [id, managed] of curves) {
       if (desired.get(id) !== managed.source) {
@@ -158,9 +159,9 @@ export function resizeGraphEngine(engine: GraphEngine, size: { w: number; h: num
   const { board } = engine;
   if (Math.abs(board.canvasWidth - size.w) > .01 || Math.abs(board.canvasHeight - size.h) > .01) {
     board.resizeContainer(size.w, size.h, true, true);
-    board.setBoundingBox(view, false, "keep");
+    board.setBoundingBox(view, board.keepaspectratio, "keep");
   } else if (!sameGraphBounds(board.getBoundingBox(), view)) {
-    board.setBoundingBox(view, false, "update");
+    board.setBoundingBox(view, board.keepaspectratio, "update");
   }
 }
 
