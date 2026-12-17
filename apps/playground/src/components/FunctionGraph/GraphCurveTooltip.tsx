@@ -1,33 +1,55 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { CurveTooltipRenderer } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { GraphValueText } from "./GraphValueText.js";
 import type { inspectGraph } from "./inspectGraph.js";
 
 type Hit = ReturnType<typeof inspectGraph>[number];
 
-export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates }: {
+export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates, renderTooltip }: {
   hit: Hit;
   width: number;
   height: number;
   fields?: readonly GraphTextField[] | false;
   showCoordinates: boolean;
+  renderTooltip?: CurveTooltipRenderer;
 }) {
-  if (fields === false) return null;
-  const showDetails = !!fields?.length;
-  if (!showCoordinates && !showDetails) return null;
-  const below = hit.sy < (showDetails ? 120 : 36);
-  const center = Math.max(0, Math.min(width, hit.sx));
-  const left = Math.max(Math.min(60,width/2), Math.min(width-Math.min(60,width/2),center));
+  const tooltip = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState({width: 120, height: 28});
+  const showDetails = fields !== false && !!fields?.length;
+  const custom = fields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
+  const enabled = fields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || showDetails);
+  useLayoutEffect(() => {
+    const node = tooltip.current;
+    if (!node || !enabled) return;
+    const update = () => {
+      const rect = node.getBoundingClientRect();
+      setMeasured(previous => previous.width === rect.width && previous.height === rect.height ? previous : {width: rect.width, height: rect.height});
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [enabled]);
+  if (!enabled) return null;
+  const below = hit.sy < measured.height + 16 && height - hit.sy > hit.sy;
+  const half = Math.min(width / 2, measured.width / 2 + 6);
+  const left = Math.max(half, Math.min(width - half, hit.sx));
+  const top = below
+    ? Math.max(0, Math.min(height - measured.height - 4, hit.sy + 10))
+    : Math.min(height, Math.max(measured.height + 4, hit.sy - 10));
   return <>
     <span aria-hidden="true" className="function-graph-hit-dot" style={{left:hit.sx,top:hit.sy, "--curve-color":hit.value.color} as CSSProperties} />
-    <div role="tooltip" className="function-graph-hit-tooltip" data-below={below} style={{
+    <div ref={tooltip} role="tooltip" className="function-graph-hit-tooltip" data-custom={!!renderTooltip} data-below={below} style={{
       "--curve-color":hit.value.color,
       left,
       "--arrow-offset": `${hit.sx-left}px`,
-      top: below ? Math.min(height,hit.sy+10) : hit.sy-10,
+      top,
     } as CSSProperties}>
+      {renderTooltip ? custom : <>
       {showCoordinates && <span className="function-graph-hit-coordinates">{Number(hit.x.toPrecision(5))}, {Number(hit.y.toPrecision(5))}</span>}
       {showDetails && fields && <div className="function-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
+      </>}
     </div>
   </>;
 }
