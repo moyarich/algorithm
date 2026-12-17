@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/CartesianGraph/graphExpressions.js";
 import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphExpressions.js";
 import { clampSidebar } from "../src/components/CartesianGraph/graphViewport.js";
-import { nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
+import { nearestGraphHit } from "../src/components/CartesianGraph/GraphCurveTooltip.js";
 
 const curve = compileGraphValue({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
 

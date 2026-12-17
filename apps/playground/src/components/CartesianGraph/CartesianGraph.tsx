@@ -1,6 +1,4 @@
-import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties } from "react";
-import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
-import { CartesianGraphDivider } from "./CartesianGraphDivider.js";
+import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { compileGraphValue } from "./graphExpressions.js";
 import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
 import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
@@ -8,11 +6,10 @@ export { compileGraphValue } from "./graphExpressions.js";
 export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphAxis, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
 import { sameGraphBounds } from "./CartesianGraphBoard.js";
-import { useControllableGraphState } from "./useControllableGraphState.js";
 import type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
-import { GraphSidebar, type GraphSidebarConfig } from "./CartesianGraphSidebar.js";
-export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebarActions.js";
+import { GraphSidebar, CartesianGraphDivider, useGraphSidebarResize, type GraphSidebarConfig } from "./CartesianGraphSidebar.js";
+export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./CartesianGraphSidebar.js";
 export { GraphSidebar, GraphSidebarRow } from "./CartesianGraphSidebar.js";
 export type { GraphSidebarConfig } from "./CartesianGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
@@ -210,4 +207,23 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
       {children}
     </div>
   </div></CartesianGraphContext.Provider>;
+}
+
+/** React controlled/uncontrolled state. Controlled values stay authoritative; callbacks run outside state updaters. */
+function useControllableGraphState<T>(controlled: T | undefined, initial: () => T, onChange?: (value: T) => void, equal: (a: T, b: T) => boolean = Object.is): [T, Dispatch<SetStateAction<T>>] {
+  const [internal, setInternal] = useState(initial);
+  const value = controlled === undefined ? internal : controlled;
+  const current = useRef({ value, controlled, onChange, equal });
+  current.current = { value, controlled, onChange, equal };
+  const setValue = useCallback<Dispatch<SetStateAction<T>>>(update => {
+    const state = current.current;
+    const next = typeof update === "function" ? (update as (previous: T) => T)(state.value) : update;
+    if (state.equal(state.value, next)) return;
+    if (state.controlled === undefined) {
+      state.value = next;
+      setInternal(next);
+    }
+    state.onChange?.(next);
+  }, []);
+  return [value, setValue];
 }

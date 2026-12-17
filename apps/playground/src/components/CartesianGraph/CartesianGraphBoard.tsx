@@ -3,8 +3,7 @@ import JXG from "jsxgraph";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
-import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
-import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
+import { GraphCurveTooltip, inspectGraph, nearestGraphHit } from "./GraphCurveTooltip.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */

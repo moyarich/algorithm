@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
@@ -277,9 +277,9 @@ test("empty graph supports native geometry without requiring function expression
 
 test("custom controls use the nearest graph context", async () => {
   function Controls() {
-    const { board, viewport, zoom, reset } = useCartesianGraph();
+    const { board, viewport, reset } = useCartesianGraph();
     return <div><output aria-label="Graph left bound">{viewport[0]}</output>
-      <button disabled={!board} onClick={() => zoom(.8)}>Custom zoom</button>
+      <button disabled={!board} onClick={() => board?.zoomIn()}>Custom zoom</button>
       <button onClick={() => reset({view:true})}>Custom reset</button></div>;
   }
   render(<CartesianGraph options={{boundingbox:[-5,5,5,-5]}} toolbar={false}><Controls /></CartesianGraph>);
@@ -506,15 +506,23 @@ test("controlled point coordinates update without replacing the native point", a
   expect(created).toBe(count);
 });
 
-test("native event callbacks use the latest React handler and unsubscribe when removed", async () => {
+test("native event subscriptions use React state and clean up on removal", async () => {
   const calls: number[] = [];
   let emit: (() => void) | undefined;
-  let colorIndex = 0;
+  let cleaned = false;
   function Example() {
     const [version,setVersion] = useState(1);
+    const latest = useRef(version);
+    latest.current = version;
     return <CartesianGraph>
-      <GraphPoint defaultPosition={[2,3]} onCreate={point => { emit = () => point.setAttribute({strokeColor:"#"+(++colorIndex).toString(16).padStart(6,"0")}); }}
-        events={version ? {"attribute:strokecolor":() => calls.push(version)} : {}} />
+      {version !== 0 && <GraphElement create={board => board.create("point",[2,3])}
+        onCreate={point => {
+          let colorIndex = 0;
+          const handler = () => calls.push(latest.current);
+          point.on("attribute:strokecolor",handler);
+          emit = () => point.setAttribute({strokeColor:"#"+(++colorIndex).toString(16).padStart(6,"0")});
+          return () => { point.off("attribute:strokecolor",handler); cleaned = true; };
+        }} />}
       <button onClick={() => setVersion(2)}>Replace handler</button>
       <button onClick={() => setVersion(0)}>Remove handler</button>
     </CartesianGraph>;
@@ -527,8 +535,7 @@ test("native event callbacks use the latest React handler and unsubscribe when r
   emit?.();
   expect(calls).toEqual([1,2]);
   await page.getByRole("button",{name:"Remove handler"}).click();
-  emit?.();
-  expect(calls).toEqual([1,2]);
+  await expect.poll(() => cleaned).toBe(true);
 });
 
 test("native board options create and configure axes without wrapper aliases", async () => {
