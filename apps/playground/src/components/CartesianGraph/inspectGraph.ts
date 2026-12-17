@@ -1,30 +1,38 @@
 import type { CompiledGraphValue } from "./graphTypes.js";
-import { inDomain, safeEvaluate, type Point } from "./graphGeometry.js";
+import JXG from "jsxgraph";
+import { inDomain, type Point } from "./graphGeometry.js";
 import type { GraphBoard, GraphEngine } from "./jsxGraphEngine.js";
-import { nativeGraphTransform } from "./nativeGraphTransform.js";
+
+
+// Native geometry utility is available at runtime but absent from the upstream declarations.
+const geometry = (JXG as unknown as { Math: { Geometry: {
+  projectCoordsToCurve: (x:number,y:number,t:number,curve:JXG.Functiongraph,board:GraphBoard) => [JXG.Coords,number];
+}}}).Math.Geometry;
 
 export type GraphHit = { value: CompiledGraphValue; x:number; y:number; sx:number; sy:number; distance:number };
 
 /** Native hit testing; coordinate evaluation is solely for educational presentation. */
 export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curves"] | undefined, markers: GraphEngine["markers"] | undefined, hover: Point | null, hidden: readonly string[]): GraphHit[] {
   if (!board || !hover) return [];
-  const transform = nativeGraphTransform(board);
+  const mouse = new JXG.Coords(JXG.COORDS_BY_SCREEN,[hover.x,hover.y],board,false);
+  const [,x,y] = mouse.usrCoords;
   const hits: GraphHit[] = [];
-  const add = (value: CompiledGraphValue, x:number, y:number) => {
+  const add = (value: CompiledGraphValue, coords: JXG.Coords) => {
+    const [,x,y] = coords.usrCoords;
     if (hidden.includes(value.id) || !Number.isFinite(y)) return;
-    const sx = transform.px(x), sy = transform.py(y);
+    const [,sx,sy] = coords.scrCoords;
     if (sx < 0 || sy < 0 || sx > board.canvasWidth || sy > board.canvasHeight) return;
     hits.push({value,x,y,sx,sy,distance:Math.hypot(sx-hover.x,sy-hover.y)});
   };
   for (const {point,markers: members} of markers?.values() ?? []) {
     // The runtime Point method is missing in JSXGraph's declaration.
     if (!(point as unknown as {hasPoint:(x:number,y:number)=>boolean}).hasPoint(hover.x,hover.y)) continue;
-    for (const marker of members) add(marker.value,marker.x,marker.y);
+    for (const marker of members) add(marker.value,point.coords);
   }
-  const x = transform.x(hover.x);
   for (const {source,element} of curves?.values() ?? []) {
-    if (hidden.includes(source.id) || !inDomain(source,x) || !element.hasPoint(hover.x,hover.y)) continue;
-    add(source,x,safeEvaluate(source,x));
+    if (hidden.includes(source.id) || !element.hasPoint(hover.x,hover.y)) continue;
+    const [coords] = geometry.projectCoordsToCurve(x,y,x,element,board);
+    if (inDomain(source,coords.usrCoords[1])) add(source,coords);
   }
   return hits;
 }

@@ -3,7 +3,7 @@ import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardReadyHandler } from "./jsxGraphEngine.js";
-import { nativeGraphTransform } from "./nativeGraphTransform.js";
+import JXG from "jsxgraph";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useJSXGraphEngine } from "./useJSXGraphEngine.js";
 
@@ -62,9 +62,9 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   }, [debugKeepTooltips, nearest]);
   useEffect(() => { if (!debugKeepTooltips) setRetained(undefined); }, [debugKeepTooltips]);
   useEffect(() => { setHover(null); setRetained(undefined); }, [inspectionReset]);
-  const transform = board ? nativeGraphTransform(board) : null;
-  const saved = transform && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
-    ? { ...retained, sx: transform.px(retained.x), sy: transform.py(retained.y) } : undefined;
+  const savedCoords = board && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
+    ? new JXG.Coords(JXG.COORDS_BY_USER,[retained.x,retained.y],board,false).scrCoords : undefined;
+  const saved = savedCoords && retained ? { ...retained,sx:savedCoords[1],sy:savedCoords[2] } : undefined;
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
   const hasMarker = !!hit && !!markers && [...markers.values()].some(native => native.markers.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
   const cursor = dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
