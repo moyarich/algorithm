@@ -20,11 +20,12 @@ export type GraphSidebarConfig = {
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
-function SidebarItem({ value, config, visible, onToggle }: {
+function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
   value: GraphValue;
   config: GraphSidebarConfig;
   visible: boolean;
   onToggle: () => void;
+  onFocusCurve: (id: string | null) => void;
 }) {
   const tooltipId = useId();
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -32,7 +33,7 @@ function SidebarItem({ value, config, visible, onToggle }: {
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain);
   const Icon = visible ? Eye : EyeOff;
-  return <div className="function-graph-expression">
+  return <div className="function-graph-expression" onMouseEnter={() => onFocusCurve(value.id)} onMouseLeave={() => onFocusCurve(null)} onFocus={() => onFocusCurve(value.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusCurve(null); }}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <div className="function-graph-fields function-graph-tooltip-trigger"
       tabIndex={enabled ? 0 : undefined}
@@ -55,14 +56,15 @@ function SidebarItem({ value, config, visible, onToggle }: {
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onFocusCurve }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
   hidden: readonly string[];
   onToggle: (id: string) => void;
+  onFocusCurve: (id: string | null) => void;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
-    {values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} />)}
+    {values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}
   </aside>;
 }
