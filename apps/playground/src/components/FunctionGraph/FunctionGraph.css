@@ -154,7 +154,7 @@
 .function-graph-hit-dot { position:absolute; z-index:6; pointer-events:none; width:9px; height:9px; border-radius:50%; border:2px solid var(--background,#fff); background:var(--curve-color); transform:translate(-50%,-50%); box-shadow:0 0 0 1px var(--curve-color); }
 .function-graph-hit-tooltip { position:absolute; z-index:7; pointer-events:none; transform:translate(-50%,-100%); max-width:calc(100% - 12px); width:max-content; padding:5px 11px; border-radius:16px; background:var(--curve-color); color:#171717; font-size:12px; font-weight:600; line-height:1.4; box-shadow:0 2px 6px #0001; font-variant-numeric:tabular-nums; }
 .function-graph-hit-tooltip[data-below="true"] { transform:translateX(-50%); }
-.function-graph-hit-tooltip::after { content:""; position:absolute; width:8px; height:8px; background:inherit; left:calc(50% - 4px); bottom:-4px; transform:rotate(45deg); }
+.function-graph-hit-tooltip::after { content:""; position:absolute; width:8px; height:8px; background:inherit; left:clamp(8px,calc(50% - 4px + var(--arrow-offset,0px)),calc(100% - 16px)); bottom:-4px; transform:rotate(45deg); }
 .function-graph-hit-tooltip[data-below="true"]::after { bottom:auto; top:-4px; }
 .function-graph-hit-coordinates { white-space:nowrap; }
 .function-graph-hit-details { display:flex; flex-direction:column; gap:2px; font-weight:400; }
