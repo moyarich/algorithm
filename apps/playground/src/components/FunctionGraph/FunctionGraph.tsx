@@ -8,6 +8,7 @@ export { compileGraphValue } from "./compileGraphValue.js";
 export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer } from "./graphTypes.js";
 import { FunctionGraphCanvas } from "./FunctionGraphCanvas.js";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
+export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebarActions.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
 import { FunctionGraphControls } from "./FunctionGraphControls.js";
@@ -51,7 +52,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <div ref={container} style={{ "--_fg-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} onHoverCurve={setHovered} onSelectCurve={id => setSelected(previous => previous === id ? null : id)} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (!hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
