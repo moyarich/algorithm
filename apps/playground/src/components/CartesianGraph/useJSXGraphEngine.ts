@@ -128,6 +128,8 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     updateGraphEngine(engine,values,hidden,focused,theme);
   }, [engine,values,hidden,focused,theme]);
 
+  // Only integer samples require viewport-dependent membership. Native endpoints move with the board.
+  const markerView = values.some(value => value.integerOnly && !hidden.includes(value.id)) ? view : null;
   useLayoutEffect(() => {
     if (!engine || !theme) return;
     const {board,markers} = engine;
@@ -137,7 +139,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     } finally {
       board.unsuspendUpdate();
     }
-  }, [engine,values,hidden,focused,view,size,theme,showEndpoints]);
+  }, [engine,values,hidden,focused,markerView,theme,showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;

@@ -83,3 +83,15 @@ it("plots the factorial gamma extension continuously without standalone integer 
   expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
   expect(collectGraphMarkers([factorial],[0,30,5,0],true).flat().map(({x,kind})=>({x,kind}))).toEqual([{x:1,kind:"endpoint"}]);
 });
+
+it("retains finite endpoints outside the viewport for native clipping", () => {
+  expect(collectGraphMarkers([curve],[20,30,40,10],true).flat().map(({x,y})=>[x,y])).toEqual([[1,1],[5,5]]);
+});
+
+it("anchors large integer sample ranges independently of pan position", () => {
+  const value = compileGraphValue({id:"d",label:"D",color:"#123456",expression:"0",integerOnly:true});
+  const sample = (left:number) => collectGraphMarkers([value],[left,1,left+5000,-1],false).flat().map(marker=>marker.x);
+  const first = sample(0), second = sample(1);
+  expect(first.length).toBeLessThanOrEqual(2000);
+  expect(second.every(x=>first.includes(x) || x>5000)).toBe(true);
+});
