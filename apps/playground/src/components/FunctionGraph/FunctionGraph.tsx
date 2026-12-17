@@ -19,7 +19,7 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   sidebar?: GraphSidebarConfig | false;
   showCoordinates?: boolean;
   showEndpoints?: boolean;
-  /** Optional rich fields in the plot tooltip; by default only coordinates are shown. */
+  /** Optional rich fields in the plot tooltip; defaults to the function label alongside coordinates. */
   curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
   /** Replaces the default plot tooltip content with a React node. */
   renderCurveTooltip?: CurveTooltipRenderer;
