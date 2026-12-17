@@ -1,4 +1,4 @@
-import type { CompiledGraphValue } from "./FunctionGraph.js";
+import type { CompiledGraphValue } from "./graphTypes.js";
 
 export type Point = { x: number; y: number };
 
