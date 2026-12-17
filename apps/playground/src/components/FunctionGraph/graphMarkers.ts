@@ -1,7 +1,7 @@
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import { graphEndpoints, inDomain, safeEvaluate } from "./graphGeometry.js";
 
-export type GraphMarker = { x:number; y:number; open:boolean; value:CompiledGraphValue };
+export type GraphMarker = { x:number; y:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphValue };
 
 /** Group only mathematically coincident points, never nearby screen pixels. */
 export function groupGraphMarkers(markers: readonly GraphMarker[]) {
@@ -26,12 +26,12 @@ export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,t,
       for (let x=start; x<=end; x+=step) {
         if (!inDomain(value,x)) continue;
         const y = safeEvaluate(value,x);
-        if (Number.isFinite(y) && y>=b && y<=t) markers.push({x,y,open:false,value});
+        if (Number.isFinite(y) && y>=b && y<=t) markers.push({x,y,open:false,kind:"discrete",value});
         if (x+step === x) break;
       }
     } else if (showEndpoints) {
       for (const point of graphEndpoints(value)) {
-        if (point.x>=l && point.x<=r && point.y>=b && point.y<=t) markers.push({...point,value});
+        if (point.x>=l && point.x<=r && point.y>=b && point.y<=t) markers.push({...point,kind:"endpoint",value});
       }
     }
   }
