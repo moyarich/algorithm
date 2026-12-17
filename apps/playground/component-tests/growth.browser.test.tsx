@@ -696,3 +696,22 @@ test("toolbar width can be resized and restored after minimizing", async () => {
   await userEvent.keyboard("{Home}");
   await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("width: 220px"));
 });
+
+test("narrow toolbar wraps actions without clipping or scrolling", async () => {
+  render(<CartesianGraph toolbar={{defaultWidth:190}} />);
+  const toolbar = page.getByRole("group",{name:"Graph navigation"});
+  await expect.element(toolbar.getByRole("button",{name:"Reset view",exact:true})).toBeVisible();
+  const group = toolbar.element();
+  const actions = group.querySelector(".cartesian-graph-controls-actions")!;
+  const buttons = Array.from(actions.querySelectorAll("button"));
+  expect(buttons).toHaveLength(13);
+  expect(actions.scrollWidth).toBeLessThanOrEqual(actions.clientWidth);
+  expect(new Set(buttons.map(button => Math.round(button.getBoundingClientRect().top))).size).toBeGreaterThan(1);
+  const bounds = group.getBoundingClientRect();
+  for (const button of buttons) {
+    const rect = button.getBoundingClientRect();
+    expect(rect.left).toBeGreaterThanOrEqual(bounds.left);
+    expect(rect.right).toBeLessThanOrEqual(bounds.right);
+    expect(rect.bottom).toBeLessThanOrEqual(bounds.bottom);
+  }
+});

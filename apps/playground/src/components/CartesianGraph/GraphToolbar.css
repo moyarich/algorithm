@@ -20,6 +20,7 @@
   left: calc(10px + (100% - 20px) * var(--_cg-controls-x, 1));
   top: calc(10px + (100% - 20px) * var(--_cg-controls-y, 1));
   transform: translate(calc(-100% * var(--_cg-controls-x, 1)), calc(-100% * var(--_cg-controls-y, 1)));
+  width: max-content;
   max-width: calc(100% - 20px);
   box-sizing: border-box;
   z-index: 10;
@@ -33,9 +34,17 @@
   box-shadow: var(--_cg-controls-shadow);
 }
 .cartesian-graph-control-separator { flex: none; width: 1px; height: 18px; margin: 0 2px; background: var(--_cg-controls-border); }
-.cartesian-graph-controls button { width:var(--_cg-controls-button-size); height:var(--_cg-controls-button-size); }
+.cartesian-graph .cartesian-graph-controls button { width:var(--_cg-controls-button-size); height:var(--_cg-controls-button-size); }
 
-.cartesian-graph-controls-actions { display: flex; align-items: center; gap: 1px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: thin; }
+.cartesian-graph-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
 .cartesian-graph .cartesian-graph-controls-grip { cursor: grab; touch-action: none; }
 .cartesian-graph .cartesian-graph-controls-grip:active { cursor: grabbing; }
 

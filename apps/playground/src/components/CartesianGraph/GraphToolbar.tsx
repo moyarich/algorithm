@@ -89,7 +89,10 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
     const node = pill.current, parent = node?.offsetParent;
     if (!node || !(parent instanceof HTMLElement)) return null;
     const limit = Math.max(0,parent.clientWidth-20);
-    const minimum = Math.min(limit,Math.max(96,node.offsetWidth-(node.querySelector(".cartesian-graph-controls-actions")?.clientWidth ?? 0)+32));
+    const actionRow = node.querySelector(".cartesian-graph-controls-actions");
+    const buttonWidth = actionRow?.querySelector("button")?.offsetWidth ?? 30;
+    // Leave room for at least two actions alongside the persistent handles.
+    const minimum = Math.min(limit,Math.max(96,node.offsetWidth-(actionRow?.clientWidth ?? 0)+2*buttonWidth+1));
     return {node,limit,minimum};
   };
   const boundedWidth = (value:number,minimum:number,limit:number) => Math.max(minimum,Math.min(limit,value));
