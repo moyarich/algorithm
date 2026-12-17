@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { drawFunctionGraph } from "./drawFunctionGraph.js";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
-import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer } from "./graphTypes.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useGraphPointerNavigation } from "./useGraphPointerNavigation.js";
 
-export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields }: {
+export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -16,6 +16,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   showCoordinates: boolean;
   showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
+  renderTooltip?: CurveTooltipRenderer;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size,setSize] = useState({w:0,h:0});
@@ -42,6 +43,6 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
     <canvas ref={canvas} className="function-graph-canvas"
       data-cursor={dragging ? "grabbing" : nearest ? "crosshair" : "grab"}
       {...pointerHandlers} />
-    {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} showCoordinates={showCoordinates} />}
+    {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }
