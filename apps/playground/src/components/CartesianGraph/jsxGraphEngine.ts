@@ -35,7 +35,7 @@ export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractio
   };
 }
 
-function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): JXG.AxisAttributes & { ticks: JXG.TicksOptions } {
+function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
   return {
     name: config?.label ?? "",
     withLabel: !!config?.label,
