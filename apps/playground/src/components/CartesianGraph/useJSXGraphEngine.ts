@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type 
 import { createGraphEngine, disposeGraphEngine, navigationOptions, resizeGraphEngine, sameGraphBounds, updateGraphEngine, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphBoardTheme.js";
 import { isGraphBounds } from "./graphViewport.js";
-import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 
 type EngineOptions = {
   view: GraphBounds;
@@ -15,6 +15,7 @@ type EngineOptions = {
   axes?: GraphAxesConfig;
   grid?: GraphGridConfig;
   onBoardReady?: GraphBoardReadyHandler;
+  boardOptions?: GraphBoardOptions;
 };
 
 /** Own the native board lifetime, synchronize its viewport and reconcile managed graph objects. */
@@ -43,7 +44,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
       const resolvedTheme = refreshTheme();
       if (!owned) {
         const initial = current.current;
-        owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axes, initial.grid, initial.axis, initial.interaction);
+        owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axes, initial.grid, initial.axis, initial.interaction, initial.boardOptions);
         const board = owned.board;
         board.on("boundingbox", () => {
           if (syncing.current) return;
@@ -82,7 +83,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [host]);
 
-  const { view, values, hidden, focused, axis, interaction, axes, grid, onBoardReady } = options;
+  const { view, values, hidden, focused, axis, interaction, axes, grid, onBoardReady, boardOptions } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -93,8 +94,8 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine) return;
-    engine.board.setAttribute(navigationOptions(axis, interaction));
-  }, [engine, axis, interaction?.pan, interaction?.wheelZoom, interaction?.pinchZoom]);
+    engine.board.setAttribute(navigationOptions(axis, interaction, boardOptions));
+  }, [engine, axis, interaction?.pan, interaction?.wheelZoom, interaction?.pinchZoom, boardOptions]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;

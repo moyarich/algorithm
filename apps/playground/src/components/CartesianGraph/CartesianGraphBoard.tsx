@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import type { GraphTextField } from "./GraphValueText.js";
-import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardReadyHandler } from "./jsxGraphEngine.js";
 import { collectGraphMarkers } from "./graphMarkers.js";
 import { graphTransform } from "./graphViewport.js";
@@ -10,7 +10,7 @@ import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useJSXGraphEngine } from "./useJSXGraphEngine.js";
 
 /** Native JSXGraph surface with independently rendered React marker and tooltip layers. */
-export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, axes, grid, onBoardReady, inspectionReset }: {
+export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, axes, grid, onBoardReady, boardOptions, inspectionReset }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -26,11 +26,12 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   axes?: GraphAxesConfig;
   grid?: GraphGridConfig;
   onBoardReady?: GraphBoardReadyHandler;
+  boardOptions?: GraphBoardOptions;
   inspectionReset: number;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, interaction, axes, grid, onBoardReady });
+  const { size } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, interaction, axes, grid, onBoardReady, boardOptions });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);

@@ -1,5 +1,5 @@
 import JXG from "jsxgraph";
-import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions, GraphAxisAttributes } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 import { isGraphBounds } from "./graphViewport.js";
@@ -18,10 +18,10 @@ export type GraphEngine = {
   curves: Map<string, ManagedCurve>;
 };
 
-export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractionConfig) {
+export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractionConfig, options?: GraphBoardOptions) {
   const pinch = interaction?.pinchZoom !== false;
   return {
-    pan: { enabled: interaction?.pan !== false, needShift: false, needTwoFingers: false },
+    pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan, ...(interaction?.pan === undefined ? {} : { enabled: interaction.pan }) },
     zoom: {
       enabled: interaction?.wheelZoom !== false || pinch,
       wheel: interaction?.wheelZoom !== false,
@@ -31,12 +31,18 @@ export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractio
       pinch: pinch && axis === "both",
       pinchHorizontal: pinch && axis === "x",
       pinchVertical: pinch && axis === "y",
+      ...(typeof options?.zoom === "object" ? options.zoom : {}),
+      ...(options?.zoom === false ? { enabled: false } : {}),
+      ...(interaction?.wheelZoom === undefined ? {} : { wheel: interaction.wheelZoom }),
+      ...(interaction?.pinchZoom === undefined ? {} : { pinch: pinch && axis === "both", pinchHorizontal: pinch && axis === "x", pinchVertical: pinch && axis === "y" }),
+      ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : 1.25, factorY: axis === "x" ? 1 : 1.25 }),
     },
   };
 }
 
 function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
-  return {
+  const native = config?.attributes;
+  const defaults = {
     name: config?.label ?? "",
     withLabel: !!config?.label,
     visible: config?.visible !== false,
@@ -62,11 +68,20 @@ function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): 
       label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     },
   };
+  return { ...defaults, ...native, label: { ...defaults.label, ...native?.label }, ticks: { ...defaults.ticks, ...native?.ticks, label: { ...defaults.ticks.label, ...native?.ticks?.label } } } as ReturnTypeAxis;
+}
+
+type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes };
+
+function gridAttributes(theme: GraphBoardTheme, grid?: GraphGridConfig) {
+  return { visible: grid?.visible !== false, highlight: false, fixed: true, majorStep: "auto", minorElements: 0, ...grid?.attributes,
+    major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false, ...(grid?.attributes?.major as Record<string, unknown> | undefined) } };
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
-export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axes?: GraphAxesConfig, grid?: GraphGridConfig, axis: GraphAxis = "both", interaction?: GraphInteractionConfig): GraphEngine {
+export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axes?: GraphAxesConfig, grid?: GraphGridConfig, axis: GraphAxis = "both", interaction?: GraphInteractionConfig, options?: GraphBoardOptions): GraphEngine {
   const board = JXG.JSXGraph.initBoard(host, {
+    ...options,
     boundingbox: view,
     renderer: "svg",
     axis: false,
@@ -78,21 +93,13 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     showFullscreen: false,
     showScreenshot: false,
     resize: { enabled: false, throttle: 0 },
-    ...navigationOptions(axis, interaction),
+    ...navigationOptions(axis, interaction, options),
   });
   try {
     board.suspendUpdate();
     const xAxis = board.create("axis", [[0, 0], [1, 0]], axisAttributes(theme, axes?.x));
     const yAxis = board.create("axis", [[0, 0], [0, 1]], axisAttributes(theme, axes?.y));
-    const gridAttributes = {
-      visible: grid?.visible !== false,
-      highlight: false,
-      fixed: true,
-      majorStep: "auto",
-      minorElements: 0,
-      major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false },
-    };
-    const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes as JXG.GridAttributes);
+    const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes(theme, grid) as JXG.GridAttributes);
     board.unsuspendUpdate();
     return { board, xAxis, yAxis, grid: gridElement, curves: new Map() };
   } catch (error) {
@@ -118,7 +125,7 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Function
   const range = () => domainInView(value, board.getBoundingBox()) ?? [0, 0];
   const attributes = {
     name: "", withLabel: false, fixed: true, highlight: false,
-    strokeColor: value.color, doAdvancedPlot: true, visible: false,
+    strokeColor: value.color, doAdvancedPlot: true, ...value.attributes, visible: false,
   };
   return board.create("functiongraph", [evaluate, () => range()[0], () => range()[1]], attributes as JXG.FunctiongraphAttributes);
 }
@@ -134,12 +141,8 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
     yAxis.setAttribute(axisAttributes(theme, axes?.y));
     xAxis.defaultTicks.setAttribute(axisAttributes(theme, axes?.x).ticks);
     yAxis.defaultTicks.setAttribute(axisAttributes(theme, axes?.y).ticks);
-    engine.grid.setAttribute({
-      visible: grid?.visible !== false,
-      strokeColor: theme.gridColor,
-      strokeOpacity: theme.gridOpacity,
-      strokeWidth: theme.gridWidth,
-    });
+    const nativeGrid = gridAttributes(theme, grid);
+    engine.grid.setAttribute({ ...nativeGrid, ...nativeGrid.major, visible: nativeGrid.visible } as JXG.GridAttributes);
 
     for (const [id, managed] of curves) {
       if (desired.get(id) !== managed.source) {
@@ -155,11 +158,12 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
         curves.set(value.id, managed);
       }
       managed.element.setAttribute({
-        visible: !hidden.includes(value.id) && domainInView(value, view) !== null,
         strokeColor: value.color,
         strokeWidth: value.id === focused ? theme.selectedCurveWidth : theme.curveWidth,
         strokeOpacity: activeFocus && value.id !== focused ? theme.dimmedOpacity : 1,
         layer: value.id === focused ? 8 : 5,
+        ...value.attributes,
+        visible: !hidden.includes(value.id) && domainInView(value, view) !== null,
       });
     }
   } finally {

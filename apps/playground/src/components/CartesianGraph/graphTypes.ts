@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type JXG from "jsxgraph";
 
 /**
  * A single mathematical expression and its display metadata.
@@ -31,6 +32,8 @@ export type GraphValue = {
    * @example [1]
    */
   domain?: readonly [number, number?];
+  /** Native JSXGraph functiongraph attributes. Applied after theme defaults; visibility and domain remain managed by CartesianGraph. */
+  attributes?: GraphFunctionAttributes;
   /** Plot only integer inputs as discrete points. @default false */
   integerOnly?: boolean;
   /** Exclude the lower domain endpoint and render it as an open marker. @default false */
@@ -138,8 +141,21 @@ export type GraphAxisConfig = {
   visible?: boolean;
   showTicks?: boolean;
   label?: string;
+  /** Native JSXGraph axis attributes, including nested ticks and label options. */
+  attributes?: GraphAxisAttributes;
 };
 export type GraphAxesConfig = { x?: GraphAxisConfig; y?: GraphAxisConfig };
-export type GraphGridConfig = { visible?: boolean };
+export type GraphGridConfig = { visible?: boolean; /** Native JSXGraph grid attributes. */ attributes?: GraphGridAttributes };
 /** Override the built-in mathematical compiler. */
 export type GraphCompiler = (value: GraphValue) => CompiledGraphValue;
+
+/** Native JSXGraph option types with an escape hatch for attributes missing in upstream declarations. */
+export type GraphNativeAttributes<T> = Partial<T> & Record<string, unknown>;
+/** Native board options. Viewport, managed axes/grid and resize lifecycle remain owned by CartesianGraph. */
+export type GraphBoardOptions = GraphNativeAttributes<Omit<JXG.BoardAttributes, "boundingbox" | "boundingBox" | "axis" | "grid" | "resize" | "keepAspectRatio" | "keepaspectratio" | "renderer">>;
+export type GraphAxisAttributes = GraphNativeAttributes<Omit<JXG.AxisAttributes, "ticks" | "label">> & {
+  ticks?: GraphNativeAttributes<JXG.TicksOptions>;
+  label?: GraphNativeAttributes<JXG.LabelOptions>;
+};
+export type GraphGridAttributes = GraphNativeAttributes<JXG.GridAttributes>;
+export type GraphFunctionAttributes = GraphNativeAttributes<JXG.FunctiongraphAttributes>;

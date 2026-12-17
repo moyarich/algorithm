@@ -3,9 +3,9 @@ import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
 import { CartesianGraphDivider } from "./CartesianGraphDivider.js";
 import { compileGraphValue } from "./compileGraphValue.js";
 import { defaultBounds, zoomBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
-import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler } from "./graphTypes.js";
+import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
 export { compileGraphValue } from "./compileGraphValue.js";
-export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler, GraphBounds, GraphAxis, GraphAxisConfig } from "./graphTypes.js";
+export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler, GraphBounds, GraphAxis, GraphAxisConfig, GraphBoardOptions, GraphNativeAttributes, GraphAxisAttributes, GraphGridAttributes, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
 import type { GraphBoardReadyHandler } from "./jsxGraphEngine.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./jsxGraphEngine.js";
@@ -40,6 +40,8 @@ export type CartesianGraphProps = {
    * The component owns the board lifetime, viewport, axes and managed expression curves.
    */
   onBoardReady?: GraphBoardReadyHandler;
+  /** Native JSXGraph board initialization options; navigation options also update live. Managed viewport, renderer, axes, grid and resize settings are reserved. */
+  boardOptions?: GraphBoardOptions;
   /**
    * Receives a new expression array when a custom action removes or restores values.
    * Update `values` to accept the change. Omit for a read-only expression list.
@@ -108,7 +110,7 @@ export type CartesianGraphProps = {
  */
 const emptyValues: readonly GraphValue[] = [];
 
-export function CartesianGraph({ id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+export function CartesianGraph({ id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, boardOptions, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const originalValues = useRef(inputValues.slice());
@@ -163,7 +165,7 @@ export function CartesianGraph({ id: rootId, className, style, interaction, axes
     {hasSidebar && <CartesianGraphSidebar id={`cartesian-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} selected={selected} graphActions={graphActions} inspectionReset={inspectionReset} canRemove={!!onValuesChange} onRemove={removeValue} onHoverCurve={setHovered} onSetVisible={(id, visible) => { setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]); if (!visible) setSelected(previous => previous === id ? null : previous); }} onSetSelected={(id, active) => interaction?.selection !== false && setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous)} onSelectCurve={id => { if (interaction?.selection !== false && !hidden.includes(id)) setSelected(previous => previous === id ? null : id); }} onToggle={id => { setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]); setSelected(previous => previous === id ? null : previous); }} />}
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} onBoardReady={onBoardReady} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} onBoardReady={onBoardReady} boardOptions={boardOptions} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       <CartesianGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => reset(resetOptions ?? { view: true })} resetLabel={resetOptions === undefined ? "Reset view" : "Reset graph"} />
     </div>
   </div>;
