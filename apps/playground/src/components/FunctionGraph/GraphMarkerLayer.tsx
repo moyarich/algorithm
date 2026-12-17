@@ -29,8 +29,9 @@ export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndp
       const closed = shown.filter(marker=>!marker.open);
       const open = shown.filter(marker=>marker.open);
       const endpoint = shown.some(marker=>marker.kind==="endpoint");
+      const closedEndpoint = shown.some(marker=>marker.kind==="endpoint" && !marker.open);
       const discrete = shown.some(marker=>marker.kind==="discrete");
-      return <span key={`${x}:${y}`} className={`function-graph-point${endpoint?" function-graph-endpoint":""}${discrete?" function-graph-discrete-point":""}${open.length?" function-graph-open-endpoint":""}${closed.length?" function-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
+      return <span key={`${x}:${y}`} className={`function-graph-point${endpoint?" function-graph-endpoint":""}${discrete?" function-graph-discrete-point":""}${open.length?" function-graph-open-endpoint":""}${closedEndpoint?" function-graph-closed-endpoint function-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
         left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? .35 : 1,
         "--point-fill":closed.length?markerColors(closed):"var(--background,#fff)",
         "--point-ring":open.length?markerColors(open):"transparent",
