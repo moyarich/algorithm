@@ -231,11 +231,9 @@ test("empty reset options restore deleted expressions and interaction state", as
   render(<EditableGraph />);
   await page.getByRole("button",{name:"Remove Linear function",exact:true}).click();
   await page.getByRole("button",{name:"Constant function",exact:true}).click();
-  await page.getByRole("button",{name:"Horizontal zoom",exact:true}).click();
   await page.getByRole("button",{name:"Reset graph",exact:true}).click();
   await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toBeVisible();
   await expect.element(page.getByRole("button",{name:"Constant function",exact:true})).toHaveAttribute("aria-pressed","true");
-  await expect.element(page.getByRole("button",{name:"Horizontal zoom",exact:true})).toHaveAttribute("aria-pressed","false");
 });
 
 test("custom reset with specific options preserves other interaction state", async () => {
@@ -665,21 +663,19 @@ test("toolbar can move, minimize and restore its actions", async () => {
   await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("--_cg-controls-x: 0.1"));
 });
 
-test("axis toolbar preserves native zoom configuration changed by consumers", async () => {
+test("toolbar preserves native zoom configuration changed by consumers", async () => {
   let board: GraphBoard | undefined;
   render(<CartesianGraph options={{boundingbox:[-5,5,5,-5]}} onBoardReady={native => {
     board=native;
     native.setAttribute({zoom:{factorX:2,factorY:1.5}});
   }} />);
   await expect.poll(() => !!board).toBe(true);
-  await page.getByRole("button",{name:"Horizontal zoom",exact:true}).click();
   await page.getByRole("button",{name:"Zoom in",exact:true}).click();
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-2.5);
-  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5);
-  await page.getByRole("button",{name:"Horizontal zoom",exact:true}).click();
+  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5/1.5);
   await page.getByRole("button",{name:"Zoom in",exact:true}).click();
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-1.25);
-  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5/1.5);
+  await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5/1.5/1.5);
 });
 
 test("toolbar width can be resized and restored after minimizing", async () => {
@@ -704,7 +700,7 @@ test("narrow toolbar wraps actions without clipping or scrolling", async () => {
   const group = toolbar.element();
   const actions = group.querySelector(".cartesian-graph-controls-actions")!;
   const buttons = Array.from(actions.querySelectorAll("button"));
-  expect(buttons).toHaveLength(13);
+  expect(buttons).toHaveLength(11);
   expect(actions.scrollWidth).toBeLessThanOrEqual(actions.clientWidth);
   expect(new Set(buttons.map(button => Math.round(button.getBoundingClientRect().top))).size).toBeGreaterThan(1);
   const bounds = group.getBoundingClientRect();

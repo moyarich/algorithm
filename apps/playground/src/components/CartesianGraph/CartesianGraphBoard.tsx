@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type PointerEvent, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
-import type { CompiledGraphValue, GraphAxis, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
 import { GraphCurveTooltip, inspectGraph, nearestGraphHit } from "./GraphCurveTooltip.js";
@@ -77,24 +77,6 @@ function navigationOptions(options?: GraphBoardOptions) {
     pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
     zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...(typeof options?.zoom === "object" ? options.zoom : {}) },
   };
-}
-
-type NativeZoom = { factorx:number; factory:number; pinch:boolean; pinchhorizontal:boolean; pinchvertical:boolean };
-function nativeZoom(board:GraphBoard) {
-  // JSXGraph normalizes attribute names to lowercase internally.
-  return board.attr.zoom as unknown as NativeZoom;
-}
-
-/** Axis selection is a temporary UI override, not a replacement for native zoom configuration. */
-function restrictZoom(board:GraphBoard, axis:GraphAxis, baseline:NativeZoom) {
-  const zoom = {
-    factorX: axis === "y" ? 1 : baseline.factorx,
-    factorY: axis === "x" ? 1 : baseline.factory,
-    pinch: axis === "both" ? baseline.pinch : false,
-    pinchHorizontal: axis === "both" ? baseline.pinchhorizontal : axis === "x" && baseline.pinch,
-    pinchVertical: axis === "both" ? baseline.pinchvertical : axis === "y" && baseline.pinch,
-  };
-  board.setAttribute({zoom});
 }
 
 // Native merge preserves functions and geometry references and handles nested attributes.
@@ -223,7 +205,6 @@ type EngineOptions = {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
-  axis: GraphAxis;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
@@ -312,7 +293,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [host]);
 
-  const { view, values, hidden, focused, axis, onBoardReady, boardOptions, showEndpoints } = options;
+  const { view, values, hidden, focused, onBoardReady, boardOptions, showEndpoints } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -324,19 +305,6 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     finally { syncing.current = false; }
   }, [engine, view]);
 
-  const zoomBaseline = useRef<{board:GraphBoard; zoom:NativeZoom} | null>(null);
-  useLayoutEffect(() => {
-    if (!engine) return;
-    const {board} = engine;
-    if (zoomBaseline.current && zoomBaseline.current.board !== board) zoomBaseline.current = null;
-    if (axis === "both") {
-      if (zoomBaseline.current) restrictZoom(board,axis,zoomBaseline.current.zoom);
-      zoomBaseline.current = null;
-    } else {
-      zoomBaseline.current ??= {board,zoom:{...nativeZoom(board)}};
-      restrictZoom(board,axis,zoomBaseline.current.zoom);
-    }
-  }, [engine, axis]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
@@ -382,13 +350,12 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 }
 
 /** Native JSXGraph surface with a React educational tooltip layer. */
-export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+export function CartesianGraphBoard({ values, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
   setView: React.Dispatch<React.SetStateAction<GraphBounds>>;
-  axis: "both" | "x" | "y";
   showCoordinates: boolean;
   showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
@@ -402,7 +369,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport, showEndpoints });
+  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);

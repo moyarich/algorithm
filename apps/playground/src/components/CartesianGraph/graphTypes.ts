@@ -54,8 +54,6 @@ export type CompiledGraphValue = GraphValue & {
 
 /** Cartesian viewport in [left, top, right, bottom] order. */
 export type GraphBounds = [left: number, top: number, right: number, bottom: number];
-/** Axis restriction for zoom navigation. */
-export type GraphAxis = "both" | "x" | "y";
 
 /** Mathematical point and expression passed to a custom curve tooltip. */
 export type CurveTooltipContext = {
@@ -99,7 +97,6 @@ export type GraphResetOptions = {
   /** Restore the configured initial sidebar size. */
   sidebar?: boolean;
   /** Restore zoom on both axes. */
-  axis?: boolean;
   /** Exit expanded fullscreen layout. */
   fullscreen?: boolean;
 };
@@ -113,7 +110,7 @@ export type GraphActionContext = {
    * Only true flags are applied when a nonempty options object is supplied.
    * Expression restoration is skipped in read-only graphs.
    * @example reset()
-   * @example reset({ view: true, axis: true })
+   * @example reset({ view: true, selection: true })
    */
   reset: (options?: GraphResetOptions) => void;
 };

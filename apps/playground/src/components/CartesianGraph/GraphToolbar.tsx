@@ -1,4 +1,4 @@
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis, Scaling } from "lucide-react";
+import { Maximize, Minimize, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis, Scaling } from "lucide-react";
 import { useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
@@ -18,7 +18,7 @@ export type GraphToolbarAction = {
   className?: ActionOption<string>;
 };
 
-export type GraphToolbarBuiltin = "fullscreen" | "zoom-x" | "zoom-y" | "zoom-in" | "zoom-out" | "reset" | "pan-left" | "pan-right" | "pan-up" | "pan-down" | "zoom-100" | "fit-points" | "clear-traces" | "screenshot";
+export type GraphToolbarBuiltin = "fullscreen" | "zoom-in" | "zoom-out" | "reset" | "pan-left" | "pan-right" | "pan-up" | "pan-down" | "zoom-100" | "fit-points" | "clear-traces" | "screenshot";
 export type GraphToolbarActionEntry = "default" | "separator" | GraphToolbarBuiltin | GraphToolbarAction;
 
 /** Anchor within the available graph area, with normalized coordinates for custom positions. */
@@ -45,7 +45,7 @@ export type GraphToolbarConfig = {
   className?: string;
 };
 
-const defaultActions: readonly GraphToolbarActionEntry[] = ["fullscreen", "pan-left", "pan-right", "pan-up", "pan-down", "separator", "zoom-x", "zoom-y", "zoom-in", "zoom-out", "zoom-100", "fit-points", "separator", "clear-traces", "screenshot", "reset"];
+const defaultActions: readonly GraphToolbarActionEntry[] = ["fullscreen", "pan-left", "pan-right", "pan-up", "pan-down", "separator", "zoom-in", "zoom-out", "zoom-100", "fit-points", "separator", "clear-traces", "screenshot", "reset"];
 
 function resolve<T>(option: ActionOption<T> | undefined, graph: CartesianGraphContextValue, fallback: T): T {
   return option === undefined ? fallback : typeof option === "function" ? (option as (graph: CartesianGraphContextValue) => T)(graph) : option;
@@ -54,8 +54,6 @@ function resolve<T>(option: ActionOption<T> | undefined, graph: CartesianGraphCo
 function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): GraphToolbarAction {
   switch (id) {
     case "fullscreen": return { id, label: graph => graph.expanded ? "Exit fullscreen" : "Fullscreen", render: graph => graph.expanded ? <Minimize size={16} strokeWidth={1.75} aria-hidden /> : <Maximize size={16} strokeWidth={1.75} aria-hidden />, onClick: graph => graph.setExpanded(!graph.expanded) };
-    case "zoom-x": return { id, label: "Horizontal zoom", icon: MoveHorizontal, active: graph => graph.axis === "x", onClick: graph => graph.setAxis(graph.axis === "x" ? "both" : "x") };
-    case "zoom-y": return { id, label: "Vertical zoom", icon: MoveVertical, active: graph => graph.axis === "y", onClick: graph => graph.setAxis(graph.axis === "y" ? "both" : "y") };
     case "zoom-in": return { id, label: "Zoom in", icon: Plus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomIn(); } };
     case "zoom-out": return { id, label: "Zoom out", icon: Minus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomOut(); } };
     case "pan-left": return { id, label: "Pan left", icon: ArrowLeft, disabled: graph => !graph.board, onClick: ({board}) => { board?.clickLeftArrow(); } };

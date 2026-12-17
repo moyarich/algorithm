@@ -3,7 +3,7 @@ import { compileGraphValue } from "./graphExpressions.js";
 import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
 import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
 export { compileGraphValue } from "./graphExpressions.js";
-export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphAxis, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
+export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
 import { sameGraphBounds } from "./CartesianGraphBoard.js";
 import type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
@@ -162,7 +162,6 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   };
   const [expanded, setExpanded] = useState(false);
   const { sidebarSize, setSidebarSize, stacked, resizeDrag } = useGraphSidebarResize(container, sidebar ? sidebar.initialWidth : undefined);
-  const [axis, setAxis] = useState<"both" | "x" | "y">("both");
   const [inspectionReset, setInspectionReset] = useState(0);
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
@@ -172,7 +171,6 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     if (enabled("visibility")) setHidden([]);
     if (enabled("selection")) { setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); }
     if (enabled("sidebar")) { resizeDrag.current = null; setSidebarSize(clampSidebar(sidebar ? sidebar.initialWidth ?? 30 : 30)); }
-    if (enabled("axis")) setAxis("both");
     if (enabled("fullscreen")) setExpanded(false);
   };
   const graphActions: GraphActionContext = { reset, canResetValues: !!onValuesChange };
@@ -185,7 +183,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     if (interaction?.selection === false || !values.some(value => value.id === id)) return;
     setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous);
   };
-  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, axis, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, setAxis, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
+  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
@@ -202,7 +200,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>
