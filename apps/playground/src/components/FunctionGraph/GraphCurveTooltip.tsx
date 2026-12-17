@@ -6,15 +6,17 @@ import type { inspectGraph } from "./inspectGraph.js";
 
 type Hit = ReturnType<typeof inspectGraph>[number];
 
-export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates, renderTooltip, showPoint = true }: {
+export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates, renderTooltip, showPoint = true, coordinatePrecision = 5 }: {
   hit: Hit;
   width: number;
   height: number;
   fields?: readonly GraphTextField[] | false;
   showCoordinates: boolean;
   showPoint?: boolean;
+  coordinatePrecision?: number;
   renderTooltip?: CurveTooltipRenderer;
 }) {
+  const precision = Number.isFinite(coordinatePrecision) ? Math.max(1, Math.min(15, Math.trunc(coordinatePrecision))) : 5;
   const tooltip = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState({width: 120, height: 28});
   const displayFields = fields === false ? [] : fields ?? ["label"] as const;
@@ -50,7 +52,7 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
     } as CSSProperties}>
       {renderTooltip ? custom : <>
       {showDetails && <div className="function-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
-      {showCoordinates && <span className="function-graph-hit-coordinates">({Number(hit.x.toPrecision(5))}, {Number(hit.y.toPrecision(5))})</span>}
+      {showCoordinates && <span className="function-graph-hit-coordinates">({Number(hit.x.toPrecision(precision))}, {Number(hit.y.toPrecision(precision))})</span>}
       </>}
     </div>
   </>;
