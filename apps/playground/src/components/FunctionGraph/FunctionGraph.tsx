@@ -31,8 +31,9 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   const container = useRef<HTMLDivElement>(null);
   const graph = useRef<HTMLDivElement>(null);
   const boardRef = useRef<ReturnType<typeof JXG.JSXGraph.initBoard> | null>(null);
-  const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean }) => unknown }[]>());
+  const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean; strokeOpacity?: number; strokeWidth?: number; fillOpacity?: number; size?: number }) => unknown }[]>());
   const [hidden, setHidden] = useState<string[]>([]);
+  const [focused, setFocused] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [sidebarSize, setSidebarSize] = useState(() => clampSidebar(sidebar && sidebar.initialWidth !== undefined ? sidebar.initialWidth : 30));
   const [stacked, setStacked] = useState(false);
@@ -60,17 +61,17 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
     });
     boardRef.current = board;
     const entries = objects.current;
-    for (const value of values) {
+    for (const [index, value] of values.entries()) {
       const visible = !hiddenRef.current.includes(value.id);
       const min = value.domain?.[0] ?? -Infinity;
       const max = value.domain?.[1] ?? Infinity;
-      const attributes = { strokeColor: value.color, strokeWidth: 2.5, highlight: false, visible };
+      const attributes = { strokeColor: value.color, strokeWidth: 2.5, strokeOpacity: 0.85, highlight: false, visible, dash: index === 0 ? 0 : 1 + (index - 1) % 6 };
       if (value.integerOnly) {
         const first = Math.max(-100, Math.ceil(min));
         const last = Math.min(170, Math.floor(max));
         const points = Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i)
           .filter(x => Number.isFinite(value.evaluate(x)))
-          .map(x => board.create("point", [x, value.evaluate(x)], { ...attributes, name: "", fixed: true, size: 2.5, fillColor: value.color }));
+          .map(x => board.create("point", [x, value.evaluate(x)], { ...attributes, name: "", fixed: true, size: 3, fillColor: value.color, fillOpacity: 0.15, dash: 0 }));
         entries.set(value.id, points);
       } else {
         const curve = board.create("functiongraph", [(x: number) => x >= min && x <= max ? value.evaluate(x) : NaN], attributes);
@@ -88,9 +89,13 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   }, [values, bounds]);
 
   useEffect(() => {
-    for (const [id, items] of objects.current) for (const item of items) item.setAttribute({ visible: !hidden.includes(id) });
+    for (const [id, items] of objects.current) {
+      const emphasized = focused === id && !hidden.includes(id);
+      const dimmed = focused !== null && focused !== id && !hidden.includes(focused);
+      for (const item of items) item.setAttribute({ visible: !hidden.includes(id), strokeOpacity: dimmed ? 0.12 : emphasized ? 1 : 0.85, strokeWidth: emphasized ? 4 : 2.5 });
+    }
     boardRef.current?.update();
-  }, [hidden]);
+  }, [hidden, focused, values, bounds]);
 
   const zoom = (factor: number) => {
     const board = boardRef.current;
@@ -114,7 +119,7 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <div ref={container} style={{ "--graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onFocusCurve={setFocused} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
     {resizable && <div
       className="function-graph-divider"
       role="separator"
