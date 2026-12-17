@@ -16,7 +16,7 @@ export type GraphValue = {
   openEnd?: boolean;
 };
 
-export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
+export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number; evaluateEndpoint?: (x: number) => number };
 
 export type GraphBounds = [number, number, number, number];
 export type GraphAxis = "both" | "x" | "y";
