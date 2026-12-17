@@ -35,7 +35,7 @@ export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractio
   };
 }
 
-function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]) {
+function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): JXG.AxisAttributes & { ticks: JXG.TicksOptions } {
   return {
     name: config?.label ?? "",
     withLabel: !!config?.label,
@@ -92,7 +92,7 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
       minorElements: 0,
       major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false },
     };
-    const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes);
+    const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes as JXG.GridAttributes);
     board.unsuspendUpdate();
     return { board, xAxis, yAxis, grid: gridElement, curves: new Map() };
   } catch (error) {
@@ -107,7 +107,7 @@ function domainInView(value: CompiledGraphValue, view: GraphBounds): [number, nu
   return Number.isFinite(left) && Number.isFinite(right) && left < right ? [left, right] : null;
 }
 
-function createCurve(board: GraphBoard, value: CompiledGraphValue) {
+function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Functiongraph {
   const endpoints = graphEndpoints(value);
   // The mathematical function may exclude a finite endpoint. Draw up to it;
   // the independent React endpoint layer marks whether it is open or closed.
@@ -120,7 +120,7 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue) {
     name: "", withLabel: false, fixed: true, highlight: false,
     strokeColor: value.color, doAdvancedPlot: true, visible: false,
   };
-  return board.create("functiongraph", [evaluate, () => range()[0], () => range()[1]], attributes);
+  return board.create("functiongraph", [evaluate, () => range()[0], () => range()[1]], attributes as JXG.FunctiongraphAttributes);
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
