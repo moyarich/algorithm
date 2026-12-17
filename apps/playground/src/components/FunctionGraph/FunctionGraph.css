@@ -1,3 +1,10 @@
+@import "./FunctionGraphSidebar.css";
+@import "./GraphValueText.css";
+@import "./FunctionGraphCanvas.css";
+@import "./FunctionGraphControls.css";
+@import "./FunctionGraphDivider.css";
+@import "./GraphCurveTooltip.css";
+
 .function-graph {
   --fg-border: var(--border, color-mix(in srgb, currentColor 15%, transparent));
   --fg-muted: var(--muted, color-mix(in srgb, currentColor 5%, transparent));
@@ -17,49 +24,6 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
   font-family: inherit;
 }
-.function-graph-sidebar {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--fg-surface);
-  border-inline-end: 1px solid var(--fg-border);
-}
-.function-graph-sidebar-header {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-  min-height: 36px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--fg-border);
-  color: var(--fg-muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .015em;
-}
-.function-graph-sidebar-header svg { flex: none; }
-.function-graph-sidebar-header span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.function-graph-sidebar-header small { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.function-graph-sidebar-items { flex: 1; min-height: 0; overflow: auto; padding: 4px; scrollbar-width: thin; }
-.function-graph-expression {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 4px 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-.function-graph-expression:hover, .function-graph-expression:focus-within { background: var(--fg-accent); }
-.function-graph-expression[data-hidden="true"] .function-graph-fields { opacity: .5; }
-.function-graph-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.function-graph-fields { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.function-graph-label { font-size: 13px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
-.function-graph-detail { font-size: 12px; line-height: 1.45; color: var(--muted-foreground, inherit); overflow-wrap: anywhere; }
-.function-graph-equation { font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: auto; }
 .function-graph button {
   display: inline-flex;
   align-items: center;
@@ -85,86 +49,16 @@
   color: var(--accent-foreground, var(--foreground, inherit));
   border-color: var(--fg-border);
 }
-.function-graph-expression button { width: 28px; height: 28px; }
 .function-graph-main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
-.function-graph-viewport, .function-graph-canvas-wrap { width: 100%; height: 100%; }
-.function-graph-canvas-wrap { position: relative; }
-.function-graph-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.function-graph-canvas[data-cursor="none"] { cursor: none; }
-.function-graph-canvas[data-cursor="grabbing"], .function-graph-canvas:active { cursor: grabbing; }
-.function-graph button.function-graph-expand {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 10;
-  border: 1px solid var(--fg-border);
-  background: var(--fg-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
-}
-.function-graph button.function-graph-expand:hover { background: var(--fg-accent); }
-.function-graph-controls {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--fg-border);
-  border-radius: 9px;
-  background: var(--fg-surface);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
-}
-.function-graph-control-separator { flex: none; width: 1px; height: 18px; margin: 0 2px; background: var(--fg-border); }
 .function-graph-expanded { position: fixed; inset: 12px; height: auto; z-index: 1000; }
 .function-graph-resizable { grid-template-columns: minmax(0, calc(var(--graph-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
 .function-graph-resizable .function-graph-sidebar { border: 0; }
-.function-graph-divider { position: relative; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; user-select: none; }
-.function-graph-divider::before { content: ""; position: absolute; inset-block: 0; width: 1px; background: var(--fg-border); }
-.function-graph-divider span { z-index: 1; width: 6px; height: 24px; border: 1px solid var(--fg-border); border-radius: 3px; background: var(--fg-muted); }
-.function-graph-divider:hover, .function-graph-divider:focus-visible { background: var(--fg-accent); }
 .function-graph-stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--graph-sidebar-size, 30%)) minmax(0, 1fr); height: 440px; }
 .function-graph-stacked.function-graph-expanded { height: auto; }
 .function-graph-stacked.function-graph-resizable { grid-template-rows: minmax(0, calc(var(--graph-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
 .function-graph-stacked .function-graph-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--fg-border); }
 .function-graph-stacked.function-graph-resizable .function-graph-sidebar { border-bottom: 0; }
-.function-graph-stacked .function-graph-divider { cursor: row-resize; }
-.function-graph-stacked .function-graph-divider::before { inset-block: auto; inset-inline: 0; width: auto; height: 1px; }
-.function-graph-stacked .function-graph-divider span { width: 24px; height: 6px; }
 .function-graph-no-sidebar { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.function-graph-tooltip, .function-graph-coordinate, .function-graph-curve-tooltip {
-  box-sizing: border-box;
-  color: var(--popover-foreground, var(--foreground, #262626));
-  background: var(--popover, var(--background, #fff));
-  border: 1px solid var(--border, color-mix(in srgb, currentColor 15%, transparent));
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
-  pointer-events: none;
-}
-.function-graph-tooltip { position: fixed; z-index: 1100; display: flex; flex-direction: column; gap: 5px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; }
-.function-graph-tooltip .function-graph-equation { font-size: 17px; overflow: hidden; }
-.function-graph-coordinate, .function-graph-curve-tooltip { position: absolute; z-index: 5; padding: 5px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.function-graph-curve-tooltip { max-width: min(220px, 100%); max-height: 100%; overflow: hidden; }
-.function-graph-curve-entry { display: flex; flex-direction: column; gap: 3px; }
-.function-graph-curve-entry + .function-graph-curve-entry { border-top: 1px solid var(--fg-border); margin-top: 6px; padding-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .function-graph button, .function-graph-expression { transition: none; }
 }
-
-.function-graph-hit-dot { position:absolute; z-index:6; pointer-events:none; width:9px; height:9px; border-radius:50%; border:2px solid var(--background,#fff); background:var(--curve-color); transform:translate(-50%,-50%); box-shadow:0 0 0 1px var(--curve-color); }
-.function-graph-hit-tooltip { position:absolute; z-index:7; pointer-events:none; transform:translate(-50%,-100%); max-width:calc(100% - 12px); width:max-content; padding:5px 11px; border-radius:16px; background:var(--curve-color); color:#171717; font-size:12px; font-weight:600; line-height:1.4; box-shadow:0 2px 6px #0001; font-variant-numeric:tabular-nums; }
-.function-graph-hit-tooltip[data-below="true"] { transform:translateX(-50%); }
-.function-graph-hit-tooltip::after { content:""; position:absolute; width:8px; height:8px; background:inherit; left:clamp(8px,calc(50% - 4px + var(--arrow-offset,0px)),calc(100% - 16px)); bottom:-4px; transform:rotate(45deg); }
-.function-graph-hit-tooltip[data-below="true"]::after { bottom:auto; top:-4px; }
-.function-graph-hit-coordinates { white-space:nowrap; }
-.function-graph-hit-details { display:flex; flex-direction:column; gap:2px; font-weight:400; }
-.function-graph-hit-details .function-graph-detail { color:inherit; }
-.function-graph-sidebar-header { min-height:32px; padding:6px 10px; }
-.function-graph-expression { min-height:34px; }
-.function-graph-controls { padding:2px; gap:1px; }
-.function-graph-controls button { width:30px; height:30px; }
-
-.function-graph-hit-tooltip[data-custom="true"] { background:var(--popover,var(--background,#fff)); color:var(--popover-foreground,var(--foreground,#262626)); border:1px solid var(--fg-border); border-radius:8px; padding:8px 12px; font-weight:400; overflow-wrap:anywhere; }
-.function-graph-hit-tooltip[data-custom="true"]::after { border-right:1px solid var(--fg-border); border-bottom:1px solid var(--fg-border); }
-.function-graph-hit-tooltip[data-custom="true"][data-below="true"]::after { border-right:0; border-bottom:0; border-top:1px solid var(--fg-border); border-left:1px solid var(--fg-border); }
