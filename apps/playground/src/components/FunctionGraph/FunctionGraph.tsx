@@ -1,54 +1,16 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMemo } from "react";
-import { parse } from "mathjs";
-import { FunctionGraphCanvas, zoomBounds, type GraphBounds } from "./FunctionGraphCanvas.js";
+import { compileGraphValue } from "./compileGraphValue.js";
+import { clampSidebar, defaultBounds, zoomBounds } from "./graphViewport.js";
+import type { GraphValue, GraphBounds } from "./graphTypes.js";
+export { compileGraphValue } from "./compileGraphValue.js";
+export type { GraphValue, CompiledGraphValue } from "./graphTypes.js";
+import { FunctionGraphCanvas } from "./FunctionGraphCanvas.js";
 import { FunctionGraphSidebar, type GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphSidebarConfig } from "./FunctionGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
 import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw } from "lucide-react";
 import "./FunctionGraph.css";
-
-export type GraphValue = {
-  id: string;
-  label: string;
-  /** LaTeX expression displayed in the sidebar. */
-  equation?: string;
-  expression?: string;
-  color: string;
-  description?: string;
-  evaluate?: (x: number) => number;
-  domain?: readonly [number, number?];
-  /** If true, only integer input values are plotted. */
-  integerOnly?: boolean;
-  openStart?: boolean;
-  openEnd?: boolean;
-};
-
-export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: number) => number };
-
-export function compileGraphValue(value: GraphValue): CompiledGraphValue {
-  if (value.expression !== undefined) {
-    try {
-      const source = value.expression.trim().replace(/^y\s*=\s*/, "");
-      const match = source.match(/^(.*?)\s*\{\s*(.*?)\s*\}$/);
-      const node = parse(match ? match[1] : source);
-      const constraint = match ? parse(match[2]).compile() : null;
-      const compiled = node.compile();
-      return { ...value, equation: value.equation ?? "y = " + node.toTex() + (match ? " \\quad " + parse(match[2]).toTex() : ""), evaluate: x => {
-        try {
-          if (constraint && constraint.evaluate({ x }) !== true) return NaN;
-          const result: unknown = compiled.evaluate({ x });
-          return typeof result === "number" ? result : NaN;
-        } catch { return NaN; }
-      } };
-    } catch { return { ...value, equation: value.equation ?? value.expression, evaluate: () => NaN }; }
-  }
-  return { ...value, equation: value.equation ?? "", evaluate: value.evaluate ?? (() => NaN) };
-}
-
-const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
-
-const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
 export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true }: {
   values: readonly GraphValue[];
