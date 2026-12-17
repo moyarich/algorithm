@@ -1,0 +1,40 @@
+import { useMemo, type CSSProperties } from "react";
+import { collectGraphMarkers, type GraphMarker } from "./graphMarkers.js";
+import { graphTransform } from "./graphViewport.js";
+import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
+
+function markerColors(markers: readonly GraphMarker[]) {
+  if (markers.length === 1) return markers[0].value.color;
+  return `conic-gradient(${markers.map((marker,i) => `${marker.value.color} ${100*i/markers.length}% ${100*(i+1)/markers.length}%`).join(", ")})`;
+}
+
+export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndpoints }: {
+  values: readonly CompiledGraphValue[];
+  hidden: readonly string[];
+  focused: string | null;
+  view: GraphBounds;
+  size: {w:number;h:number};
+  showEndpoints: boolean;
+}) {
+  const active = useMemo(() => values.filter(value => !hidden.includes(value.id)), [values,hidden]);
+  const groups = useMemo(() => collectGraphMarkers(active,view,showEndpoints), [active,view,showEndpoints]);
+  const {px,py} = graphTransform(view,size);
+  if (!size.w || !size.h) return null;
+  const focusedVisible = active.some(value=>value.id===focused);
+  return <div className="function-graph-markers" aria-hidden="true">
+    {groups.map(group => {
+      const {x,y} = group[0];
+      const selected = group.filter(marker=>marker.value.id===focused);
+      const shown = selected.length ? selected : group;
+      const closed = shown.filter(marker=>!marker.open);
+      const open = shown.filter(marker=>marker.open);
+      const endpoint = shown.some(marker=>marker.kind==="endpoint");
+      const discrete = shown.some(marker=>marker.kind==="discrete");
+      return <span key={`${x}:${y}`} className={`function-graph-point${endpoint?" function-graph-endpoint":""}${discrete?" function-graph-discrete-point":""}${open.length?" function-graph-open-endpoint":""}${closed.length?" function-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
+        left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? .35 : 1,
+        "--point-fill":closed.length?markerColors(closed):"var(--background,#fff)",
+        "--point-ring":open.length?markerColors(open):"transparent",
+      } as CSSProperties}><span className="function-graph-point-center" /></span>;
+    })}
+  </div>;
+}
