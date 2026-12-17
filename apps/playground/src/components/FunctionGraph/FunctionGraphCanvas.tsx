@@ -41,7 +41,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   },[size,view,values,hidden,focused,showEndpoints]);
   return <div className="function-graph-canvas-wrap">
     <canvas ref={canvas} className="function-graph-canvas"
-      data-cursor={dragging ? "grabbing" : nearest ? "crosshair" : "grab"}
+      data-cursor={dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields?.length) ? "none" : "grab"}
       {...pointerHandlers} />
     {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
