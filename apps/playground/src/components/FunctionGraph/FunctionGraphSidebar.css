@@ -25,6 +25,11 @@
 .function-graph-sidebar-header small { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .function-graph-sidebar-items { flex: 1; min-height: 0; overflow: auto; padding: 4px; scrollbar-width: thin; }
 .function-graph-expression {
+  --_fg-expression-color: var(--function-graph-expression-color, var(--_fg-curve-color, currentColor));
+  --_fg-expression-hover: var(--function-graph-sidebar-hover-background, color-mix(in srgb, var(--foreground, currentColor) 6%, var(--fg-surface)));
+  --_fg-expression-selected: var(--function-graph-sidebar-selected-background, color-mix(in srgb, var(--_fg-expression-color) 12%, var(--fg-surface)));
+  --_fg-expression-selected-hover: var(--function-graph-sidebar-selected-hover-background, color-mix(in srgb, var(--_fg-expression-color) 20%, var(--fg-surface)));
+  --_fg-expression-selected-border: var(--function-graph-sidebar-selected-border, color-mix(in srgb, var(--_fg-expression-color) 75%, var(--fg-surface)));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -34,14 +39,14 @@
   border-radius: 6px;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-.function-graph-expression:hover { background: var(--fg-muted); }
+.function-graph-expression:hover { background: var(--_fg-expression-hover); }
 .function-graph-expression[data-selected="true"] {
-  background: color-mix(in srgb, var(--expression-color) 12%, var(--fg-surface));
-  border-color: var(--expression-color);
-  box-shadow: inset 3px 0 var(--expression-color);
+  background: var(--_fg-expression-selected);
+  border-color: var(--_fg-expression-selected-border);
+  box-shadow: inset 3px 0 var(--_fg-expression-color);
 }
 .function-graph-expression[data-selected="true"]:hover {
-  background: color-mix(in srgb, var(--expression-color) 20%, var(--fg-surface));
+  background: var(--_fg-expression-selected-hover);
 }
 .function-graph .function-graph-expression button.function-graph-fields {
   display: flex;
@@ -58,7 +63,7 @@
   padding: 2px 0;
 }
 .function-graph .function-graph-expression button.function-graph-fields:hover { background: transparent; color: inherit; }
-.function-graph .function-graph-expression button.function-graph-fields:disabled { cursor: default; }
+.function-graph .function-graph-expression button.function-graph-fields[aria-disabled="true"] { cursor: default; }
 .function-graph-expression[data-hidden="true"] .function-graph-fields { opacity: .5; }
 .function-graph .function-graph-expression button { width: 28px; height: 28px; }
 .function-graph-tooltip {
