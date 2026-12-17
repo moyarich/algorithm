@@ -44,7 +44,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const Icon = visible ? Eye : EyeOff;
-  return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--expression-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
+  return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_fg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <button type="button" className="function-graph-fields function-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
