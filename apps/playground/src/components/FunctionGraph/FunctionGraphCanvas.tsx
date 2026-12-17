@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { drawFunctionGraph } from "./drawFunctionGraph.js";
-import { inspectGraph } from "./inspectGraph.js";
+import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
@@ -22,7 +22,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   const { hover, pointerHandlers } = useGraphPointerNavigation(canvas, size, axis, setView);
   const {w,h} = size;
   const inspected = inspectGraph(values, hidden, view, size, hover);
-  const nearest = inspected.reduce<(typeof inspected)[number] | undefined>((best, hit) => !best || hit.distance < best.distance || (hit.distance === best.distance && hit.value.id === focused) ? hit : best, undefined);
+  const nearest = nearestGraphHit(inspected, focused);
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
