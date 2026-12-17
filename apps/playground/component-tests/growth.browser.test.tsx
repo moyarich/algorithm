@@ -217,3 +217,33 @@ test("custom removal is unavailable for a read-only expression list", async () =
   ]}} />);
   await expect.element(page.getByRole("button",{name:"Remove Linear function",exact:true})).toBeDisabled();
 });
+
+test("empty reset options restore deleted expressions and interaction state", async () => {
+  function EditableGraph() {
+    const [values,setValues] = useState<readonly GraphValue[]>(sidebarValues);
+    return <FunctionGraph values={values} onValuesChange={setValues} resetOptions={{}} sidebar={{actions:[
+      "visibility",
+      {id:"remove",label:({value})=>`Remove ${value.label}`,onClick:({remove})=>{remove();}},
+    ]}} />;
+  }
+  render(<EditableGraph />);
+  await page.getByRole("button",{name:"Remove Linear function",exact:true}).click();
+  await page.getByRole("button",{name:"Constant function",exact:true}).click();
+  await page.getByRole("button",{name:"Horizontal zoom",exact:true}).click();
+  await page.getByRole("button",{name:"Reset graph",exact:true}).click();
+  await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toBeVisible();
+  await expect.element(page.getByRole("button",{name:"Constant function",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect.element(page.getByRole("button",{name:"Horizontal zoom",exact:true})).toHaveAttribute("aria-pressed","false");
+});
+
+test("custom reset with specific options preserves other interaction state", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[
+    "visibility",
+    {id:"reset",label:({value})=>`Reset visibility from ${value.label}`,onClick:({reset})=>reset({visibility:true})},
+  ]}} />);
+  await page.getByRole("button",{name:"Select Linear function",exact:true}).click();
+  await page.getByRole("button",{name:"Constant function",exact:true}).click();
+  await page.getByRole("button",{name:"Reset visibility from Linear function",exact:true}).click();
+  await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect.element(page.getByRole("button",{name:"Constant function",exact:true})).toHaveAttribute("aria-pressed","true");
+});
