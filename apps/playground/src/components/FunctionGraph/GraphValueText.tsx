@@ -2,6 +2,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { GraphValue } from "./graphTypes.js";
 
+/** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
 export function GraphValueText({ value, fields }: {
