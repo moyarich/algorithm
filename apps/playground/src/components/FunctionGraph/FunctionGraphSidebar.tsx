@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, FunctionSquare } from "lucide-react";
 import type { GraphValue } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
@@ -33,7 +33,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain);
   const Icon = visible ? Eye : EyeOff;
-  return <div className="function-graph-expression" onMouseEnter={() => onFocusCurve(value.id)} onMouseLeave={() => onFocusCurve(null)} onFocus={() => onFocusCurve(value.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusCurve(null); }}>
+  return <div className="function-graph-expression" data-hidden={!visible} onMouseEnter={() => onFocusCurve(value.id)} onMouseLeave={() => onFocusCurve(null)} onFocus={() => onFocusCurve(value.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusCurve(null); }}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <div className="function-graph-fields function-graph-tooltip-trigger"
       tabIndex={enabled ? 0 : undefined}
@@ -45,7 +45,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
     </div>
-    {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={19} /></button>}
+    {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
     {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
         left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
@@ -65,6 +65,7 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onF
   onFocusCurve: (id: string | null) => void;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
-    {values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}
+    <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}</div>
   </aside>;
 }
