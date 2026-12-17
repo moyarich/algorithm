@@ -40,10 +40,9 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
       return next;
     };
     const measure = () => {
-      const { width: w, height: h } = element.getBoundingClientRect();
+      const w = element.clientWidth, h = element.clientHeight;
       if (w <= 0 || h <= 0) return;
       setSize(previous => previous.w === w && previous.h === h ? previous : { w, h });
-      const resolvedTheme = refreshTheme();
       if (owned) {
         const board = owned.board;
         // Native resizeContainer preserves the existing bounding box.
@@ -52,7 +51,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
         }
       } else {
         const initial = current.current;
-        owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axis, initial.boardOptions);
+        owned = createGraphEngine(element, initial.view, refreshTheme(), initial.axis, initial.boardOptions);
         const board = owned.board;
         board.on("boundingbox", () => {
           if (syncing.current) return;

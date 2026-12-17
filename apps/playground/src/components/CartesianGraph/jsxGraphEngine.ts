@@ -27,7 +27,7 @@ export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) 
 }
 
 // Native merge preserves functions and geometry references and handles nested attributes.
-const {mergeAttr} = JXG as unknown as {
+const nativeOptions = JXG as unknown as {
   mergeAttr: (defaults:object, overrides:object, toLower:boolean, ignoreUndefined:boolean) => void;
 };
 
@@ -58,8 +58,8 @@ function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, com
       label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     },
   };
-  mergeAttr(defaults, common ?? {}, false, true);
-  mergeAttr(defaults, native ?? {}, false, true);
+  nativeOptions.mergeAttr(defaults, common ?? {}, false, true);
+  nativeOptions.mergeAttr(defaults, native ?? {}, false, true);
   return defaults as ReturnTypeAxis;
 }
 
@@ -68,7 +68,7 @@ type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boo
 function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]) {
   const defaults = { visible: true, highlight: false, fixed: true, majorStep: "auto", minorElements: 0,
     major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false } };
-  if (typeof grid === "object") mergeAttr(defaults,grid,false,true);
+  if (typeof grid === "object") nativeOptions.mergeAttr(defaults,grid,false,true);
   return defaults;
 }
 
@@ -76,13 +76,18 @@ function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]
 export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axis: GraphAxis = "both", options?: GraphBoardOptions): GraphEngine {
   // JSXGraph initializes its own default axes and grid, including their dependencies.
   const { boundingBox: _alias, boundingbox: _initial, ...native } = options ?? {};
-  const board = JXG.JSXGraph.initBoard(host, {
+  const attributes = {
     renderer: "svg", axis: true, keepAspectRatio: false,
     showNavigation: false, showCopyright: false, showInfobox: false,
     showFullscreen: false, showScreenshot: false,
     ...native,
+  };
+  // Pass all native options through; only layout, theme and UI navigation are adapted.
+  const board = JXG.JSXGraph.initBoard(host, {
+    ...attributes,
     boundingbox: [...view],
-    defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x, typeof options?.axis === 'object' ? options.axis : undefined), y: axisAttributes(theme, options?.defaultAxes?.y, typeof options?.axis === 'object' ? options.axis : undefined) },
+    // Common axis overrides must precede per-axis overrides.
+    defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x, typeof options?.axis === "object" ? options.axis : undefined), y: axisAttributes(theme, options?.defaultAxes?.y, typeof options?.axis === "object" ? options.axis : undefined) },
     grid: options?.grid === false ? false : gridAttributes(theme,options?.grid),
     resize: { enabled: false, throttle: 0 },
     ...navigationOptions(axis,options),
