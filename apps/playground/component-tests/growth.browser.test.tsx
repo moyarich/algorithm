@@ -297,7 +297,7 @@ test("native graph elements are cleaned up when their React child is removed", a
     const [visible,setVisible] = useState(true);
     const parents = useMemo(() => [2,3],[]);
     const attributes = useMemo(() => ({name:"P",fixed:false}),[]);
-    return <CartesianGraph>{visible && <GraphElement type="point" parents={parents} attributes={attributes}
+    return <CartesianGraph>{visible && <GraphElement create={board => board.create("point",parents,attributes)}
       onCreate={() => { created++; return () => { cleaned++; }; }} />}
       <button onClick={() => setVisible(false)}>Remove point</button>
     </CartesianGraph>;
@@ -435,7 +435,8 @@ test("native point retains its identity and moved coordinates when styling chang
   function Example() {
     const [color,setColor] = useState("#2563eb");
     return <CartesianGraph>
-      <GraphElement type="point" parents={[2,3]} attributes={{name:"P",strokeColor:color,fixed:false}}
+      <GraphElement create={board => board.create("point",[2,3],{name:"P",strokeColor:color,fixed:false})}
+        update={point => point.setAttribute({strokeColor:color})}
         onCreate={(element) => {
           created++;
           if (!Array.isArray(element) && "X" in element && typeof element.X === "function" && "moveTo" in element && typeof element.moveTo === "function") {
@@ -460,7 +461,8 @@ test("native attribute updates preserve omitted properties and point identity", 
   function Example() {
     const [custom,setCustom] = useState(true);
     return <CartesianGraph>
-      <GraphElement type="point" parents={[2,3]} attributes={custom ? {strokeColor:"#123456"} : {size:6}}
+      <GraphElement create={board => board.create("point",[2,3],{strokeColor:"#123456"})}
+        update={point => point.setAttribute(custom ? {strokeColor:"#123456"} : {size:6})}
         onCreate={element => {
           created++;
           if (!Array.isArray(element) && "getAttribute" in element && typeof element.getAttribute === "function") readColor = () => (element as {getAttribute:(key:string)=>unknown}).getAttribute("strokecolor");
