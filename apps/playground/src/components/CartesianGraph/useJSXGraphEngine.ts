@@ -50,7 +50,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
           const next = board.getBoundingBox();
           if (!isGraphBounds(next)) {
             syncing.current = true;
-            try { board.setBoundingBox(current.current.view, false); }
+            try { board.setBoundingBox(current.current.view, board.keepaspectratio); }
             finally { syncing.current = false; }
             return;
           }
@@ -128,5 +128,5 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [engine, onBoardReady]);
 
-  return { size, board: engine?.board ?? null };
+  return { size, board: engine?.board ?? null, curves: engine?.curves };
 }

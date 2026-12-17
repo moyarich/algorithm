@@ -30,7 +30,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport });
+  const { size, board, curves } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -56,7 +56,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
       window.removeEventListener("blur", blur);
     };
   }, []);
-  const inspected = inspectGraph(values, hidden, view, size, interaction?.hover === false ? null : hover, interaction?.hitTolerance, board);
+  const inspected = inspectGraph(values, hidden, view, size, interaction?.hover === false ? null : hover, interaction?.hitTolerance, board, curves);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
   const [retained, setRetained] = useState<typeof nearest>();
   useEffect(() => {

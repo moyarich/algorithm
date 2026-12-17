@@ -17,10 +17,10 @@ export type GraphEngine = {
 };
 
 export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
-  const zoom = options?.zoom ?? {};
+  const zoom = typeof options?.zoom === "object" ? options.zoom : {};
   return {
     pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
-    zoom: { enabled: true, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
+    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...zoom,
       ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : zoom.factorX ?? 1.25, factorY: axis === "x" ? 1 : zoom.factorY ?? 1.25,
         pinch: false, pinchHorizontal: axis === "x" && zoom.pinch !== false, pinchVertical: axis === "y" && zoom.pinch !== false }) },
   };

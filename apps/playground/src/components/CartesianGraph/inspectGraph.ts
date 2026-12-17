@@ -1,22 +1,26 @@
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import { inDomain, safeEvaluate, type Point } from "./graphGeometry.js";
 
-import type { GraphBoard } from "./jsxGraphEngine.js";
+import type { GraphBoard, GraphEngine } from "./jsxGraphEngine.js";
 import { nativeGraphTransform } from "./nativeGraphTransform.js";
 import { graphTransform } from "./graphViewport.js";
 
-export function inspectGraph(values: readonly CompiledGraphValue[], hidden: readonly string[], view: GraphBounds, size: {w:number;h:number}, hover: Point | null, hitTolerance = 9, board?: GraphBoard | null) {
+export function inspectGraph(values: readonly CompiledGraphValue[], hidden: readonly string[], view: GraphBounds, size: {w:number;h:number}, hover: Point | null, hitTolerance = 9, board?: GraphBoard | null, curves?: GraphEngine["curves"]) {
   const {w,h} = size;
   const transform = board ? nativeGraphTransform(board) : graphTransform(view,size);
   const inspectedX = hover && w ? transform.x(hover.x) : null;
   return  inspectedX === null || !hover || !h ? [] : values.flatMap(value => {
     if (hidden.includes(value.id)) return [];
+    const native = curves?.get(value.id)?.element;
+    // Native curves own hit testing. The remaining calculation selects an exact
+    // mathematical coordinate for the educational tooltip, not a rendered sample.
+    if (!value.integerOnly && curves && (!native || !native.hasPoint(hover.x,hover.y))) return [];
     const x = value.integerOnly ? Math.round(inspectedX) : inspectedX;
     if (!inDomain(value,x)) return [];
     const y = safeEvaluate(value,x);
     const sx = transform.px(x), sy = transform.py(y);
     const distance = Math.hypot(sx-hover.x,sy-hover.y);
-    return Number.isFinite(y) && sx >= 0 && sx <= w && sy >= 0 && sy <= h && distance <= hitTolerance ? [{value,x,y,sx,sy,distance}] : [];
+    return Number.isFinite(y) && sx >= 0 && sx <= w && sy >= 0 && sy <= h && (native || distance <= hitTolerance) ? [{value,x,y,sx,sy,distance}] : [];
   });
 }
 

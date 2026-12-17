@@ -136,7 +136,7 @@ export type GraphCompiler = (value: GraphValue) => CompiledGraphValue;
 /** Direct native board options, with documented runtime forms missing from upstream types. */
 export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid" | "zoom"> & {
   /** Native pinch controls supported by JSXGraph but missing from its declarations. */
-  zoom?: JXG.BoardAttributes["zoom"] & { pinch?: boolean; pinchHorizontal?: boolean; pinchVertical?: boolean };
+  zoom?: boolean | (JXG.ZoomOptions & { pinch?: boolean; pinchHorizontal?: boolean; pinchVertical?: boolean });
   axis?: JXG.BoardAttributes["axis"] | JXG.AxisAttributes;
   grid?: JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
