@@ -1,8 +1,8 @@
 import { Eye, EyeOff } from "lucide-react";
 import type { ComponentType, MouseEvent, ReactNode } from "react";
-import type { GraphValue } from "./graphTypes.js";
+import type { GraphValue, GraphActionContext } from "./graphTypes.js";
 
-export type GraphSidebarActionContext = {
+export type GraphSidebarActionContext = GraphActionContext & {
   value: GraphValue;
   visible: boolean;
   selected: boolean;
