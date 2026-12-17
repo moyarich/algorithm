@@ -354,3 +354,32 @@ test("unmounting one Cartesian graph leaves the other board operational", async 
   await page.getByRole("region",{name:"Surviving graph"}).getByRole("button",{name:"Zoom in",exact:true}).click();
   await expect.poll(() => surviving?.getBoundingBox()[0]).toBeCloseTo(-8);
 });
+
+test("toolbar supports selected native actions and custom graph operations", async () => {
+  render(<CartesianGraph values={sidebarValues} bounds={[-5,5,5,-5]} toolbar={{actions:[
+    "zoom-in",
+    {id:"hide",label:"Hide linear",active: graph => graph.hiddenIds.includes("a"),
+      onClick: graph => graph.setVisible("a", graph.hiddenIds.includes("a"))},
+    {id:"restore",label:"Restore all",disabled: graph => !graph.hiddenIds.length,
+      onClick: graph => graph.reset({visibility:true})},
+  ]}} />);
+  const toolbar = page.getByRole("group",{name:"Graph navigation"});
+  await expect.element(toolbar.getByRole("button",{name:"Zoom in",exact:true})).toBeVisible();
+  await expect.element(page.getByRole("button",{name:"Fullscreen",exact:true})).not.toBeInTheDocument();
+  await expect.element(toolbar.getByRole("button",{name:"Reset view",exact:true})).not.toBeInTheDocument();
+  await expect.element(toolbar.getByRole("button",{name:"Restore all"})).toBeDisabled();
+  await toolbar.getByRole("button",{name:"Hide linear"}).click();
+  await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).toHaveAttribute("aria-pressed","false");
+  await expect.element(toolbar.getByRole("button",{name:"Hide linear"})).toHaveAttribute("aria-pressed","true");
+  await toolbar.getByRole("button",{name:"Restore all"}).click();
+  await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).toHaveAttribute("aria-pressed","true");
+});
+
+test("toolbar can be empty and default actions are deduplicated", async () => {
+  render(<div>
+    <section aria-label="Empty toolbar"><CartesianGraph toolbar={{actions:[]}} /></section>
+    <section aria-label="Default toolbar"><CartesianGraph toolbar={{actions:["default","zoom-in","reset"]}} /></section>
+  </div>);
+  await expect.element(page.getByRole("region",{name:"Empty toolbar"}).getByRole("group",{name:"Graph navigation"})).not.toBeInTheDocument();
+  await expect.element(page.getByRole("region",{name:"Default toolbar"}).getByRole("button",{name:"Zoom in",exact:true})).toHaveLength(1);
+});

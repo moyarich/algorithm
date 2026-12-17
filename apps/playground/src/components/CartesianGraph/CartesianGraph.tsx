@@ -13,7 +13,9 @@ import { CartesianGraphSidebar, type GraphSidebarConfig } from "./CartesianGraph
 export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebarActions.js";
 export type { GraphSidebarConfig } from "./CartesianGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
-import { CartesianGraphControls } from "./CartesianGraphControls.js";
+import { GraphToolbar, type GraphToolbarConfig } from "./CartesianGraphControls.js";
+export { GraphToolbar } from "./CartesianGraphControls.js";
+export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin } from "./CartesianGraphControls.js";
 import { CartesianGraphContext, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 export { useCartesianGraph, useJSXGraphBoard } from "./CartesianGraphContext.js";
 export type { CartesianGraphContextValue } from "./CartesianGraphContext.js";
@@ -25,8 +27,8 @@ import "./CartesianGraph.css";
 export type CartesianGraphProps = {
   /** Custom native elements and React controls rendered inside the graph context. */
   children?: ReactNode;
-  /** Show the default toolbar. @default true */
-  toolbar?: boolean;
+  /** Configure toolbar actions or disable the toolbar with false. @default true */
+  toolbar?: boolean | GraphToolbarConfig;
   /** Root DOM identifier. */
   id?: string;
   /** Additional root classes. */
@@ -193,7 +195,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} onBoardReady={handleBoardReady} boardOptions={boardOptions} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
-      {toolbar && <CartesianGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => reset(resetOptions ?? { view: true })} resetLabel={resetOptions === undefined ? "Reset view" : "Reset graph"} />}
+      {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>
   </div></CartesianGraphContext.Provider>;
