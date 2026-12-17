@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import { createPortal } from "react-dom";
 import { FunctionSquare } from "lucide-react";
@@ -44,6 +44,8 @@ export type GraphSidebarConfig = {
   /** Enable the keyboard- and pointer-operated resize divider. @default true */
   resizable?: boolean;
 };
+
+const SidebarConfigContext = createContext<GraphSidebarConfig>({});
 
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
@@ -104,13 +106,15 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
 }
 
 /** A reusable expression row connected to the nearest graph. */
-export function GraphSidebarRow({ id, config = {} }: { id: string; config?: GraphSidebarConfig }) {
+export function GraphSidebarRow({ id, config }: { id: string; config?: GraphSidebarConfig }) {
+  const inherited = useContext(SidebarConfigContext);
+  const resolved = { ...inherited, ...config };
   const graph = useCartesianGraph();
   const value = graph.compiledValues.find(value => value.id === id);
   if (!value) return null;
   const visible = !graph.hiddenIds.includes(id);
   const selected = graph.selectedId === id;
-  return <SidebarItem key={`${id}:${graph.inspectionReset}`} value={value} config={config} visible={visible} selected={selected}
+  return <SidebarItem key={`${id}:${graph.inspectionReset}`} value={value} config={resolved} visible={visible} selected={selected}
     debugKeepTooltips={graph.debugKeepTooltips} onHoverCurve={graph.setHovered}
     onToggle={() => graph.setVisible(id,!visible)} onSelectCurve={() => graph.setSelected(id,!selected)}
     onSetVisible={next => graph.setVisible(id,next)} onSetSelected={next => graph.setSelected(id,next)}
@@ -122,9 +126,9 @@ export function GraphSidebar({ id, config = {}, children }: { id?: string; confi
   const graph = useCartesianGraph();
   const values = graph.compiledValues.filter(value => !config.ids || config.ids.includes(value.id));
   const count = values.filter(value => !graph.hiddenIds.includes(value.id)).length;
-  return <aside id={id} className="cartesian-graph-sidebar" aria-label="Graph expressions">
+  return <SidebarConfigContext.Provider value={config}><aside id={id} className="cartesian-graph-sidebar" aria-label="Graph expressions">
     {config.header !== false && <div className="cartesian-graph-sidebar-header">{config.header === undefined ? <><FunctionSquare size={15} aria-hidden /><span>Expressions</span><small aria-label={`${count} of ${values.length} visible`}>{count}/{values.length}</small></> : typeof config.header === "function" ? config.header(graph) : config.header}</div>}
     <div className="cartesian-graph-sidebar-items">{children ?? values.map(value => config.renderRow ? <div key={value.id}>{config.renderRow(value,graph)}</div> : <GraphSidebarRow key={value.id} id={value.id} config={config} />)}</div>
     {config.footer !== undefined && <div className="cartesian-graph-sidebar-footer">{typeof config.footer === "function" ? config.footer(graph) : config.footer}</div>}
-  </aside>;
+  </aside></SidebarConfigContext.Provider>;
 }

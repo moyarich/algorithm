@@ -102,12 +102,17 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
   const board = useJSXGraphBoard();
   const handlers = useRef(events);
   handlers.current = events;
-  const subscriptions = useRef<(() => void)[]>([]);
+  const subscriptions = useRef(new Map<JXG.GeometryElement, Map<string, (...args: unknown[]) => void>>());
+  const clearSubscriptions = () => {
+    for (const [element,listeners] of subscriptions.current) for (const [name,listener] of listeners) element.off(name,listener);
+    subscriptions.current.clear();
+  };
   const instance = useRef<{board: GraphBoard; type: string; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
 
   useLayoutEffect(() => {
     const current = instance.current;
     if (current && (current.board !== board || current.type !== type || !sameInput(current.parents,parents))) {
+      clearSubscriptions();
       current.release();
       instance.current = null;
     }
@@ -134,21 +139,26 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
   });
 
   useLayoutEffect(() => {
-    for (const unsubscribe of subscriptions.current) unsubscribe();
-    subscriptions.current = [];
+    const names = new Set(Object.keys(handlers.current ?? {}));
     for (const {element} of instance.current?.targets ?? []) {
-      for (const name of Object.keys(handlers.current ?? {})) {
+      let listeners = subscriptions.current.get(element);
+      if (!listeners) { listeners = new Map(); subscriptions.current.set(element,listeners); }
+      for (const [name,listener] of listeners) {
+        if (!names.has(name)) { element.off(name,listener); listeners.delete(name); }
+      }
+      for (const name of names) {
+        if (listeners.has(name)) continue;
         const listener = (...args: unknown[]) => handlers.current?.[name]?.(element,...args);
         element.on(name,listener);
-        subscriptions.current.push(() => { element.off(name,listener); });
+        listeners.set(name,listener);
       }
     }
-    return () => { for (const unsubscribe of subscriptions.current) unsubscribe(); subscriptions.current = []; };
   });
 
   useLayoutEffect(() => () => {
     const current = instance.current;
     instance.current = null;
+    clearSubscriptions();
     current?.release();
   }, []);
   return null;

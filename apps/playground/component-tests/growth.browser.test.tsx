@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { CartesianGraph, GraphElement, useCartesianGraph, compileGraphValue, type GraphValue, type GraphBoard } from "../src/components/CartesianGraph/CartesianGraph.js";
+import { CartesianGraph, GraphElement, useCartesianGraph, compileGraphValue, type GraphValue, type GraphBoard , GraphPoint, GraphSidebarRow } from "../src/components/CartesianGraph/CartesianGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -477,4 +477,57 @@ test("removing a native point style restores its board default without recreatin
   await page.getByRole("button",{name:"Restore point style"}).click();
   await expect.poll(() => readColor?.()).toEqual(expected);
   expect(created).toBe(count);
+});
+
+test("composed sidebar rows inherit configuration and control the shared graph", async () => {
+  render(<CartesianGraph values={sidebarValues}
+    sidebar={{header:"Custom functions",actions:[],footer:graph => <output aria-label="Selected expression">{graph.selectedId ?? "none"}</output>}}
+    renderSidebar={() => <><GraphSidebarRow id="b" /><GraphSidebarRow id="a" /></>} />);
+  await expect.element(page.getByText("Custom functions",{exact:true})).toBeVisible();
+  await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).not.toBeInTheDocument();
+  await page.getByRole("button",{name:"Select Linear function",exact:true}).click();
+  await expect.element(page.getByLabelText("Selected expression")).toHaveTextContent("a");
+});
+
+test("controlled point coordinates update without replacing the native point", async () => {
+  let created = 0;
+  let read: (() => number[]) | undefined;
+  function Example() {
+    const [position,setPosition] = useState<[number,number]>([2,3]);
+    return <CartesianGraph bounds={[-5,5,5,-5]}>
+      <GraphPoint position={position} onPositionChange={setPosition} onCreate={point => { created++; read = () => [point.X(),point.Y()]; }} />
+      <button onClick={() => setPosition([-2,1])}>Move point</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => read?.()).toEqual([2,3]);
+  const count = created;
+  await page.getByRole("button",{name:"Move point"}).click();
+  await expect.poll(() => read?.()).toEqual([-2,1]);
+  expect(created).toBe(count);
+});
+
+test("native event callbacks use the latest React handler and unsubscribe when removed", async () => {
+  const calls: number[] = [];
+  let emit: (() => void) | undefined;
+  let colorIndex = 0;
+  function Example() {
+    const [version,setVersion] = useState(1);
+    return <CartesianGraph>
+      <GraphPoint defaultPosition={[2,3]} onCreate={point => { emit = () => point.setAttribute({strokeColor:"#"+(++colorIndex).toString(16).padStart(6,"0")}); }}
+        events={version ? {"attribute:strokecolor":() => calls.push(version)} : {}} />
+      <button onClick={() => setVersion(2)}>Replace handler</button>
+      <button onClick={() => setVersion(0)}>Remove handler</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => !!emit).toBe(true);
+  emit?.();
+  expect(calls).toEqual([1]);
+  await page.getByRole("button",{name:"Replace handler"}).click();
+  emit?.();
+  expect(calls).toEqual([1,2]);
+  await page.getByRole("button",{name:"Remove handler"}).click();
+  emit?.();
+  expect(calls).toEqual([1,2]);
 });
