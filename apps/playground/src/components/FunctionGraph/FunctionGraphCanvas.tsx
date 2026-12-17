@@ -19,10 +19,10 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size,setSize] = useState({w:0,h:0});
-  const { hover, pointerHandlers } = useGraphPointerNavigation(canvas, size, axis, setView);
+  const { hover, dragging, pointerHandlers } = useGraphPointerNavigation(canvas, size, axis, setView);
   const {w,h} = size;
   const inspected = inspectGraph(values, hidden, view, size, hover);
-  const nearest = nearestGraphHit(inspected, focused);
+  const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -40,6 +40,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   },[size,view,values,hidden,focused,showEndpoints]);
   return <div className="function-graph-canvas-wrap">
     <canvas ref={canvas} className="function-graph-canvas"
+      data-cursor={dragging ? "grabbing" : nearest ? "crosshair" : "grab"}
       {...pointerHandlers} />
     {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} showCoordinates={showCoordinates} />}
   </div>;
