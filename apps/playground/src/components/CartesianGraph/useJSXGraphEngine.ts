@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { createGraphEngine, disposeGraphEngine, navigationOptions, sameGraphBounds, updateGraphEngine, updateGraphTheme, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
+import { createGraphEngine, disposeGraphEngine, navigationOptions, sameGraphBounds, updateGraphTheme, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphBoardTheme.js";
+import { reconcileNativeExpressions } from "./nativeGraphExpressions.js";
 import { reconcileNativeMarkers } from "./nativeGraphMarkers.js";
 import { isGraphBounds } from "./graphViewport.js";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
@@ -125,7 +126,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    updateGraphEngine(engine,values,hidden,focused,theme);
+    reconcileNativeExpressions(engine,values,hidden,focused,theme);
   }, [engine,values,hidden,focused,theme]);
 
   // Only integer samples require viewport-dependent membership. Native endpoints move with the board.

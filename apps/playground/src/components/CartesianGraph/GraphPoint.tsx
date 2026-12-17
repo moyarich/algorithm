@@ -19,6 +19,7 @@ export function GraphPoint({ position, defaultPosition = [0,0], onPositionChange
   const latest = useRef(position);
   latest.current = position;
   const frame = useRef(0);
+  const applied = useRef<typeof attributes>(undefined);
   const change = useRef(onPositionChange);
   change.current = onPositionChange;
   const reconcile = () => {
@@ -27,8 +28,16 @@ export function GraphPoint({ position, defaultPosition = [0,0], onPositionChange
   };
   useLayoutEffect(reconcile);
   useLayoutEffect(() => () => cancelAnimationFrame(frame.current),[]);
-  return <GraphElement create={board => board.create("point",initial.current,attributes)}
-    update={point => { if (attributes) point.setAttribute(attributes); }}
+  return <GraphElement create={board => {
+      applied.current = attributes;
+      return board.create("point",initial.current,attributes);
+    }}
+    update={point => {
+      if (attributes !== applied.current) {
+        if (attributes) point.setAttribute(attributes);
+        applied.current = attributes;
+      }
+    }}
     onCreate={point => {
       native.current = point;
       reconcile();
