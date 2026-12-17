@@ -42,7 +42,7 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle }: {
               return <span key={field} className="function-graph-detail" dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false }) }} />;
             })}
           </div>
-          {sidebarConfig.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
+          {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"}
             onClick={() => onToggle(value.id)}><Icon size={19} /></button>}
         </div>;
       })}
