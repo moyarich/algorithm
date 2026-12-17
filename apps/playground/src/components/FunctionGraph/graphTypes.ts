@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type GraphValue = {
   id: string;
   label: string;
@@ -18,3 +20,8 @@ export type CompiledGraphValue = GraphValue & { equation: string; evaluate: (x: 
 
 export type GraphBounds = [number, number, number, number];
 export type GraphAxis = "both" | "x" | "y";
+
+export type CurveTooltipContext = { value: CompiledGraphValue; x: number; y: number };
+export type SidebarTooltipContext = { value: GraphValue; visible: boolean };
+export type CurveTooltipRenderer = (context: CurveTooltipContext) => ReactNode;
+export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNode;
