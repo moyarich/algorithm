@@ -19,9 +19,9 @@ export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curv
   const hits: GraphHit[] = [];
   const add = (value: CompiledGraphValue, coords: JXG.Coords) => {
     const [,x,y] = coords.usrCoords;
-    if (hidden.includes(value.id) || !Number.isFinite(y)) return;
+    if (hidden.includes(value.id) || !Number.isFinite(x) || !Number.isFinite(y)) return;
     const [,sx,sy] = coords.scrCoords;
-    if (sx < 0 || sy < 0 || sx > board.canvasWidth || sy > board.canvasHeight) return;
+    if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < 0 || sy < 0 || sx > board.canvasWidth || sy > board.canvasHeight) return;
     hits.push({value,x,y,sx,sy,distance:Math.hypot(sx-hover.x,sy-hover.y)});
   };
   for (const {point,markers: members} of markers?.values() ?? []) {

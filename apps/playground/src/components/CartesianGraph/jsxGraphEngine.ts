@@ -30,15 +30,20 @@ export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) 
 /** Native zoom uses the board's configured factors, limits and aspect ratio. An
  * explicit factor is a temporary override for custom React actions. */
 export function zoomNativeBoard(board: GraphBoard, factor: number | undefined, axis: GraphAxis, out = false) {
-  if (factor !== undefined && (!Number.isFinite(factor) || factor <= 0 || factor === 1)) return;
+  if (factor === undefined) {
+    if (out) board.zoomOut();
+    else board.zoomIn();
+    return;
+  }
+  if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return;
   // JSXGraph stores option keys in lowercase internally.
   const zoom = board.attr.zoom as unknown as { factorx: number; factory: number };
   const oldX = zoom.factorx, oldY = zoom.factory;
-  const magnitude = factor === undefined ? undefined : Math.max(factor,1/factor);
+  const magnitude = Math.max(factor,1/factor);
   try {
-    zoom.factorx = axis === "y" ? 1 : magnitude ?? oldX;
-    zoom.factory = axis === "x" ? 1 : magnitude ?? oldY;
-    if (out || (factor !== undefined && factor > 1)) board.zoomOut();
+    zoom.factorx = axis === "y" ? 1 : magnitude;
+    zoom.factory = axis === "x" ? 1 : magnitude;
+    if (out || factor > 1) board.zoomOut();
     else board.zoomIn();
   } finally {
     zoom.factorx = oldX;

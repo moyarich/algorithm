@@ -133,6 +133,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   useLayoutEffect(() => {
     if (!engine || !theme) return;
     const {board,markers} = engine;
+    if (!markers.size && !values.some(value => value.integerOnly || (showEndpoints && value.domain))) return;
     board.suspendUpdate();
     try {
       reconcileNativeMarkers(board,markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
