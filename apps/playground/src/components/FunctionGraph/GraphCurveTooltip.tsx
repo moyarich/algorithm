@@ -6,12 +6,13 @@ import type { inspectGraph } from "./inspectGraph.js";
 
 type Hit = ReturnType<typeof inspectGraph>[number];
 
-export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates, renderTooltip }: {
+export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates, renderTooltip, showPoint = true }: {
   hit: Hit;
   width: number;
   height: number;
   fields?: readonly GraphTextField[] | false;
   showCoordinates: boolean;
+  showPoint?: boolean;
   renderTooltip?: CurveTooltipRenderer;
 }) {
   const tooltip = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
     ? Math.max(0, Math.min(height - measured.height - 4, hit.sy + 10))
     : Math.min(height, Math.max(measured.height + 4, hit.sy - 10));
   return <>
-    <span aria-hidden="true" className="function-graph-coordinate-point" style={{left:hit.sx,top:hit.sy, "--curve-color":hit.value.color} as CSSProperties} />
+    {showPoint && <span aria-hidden="true" className="function-graph-coordinate-point" style={{left:hit.sx,top:hit.sy, "--curve-color":hit.value.color} as CSSProperties} />}
     <div ref={tooltip} role="tooltip" className="function-graph-hit-tooltip" data-custom={!!renderTooltip} data-below={below} style={{
       "--curve-color":hit.value.color,
       left,
