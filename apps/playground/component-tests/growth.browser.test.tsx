@@ -1,19 +1,23 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { GrowthComparison } from "../src/components/GrowthSimulator/GrowthComparison.js";
+import { FunctionGraph, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
+import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
 
-test("selecting a growth pattern and changing input updates the comparison", async () => {
+test("growth functions toggle independently without moving the axes", async () => {
   render(<GrowthComparison />);
-  const choice = page.getByRole("button", { name: "O(n log n)", exact: true });
-  await choice.click();
-  await expect.element(choice).toHaveAttribute("aria-pressed", "true");
-  const row = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "O(n log n)", exact: true }) });
-  await expect.element(row.getByRole("cell", { name: "24", exact: true })).toBeVisible();
-  await page.getByRole("slider").fill("16");
-  await expect.element(row.getByRole("cell", { name: "64", exact: true })).toBeVisible();
+  const linear = page.getByRole("button", { name: "O(n)", exact: true });
+  const constant = page.getByRole("button", { name: "O(1)", exact: true });
+  const graph = page.getByRole("img", { name: "Interactive Cartesian graph" });
+  await expect.element(graph).toBeVisible();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "true");
+  await linear.click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "false");
+  await expect.element(constant).toHaveAttribute("aria-pressed", "true");
+  await linear.click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "true");
 });
 
 test("binary search playback reduces the remaining candidates", async () => {
@@ -38,4 +42,90 @@ test("changing combination size resets traversal and updates the grid", async ()
   await page.getByRole("button", { name: "2 flavors" }).click();
   await expect.element(table.getByRole("cell")).toHaveLength(4);
   await expect.element(reset).toBeDisabled();
+});
+
+test.each([
+  ["constant", 1], ["binary", 3], ["linear", 8], ["n-log-n", 24],
+  ["square", 64], ["subsets", 256], ["permutations", 40320],
+] as const)("plots the mathematical %s function", (kind, expected) => {
+  expect(growthValue(kind, 8)).toBe(expected);
+});
+
+test("logarithmic curves use mathematical values rather than rounded probe counts", () => {
+  expect(growthValue("binary", 1)).toBe(0);
+  expect(growthValue("binary", 3)).toBeCloseTo(Math.log2(3));
+  expect(growthValue("n-log-n", 3)).toBeCloseTo(3 * Math.log2(3));
+});
+
+
+test("graph navigation preserves curve visibility and supports resetting the view", async () => {
+  render(<GrowthComparison />);
+  const curve = page.getByRole("button", { name: "O(n²)", exact: true });
+  await curve.click();
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await page.getByRole("button", { name: "Zoom out", exact: true }).click();
+  await page.getByRole("button", { name: "Reset view", exact: true }).click();
+  await expect.element(curve).toHaveAttribute("aria-pressed", "false");
+});
+
+const sidebarValues: readonly GraphValue[] = [
+  { id: "a", label: "Linear function", equation: "y = x", description: "Linear growth", color: "#2563eb", evaluate: x => x, domain: [1] },
+  { id: "b", label: "Constant function", equation: "y = 1", color: "#16a34a", evaluate: () => 1 },
+];
+
+test("sidebar supports selected fields and rows", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["label", "description"], ids: ["a"], showVisibility: false, showColor: false }} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  await expect.element(sidebar.getByText("Linear function", { exact: true })).toBeVisible();
+  await expect.element(sidebar.getByText("Linear growth", { exact: true })).toBeVisible();
+  await expect.element(sidebar.getByText("Constant function", { exact: true })).not.toBeInTheDocument();
+  await expect.element(sidebar.getByRole("button", { name: "Linear function" })).not.toBeInTheDocument();
+});
+
+test("sidebar can be hidden without removing the graph", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={false} />);
+  await expect.element(page.getByRole("complementary", { name: "Graph expressions" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" })).toBeVisible();
+});
+
+test("sidebar divider supports keyboard resizing within configured limits", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25 }} />);
+  const divider = page.getByRole("separator", { name: "Resize graph sidebar" });
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "25");
+  (divider.element() as HTMLElement).focus();
+  await userEvent.keyboard("{End}");
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "60");
+  await userEvent.keyboard("{Home}");
+  await expect.element(divider).toHaveAttribute("aria-valuenow", "15");
+});
+
+test("sidebar resizing can be disabled", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25, resizable: false }} />);
+  await expect.element(page.getByRole("separator", { name: "Resize graph sidebar" })).not.toBeInTheDocument();
+});
+
+test("sidebar defaults to concise labels and rich learning tooltips", async () => {
+  render(<FunctionGraph values={sidebarValues} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  const label = sidebar.getByText("Linear function", { exact: true });
+  await expect.element(label).toBeVisible();
+  await label.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect.element(tooltip).toHaveTextContent("Linear growth");
+  await expect.element(tooltip.locator(".katex")).toHaveLength(2);
+});
+
+test("sidebar and tooltip fields can be configured independently", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["description"], tooltipFields: ["equation"], ids: ["a"] }} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  await sidebar.getByText("Linear growth", { exact: true }).hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect.element(tooltip.locator(".katex")).toHaveLength(1);
+  await expect.element(tooltip).not.toHaveTextContent("Linear growth");
+});
+
+test("sidebar tooltips can be disabled", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ tooltipFields: false }} />);
+  await page.getByRole("complementary", { name: "Graph expressions" }).getByText("Linear function", { exact: true }).hover();
+  await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
 });

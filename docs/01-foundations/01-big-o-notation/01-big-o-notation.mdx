@@ -2,21 +2,32 @@
 title: "What does Big O actually tell us?"
 ---
 
-At a supermarket, reading an existing queue counter takes one read. Counting the people individually takes n visits. Likewise, reading an array's stored length takes constant work, while counting its elements one by one takes linear work.
+## Simple explanation
 
-| Input size n | Read count | Count individually |
+Big O helps us answer one question: **How much more work will my code do when the input gets bigger?**
+
+Imagine a stack of books.
+
+- Picking up the top book takes the same effort whether there are 10 or 1,000 books.
+- Counting every book takes more effort as the stack grows.
+
+| Books in the stack | Pick up the top book | Count every book |
 | ---: | ---: | ---: |
-| 4 | 1 | 4 |
-| 16 | 1 | 16 |
+| 10 | 1 | 10 |
+| 100 | 1 | 100 |
 | 1,000 | 1 | 1,000 |
 
-Big O describes an upper bound on how resource use grows with input size. Time complexity counts work, not seconds; space complexity counts memory. Define n and the operation being counted before analyzing code.
+Big O describes this difference in growth. It does not tell you exactly how many seconds a task will take.
 
 <GrowthSimulator kind="chart" />
 
 ## Run it yourself
 
-:::preview-code-editor[Count the elements]{direction="vertical"}
+The same idea applies to an array. Reading its first element is like picking up the top book. Counting every element is like counting every book.
+
+Add more numbers to the array and run the code again. Notice which approach does more work.
+
+:::preview-code-editor[Compare the work]{direction="vertical"}
 
 ```python filename="example.py"
 numbers = [4, 2, 9, 7]
@@ -25,7 +36,7 @@ for number in numbers:
     count += 1
     print("Visited:", number, "Count:", count)
 print("Total:", count)
-print("Existing length:", len(numbers))
+print("First element:", numbers[0])
 ```
 
 ```javascript filename="example.js"
@@ -36,7 +47,7 @@ for (const number of numbers) {
   console.log("Visited:", number, "Count:", count);
 }
 console.log("Total:", count);
-console.log("Existing length:", numbers.length);
+console.log("First element:", numbers[0]);
 ```
 
 ```typescript filename="example.ts"
@@ -47,13 +58,37 @@ for (const number of numbers) {
   console.log("Visited:", number, "Count:", count);
 }
 console.log("Total:", count);
-console.log("Existing length:", numbers.length);
+console.log("First element:", numbers[0]);
 ```
 
 :::
 
-## Simplify the growth
+## Technical explanation
 
-Drop constant factors and lower-order terms: 12 is O(1), 3n+5 is O(n), and n²+n+8 is O(n²). Big O is an upper bound; Θ denotes a tight growth bound. We normally report a useful tight upper bound.
+Big O notation describes an asymptotic upper bound on the growth of a function as its input size increases.
 
-Searching an array may take one check if the target is first or n checks if absent. These are best and worst cases. Average-case analysis requires assumptions about inputs. Big O itself does not mean worst case; this course uses worst case unless stated otherwise.
+- **Time complexity:** how the amount of work grows.
+- **Space complexity:** how memory usage grows.
+
+Let `n` be the number of elements in the array.
+
+| Operation | Complexity |
+| --- | --- |
+| Access the first element by index | O(1) — constant time |
+| Visit every element | O(n) — linear time |
+
+### Simplifying complexity
+
+Ignore constant factors and lower-order terms when expressing growth:
+
+- 12 → O(1)
+- 3n + 5 → O(n)
+- n² + n + 8 → O(n²)
+
+Big O is an upper bound; Θ (Big Theta) describes a tight bound. We normally use the tightest useful Big O bound.
+
+### Best, average and worst cases
+
+Searching an array can take one check when the target is first or n checks when it is absent. Average-case analysis depends on assumptions about the inputs.
+
+Big O does not itself mean worst case. This course analyzes worst-case complexity unless stated otherwise.
