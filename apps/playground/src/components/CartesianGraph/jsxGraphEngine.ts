@@ -1,5 +1,5 @@
 import JXG from "jsxgraph";
-import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 import { isGraphBounds } from "./graphViewport.js";
@@ -12,40 +12,24 @@ export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph };
 export type GraphEngine = {
   board: GraphBoard;
-  xAxis: JXG.Axis;
-  yAxis: JXG.Axis;
-  grid: JXG.Grid;
   curves: Map<string, ManagedCurve>;
 };
 
-export function navigationOptions(axis: GraphAxis, interaction?: GraphInteractionConfig, options?: GraphBoardOptions) {
-  const pinch = interaction?.pinchZoom !== false;
+export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
+  const zoom = typeof options?.zoom === "object" ? options.zoom : {};
   return {
-    pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan, ...(interaction?.pan === undefined ? {} : { enabled: interaction.pan }) },
-    zoom: {
-      enabled: interaction?.wheelZoom !== false || pinch,
-      wheel: interaction?.wheelZoom !== false,
-      needShift: false,
-      factorX: axis === "y" ? 1 : 1.25,
-      factorY: axis === "x" ? 1 : 1.25,
-      pinch: pinch && axis === "both",
-      pinchHorizontal: pinch && axis === "x",
-      pinchVertical: pinch && axis === "y",
-      ...(typeof options?.zoom === "object" ? options.zoom : {}),
-      ...(options?.zoom === false ? { enabled: false } : {}),
-      ...(interaction?.wheelZoom === undefined ? {} : { wheel: interaction.wheelZoom }),
-      ...(interaction?.pinchZoom === undefined ? {} : { pinch: pinch && axis === "both", pinchHorizontal: pinch && axis === "x", pinchVertical: pinch && axis === "y" }),
-      ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : 1.25, factorY: axis === "x" ? 1 : 1.25 }),
-    },
+    pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
+    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, ...zoom,
+      ...(axis === "both" ? {} : { factorX: axis === "y" ? 1 : zoom.factorX ?? 1.25, factorY: axis === "x" ? 1 : zoom.factorY ?? 1.25,
+        pinch: false, pinchHorizontal: axis === "x" && zoom.pinch !== false, pinchVertical: axis === "y" && zoom.pinch !== false }) },
   };
 }
 
-function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
-  const native = config?.attributes;
+function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
   const defaults = {
-    name: config?.label ?? "",
-    withLabel: !!config?.label,
-    visible: config?.visible !== false,
+    name: "",
+    withLabel: false,
+    visible: true,
     fixed: true,
     highlight: false,
     firstArrow: false,
@@ -56,8 +40,8 @@ function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): 
     dash: theme.axisDash,
     label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     ticks: {
-      visible: config?.showTicks !== false,
-      drawLabels: config?.showTicks !== false,
+      visible: true,
+      drawLabels: true,
       drawZero: false,
       insertTicks: true,
       minorTicks: 0,
@@ -73,41 +57,27 @@ function axisAttributes(theme: GraphBoardTheme, config?: GraphAxesConfig["x"]): 
 
 type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes };
 
-function gridAttributes(theme: GraphBoardTheme, grid?: GraphGridConfig) {
-  return { visible: grid?.visible !== false, highlight: false, fixed: true, majorStep: "auto", minorElements: 0, ...grid?.attributes,
-    major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false, ...(grid?.attributes?.major as Record<string, unknown> | undefined) } };
+function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]) {
+  return { visible: true, highlight: false, fixed: true, majorStep: "auto", minorElements: 0, ...(typeof grid === "object" ? grid : {}),
+    major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false, ...(typeof grid === "object" && "major" in grid ? grid.major as Record<string,unknown> : {}) } };
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
-export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axes?: GraphAxesConfig, grid?: GraphGridConfig, axis: GraphAxis = "both", interaction?: GraphInteractionConfig, options?: GraphBoardOptions): GraphEngine {
+export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, axis: GraphAxis = "both", options?: GraphBoardOptions): GraphEngine {
+  // JSXGraph initializes its own default axes and grid, including their dependencies.
+  const { boundingBox: _alias, boundingbox: _initial, ...native } = options ?? {};
   const board = JXG.JSXGraph.initBoard(host, {
-    ...options,
-    boundingbox: view,
-    renderer: "svg",
-    axis: false,
-    grid: false,
-    keepAspectRatio: false,
-    showNavigation: false,
-    showCopyright: false,
-    showInfobox: false,
-    showFullscreen: false,
-    showScreenshot: false,
+    renderer: "svg", axis: true, keepAspectRatio: false,
+    showNavigation: false, showCopyright: false, showInfobox: false,
+    showFullscreen: false, showScreenshot: false,
+    ...native,
+    boundingbox: [...view],
+    defaultAxes: { x: axisAttributes(theme, options?.defaultAxes?.x), y: axisAttributes(theme, options?.defaultAxes?.y) },
+    grid: options?.grid === false ? false : gridAttributes(theme,options?.grid),
     resize: { enabled: false, throttle: 0 },
-    ...navigationOptions(axis, interaction, options),
-  });
-  try {
-    board.suspendUpdate();
-    const xAxis = board.create("axis", [[0, 0], [1, 0]], axisAttributes(theme, axes?.x));
-    const yAxis = board.create("axis", [[0, 0], [0, 1]], axisAttributes(theme, axes?.y));
-    // Register the native axes for JSXGraph features such as snap-to-grid and automatic ticks.
-    board.defaultAxes = { x: xAxis, y: yAxis };
-    const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes(theme, grid) as JXG.GridAttributes);
-    board.unsuspendUpdate();
-    return { board, xAxis, yAxis, grid: gridElement, curves: new Map() };
-  } catch (error) {
-    JXG.JSXGraph.freeBoard(board);
-    throw error;
-  }
+    ...navigationOptions(axis,options),
+  } as Partial<JXG.BoardAttributes>);
+  return { board, curves: new Map() };
 }
 
 function domainInView(value: CompiledGraphValue, view: GraphBounds): [number, number] | null {
@@ -134,17 +104,22 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Function
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
 export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, axes?: GraphAxesConfig, grid?: GraphGridConfig) {
-  const { board, curves, xAxis, yAxis } = engine;
+  const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
   board.suspendUpdate();
   try {
-    xAxis.setAttribute(axisAttributes(theme, axes?.x));
-    yAxis.setAttribute(axisAttributes(theme, axes?.y));
-    xAxis.defaultTicks.setAttribute(axisAttributes(theme, axes?.x).ticks);
-    yAxis.defaultTicks.setAttribute(axisAttributes(theme, axes?.y).ticks);
-    const nativeGrid = gridAttributes(theme, grid);
-    engine.grid.setAttribute({ ...nativeGrid, ...nativeGrid.major, visible: nativeGrid.visible } as JXG.GridAttributes);
+    // Runtime defaultAxes contains native elements (upstream declares the options shape).
+    const axes = board.defaultAxes as unknown as {x?: JXG.Axis; y?: JXG.Axis} | undefined;
+    for (const key of ["x","y"] as const) {
+      const nativeAxis = axes?.[key];
+      if (!nativeAxis) continue;
+      const attrs = axisAttributes(theme,options?.defaultAxes?.[key]);
+      nativeAxis.setAttribute(attrs);
+      nativeAxis.defaultTicks?.setAttribute(attrs.ticks);
+    }
+    const nativeGrid = gridAttributes(theme,options?.grid);
+    for (const grid of board.grids) (grid as JXG.Grid).setAttribute({ ...nativeGrid, ...nativeGrid.major } as JXG.GridAttributes);
 
     for (const [id, managed] of curves) {
       if (desired.get(id) !== managed.source) {

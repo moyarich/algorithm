@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import type { GraphTextField } from "./GraphValueText.js";
-import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardReadyHandler } from "./jsxGraphEngine.js";
 import { collectGraphMarkers } from "./graphMarkers.js";
 import { nativeGraphTransform } from "./nativeGraphTransform.js";
@@ -10,7 +10,7 @@ import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useJSXGraphEngine } from "./useJSXGraphEngine.js";
 
 /** Native JSXGraph surface with independently rendered React marker and tooltip layers. */
-export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, axes, grid, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -23,8 +23,6 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   renderTooltip?: CurveTooltipRenderer;
   debugKeepTooltips?: boolean;
   interaction?: GraphInteractionConfig;
-  axes?: GraphAxesConfig;
-  grid?: GraphGridConfig;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   inspectionReset: number;
@@ -72,7 +70,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
   const markerGroups = useMemo(() => collectGraphMarkers(values.filter(value => !hidden.includes(value.id)), view, showEndpoints), [values, hidden, view, showEndpoints]);
   const hasMarker = !!hit && markerGroups.some(group => group.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
-  const cursor = dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : interaction?.pan === false ? "default" : "grab";
+  const cursor = dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap"
     onPointerDownCapture={event => {
       if (event.button !== 0) return;
@@ -82,7 +80,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className="cartesian-graph-board" data-engine="jsxgraph" data-cursor={cursor}
-      style={{ touchAction: interaction?.pan === false && interaction?.pinchZoom === false ? "auto" : "none" }} />
+      style={{ touchAction: interaction?.pan === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
     <GraphMarkerLayer values={values} hidden={hidden} focused={focused} view={view} size={size} showEndpoints={showEndpoints} board={board} />
     {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;

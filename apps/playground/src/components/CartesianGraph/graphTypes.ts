@@ -88,7 +88,7 @@ export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNo
  * reset({ values: true, visibility: true })
  */
 export type GraphResetOptions = {
-  /** Restore the viewport to the bounds prop. */
+  /** Restore the viewport to the native boundingbox option. */
   view?: boolean;
   /** Restore initialValues or the first mounted list. Requires onValuesChange. */
   values?: boolean;
@@ -118,14 +118,8 @@ export type GraphActionContext = {
   reset: (options?: GraphResetOptions) => void;
 };
 
-/** Pointer and inspection policies. Wheel zoom can be disabled in scrolling pages. */
+/** React-specific inspection and selection policies. */
 export type GraphInteractionConfig = {
-  /** Allow pointer dragging. @default true */
-  pan?: boolean;
-  /** Allow wheel zoom. @default true */
-  wheelZoom?: boolean;
-  /** Allow touch pinch zoom. @default true */
-  pinchZoom?: boolean;
   /** Inspect curves under the pointer. @default true */
   hover?: boolean;
   /** Allow persistent sidebar selection. @default true */
@@ -136,26 +130,12 @@ export type GraphInteractionConfig = {
   coordinatePrecision?: number;
 };
 
-/** Per-axis presentation. */
-export type GraphAxisConfig = {
-  visible?: boolean;
-  showTicks?: boolean;
-  label?: string;
-  /** Native JSXGraph axis attributes, including nested ticks and label options. */
-  attributes?: GraphAxisAttributes;
-};
-export type GraphAxesConfig = { x?: GraphAxisConfig; y?: GraphAxisConfig };
-export type GraphGridConfig = { visible?: boolean; /** Native JSXGraph grid attributes. */ attributes?: GraphGridAttributes };
 /** Override the built-in mathematical compiler. */
 export type GraphCompiler = (value: GraphValue) => CompiledGraphValue;
 
-/** Native JSXGraph option types with an escape hatch for attributes missing in upstream declarations. */
-export type GraphNativeAttributes<T> = Partial<T> & Record<string, unknown>;
-/** Native board options. Viewport, managed axes/grid and resize lifecycle remain owned by CartesianGraph. */
-export type GraphBoardOptions = GraphNativeAttributes<Omit<JXG.BoardAttributes, "boundingbox" | "boundingBox" | "axis" | "grid" | "resize" | "keepAspectRatio" | "keepaspectratio" | "renderer">>;
-export type GraphAxisAttributes = GraphNativeAttributes<Omit<JXG.AxisAttributes, "ticks" | "label">> & {
-  ticks?: GraphNativeAttributes<JXG.TicksOptions>;
-  label?: GraphNativeAttributes<JXG.LabelOptions>;
+/** Direct native board options, with documented runtime forms missing from upstream types. */
+export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid"> & {
+  axis?: JXG.BoardAttributes["axis"] | JXG.AxisAttributes;
+  grid?: JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
-export type GraphGridAttributes = GraphNativeAttributes<JXG.GridAttributes>;
-export type GraphFunctionAttributes = GraphNativeAttributes<JXG.FunctiongraphAttributes>;
+export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes>;

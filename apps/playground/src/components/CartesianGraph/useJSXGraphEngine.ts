@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type 
 import { createGraphEngine, disposeGraphEngine, navigationOptions, resizeGraphEngine, sameGraphBounds, updateGraphEngine, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphBoardTheme.js";
 import { isGraphBounds } from "./graphViewport.js";
-import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 
 type EngineOptions = {
   view: GraphBounds;
@@ -11,9 +11,6 @@ type EngineOptions = {
   hidden: readonly string[];
   focused: string | null;
   axis: GraphAxis;
-  interaction?: GraphInteractionConfig;
-  axes?: GraphAxesConfig;
-  grid?: GraphGridConfig;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
@@ -46,7 +43,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
       const resolvedTheme = refreshTheme();
       if (!owned) {
         const initial = current.current;
-        owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axes, initial.grid, initial.axis, initial.interaction, initial.boardOptions);
+        owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axis, initial.boardOptions);
         const board = owned.board;
         board.on("boundingbox", () => {
           if (syncing.current) return;
@@ -96,7 +93,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [host]);
 
-  const { view, values, hidden, focused, axis, interaction, axes, grid, onBoardReady, boardOptions } = options;
+  const { view, values, hidden, focused, axis, onBoardReady, boardOptions } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -107,12 +104,12 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine) return;
-    engine.board.setAttribute(navigationOptions(axis, interaction, boardOptions));
-  }, [engine, axis, interaction?.pan, interaction?.wheelZoom, interaction?.pinchZoom, boardOptions]);
+    engine.board.setAttribute(navigationOptions(axis, boardOptions));
+  }, [engine, axis, boardOptions]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    updateGraphEngine(engine, values, hidden, focused, view, theme, axes, grid);
+    updateGraphEngine(engine, values, hidden, focused, view, theme, boardOptions);
   }, [engine, values, hidden, focused, view, theme, axes, grid]);
 
   useLayoutEffect(() => {

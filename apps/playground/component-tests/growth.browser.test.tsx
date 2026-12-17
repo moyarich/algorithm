@@ -252,7 +252,7 @@ test("native board stays mounted across navigation and selection resets", async 
   let board: GraphBoard | undefined;
   let mounts = 0;
   const initial: [number, number, number, number] = [-5, 5, 5, -5];
-  render(<CartesianGraph values={sidebarValues} bounds={initial} resetOptions={{}}
+  render(<CartesianGraph values={sidebarValues} options={{boundingbox:initial}} resetOptions={{}}
     onBoardReady={next => { board = next; mounts++; }} />);
   await expect.element(page.getByRole("img", {name:"Interactive Cartesian graph"}).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-5);
@@ -265,7 +265,7 @@ test("native board stays mounted across navigation and selection resets", async 
 });
 
 test("empty graph supports native geometry without requiring function expressions", async () => {
-  render(<CartesianGraph bounds={[-5,5,5,-5]} onBoardReady={board => {
+  render(<CartesianGraph options={{boundingbox:[-5,5,5,-5]}} onBoardReady={board => {
     const point = board.create("point", [2,3], {name:"P",size:4,fixed:false});
     return () => { board.removeObject(point); };
   }} />);
@@ -280,7 +280,7 @@ test("custom controls use the nearest graph context", async () => {
       <button disabled={!board} onClick={() => zoom(.8)}>Custom zoom</button>
       <button onClick={() => reset({view:true})}>Custom reset</button></div>;
   }
-  render(<CartesianGraph bounds={[-5,5,5,-5]} toolbar={false}><Controls /></CartesianGraph>);
+  render(<CartesianGraph options={{boundingbox:[-5,5,5,-5]}} toolbar={false}><Controls /></CartesianGraph>);
   await page.getByRole("button",{name:"Custom zoom"}).click();
   await expect.element(page.getByLabelText("Graph left bound")).toHaveTextContent("-4");
   await page.getByRole("button",{name:"Custom reset"}).click();
@@ -310,9 +310,9 @@ test("multiple Cartesian graphs isolate native boards, navigation, visibility an
   let first: GraphBoard | undefined;
   let second: GraphBoard | undefined;
   render(<div>
-    <section aria-label="First graph"><CartesianGraph values={sidebarValues} bounds={[-5,5,5,-5]}
+    <section aria-label="First graph"><CartesianGraph values={sidebarValues} options={{boundingbox:[-5,5,5,-5]}}
       onBoardReady={board => { first = board; }} /></section>
-    <section aria-label="Second graph"><CartesianGraph values={sidebarValues} bounds={[-10,10,10,-10]}
+    <section aria-label="Second graph"><CartesianGraph values={sidebarValues} options={{boundingbox:[-10,10,10,-10]}}
       onBoardReady={board => { second = board; }} /></section>
   </div>);
   const a = page.getByRole("region", {name:"First graph"});
@@ -340,7 +340,7 @@ test("unmounting one Cartesian graph leaves the other board operational", async 
     const [show,setShow] = useState(true);
     return <div><button onClick={() => setShow(false)}>Unmount first graph</button>
       {show && <section aria-label="Removable graph"><CartesianGraph onBoardReady={() => () => { released++; }} /></section>}
-      <section aria-label="Surviving graph"><CartesianGraph bounds={[-10,10,10,-10]} onBoardReady={board => { surviving = board; }} /></section>
+      <section aria-label="Surviving graph"><CartesianGraph options={{boundingbox:[-10,10,10,-10]}} onBoardReady={board => { surviving = board; }} /></section>
     </div>;
   }
   render(<Example />);
@@ -356,7 +356,7 @@ test("unmounting one Cartesian graph leaves the other board operational", async 
 });
 
 test("toolbar supports selected native actions and custom graph operations", async () => {
-  render(<CartesianGraph values={sidebarValues} bounds={[-5,5,5,-5]} toolbar={{actions:[
+  render(<CartesianGraph values={sidebarValues} options={{boundingbox:[-5,5,5,-5]}} toolbar={{actions:[
     "zoom-in",
     {id:"hide",label:"Hide linear",active: graph => graph.hiddenIds.includes("a"),
       onClick: graph => graph.setVisible("a", graph.hiddenIds.includes("a"))},
@@ -390,8 +390,8 @@ test("controlled viewport synchronizes two graphs through their parent", async (
   function Example() {
     const [viewport,setViewport] = useState<[number,number,number,number]>([-5,5,5,-5]);
     return <div>
-      <section aria-label="Linked first"><CartesianGraph viewport={viewport} onViewportChange={setViewport} bounds={[-5,5,5,-5]} onBoardReady={board => { first = board; }} /></section>
-      <section aria-label="Linked second"><CartesianGraph viewport={viewport} onViewportChange={setViewport} bounds={[-5,5,5,-5]} onBoardReady={board => { second = board; }} /></section>
+      <section aria-label="Linked first"><CartesianGraph viewport={viewport} onViewportChange={setViewport} options={{boundingbox:[-5,5,5,-5]}} onBoardReady={board => { first = board; }} /></section>
+      <section aria-label="Linked second"><CartesianGraph viewport={viewport} onViewportChange={setViewport} options={{boundingbox:[-5,5,5,-5]}} onBoardReady={board => { second = board; }} /></section>
     </div>;
   }
   render(<Example />);
@@ -494,7 +494,7 @@ test("controlled point coordinates update without replacing the native point", a
   let read: (() => number[]) | undefined;
   function Example() {
     const [position,setPosition] = useState<[number,number]>([2,3]);
-    return <CartesianGraph bounds={[-5,5,5,-5]}>
+    return <CartesianGraph options={{boundingbox:[-5,5,5,-5]}}>
       <GraphPoint position={position} onPositionChange={setPosition} onCreate={point => { created++; read = () => [point.X(),point.Y()]; }} />
       <button onClick={() => setPosition([-2,1])}>Move point</button>
     </CartesianGraph>;
@@ -530,4 +530,13 @@ test("native event callbacks use the latest React handler and unsubscribe when r
   await page.getByRole("button",{name:"Remove handler"}).click();
   emit?.();
   expect(calls).toEqual([1,2]);
+});
+
+test("native board options create and configure axes without wrapper aliases", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph options={{boundingbox:[-3,4,7,-2],axis:false,grid:false,pan:{enabled:false},zoom:{wheel:false}}}
+    onBoardReady={native => { board = native; }} />);
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-3);
+  expect(board?.attr.pan.enabled).toBe(false);
+  expect(board?.grids.length).toBe(0);
 });

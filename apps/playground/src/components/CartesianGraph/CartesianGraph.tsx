@@ -3,9 +3,9 @@ import { useGraphSidebarResize } from "./useGraphSidebarResize.js";
 import { CartesianGraphDivider } from "./CartesianGraphDivider.js";
 import { compileGraphValue } from "./compileGraphValue.js";
 import { defaultBounds, zoomBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
-import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
+import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
 export { compileGraphValue } from "./compileGraphValue.js";
-export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig, GraphCompiler, GraphBounds, GraphAxis, GraphAxisConfig, GraphBoardOptions, GraphNativeAttributes, GraphAxisAttributes, GraphGridAttributes, GraphFunctionAttributes } from "./graphTypes.js";
+export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphAxis, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
 import { sameGraphBounds } from "./jsxGraphEngine.js";
 import { useControllableGraphState } from "./useControllableGraphState.js";
@@ -42,10 +42,6 @@ export type CartesianGraphProps = {
   style?: CSSProperties & Record<`--${string}`, string | number>;
   /** Pointer and selection policies. */
   interaction?: GraphInteractionConfig;
-  /** Independent axis presentation. */
-  axes?: GraphAxesConfig;
-  /** Grid presentation. */
-  grid?: GraphGridConfig;
   /** Override the default Math.js compiler. */
   compileValue?: GraphCompiler;
   /** Expressions to plot, in sidebar order. IDs must be unique and stable. @default [] */
@@ -56,8 +52,8 @@ export type CartesianGraphProps = {
    * The component owns the board lifetime, viewport, axes and managed expression curves.
    */
   onBoardReady?: GraphBoardReadyHandler;
-  /** Native JSXGraph board initialization options; navigation options also update live. Managed viewport, renderer, axes, grid and resize settings are reserved. */
-  boardOptions?: GraphBoardOptions;
+  /** Native JSXGraph initBoard options. React owns container resizing and controlled viewport synchronization. */
+  options?: GraphBoardOptions;
   /**
    * Receives a new expression array when a custom action removes or restores values.
    * Update `values` to accept the change. Omit for a read-only expression list.
@@ -78,8 +74,6 @@ export type CartesianGraphProps = {
    * resetOptions={{ values: true, visibility: true }}
    */
   resetOptions?: GraphResetOptions;
-  /** Initial and reset viewport in [left, top, right, bottom] order. */
-  bounds?: GraphBounds;
   /** Controlled viewport. Omit to let the graph manage navigation. */
   viewport?: GraphBounds;
   /** Requested viewport changes from native navigation, toolbar, context and reset. */
@@ -138,7 +132,8 @@ export type CartesianGraphProps = {
  */
 const emptyValues: readonly GraphValue[] = [];
 
-export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, axes, grid, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, boardOptions, initialValues, onValuesChange, resetOptions, bounds = defaultBounds, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, options, initialValues, onValuesChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+  const bounds = options?.boundingbox ?? options?.boundingBox ?? defaultBounds;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const [board, setBoard] = useState<GraphBoard | null>(null);
@@ -211,7 +206,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={boardOptions} interaction={interaction} axes={axes} grid={grid} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>
