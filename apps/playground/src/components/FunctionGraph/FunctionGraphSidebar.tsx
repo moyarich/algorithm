@@ -46,7 +46,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve }: {
       <GraphValueText value={value} fields={fields} />
     </div>
     {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={19} /></button>}
-    {anchor && enabled && tooltipFields !== false && createPortal(
+    {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
         left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
         ...(anchor.bottom + 180 < window.innerHeight ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }),

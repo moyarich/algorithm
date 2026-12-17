@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { FunctionGraph, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
+import { FunctionGraph, compileGraphValue, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -128,4 +128,18 @@ test("sidebar tooltips can be disabled", async () => {
   render(<FunctionGraph values={sidebarValues} sidebar={{ tooltipFields: false }} />);
   await page.getByRole("complementary", { name: "Graph expressions" }).getByText("Linear function", { exact: true }).hover();
   await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
+});
+
+test("math expressions compile to the correct real-valued function and LaTeX", () => {
+  const curve = compileGraphValue({ id: "quadratic", label: "Quadratic", expression: "x^2", color: "#2563eb" });
+  expect(curve.evaluate(4)).toBe(16);
+  expect(curve.equation).toContain("y =");
+  const log = compileGraphValue({ id: "log", label: "Log", expression: "log2(x)", color: "#2563eb" });
+  expect(log.evaluate(8)).toBe(3);
+  expect(Number.isNaN(log.evaluate(-1))).toBe(true);
+});
+
+test("function graph uses a canvas surface", async () => {
+  render(<FunctionGraph values={sidebarValues} />);
+  await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" }).locator("canvas")).toBeVisible();
 });
