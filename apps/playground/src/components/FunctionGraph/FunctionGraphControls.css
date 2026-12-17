@@ -1,0 +1,26 @@
+.function-graph button.function-graph-expand {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 10;
+  border: 1px solid var(--fg-border);
+  background: var(--fg-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+.function-graph button.function-graph-expand:hover { background: var(--fg-accent); }
+.function-graph-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--fg-border);
+  border-radius: 9px;
+  background: var(--fg-surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+}
+.function-graph-control-separator { flex: none; width: 1px; height: 18px; margin: 0 2px; background: var(--fg-border); }
+.function-graph-controls button { width:30px; height:30px; }
