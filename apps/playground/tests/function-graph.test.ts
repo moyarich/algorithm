@@ -1,3 +1,4 @@
+import { collectGraphMarkers } from "../src/components/FunctionGraph/graphMarkers.js";
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/FunctionGraph/compileGraphValue.js";
 import { clipSegment, inDomain, sampleCurve, graphEndpoints } from "../src/components/FunctionGraph/graphGeometry.js";
@@ -83,4 +84,26 @@ it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
 it("uses callback evaluations for explicit open endpoints", () => {
   const value = compileGraphValue({id:"callback",label:"Callback",color:"#2563eb",evaluate:x=>x*2,domain:[1,4],openEnd:true});
   expect(graphEndpoints(value)).toEqual([{x:1,y:2,open:false},{x:4,y:8,open:true}]);
+});
+
+describe("graph markers", () => {
+  it("groups coincident endpoints without shifting coordinates", () => {
+    const first = compileGraphValue({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
+    const second = compileGraphValue({id:"b",label:"B",color:"#16a34a",expression:"x^2",domain:[1]});
+    const groups = collectGraphMarkers([first,second],[0,10,10,0],true);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].map(({x,y,value})=>({x,y,id:value.id}))).toEqual([{x:1,y:1,id:"a"},{x:1,y:1,id:"b"}]);
+  });
+
+  it("collects included integer points even when endpoint markers are disabled", () => {
+    const discrete = compileGraphValue({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true});
+    const groups = collectGraphMarkers([discrete],[0,10,4,0],false);
+    expect(groups.flat().map(({x,y,open})=>({x,y,open}))).toEqual([{x:1,y:1,open:false},{x:2,y:4,open:false},{x:3,y:9,open:false}]);
+  });
+
+  it("does not merge distinct nearby coordinates", () => {
+    const first = compileGraphValue({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
+    const second = compileGraphValue({id:"b",label:"B",color:"#16a34a",expression:"x + 0.001",domain:[1]});
+    expect(collectGraphMarkers([first,second],[0,10,10,0],true)).toHaveLength(2);
+  });
 });
