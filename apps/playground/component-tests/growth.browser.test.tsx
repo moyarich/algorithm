@@ -681,3 +681,18 @@ test("axis toolbar preserves native zoom configuration changed by consumers", as
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-1.25);
   await expect.poll(() => board?.getBoundingBox()[1]).toBeCloseTo(5/1.5);
 });
+
+test("toolbar width can be resized and restored after minimizing", async () => {
+  render(<CartesianGraph toolbar={{defaultWidth:220}} />);
+  const toolbar = page.getByRole("group",{name:"Graph navigation"});
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("width: 220px"));
+  await toolbar.getByRole("button",{name:"Resize toolbar"}).click();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("width: 196px"));
+  await toolbar.getByRole("button",{name:"Minimize toolbar"}).click();
+  await toolbar.getByRole("button",{name:"Show toolbar"}).click();
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("width: 196px"));
+  await toolbar.getByRole("button",{name:"Resize toolbar"}).click();
+  await userEvent.keyboard("{Home}");
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("width: 220px"));
+});

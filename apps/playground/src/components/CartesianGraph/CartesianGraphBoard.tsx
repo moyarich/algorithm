@@ -87,13 +87,14 @@ function nativeZoom(board:GraphBoard) {
 
 /** Axis selection is a temporary UI override, not a replacement for native zoom configuration. */
 function restrictZoom(board:GraphBoard, axis:GraphAxis, baseline:NativeZoom) {
-  board.setAttribute({zoom:{
+  const zoom = {
     factorX: axis === "y" ? 1 : baseline.factorx,
     factorY: axis === "x" ? 1 : baseline.factory,
     pinch: axis === "both" ? baseline.pinch : false,
     pinchHorizontal: axis === "both" ? baseline.pinchhorizontal : axis === "x" && baseline.pinch,
     pinchVertical: axis === "both" ? baseline.pinchvertical : axis === "y" && baseline.pinch,
-  }});
+  };
+  board.setAttribute({zoom});
 }
 
 // Native merge preserves functions and geometry references and handles nested attributes.
