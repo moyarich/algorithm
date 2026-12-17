@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { GraphValue } from "./FunctionGraph.js";
+import type { CompiledGraphValue } from "./FunctionGraph.js";
 
 export type GraphBounds = [number, number, number, number];
 export function zoomBounds(view: GraphBounds, factor: number, axis: "both" | "x" | "y", fx = .5, fy = .5): GraphBounds {
@@ -17,7 +17,7 @@ function tickStep(range: number, pixels: number) {
 }
 
 export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis }: {
-  values: readonly GraphValue[];
+  values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
