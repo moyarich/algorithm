@@ -31,7 +31,7 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   const container = useRef<HTMLDivElement>(null);
   const graph = useRef<HTMLDivElement>(null);
   const boardRef = useRef<ReturnType<typeof JXG.JSXGraph.initBoard> | null>(null);
-  const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean; strokeOpacity?: number; strokeWidth?: number; fillOpacity?: number; size?: number }) => unknown }[]>());
+  const objects = useRef(new Map<string, { setAttribute: (attributes: { visible: boolean; strokeOpacity?: number; strokeWidth?: number; fillOpacity?: number; dash?: number }) => unknown }[]>());
   const [hidden, setHidden] = useState<string[]>([]);
   const [focused, setFocused] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -91,8 +91,11 @@ export function FunctionGraph({ values, bounds = defaultBounds, sidebar }: {
   useEffect(() => {
     for (const [id, items] of objects.current) {
       const emphasized = focused === id && !hidden.includes(id);
+      const index = values.findIndex(value => value.id === id);
+      const integerOnly = values[index]?.integerOnly;
+      const dash = integerOnly || emphasized || index <= 0 ? 0 : 1 + (index - 1) % 6;
       const dimmed = focused !== null && focused !== id && !hidden.includes(focused);
-      for (const item of items) item.setAttribute({ visible: !hidden.includes(id), strokeOpacity: dimmed ? 0.12 : emphasized ? 1 : 0.85, strokeWidth: emphasized ? 4 : 2.5 });
+      for (const item of items) item.setAttribute({ visible: !hidden.includes(id), strokeOpacity: dimmed ? 0.12 : emphasized ? 1 : 0.85, strokeWidth: emphasized ? 4 : 2.5, dash, ...(integerOnly ? { fillOpacity: dimmed ? 0.02 : 0.15 } : {}) });
     }
     boardRef.current?.update();
   }, [hidden, focused, values, bounds]);
