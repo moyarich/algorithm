@@ -585,3 +585,15 @@ test("native factory infers the JSXGraph element and preserves it across control
   await expect.poll(() => read?.()).toBeCloseTo(4);
   expect(created).toBe(count);
 });
+
+test("native functiongraph receives its mathematical domain, independent of the viewport", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph values={[{id:"bounded",label:"Bounded",color:"#2563eb",expression:"x",domain:[2,4]}]}
+    options={{boundingbox:[-5,5,5,-5]}} onBoardReady={native => { board = native; }} />);
+  const curve = () => (board?.objectsList as {elType?:string;minX?:()=>number;maxX?:()=>number}[] | undefined)?.find(object => object.elType === "functiongraph");
+  await expect.poll(() => curve()?.minX?.()).toBe(2);
+  expect(curve()?.maxX?.()).toBe(4);
+  board?.setBoundingBox([10,5,20,-5]);
+  expect(curve()?.minX?.()).toBe(2);
+  expect(curve()?.maxX?.()).toBe(4);
+});

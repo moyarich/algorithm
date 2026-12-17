@@ -110,7 +110,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    updateGraphEngine(engine, values, hidden, focused, view, theme, boardOptions, showEndpoints);
+    updateGraphEngine(engine, values, hidden, focused, theme, boardOptions, showEndpoints);
   }, [engine, values, hidden, focused, view, theme, boardOptions, showEndpoints]);
 
   useLayoutEffect(() => {

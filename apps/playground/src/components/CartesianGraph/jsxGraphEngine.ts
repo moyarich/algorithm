@@ -102,30 +102,25 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
   return { board, curves: new Map(), markers: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
 }
 
-function domainInView(value: CompiledGraphValue, view: GraphBounds): [number, number] | null {
-  const left = Math.max(view[0], value.domain?.[0] ?? view[0]);
-  const right = Math.min(view[2], value.domain?.[1] ?? view[2]);
-  return Number.isFinite(left) && Number.isFinite(right) && left < right ? [left, right] : null;
-}
-
 function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Functiongraph {
   const endpoints = graphEndpoints(value);
   // The mathematical function may exclude a finite endpoint. Draw up to it;
-  // the independent React endpoint layer marks whether it is open or closed.
+  // native endpoint points indicate whether it is open or closed.
   const evaluate = (x: number) => {
     const result = endpoints.find(point => point.x === x)?.y ?? safeEvaluate(value, x);
     return Number.isFinite(result) ? result : NaN;
   };
-  const range = () => domainInView(value, board.getBoundingBox()) ?? [0, 0];
+  const [min,max] = value.domain ?? [];
+  // Undefined limits use the native curve's default visible plotting interval.
   const attributes = {
     name: "", withLabel: false, fixed: true, highlight: false,
     strokeColor: value.color, doAdvancedPlot: true, ...value.attributes, visible: false,
   };
-  return board.create("functiongraph", [evaluate, () => range()[0], () => range()[1]], attributes as JXG.FunctiongraphAttributes);
+  return board.create("functiongraph", [evaluate, Number.isFinite(min) ? min : undefined, Number.isFinite(max) ? max : undefined], attributes as JXG.FunctiongraphAttributes);
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions, showEndpoints = true) {
+export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: GraphBoardTheme, options?: GraphBoardOptions, showEndpoints = true) {
   const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
@@ -162,7 +157,7 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
         strokeOpacity: activeFocus && value.id !== focused ? theme.dimmedOpacity : 1,
         layer: value.id === focused ? 8 : 5,
         ...value.attributes,
-        visible: !hidden.includes(value.id) && domainInView(value, view) !== null,
+        visible: !hidden.includes(value.id),
       });
     }
     reconcileNativeMarkers(board,engine.markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);

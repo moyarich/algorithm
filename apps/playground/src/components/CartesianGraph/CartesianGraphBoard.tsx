@@ -35,9 +35,9 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   const pointers = useRef(new Set<number>());
   const inspectPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || event.buttons !== 0 || pointers.current.size || interaction?.hover === false) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left, y = event.clientY - rect.top;
-    setHover(x >= 0 && x <= rect.width && y >= 0 && y <= rect.height ? { x, y } : null);
+    if (!board) return;
+    const [x,y] = board.getMousePosition(event.nativeEvent);
+    setHover(x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x,y } : null);
   };
   useEffect(() => {
     const end = (event: globalThis.PointerEvent) => {

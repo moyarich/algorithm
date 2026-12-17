@@ -54,10 +54,10 @@ function isOptions(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 }
 
+// JSXGraph normalizes nested keys itself, preserving references to native objects.
+const nativeOptions = JXG as unknown as { keysToLowerCase: (options: Record<string,unknown>) => Record<string,unknown> };
 function normalizeOptions(value: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(value).filter(([,v]) => v !== undefined).map(([key,v]) => [
-    key.replace(/\s+/g, "").toLowerCase(), isOptions(v) ? normalizeOptions(v) : v,
-  ]));
+  return nativeOptions.keysToLowerCase(value);
 }
 
 function attributePatch(previous: Record<string, unknown>, next: Record<string, unknown>, defaults: Record<string, unknown>): Record<string, unknown> {
