@@ -49,8 +49,8 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
     <button type="button" className="function-graph-fields function-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
       aria-pressed={selected}
-      disabled={!visible}
-      onClick={onSelectCurve}
+      aria-disabled={!visible}
+      onClick={() => { if (visible) onSelectCurve(); }}
       aria-describedby={anchor && enabled ? tooltipId : undefined}
       onMouseEnter={event => setAnchor(event.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => { if (!debugKeepTooltips) setAnchor(null); }}
@@ -70,14 +70,16 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onFocusCurve, debugKeepTooltips }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, selected, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
   debugKeepTooltips?: boolean;
   hidden: readonly string[];
   onToggle: (id: string) => void;
-  onFocusCurve: (id: string | null) => void;
+  onHoverCurve: (id: string | null) => void;
+  onSelectCurve: (id: string) => void;
+  selected: string | null;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
