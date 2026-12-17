@@ -12,6 +12,19 @@ export type GraphElementProps = {
   onCreate?: (element: JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition, board: GraphBoard) => void | (() => void);
 };
 
+/** JSXGraph compositions expose their children at runtime, but not in the upstream declaration. */
+function removeNativeElement(board: GraphBoard, element: unknown, seen = new Set<unknown>()) {
+  if (!element || typeof element !== "object" || seen.has(element)) return;
+  seen.add(element);
+  if (Array.isArray(element)) {
+    for (const child of [...element].reverse()) removeNativeElement(board, child, seen);
+  } else if ("id" in element && typeof element.id === "string") {
+    board.removeObject(element as JXG.GeometryElement);
+  } else if ("elements" in element && element.elements && typeof element.elements === "object") {
+    for (const child of Object.values(element.elements).reverse()) removeNativeElement(board, child, seen);
+  }
+}
+
 const emptyParents: readonly unknown[] = [];
 const emptyAttributes: Record<string, unknown> = {};
 
@@ -31,15 +44,7 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
     return () => {
       try { if (typeof cleanup === "function") cleanup(); }
       finally {
-        // Native compositions may contain multiple geometry elements.
-        if (Array.isArray(element)) board.removeObject(element);
-        else if ("id" in element) board.removeObject(element as JXG.GeometryElement);
-        else {
-          const composition = element as JXG.Composition;
-          for (const child of Object.values(composition.elements)) {
-            if ("id" in child) board.removeObject(child as JXG.GeometryElement);
-          }
-        }
+        removeNativeElement(board, element);
       }
     };
   }, [board, type, parents, attributes]);

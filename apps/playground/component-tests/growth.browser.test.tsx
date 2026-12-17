@@ -305,3 +305,52 @@ test("native graph elements are cleaned up when their React child is removed", a
   await page.getByRole("button",{name:"Remove point"}).click();
   await expect.poll(() => cleaned).toBe(created);
 });
+
+test("multiple Cartesian graphs isolate native boards, navigation, visibility and selection", async () => {
+  let first: GraphBoard | undefined;
+  let second: GraphBoard | undefined;
+  render(<div>
+    <section aria-label="First graph"><CartesianGraph values={sidebarValues} bounds={[-5,5,5,-5]}
+      onBoardReady={board => { first = board; }} /></section>
+    <section aria-label="Second graph"><CartesianGraph values={sidebarValues} bounds={[-10,10,10,-10]}
+      onBoardReady={board => { second = board; }} /></section>
+  </div>);
+  const a = page.getByRole("region", {name:"First graph"});
+  const b = page.getByRole("region", {name:"Second graph"});
+  await expect.poll(() => !!first && !!second).toBe(true);
+  expect(first).not.toBe(second);
+  expect(a.locator("[data-engine=jsxgraph]").element().id).not.toBe(b.locator("[data-engine=jsxgraph]").element().id);
+  await a.getByRole("button",{name:"Zoom in",exact:true}).click();
+  await expect.poll(() => first?.getBoundingBox()[0]).toBeCloseTo(-4);
+  expect(second?.getBoundingBox()[0]).toBeCloseTo(-10);
+  await a.getByRole("button",{name:"Select Linear function",exact:true}).click();
+  await expect.element(b.getByRole("button",{name:"Select Linear function",exact:true})).toHaveAttribute("aria-pressed","false");
+  await a.getByRole("button",{name:"Constant function",exact:true}).click();
+  await expect.element(b.getByRole("button",{name:"Constant function",exact:true})).toHaveAttribute("aria-pressed","true");
+  await b.getByRole("button",{name:"Select Linear function",exact:true}).click();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(b.getByRole("button",{name:"Select Linear function",exact:true})).toHaveAttribute("aria-pressed","false");
+  await expect.element(a.getByRole("button",{name:"Select Linear function",exact:true})).toHaveAttribute("aria-pressed","true");
+});
+
+test("unmounting one Cartesian graph leaves the other board operational", async () => {
+  let surviving: GraphBoard | undefined;
+  let released = 0;
+  function Example() {
+    const [show,setShow] = useState(true);
+    return <div><button onClick={() => setShow(false)}>Unmount first graph</button>
+      {show && <section aria-label="Removable graph"><CartesianGraph onBoardReady={() => () => { released++; }} /></section>}
+      <section aria-label="Surviving graph"><CartesianGraph bounds={[-10,10,10,-10]} onBoardReady={board => { surviving = board; }} /></section>
+    </div>;
+  }
+  render(<Example />);
+  await expect.poll(() => !!surviving).toBe(true);
+  await expect.element(page.getByRole("region",{name:"Removable graph"}).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
+  const original = surviving;
+  await page.getByRole("button",{name:"Unmount first graph"}).click();
+  await expect.element(page.getByRole("region",{name:"Removable graph"})).not.toBeInTheDocument();
+  await expect.poll(() => released).toBeGreaterThan(0);
+  expect(surviving).toBe(original);
+  await page.getByRole("region",{name:"Surviving graph"}).getByRole("button",{name:"Zoom in",exact:true}).click();
+  await expect.poll(() => surviving?.getBoundingBox()[0]).toBeCloseTo(-8);
+});
