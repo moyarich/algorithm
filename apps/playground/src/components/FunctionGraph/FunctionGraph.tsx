@@ -13,7 +13,7 @@ export type { GraphTextField } from "./GraphValueText.js";
 import { FunctionGraphControls } from "./FunctionGraphControls.js";
 import "./FunctionGraph.css";
 
-export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip }: {
+export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: {
   values: readonly GraphValue[];
   bounds?: [number, number, number, number];
   sidebar?: GraphSidebarConfig | false;
@@ -23,6 +23,8 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
   /** Replaces the default plot tooltip content with a React node. */
   renderCurveTooltip?: CurveTooltipRenderer;
+  /** Retain the last hovered tooltip for browser developer tools; Escape clears it. */
+  debugKeepTooltips?: boolean;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -47,10 +49,10 @@ export function FunctionGraph({ values: inputValues, bounds = defaultBounds, sid
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
   return <div ref={container} style={{ "--graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`function-graph${expanded ? " function-graph-expanded" : ""}${hasSidebar ? "" : " function-graph-no-sidebar"}${stacked ? " function-graph-stacked" : ""}${resizable ? " function-graph-resizable" : ""}`}>
-    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} hidden={hidden} onFocusCurve={setFocused} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
+    {hasSidebar && <FunctionGraphSidebar id={`function-graph-sidebar-${id}`} values={sidebarValues} config={sidebarConfig} debugKeepTooltips={debugKeepTooltips} hidden={hidden} onFocusCurve={setFocused} onToggle={id => setHidden(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id])} />}
     {resizable && <FunctionGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="function-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="function-graph-viewport"><FunctionGraphCanvas values={values} hidden={hidden} focused={focused} view={view} setView={setView} axis={axis} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       <FunctionGraphControls expanded={expanded} axis={axis} onToggleFullscreen={() => setExpanded(v => !v)} onToggleAxis={axis => setAxis(v => v === axis ? "both" : axis)} onZoom={zoom} onReset={() => setView([...bounds])} />
     </div>
   </div>;
