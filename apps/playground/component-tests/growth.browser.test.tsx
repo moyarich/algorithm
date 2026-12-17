@@ -426,3 +426,28 @@ test("controlled viewport remains authoritative when the parent rejects navigati
   await page.getByRole("button",{name:"Zoom in",exact:true}).click();
   expect(board?.getBoundingBox()[0]).toBeCloseTo(-5);
 });
+
+test("native point retains its identity and moved coordinates when styling changes", async () => {
+  let created = 0;
+  let readX: (() => number) | undefined;
+  function Example() {
+    const [color,setColor] = useState("#2563eb");
+    return <CartesianGraph>
+      <GraphElement type="point" parents={[2,3]} attributes={{name:"P",strokeColor:color,fixed:false}}
+        onCreate={(element) => {
+          created++;
+          if (!Array.isArray(element) && "X" in element && typeof element.X === "function" && "moveTo" in element && typeof element.moveTo === "function") {
+            element.moveTo([4,3]);
+            readX = () => Number((element.X as () => number)());
+          }
+        }} />
+      <button onClick={() => setColor("#16a34a")}>Change point color</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => readX?.()).toBeCloseTo(4);
+  const count = created;
+  await page.getByRole("button",{name:"Change point color"}).click();
+  expect(created).toBe(count);
+  expect(readX?.()).toBeCloseTo(4);
+});
