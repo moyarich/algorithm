@@ -107,3 +107,11 @@ describe("graph markers", () => {
     expect(collectGraphMarkers([first,second],[0,10,10,0],true)).toHaveLength(2);
   });
 });
+
+it("plots the factorial gamma extension continuously without standalone integer markers", () => {
+  const factorial = compileGraphValue({id:"permutations",label:"Factorial",color:"#c74383",expression:"gamma(x + 1)",domain:[1]});
+  expect(factorial.evaluate(3)).toBeCloseTo(6);
+  expect(factorial.evaluate(4)).toBeCloseTo(24);
+  expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
+  expect(collectGraphMarkers([factorial],[0,30,5,0],true).flat().map(({x,kind})=>({x,kind}))).toEqual([{x:1,kind:"endpoint"}]);
+});
