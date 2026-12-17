@@ -15,19 +15,17 @@ export function reconcileNativeMarkers(board: GraphBoard, owned: Map<string, Nat
   for (const group of groups) {
     // Keep coincident points at their mathematical location. A closed marker is
     // drawn over an open marker at the same coordinates, with an outer open ring.
-    const selected = group.filter(marker => marker.value.id === focused);
-    const shown = selected.length ? selected : group;
     for (const open of [true,false]) {
-      const members = shown.filter(marker => marker.open === open);
+      const members = group.filter(marker => marker.open === open);
       if (!members.length) continue;
-      const {x,y,value} = members[0];
+      const {x,y,value} = members.find(marker => marker.value.id === focused) ?? members[0];
       const key = `${x}:${y}:${open}`;
       desired.add(key);
-      const opacity = focusVisible && !selected.length ? theme.dimmedOpacity : 1;
+      const opacity = focusVisible && !members.some(marker => marker.value.id === focused) ? theme.dimmedOpacity : 1;
       const size = (members.some(marker => marker.kind === "endpoint") ? theme.endpointSize : theme.discreteSize) / 2;
       const attributes = {
         name: "", withLabel: false, fixed: true, highlight: false, face: "o",
-        size: open && shown.some(marker => !marker.open) ? size + theme.endpointRingWidth : size,
+        size: open && group.some(marker => !marker.open) ? size + theme.endpointRingWidth : size,
         strokeColor: value.color, fillColor: open ? theme.endpointBackground : value.color,
         strokeWidth: open ? theme.endpointRingWidth : 0,
         strokeOpacity: opacity, fillOpacity: opacity, layer: open ? 9 : 10,
@@ -44,14 +42,7 @@ export function reconcileNativeMarkers(board: GraphBoard, owned: Map<string, Nat
         }
         native.markers = members;
       }
-      const node = (native.point as unknown as {rendNode?: Element}).rendNode;
-      const ids = group.map(marker => marker.value.id).join(" ");
-      if (node && node.getAttribute("data-curves") !== ids) node.setAttribute("data-curves",ids);
-      if (node && !node.hasAttribute("data-marker")) {
-        node.setAttribute("data-x",String(x));
-        node.setAttribute("data-y",String(y));
-        node.setAttribute("data-marker",open ? "open" : "closed");
-      }
+
     }
   }
   for (const [key,native] of owned) if (!desired.has(key)) { board.removeObject(native.point); owned.delete(key); }

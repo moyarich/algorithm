@@ -194,21 +194,23 @@ test("sidebar actions can be empty or combine built-in and custom buttons", asyn
 });
 
 test("custom removal updates the controlled expression list and removes graph markers", async () => {
+  let board: GraphBoard | undefined;
   function EditableGraph() {
     const [values,setValues] = useState<readonly GraphValue[]>(sidebarValues);
-    return <CartesianGraph values={values} onValuesChange={setValues} sidebar={{actions:[
+    return <CartesianGraph values={values} onValuesChange={setValues} onBoardReady={native => { board = native; }} sidebar={{actions:[
       "visibility",
       {id:"remove",label:({value})=>`Remove ${value.label}`,disabled:({canRemove})=>!canRemove,onClick:({remove})=>{remove();}},
     ]}} />;
   }
   render(<EditableGraph />);
   const selection = page.getByRole("button",{name:"Select Linear function",exact:true});
+  await expect.poll(() => nativePoint(board,1,1)).toBeDefined();
   await selection.click();
   await expect.element(selection).toHaveAttribute("aria-pressed","true");
   await page.getByRole("button",{name:"Remove Linear function",exact:true}).click();
   await expect.element(selection).not.toBeInTheDocument();
   await expect.element(page.getByRole("button",{name:"Select Constant function",exact:true})).toBeVisible();
-  await expect.element(page.getByRole("img",{name:"Interactive Cartesian graph"}).locator('[data-curves~="a"]')).not.toBeInTheDocument();
+  await expect.poll(() => nativePoint(board,1,1)).toBeUndefined();
 });
 
 test("custom removal is unavailable for a read-only expression list", async () => {
@@ -548,17 +550,24 @@ test("toolbar zoom delegates to native configured zoom factors", async () => {
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-6);
 });
 
+function nativePoint(board: GraphBoard | undefined,x:number,y:number) {
+  return board?.objectsList.find(object => object.elType === "point" &&
+    "X" in object && typeof object.X === "function" && object.X() === x &&
+    "Y" in object && typeof object.Y === "function" && object.Y() === y);
+}
+
 test("expression endpoints and integer samples are native JSXGraph points", async () => {
+  let board: GraphBoard | undefined;
   const values: GraphValue[] = [
     {id:"open",label:"Open",color:"#2563eb",expression:"x",domain:[1,3],openStart:true},
     {id:"integer",label:"Integer",color:"#16a34a",expression:"x^2",domain:[1,2],integerOnly:true},
   ];
-  render(<CartesianGraph values={values} options={{boundingbox:[0,6,6,0]}} />);
-  const native = page.getByRole("img",{name:"Interactive Cartesian graph"});
-  await expect.element(native.locator('svg [data-curves~="open"][data-marker="open"]')).toBeVisible();
-  await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).toBeVisible();
+  render(<CartesianGraph values={values} options={{boundingbox:[0,6,6,0]}} onBoardReady={native => { board = native; }} />);
+  await expect.poll(() => nativePoint(board,1,1)).toBeDefined();
+  await expect.poll(() => nativePoint(board,2,4)).toBeDefined();
   await page.getByRole("button",{name:"Integer",exact:true}).click();
-  await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).not.toBeInTheDocument();
+  await expect.poll(() => nativePoint(board,2,4)).toBeUndefined();
+  expect(nativePoint(board,1,1)).toBeDefined();
 });
 
 test("native factory infers the JSXGraph element and preserves it across controlled updates", async () => {
