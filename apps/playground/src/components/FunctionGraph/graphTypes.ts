@@ -25,3 +25,20 @@ export type CurveTooltipContext = { value: CompiledGraphValue; x: number; y: num
 export type SidebarTooltipContext = { value: GraphValue; visible: boolean };
 export type CurveTooltipRenderer = (context: CurveTooltipContext) => ReactNode;
 export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNode;
+
+/** Omitted or empty options reset every category. Otherwise only true flags reset. */
+export type GraphResetOptions = {
+  view?: boolean;
+  values?: boolean;
+  visibility?: boolean;
+  selection?: boolean;
+  sidebar?: boolean;
+  axis?: boolean;
+  fullscreen?: boolean;
+};
+
+export type GraphActionContext = {
+  /** Whether controlled expressions can be restored. */
+  canResetValues: boolean;
+  reset: (options?: GraphResetOptions) => void;
+};
