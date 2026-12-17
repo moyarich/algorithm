@@ -41,8 +41,8 @@ function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): Gra
     case "fullscreen": return { id, label: graph => graph.expanded ? "Exit fullscreen" : "Fullscreen", render: graph => graph.expanded ? <Minimize size={16} strokeWidth={1.75} aria-hidden /> : <Maximize size={16} strokeWidth={1.75} aria-hidden />, onClick: graph => graph.setExpanded(!graph.expanded) };
     case "zoom-x": return { id, label: "Horizontal zoom", icon: MoveHorizontal, active: graph => graph.axis === "x", onClick: graph => graph.setAxis(graph.axis === "x" ? "both" : "x") };
     case "zoom-y": return { id, label: "Vertical zoom", icon: MoveVertical, active: graph => graph.axis === "y", onClick: graph => graph.setAxis(graph.axis === "y" ? "both" : "y") };
-    case "zoom-in": return { id, label: "Zoom in", icon: Plus, disabled: graph => !graph.board, onClick: graph => graph.zoomIn() };
-    case "zoom-out": return { id, label: "Zoom out", icon: Minus, disabled: graph => !graph.board, onClick: graph => graph.zoomOut() };
+    case "zoom-in": return { id, label: "Zoom in", icon: Plus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomIn(); } };
+    case "zoom-out": return { id, label: "Zoom out", icon: Minus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomOut(); } };
     case "reset": return { id, label: resetOptions === undefined ? "Reset view" : "Reset graph", icon: RotateCcw, onClick: graph => graph.reset(resetOptions ?? { view: true }) };
   }
 }
