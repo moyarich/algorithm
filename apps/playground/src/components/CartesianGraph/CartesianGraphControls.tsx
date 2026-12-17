@@ -1,5 +1,5 @@
-import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera } from "lucide-react";
-import type { ComponentType, MouseEvent, ReactNode } from "react";
+import { Maximize, Minimize, MoveHorizontal, MoveVertical, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis } from "lucide-react";
+import { useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
 
@@ -21,7 +21,18 @@ export type GraphToolbarAction = {
 export type GraphToolbarBuiltin = "fullscreen" | "zoom-x" | "zoom-y" | "zoom-in" | "zoom-out" | "reset" | "pan-left" | "pan-right" | "pan-up" | "pan-down" | "zoom-100" | "fit-points" | "clear-traces" | "screenshot";
 export type GraphToolbarActionEntry = "default" | "separator" | GraphToolbarBuiltin | GraphToolbarAction;
 
+/** Anchor within the available graph area, with normalized coordinates for custom positions. */
+export type GraphToolbarPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right" | { x: number; y: number };
+
 export type GraphToolbarConfig = {
+  /** Initial pill position. Custom coordinates are normalized from 0 to 1. @default "bottom-right" */
+  position?: GraphToolbarPosition;
+  /** Allow pointer and keyboard movement. @default true */
+  movable?: boolean;
+  /** Allow collapsing to a single restore button. @default true */
+  collapsible?: boolean;
+  /** Start with the action pill collapsed. @default false */
+  defaultCollapsed?: boolean;
   /** Ordered built-in and custom buttons. "default" expands the standard navigation controls. */
   actions?: readonly GraphToolbarActionEntry[];
   /** Accessible name for the navigation group. */
@@ -59,8 +70,18 @@ function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): Gra
 }
 
 /** Reusable navigation toolbar. Render as a child of CartesianGraph with toolbar={false} for custom placement. */
-export function GraphToolbar({ actions = defaultActions, label = "Graph navigation", className, resetOptions }: GraphToolbarConfig & { resetOptions?: GraphResetOptions }) {
+export function GraphToolbar({ actions = defaultActions, label = "Graph navigation", className, resetOptions, position = "bottom-right", movable = true, collapsible = true, defaultCollapsed = false }: GraphToolbarConfig & { resetOptions?: GraphResetOptions }) {
   const graph = useCartesianGraph();
+  const clamp = (n:number) => Number.isFinite(n) ? Math.max(0,Math.min(1,n)) : 0;
+  const anchor = typeof position === "string"
+    ? {x:position.endsWith("right") ? 1 : 0,y:position.startsWith("bottom") ? 1 : 0}
+    : {x:clamp(position.x),y:clamp(position.y)};
+  const [moved,setMoved] = useState<{x:number;y:number} | null>(null);
+  const [collapsed,setCollapsed] = useState(defaultCollapsed);
+  const pill = useRef<HTMLDivElement>(null);
+  const drag = useRef<{x:number;y:number;left:number;top:number;travelX:number;travelY:number} | null>(null);
+  const at = moved ?? anchor;
+  const minimized = collapsible && collapsed;
   const seen = new Set<string>();
   const entries = actions.flatMap(action => action === "default" ? defaultActions : [action]);
   const buttons: { id: string; button: ReactNode }[] = [];
@@ -88,5 +109,44 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
     else buttons.push({ id: action.id, button });
   }
   if (buttons.at(-1)?.id === "separator") buttons.pop();
-  return <>{fullscreen}{buttons.length > 0 && <div className={["cartesian-graph-controls", className].filter(Boolean).join(" ")} role="group" aria-label={label}>{buttons.map(item => item.button)}</div>}</>;
+  return <>{fullscreen}{buttons.length > 0 && <div ref={pill}
+    className={["cartesian-graph-controls", className].filter(Boolean).join(" ")}
+    style={{"--_cg-controls-x":at.x,"--_cg-controls-y":at.y} as CSSProperties}
+    data-collapsed={minimized}
+    role="group" aria-label={label}>
+    {movable && <button type="button" className="cartesian-graph-button cartesian-graph-controls-grip"
+      aria-label="Move toolbar" title="Drag or use arrow keys to move toolbar"
+      onPointerDown={event => {
+        if (event.button !== 0) return;
+        const node = pill.current, parent = node?.offsetParent;
+        if (!node || !(parent instanceof HTMLElement)) return;
+        const travelX = Math.max(0,parent.clientWidth-node.offsetWidth-20);
+        const travelY = Math.max(0,parent.clientHeight-node.offsetHeight-20);
+        drag.current = {x:event.clientX,y:event.clientY,left:at.x*travelX,top:at.y*travelY,travelX,travelY};
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const start = drag.current;
+        if (!start) return;
+        setMoved({
+          x:start.travelX ? clamp((start.left+event.clientX-start.x)/start.travelX) : at.x,
+          y:start.travelY ? clamp((start.top+event.clientY-start.y)/start.travelY) : at.y,
+        });
+      }}
+      onPointerUp={() => {drag.current=null;}}
+      onPointerCancel={() => {drag.current=null;}}
+      onLostPointerCapture={() => {drag.current=null;}}
+      onKeyDown={event => {
+        const dx = event.key === "ArrowLeft" ? -.1 : event.key === "ArrowRight" ? .1 : 0;
+        const dy = event.key === "ArrowUp" ? -.1 : event.key === "ArrowDown" ? .1 : 0;
+        if (dx || dy) { event.preventDefault(); setMoved({x:clamp(at.x+dx),y:clamp(at.y+dy)}); }
+        else if (event.key === "Home") {event.preventDefault();setMoved(null);}
+      }}><Grip size={16} aria-hidden /></button>}
+    {!minimized && <div className="cartesian-graph-controls-actions">{buttons.map(item => item.button)}</div>}
+    {collapsible && <button type="button" className="cartesian-graph-button"
+      aria-label={minimized ? "Show toolbar" : "Minimize toolbar"} title={minimized ? "Show toolbar" : "Minimize toolbar"}
+      aria-expanded={!minimized} onClick={() => setCollapsed(!collapsed)}>
+      {minimized ? <Ellipsis size={16} aria-hidden /> : <ChevronsDown size={16} aria-hidden />}
+    </button>}
+  </div>}</>;
 }

@@ -649,3 +649,18 @@ test("optional toolbar navigation delegates to native board operations", async (
   await expect.element(page.getByRole("button",{name:"Clear traces",exact:true})).toBeEnabled();
   await expect.element(page.getByRole("button",{name:"Screenshot",exact:true})).toBeEnabled();
 });
+
+test("toolbar can move, minimize and restore its actions", async () => {
+  render(<CartesianGraph toolbar={{position:"top-left",actions:["zoom-in","zoom-out"]}} />);
+  const toolbar = page.getByRole("group",{name:"Graph navigation"});
+  const move = toolbar.getByRole("button",{name:"Move toolbar"});
+  await expect.element(toolbar.getByRole("button",{name:"Zoom in"})).toBeVisible();
+  await move.click();
+  await userEvent.keyboard("{ArrowRight}{ArrowDown}");
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("--_cg-controls-x: 0.1"));
+  await toolbar.getByRole("button",{name:"Minimize toolbar"}).click();
+  await expect.element(toolbar.getByRole("button",{name:"Zoom in"})).not.toBeInTheDocument();
+  await toolbar.getByRole("button",{name:"Show toolbar"}).click();
+  await expect.element(toolbar.getByRole("button",{name:"Zoom in"})).toBeVisible();
+  await expect.element(toolbar).toHaveAttribute("style",expect.stringContaining("--_cg-controls-x: 0.1"));
+});
