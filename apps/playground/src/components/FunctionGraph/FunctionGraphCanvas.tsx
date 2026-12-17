@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { drawFunctionGraph } from "./drawFunctionGraph.js";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
@@ -25,16 +25,19 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   const {w,h} = size;
   const inspected = inspectGraph(values, hidden, view, size, hover);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const resize = () => setSize({w:el.clientWidth,h:el.clientHeight});
+    const resize = () => {
+      const {width:w,height:h} = el.getBoundingClientRect();
+      setSize(previous => previous.w === w && previous.h === h ? previous : {w,h});
+    };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     return () => observer.disconnect();
   },[]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = canvas.current;
     const {w,h} = size;
     if (!el || !w || !h) return;
