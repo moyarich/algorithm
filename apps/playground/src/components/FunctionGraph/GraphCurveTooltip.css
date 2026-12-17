@@ -16,6 +16,6 @@
 .function-graph-hit-details { display:flex; flex-direction:column; gap:2px; font-weight:400; }
 .function-graph-hit-details .function-graph-label { font-weight:600; color:inherit; }
 .function-graph-hit-details .function-graph-detail { color:inherit; }
-.function-graph-hit-tooltip[data-custom="true"] { background:var(--popover,var(--background,#fff)); color:var(--popover-foreground,var(--foreground,#262626)); border:1px solid var(--_fg-tooltip-border); border-radius:var(--_fg-tooltip-radius); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
+.function-graph-hit-tooltip[data-custom="true"] { background:var(--_fg-tooltip-background); color:var(--_fg-tooltip-foreground); border:1px solid var(--_fg-tooltip-border); border-radius:var(--_fg-tooltip-radius); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
 .function-graph-hit-tooltip[data-custom="true"]::after { border-right:1px solid var(--_fg-tooltip-border); border-bottom:1px solid var(--_fg-tooltip-border); }
 .function-graph-hit-tooltip[data-custom="true"][data-below="true"]::after { border-right:0; border-bottom:0; border-top:1px solid var(--_fg-tooltip-border); border-left:1px solid var(--_fg-tooltip-border); }
