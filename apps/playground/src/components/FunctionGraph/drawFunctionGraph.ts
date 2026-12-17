@@ -9,7 +9,7 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
     el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
     const ctx = el.getContext("2d");
     if (!ctx) return;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.setTransform(el.width/w,0,0,el.height/h,0,0);
     const [l,t,r,b] = view;
     const {px,py} = graphTransform(view,size);
     const ink = getComputedStyle(el).color;
