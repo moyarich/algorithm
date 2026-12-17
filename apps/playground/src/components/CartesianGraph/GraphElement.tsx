@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import JXG from "jsxgraph";
+import type JXG from "jsxgraph";
 import { useJSXGraphBoard } from "./CartesianGraphContext.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./jsxGraphEngine.js";
 
@@ -7,6 +7,7 @@ import { registerGraphBoardCleanup, type GraphBoard } from "./jsxGraphEngine.js"
 export type GraphElementProps<T extends NativeElement = NativeElement> = {
   type: string;
   parents?: readonly unknown[];
+  /** Native attribute patch. Omitted keys retain their existing native values. */
   attributes?: Record<string, unknown>;
   /** Native JSXGraph events. Handlers are refreshed without recreating geometry. */
   events?: GraphElementEvents;
@@ -41,7 +42,7 @@ function sameInput(a: unknown, b: unknown): boolean {
   if (!a || !b || typeof a !== "object" || typeof b !== "object" ||
       Object.getPrototypeOf(a) !== Object.prototype || Object.getPrototypeOf(b) !== Object.prototype) return false;
   // Native JSXGraph objects can also be plain objects; never traverse a board or element.
-  if ("id" in a || "id" in b || "board" in a || "board" in b) return false;
+  if ("board" in a || "board" in b) return false;
   const left = a as Record<string,unknown>, right = b as Record<string,unknown>;
   return Object.keys(left).length === Object.keys(right).length && Object.keys(left).every(key => Object.hasOwn(right,key) && sameInput(left[key],right[key]));
 }
@@ -49,51 +50,21 @@ function sameInput(a: unknown, b: unknown): boolean {
 export type NativeElement = JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition;
 export type GraphElementEvents = Record<string, (element: JXG.GeometryElement, ...args: unknown[]) => void>;
 
-/** Attributes are merged by JSXGraph, including nested sub-element options. */
-function isOptions(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
-}
-
-// JSXGraph normalizes nested keys itself, preserving references to native objects.
-const nativeOptions = JXG as unknown as { keysToLowerCase: (options: Record<string,unknown>) => Record<string,unknown> };
-function normalizeOptions(value: Record<string, unknown>): Record<string, unknown> {
-  return nativeOptions.keysToLowerCase(value);
-}
-
-function attributePatch(previous: Record<string, unknown>, next: Record<string, unknown>, defaults: Record<string, unknown>): Record<string, unknown> {
-  const patch: Record<string, unknown> = {};
-  for (const key of new Set([...Object.keys(previous), ...Object.keys(next)])) {
-    if (!Object.hasOwn(next,key)) {
-      if (Object.hasOwn(defaults,key)) patch[key] = defaults[key];
-      else patch[key] = undefined;
-    } else if (isOptions(next[key])) {
-      const nested = attributePatch(isOptions(previous[key]) ? previous[key] : {}, next[key], isOptions(defaults[key]) ? defaults[key] : {});
-      if (Object.keys(nested).length) patch[key] = nested;
-    } else if (!sameInput(previous[key],next[key])) {
-      patch[key] = next[key];
-    }
-  }
-  return patch;
-}
-
-type NativeTarget = { element: JXG.GeometryElement; defaults: Record<string,unknown> };
-
-function captureTargets(element: unknown, defaults: Record<string,unknown>, seen = new Set<unknown>()): NativeTarget[] {
+/** Enumerate native event targets, including composed geometry. */
+function eventTargets(element: unknown, seen = new Set<unknown>()): JXG.GeometryElement[] {
   if (!element || typeof element !== "object" || seen.has(element)) return [];
   seen.add(element);
-  if (Array.isArray(element)) return element.flatMap(child => captureTargets(child,defaults,seen));
-  if ("getAttributes" in element && typeof element.getAttributes === "function" && "id" in element) {
-    const native = element as unknown as JXG.GeometryElement;
-    return [{element:native, defaults}];
-  }
-  if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,defaults,seen));
+  if (Array.isArray(element)) return element.flatMap(child => eventTargets(child,seen));
+  if ("on" in element && typeof element.on === "function" && "id" in element) return [element as JXG.GeometryElement];
+  if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => eventTargets(child,seen));
   return [];
 }
 
-function applyAttributes(targets: NativeTarget[], previous: Record<string,unknown>, next: Record<string,unknown>) {
-  for (const {element,defaults} of targets) {
-    const patch = attributePatch(previous,next,defaults);
-    if (Object.keys(patch).length) element.setAttribute(patch);
+function applyAttributes(element: NativeElement, attributes: Record<string,unknown>) {
+  if (Array.isArray(element)) {
+    for (const child of element) child.setAttribute(attributes);
+  } else {
+    element.setAttribute(attributes);
   }
 }
 
@@ -103,8 +74,7 @@ const emptyAttributes: Record<string, unknown> = {};
 /**
  * Declarative lifetime for native JSXGraph elements. Equivalent coordinate arrays
  * preserve native identity. Changed parents recreate the element; changed attributes
- * are applied using native setAttribute. Removed options restore the native
- * defaults resolved from board options, including nested options.
+ * are applied using native setAttribute. Omitted options keep their native values.
  */
 export function GraphElement<T extends NativeElement>(props: GraphElementFactoryProps<T>): null;
 export function GraphElement(props: GraphElementProps): null;
@@ -122,7 +92,7 @@ export function GraphElement(props: GraphElementProps | GraphElementFactoryProps
     for (const [element,listeners] of subscriptions.current) for (const [name,listener] of listeners) element.off(name,listener);
     subscriptions.current.clear();
   };
-  const instance = useRef<{board: GraphBoard; type: string; factory: boolean; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
+  const instance = useRef<{board: GraphBoard; type: string; factory: boolean; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: JXG.GeometryElement[]; release: () => void} | null>(null);
 
   useLayoutEffect(() => {
     const current = instance.current;
@@ -133,10 +103,8 @@ export function GraphElement(props: GraphElementProps | GraphElementFactoryProps
     }
     if (!board) return;
     if (!instance.current) {
-      const normalized = normalizeOptions(attributes);
-      const defaults = factory ? {} : normalizeOptions(JXG.copyAttributes({},board.options,type) as Record<string,unknown>);
       const element = factory ? factory(board) : board.create(type,[...parents],attributes);
-      const targets = captureTargets(element,defaults);
+      const targets = eventTargets(element);
       let cleanup: void | (() => void);
       try { cleanup = onCreate?.(element,board); }
       catch (error) { removeNativeElement(board,element); throw error; }
@@ -150,13 +118,12 @@ export function GraphElement(props: GraphElementProps | GraphElementFactoryProps
         try { if (typeof cleanup === "function") cleanup(); }
         finally { removeNativeElement(board,element); }
       };
-      instance.current = {board,type,factory:!!factory,parents,attributes:normalized,element,targets,release};
+      instance.current = {board,type,factory:!!factory,parents,attributes,element,targets,release};
       unregister = registerGraphBoardCleanup(board,release);
     } else {
-      const normalized = normalizeOptions(attributes);
-      if (!sameInput(instance.current.attributes,normalized)) {
-        applyAttributes(instance.current.targets,instance.current.attributes,normalized);
-        instance.current.attributes = normalized;
+      if (!sameInput(instance.current.attributes,attributes)) {
+        if (Object.keys(attributes).length) applyAttributes(instance.current.element,attributes);
+        instance.current.attributes = attributes;
         board.update();
       }
     }
@@ -165,7 +132,7 @@ export function GraphElement(props: GraphElementProps | GraphElementFactoryProps
 
   useLayoutEffect(() => {
     const names = new Set(Object.keys(handlers.current ?? {}));
-    for (const {element} of instance.current?.targets ?? []) {
+    for (const element of instance.current?.targets ?? []) {
       let listeners = subscriptions.current.get(element);
       if (!listeners) { listeners = new Map(); subscriptions.current.set(element,listeners); }
       for (const [name,listener] of listeners) {
