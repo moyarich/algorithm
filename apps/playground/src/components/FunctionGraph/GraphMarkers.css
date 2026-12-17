@@ -1,0 +1,8 @@
+.function-graph-markers { position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
+.function-graph-point { position:absolute; display:block; box-sizing:border-box; width:8px; height:8px; transform:translate(-50%,-50%); border-radius:50%; background:var(--point-fill); }
+.function-graph-point-center { display:block; width:100%; height:100%; border-radius:50%; background:var(--point-fill); }
+.function-graph-endpoint { width:8px; height:8px; }
+.function-graph-discrete-point { width:7px; height:7px; }
+.function-graph-open-endpoint { padding:1.5px; background:var(--point-ring); }
+.function-graph-open-endpoint .function-graph-point-center { background:var(--point-fill); }
+.function-graph-closed-point:not(.function-graph-open-endpoint) { background:var(--point-fill); }
