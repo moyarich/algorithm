@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { inDomain, safeEvaluate, sampleCurve } from "./graphGeometry.js";
+import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue } from "./FunctionGraph.js";
 
 export type GraphBounds = [number, number, number, number];
@@ -16,17 +18,32 @@ function tickStep(range: number, pixels: number) {
   return ([1,2,5,10].find(n => n*base >= raw) ?? 10)*base;
 }
 
-export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis }: {
+export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
   setView: React.Dispatch<React.SetStateAction<GraphBounds>>;
   axis: "both" | "x" | "y";
+  showCoordinates: boolean;
+  showEndpoints: boolean;
+  tooltipFields?: readonly GraphTextField[] | false;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size,setSize] = useState({w:0,h:0});
-  const drag = useRef<{x:number;y:number;view:GraphBounds} | null>(null);
+  const pointers = useRef(new Map<number,{x:number;y:number}>());
+  const [hover,setHover] = useState<{x:number;y:number} | null>(null);
+  const [l,t,r,b] = view;
+  const {w,h} = size;
+  const inspectedX = hover && w ? l + hover.x*(r-l)/w : null;
+  const inspected = inspectedX === null || !hover || !h ? [] : values.flatMap(value => {
+    if (hidden.includes(value.id)) return [];
+    const x = value.integerOnly ? Math.round(inspectedX) : inspectedX;
+    if (!inDomain(value,x)) return [];
+    const y = safeEvaluate(value,x);
+    const sx = (x-l)*w/(r-l), sy = (t-y)*h/(t-b);
+    return Number.isFinite(y) && Math.hypot(sx-hover.x,sy-hover.y) <= 12 ? [{value,x,y}] : [];
+  });
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -79,23 +96,28 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
       const evaluate=(x:number)=>{try{return value.evaluate(x);}catch{return NaN;}};
       if(value.integerOnly){
         const start=Math.ceil(min),end=Math.floor(max),step=Math.max(1,Math.ceil((end-start)/2000));
-        for(let x=start;x<=end;x+=step){const y=evaluate(x);if(!Number.isFinite(y)||y<b||y>t)continue;ctx.beginPath();ctx.arc(px(x),py(y),3,0,Math.PI*2);ctx.stroke();}
+        for(let x=start;x<=end;x+=step){const y=evaluate(x);if(!inDomain(value,x)||!Number.isFinite(y)||y<b||y>t)continue;ctx.beginPath();ctx.arc(px(x),py(y),3,0,Math.PI*2);ctx.stroke();}
         continue;
       }
-      ctx.beginPath();let previous:number|null=null;
-      const samples=Math.max(2,Math.ceil((px(max)-px(min))*2));
-      for(let i=0;i<=samples;i++){
-        const x=min+(max-min)*i/samples,y=evaluate(x),p=py(y);
-        if(!Number.isFinite(p)){previous=null;continue;}
-        const clipped=Math.max(-h*2,Math.min(h*3,p));
-        if(previous===null || (Math.abs(p-previous)>h*2 && (p<0)!==(previous<0)))ctx.moveTo(px(x),clipped);
-        else ctx.lineTo(px(x),clipped);
-        previous=p;
+      ctx.beginPath();
+      for (const [a,b] of sampleCurve(value,min,max,px,py,w,h)) {
+        ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
       }
       ctx.stroke();
+      if (showEndpoints && value.domain) {
+        for (const [x,open] of [[value.domain[0],value.openStart],[value.domain[1],value.openEnd]] as const) {
+          if (x === undefined || x<l || x>r) continue;
+          const y=evaluate(x);
+          if (!Number.isFinite(y) || y<b || y>t) continue;
+          ctx.beginPath();ctx.arc(px(x),py(y),3.5,0,Math.PI*2);
+          ctx.fillStyle=open ? getComputedStyle(el).backgroundColor : value.color;
+          if(open && (ctx.fillStyle === "rgba(0, 0, 0, 0)" || ctx.fillStyle === "transparent")) ctx.fillStyle = getComputedStyle(el).getPropertyValue("--background").trim() || "#fff";
+          ctx.fill();ctx.stroke();
+        }
+      }
     }
     ctx.globalAlpha=1;
-  },[size,view,values,hidden,focused]);
+  },[size,view,values,hidden,focused,showEndpoints]);
   useEffect(()=>{
     const el=canvas.current;
     if(!el)return;
@@ -103,8 +125,47 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
     el.addEventListener("wheel",wheel,{passive:false});
     return ()=>el.removeEventListener("wheel",wheel);
   },[axis,setView]);
-  return <canvas ref={canvas} className="function-graph-canvas"
-    onPointerDown={event=>{if(event.button!==0)return;drag.current={x:event.clientX,y:event.clientY,view};event.currentTarget.setPointerCapture(event.pointerId);}}
-    onPointerMove={event=>{const d=drag.current;if(!d||!size.w||!size.h)return;const [l,t,r,b]=d.view;const dx=(event.clientX-d.x)*(r-l)/size.w,dy=(event.clientY-d.y)*(t-b)/size.h;setView([l-dx,t+dy,r-dx,b+dy]);}}
-    onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}} />;
+  const removePointer = (id:number) => { pointers.current.delete(id); };
+  return <div className="function-graph-canvas-wrap">
+    <canvas ref={canvas} className="function-graph-canvas"
+      onPointerDown={event=>{
+        if(event.button!==0)return;
+        pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+        event.currentTarget.setPointerCapture(event.pointerId);setHover(null);
+      }}
+      onPointerMove={event=>{
+        const p=pointers.current.get(event.pointerId);
+        const rect=event.currentTarget.getBoundingClientRect();
+        if(!p){if(event.pointerType==="mouse")setHover({x:event.clientX-rect.left,y:event.clientY-rect.top});return;}
+        if(!size.w||!size.h)return;
+        const others=[...pointers.current.entries()].filter(([id])=>id!==event.pointerId);
+        const next={x:event.clientX,y:event.clientY};
+        pointers.current.set(event.pointerId,next);
+        if(others.length){
+          const q=others[0][1];
+          const before=Math.hypot(p.x-q.x,p.y-q.y),after=Math.hypot(next.x-q.x,next.y-q.y);
+          if(before<2||after<2)return;
+          const fx=((p.x+q.x)/2-rect.left)/size.w,fy=((p.y+q.y)/2-rect.top)/size.h;
+          setView(v=>zoomBounds(v,before/after,axis,fx,fy));
+        }else{
+          setView(([l,t,r,b])=>{
+            const dx=(next.x-p.x)*(r-l)/size.w,dy=(next.y-p.y)*(t-b)/size.h;
+            return [l-dx,t+dy,r-dx,b+dy];
+          });
+        }
+      }}
+      onPointerUp={event=>removePointer(event.pointerId)}
+      onPointerCancel={event=>removePointer(event.pointerId)}
+      onLostPointerCapture={event=>removePointer(event.pointerId)}
+      onPointerLeave={()=>setHover(null)} />
+    {showCoordinates && hover && w>0 && h>0 && <output className="function-graph-coordinate" style={{left:Math.max(0,Math.min(w-145,hover.x+10)),top:Math.max(0,Math.min(h-28,hover.y+10))}}>
+      ({Number((l+hover.x*(r-l)/w).toPrecision(5))}, {Number((t-hover.y*(t-b)/h).toPrecision(5))})
+    </output>}
+    {hover && inspected.length>0 && tooltipFields!==false && <div role="tooltip" className="function-graph-curve-tooltip" style={{left:Math.max(0,Math.min(w-220,hover.x+14)),top:Math.max(0,Math.min(h-110,hover.y-90))}}>
+      {inspected.map(({value,x,y})=><div key={value.id} className="function-graph-curve-entry">
+        <GraphValueText value={value} fields={tooltipFields??["label","equation"]} />
+        <span>({Number(x.toPrecision(6))}, {Number(y.toPrecision(6))})</span>
+      </div>)}
+    </div>}
+  </div>;
 }
