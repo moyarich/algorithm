@@ -16,6 +16,7 @@ type EngineOptions = {
   grid?: GraphGridConfig;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
+  controlledViewport?: boolean;
 };
 
 /** Own the native board lifetime, synchronize its viewport and reconcile managed graph objects. */
@@ -32,6 +33,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     const element = host.current;
     if (!element) return;
     let owned: GraphEngine | undefined;
+    let pendingFrame = 0;
     const refreshTheme = () => {
       const next = readGraphBoardTheme(element);
       setTheme(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
@@ -56,6 +58,16 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
             return;
           }
           current.current.setView(previous => sameGraphBounds(previous, next) ? previous : [...next]);
+          if (current.current.controlledViewport) {
+            // Native navigation is optimistic. Reconcile with the latest accepted React prop before painting.
+            cancelAnimationFrame(pendingFrame);
+            pendingFrame = requestAnimationFrame(() => {
+              if (!owned) return;
+              syncing.current = true;
+              try { if (!sameGraphBounds(board.getBoundingBox(), current.current.view)) board.setBoundingBox(current.current.view, false, "update"); }
+              finally { syncing.current = false; }
+            });
+          }
         });
         setEngine(owned);
       }
@@ -71,6 +83,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     const preference = window.matchMedia("(prefers-color-scheme: dark)");
     preference.addEventListener("change", refreshTheme);
     return () => {
+      cancelAnimationFrame(pendingFrame);
       resize.disconnect();
       mutation.disconnect();
       preference.removeEventListener("change", refreshTheme);

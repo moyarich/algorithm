@@ -383,3 +383,46 @@ test("toolbar can be empty and default actions are deduplicated", async () => {
   await expect.element(page.getByRole("region",{name:"Empty toolbar"}).getByRole("group",{name:"Graph navigation"})).not.toBeInTheDocument();
   await expect.element(page.getByRole("region",{name:"Default toolbar"}).getByRole("button",{name:"Zoom in",exact:true})).toHaveLength(1);
 });
+
+test("controlled viewport synchronizes two graphs through their parent", async () => {
+  let first: GraphBoard | undefined;
+  let second: GraphBoard | undefined;
+  function Example() {
+    const [viewport,setViewport] = useState<[number,number,number,number]>([-5,5,5,-5]);
+    return <div>
+      <section aria-label="Linked first"><CartesianGraph viewport={viewport} onViewportChange={setViewport} bounds={[-5,5,5,-5]} onBoardReady={board => { first = board; }} /></section>
+      <section aria-label="Linked second"><CartesianGraph viewport={viewport} onViewportChange={setViewport} bounds={[-5,5,5,-5]} onBoardReady={board => { second = board; }} /></section>
+    </div>;
+  }
+  render(<Example />);
+  await expect.poll(() => !!first && !!second).toBe(true);
+  await page.getByRole("region",{name:"Linked first"}).getByRole("button",{name:"Zoom in",exact:true}).click();
+  await expect.poll(() => first?.getBoundingBox()[0]).toBeCloseTo(-4);
+  await expect.poll(() => second?.getBoundingBox()[0]).toBeCloseTo(-4);
+  await page.getByRole("region",{name:"Linked second"}).getByRole("button",{name:"Reset view",exact:true}).click();
+  await expect.poll(() => first?.getBoundingBox()[0]).toBeCloseTo(-5);
+});
+
+test("controlled visibility and selection are owned by the parent", async () => {
+  function Example() {
+    const [hiddenIds,setHiddenIds] = useState<string[]>([]);
+    const [selectedId,setSelectedId] = useState<string|null>(null);
+    return <CartesianGraph values={sidebarValues} hiddenIds={hiddenIds} onHiddenIdsChange={setHiddenIds}
+      selectedId={selectedId} onSelectedIdChange={setSelectedId}>
+      <output aria-label="Parent selection">{selectedId ?? "none"}</output>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await page.getByRole("button",{name:"Select Linear function",exact:true}).click();
+  await expect.element(page.getByLabelText("Parent selection")).toHaveTextContent("a");
+  await page.getByRole("button",{name:"Linear function",exact:true}).click();
+  await expect.element(page.getByLabelText("Parent selection")).toHaveTextContent("none");
+});
+
+test("controlled viewport remains authoritative when the parent rejects navigation", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph viewport={[-5,5,5,-5]} onBoardReady={native => { board = native; }} />);
+  await expect.poll(() => !!board).toBe(true);
+  await page.getByRole("button",{name:"Zoom in",exact:true}).click();
+  expect(board?.getBoundingBox()[0]).toBeCloseTo(-5);
+});
