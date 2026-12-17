@@ -32,7 +32,7 @@ export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndp
       const closedEndpoint = shown.some(marker=>marker.kind==="endpoint" && !marker.open);
       const discrete = shown.some(marker=>marker.kind==="discrete");
       return <span key={`${x}:${y}`} className={`function-graph-point${endpoint?" function-graph-endpoint":""}${discrete?" function-graph-discrete-point":""}${open.length?" function-graph-open-endpoint":""}${closedEndpoint?" function-graph-closed-endpoint function-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
-        left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? .35 : 1,
+        left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? "var(--_fg-dimmed-opacity)" : 1,
         "--_fg-point-fill":closed.length?markerColors(closed):"var(--function-graph-open-endpoint-background, var(--_fg-background))",
         "--_fg-point-ring":open.length?markerColors(open):"transparent",
       } as CSSProperties}><span className="function-graph-point-center" /></span>;
