@@ -1,13 +1,15 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { drawFunctionGraph } from "./drawFunctionGraph.js";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer } from "./graphTypes.js";
+import { collectGraphMarkers } from "./graphMarkers.js";
+import { graphTransform } from "./graphViewport.js";
 import { GraphMarkerLayer } from "./GraphMarkerLayer.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useGraphPointerNavigation } from "./useGraphPointerNavigation.js";
 
-export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip }: {
+export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -18,6 +20,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
   renderTooltip?: CurveTooltipRenderer;
+  debugKeepTooltips?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size,setSize] = useState({w:0,h:0});
@@ -25,6 +28,22 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   const {w,h} = size;
   const inspected = inspectGraph(values, hidden, view, size, hover);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
+  const [retained, setRetained] = useState<typeof nearest>();
+  useEffect(() => {
+    if (debugKeepTooltips && nearest) setRetained(previous => previous?.value === nearest.value && previous.x === nearest.x && previous.y === nearest.y ? previous : nearest);
+  }, [debugKeepTooltips, nearest]);
+  useEffect(() => {
+    if (!debugKeepTooltips) { setRetained(undefined); return; }
+    const clear = (event: KeyboardEvent) => { if (event.key === "Escape") setRetained(undefined); };
+    window.addEventListener("keydown", clear);
+    return () => window.removeEventListener("keydown", clear);
+  }, [debugKeepTooltips]);
+  const transform = graphTransform(view,size);
+  const saved = debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
+    ? {...retained,sx:transform.px(retained.x),sy:transform.py(retained.y)} : undefined;
+  const hit = dragging ? undefined : nearest ?? (saved && saved.sx>=0 && saved.sx<=w && saved.sy>=0 && saved.sy<=h ? saved : undefined);
+  const markerGroups = useMemo(() => collectGraphMarkers(values.filter(value=>!hidden.includes(value.id)),view,showEndpoints),[values,hidden,view,showEndpoints]);
+  const hasMarker = !!hit && markerGroups.some(group => group.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
   useLayoutEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -48,6 +67,6 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
       data-cursor={dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields?.length) ? "none" : "grab"}
       {...pointerHandlers} />
     <GraphMarkerLayer values={values} hidden={hidden} focused={focused} view={view} size={size} showEndpoints={showEndpoints} />
-    {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
+    {hit && <GraphCurveTooltip hit={hit} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }
