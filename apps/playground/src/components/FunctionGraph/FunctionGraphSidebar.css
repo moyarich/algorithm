@@ -66,7 +66,23 @@
 .function-graph .function-graph-expression button.function-graph-fields:hover { background: transparent; color: inherit; }
 .function-graph .function-graph-expression button.function-graph-fields[aria-disabled="true"] { cursor: default; }
 .function-graph-expression[data-hidden="true"] .function-graph-fields { opacity: var(--function-graph-hidden-opacity, .5); }
-.function-graph .function-graph-expression button { width: 28px; height: 28px; }
+.function-graph-sidebar-actions {
+  --_fg-action-size: var(--function-graph-sidebar-action-size, 28px);
+  --_fg-action-gap: var(--function-graph-sidebar-action-gap, 2px);
+  --_fg-action-active-background: var(--function-graph-sidebar-action-active-background, color-mix(in srgb, var(--_fg-expression-color) 15%, var(--_fg-sidebar-background)));
+  --_fg-action-active-foreground: var(--function-graph-sidebar-action-active-foreground, var(--_fg-foreground));
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--_fg-action-gap);
+}
+.function-graph-sidebar-actions:empty { display: none; }
+.function-graph .function-graph-sidebar-action { width: var(--_fg-action-size); height: var(--_fg-action-size); }
+.function-graph .function-graph-sidebar-action[aria-pressed="true"]:not([data-action-id="visibility"]) {
+  background: var(--_fg-action-active-background);
+  color: var(--_fg-action-active-foreground);
+}
+.function-graph .function-graph-sidebar-action:disabled { opacity: var(--function-graph-hidden-opacity, .5); cursor: default; }
 .function-graph-tooltip {
   box-sizing: border-box;
   color: var(--_fg-tooltip-foreground);
