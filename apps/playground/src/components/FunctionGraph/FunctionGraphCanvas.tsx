@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { drawFunctionGraph } from "./drawFunctionGraph.js";
 import { inspectGraph } from "./inspectGraph.js";
-import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
+import { type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
+import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useGraphPointerNavigation } from "./useGraphPointerNavigation.js";
 
 export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields }: {
@@ -19,9 +20,9 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size,setSize] = useState({w:0,h:0});
   const { hover, pointerHandlers } = useGraphPointerNavigation(canvas, size, axis, setView);
-  const [l,t,r,b] = view;
   const {w,h} = size;
   const inspected = inspectGraph(values, hidden, view, size, hover);
+  const nearest = inspected.reduce<(typeof inspected)[number] | undefined>((best, hit) => !best || hit.distance < best.distance || (hit.distance === best.distance && hit.value.id === focused) ? hit : best, undefined);
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -40,14 +41,6 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   return <div className="function-graph-canvas-wrap">
     <canvas ref={canvas} className="function-graph-canvas"
       {...pointerHandlers} />
-    {showCoordinates && hover && w>0 && h>0 && <output className="function-graph-coordinate" style={{left:Math.max(0,Math.min(w-145,hover.x+10)),top:Math.max(0,Math.min(h-28,hover.y+10))}}>
-      ({Number((l+hover.x*(r-l)/w).toPrecision(5))}, {Number((t-hover.y*(t-b)/h).toPrecision(5))})
-    </output>}
-    {hover && inspected.length>0 && tooltipFields!==false && <div role="tooltip" className="function-graph-curve-tooltip" style={{left:Math.max(0,Math.min(w-220,hover.x+14)),top:Math.max(0,Math.min(h-110,hover.y-90))}}>
-      {inspected.map(({value,x,y})=><div key={value.id} className="function-graph-curve-entry">
-        <GraphValueText value={value} fields={tooltipFields??["label","equation"]} />
-        <span>({Number(x.toPrecision(6))}, {Number(y.toPrecision(6))})</span>
-      </div>)}
-    </div>}
+    {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} showCoordinates={showCoordinates} />}
   </div>;
 }
