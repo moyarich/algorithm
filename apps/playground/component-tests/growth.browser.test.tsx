@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { CartesianGraph, compileGraphValue, type GraphValue, type GraphBoard } from "../src/components/CartesianGraph/CartesianGraph.js";
+import { CartesianGraph, GraphElement, useCartesianGraph, compileGraphValue, type GraphValue, type GraphBoard } from "../src/components/CartesianGraph/CartesianGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -271,4 +271,37 @@ test("empty graph supports native geometry without requiring function expression
   }} />);
   await expect.element(page.getByRole("img",{name:"Interactive Cartesian graph"}).locator("[data-engine=jsxgraph] > svg")).toBeVisible();
   await expect.element(page.getByRole("complementary",{name:"Graph expressions"})).not.toBeInTheDocument();
+});
+
+test("custom controls use the nearest graph context", async () => {
+  function Controls() {
+    const { board, viewport, zoom, reset } = useCartesianGraph();
+    return <div><output aria-label="Graph left bound">{viewport[0]}</output>
+      <button disabled={!board} onClick={() => zoom(.8)}>Custom zoom</button>
+      <button onClick={() => reset({view:true})}>Custom reset</button></div>;
+  }
+  render(<CartesianGraph bounds={[-5,5,5,-5]} toolbar={false}><Controls /></CartesianGraph>);
+  await page.getByRole("button",{name:"Custom zoom"}).click();
+  await expect.element(page.getByLabelText("Graph left bound")).toHaveTextContent("-4");
+  await page.getByRole("button",{name:"Custom reset"}).click();
+  await expect.element(page.getByLabelText("Graph left bound")).toHaveTextContent("-5");
+  await expect.element(page.getByRole("button",{name:"Zoom in",exact:true})).not.toBeInTheDocument();
+});
+
+test("native graph elements are cleaned up when their React child is removed", async () => {
+  let created = 0;
+  let cleaned = 0;
+  function Example() {
+    const [visible,setVisible] = useState(true);
+    const parents = useMemo(() => [2,3],[]);
+    const attributes = useMemo(() => ({name:"P",fixed:false}),[]);
+    return <CartesianGraph>{visible && <GraphElement type="point" parents={parents} attributes={attributes}
+      onCreate={() => { created++; return () => { cleaned++; }; }} />}
+      <button onClick={() => setVisible(false)}>Remove point</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => created).toBeGreaterThan(0);
+  await page.getByRole("button",{name:"Remove point"}).click();
+  await expect.poll(() => cleaned).toBe(created);
 });
