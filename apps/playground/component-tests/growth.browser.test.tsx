@@ -565,3 +565,23 @@ test("expression endpoints and integer samples are native JSXGraph points", asyn
   await page.getByRole("button",{name:"Integer",exact:true}).click();
   await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).not.toBeInTheDocument();
 });
+
+test("native factory infers the JSXGraph element and preserves it across controlled updates", async () => {
+  let created = 0;
+  let read: (() => number) | undefined;
+  function Example() {
+    const [radius,setRadius] = useState(2);
+    return <CartesianGraph>
+      <GraphElement create={board => board.create("circle",[[0,0],2],{strokeColor:"#2563eb"})}
+        onCreate={circle => { created++; read = () => circle.Radius(); }}
+        update={circle => { circle.setRadius(radius); }} />
+      <button onClick={() => setRadius(4)}>Change radius</button>
+    </CartesianGraph>;
+  }
+  render(<Example />);
+  await expect.poll(() => read?.()).toBeCloseTo(2);
+  const count = created;
+  await page.getByRole("button",{name:"Change radius"}).click();
+  await expect.poll(() => read?.()).toBeCloseTo(4);
+  expect(created).toBe(count);
+});

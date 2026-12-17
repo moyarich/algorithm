@@ -4,16 +4,21 @@ import { useJSXGraphBoard } from "./CartesianGraphContext.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./jsxGraphEngine.js";
 
 /** Native JSXGraph creation arguments. Parents can contain coordinates, functions or native objects. */
-export type GraphElementProps = {
+export type GraphElementProps<T extends NativeElement = NativeElement> = {
   type: string;
   parents?: readonly unknown[];
   attributes?: Record<string, unknown>;
   /** Native JSXGraph events. Handlers are refreshed without recreating geometry. */
   events?: GraphElementEvents;
   /** Apply controlled geometry using the native API after creation and subsequent React commits. */
-  update?: (element: NativeElement, board: GraphBoard) => void;
+  update?: (element: T, board: GraphBoard) => void;
   /** Called after creation. Return optional cleanup for subscriptions. */
-  onCreate?: (element: JXG.GeometryElement | JXG.GeometryElement[] | JXG.Composition, board: GraphBoard) => void | (() => void);
+  onCreate?: (element: T, board: GraphBoard) => void | (() => void);
+};
+
+/** Native factory uses JSXGraph’s own overloads to infer the element type. Keep construction dependencies in React key. */
+export type GraphElementFactoryProps<T extends NativeElement> = Omit<GraphElementProps<T>, "type" | "parents" | "attributes"> & {
+  create: (board: GraphBoard) => T;
 };
 
 /** JSXGraph compositions expose their children at runtime, but not in the upstream declaration. */
@@ -23,7 +28,7 @@ function removeNativeElement(board: GraphBoard, element: unknown, seen = new Set
   if (Array.isArray(element)) {
     for (const child of [...element].reverse()) removeNativeElement(board, child, seen);
   } else if ("id" in element && typeof element.id === "string") {
-    board.removeObject(element as JXG.GeometryElement);
+    if (board.objects[element.id] === element) board.removeObject(element as JXG.GeometryElement);
   } else if ("elements" in element && element.elements && typeof element.elements === "object") {
     for (const child of Object.values(element.elements).reverse()) removeNativeElement(board, child, seen);
   }
@@ -101,7 +106,14 @@ const emptyAttributes: Record<string, unknown> = {};
  * are applied using native setAttribute. Removed options restore the native
  * defaults resolved from board options, including nested options.
  */
-export function GraphElement({ type, parents = emptyParents, attributes = emptyAttributes, events, onCreate, update }: GraphElementProps) {
+export function GraphElement<T extends NativeElement>(props: GraphElementFactoryProps<T>): null;
+export function GraphElement(props: GraphElementProps): null;
+export function GraphElement(props: GraphElementProps | GraphElementFactoryProps<NativeElement>) {
+  const factory = "create" in props ? props.create : undefined;
+  const type = "type" in props ? props.type : "";
+  const parents = "parents" in props ? props.parents ?? emptyParents : emptyParents;
+  const attributes = "attributes" in props ? props.attributes ?? emptyAttributes : emptyAttributes;
+  const {events,onCreate,update} = props;
   const board = useJSXGraphBoard();
   const handlers = useRef(events);
   handlers.current = events;
@@ -110,11 +122,11 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
     for (const [element,listeners] of subscriptions.current) for (const [name,listener] of listeners) element.off(name,listener);
     subscriptions.current.clear();
   };
-  const instance = useRef<{board: GraphBoard; type: string; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
+  const instance = useRef<{board: GraphBoard; type: string; factory: boolean; parents: readonly unknown[]; attributes: Record<string,unknown>; element: NativeElement; targets: NativeTarget[]; release: () => void} | null>(null);
 
   useLayoutEffect(() => {
     const current = instance.current;
-    if (current && (current.board !== board || current.type !== type || !sameInput(current.parents,parents))) {
+    if (current && (current.board !== board || current.type !== type || current.factory !== !!factory || !sameInput(current.parents,parents))) {
       clearSubscriptions();
       current.release();
       instance.current = null;
@@ -122,10 +134,12 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
     if (!board) return;
     if (!instance.current) {
       const normalized = normalizeOptions(attributes);
-      const defaults = normalizeOptions(JXG.copyAttributes({},board.options,type) as Record<string,unknown>);
-      const element = board.create(type,[...parents],attributes);
+      const defaults = factory ? {} : normalizeOptions(JXG.copyAttributes({},board.options,type) as Record<string,unknown>);
+      const element = factory ? factory(board) : board.create(type,[...parents],attributes);
       const targets = captureTargets(element,defaults);
-      const cleanup = onCreate?.(element,board);
+      let cleanup: void | (() => void);
+      try { cleanup = onCreate?.(element,board); }
+      catch (error) { removeNativeElement(board,element); throw error; }
       let active = true;
       let unregister = () => {};
       const release = () => {
@@ -136,7 +150,7 @@ export function GraphElement({ type, parents = emptyParents, attributes = emptyA
         try { if (typeof cleanup === "function") cleanup(); }
         finally { removeNativeElement(board,element); }
       };
-      instance.current = {board,type,parents,attributes:normalized,element,targets,release};
+      instance.current = {board,type,factory:!!factory,parents,attributes:normalized,element,targets,release};
       unregister = registerGraphBoardCleanup(board,release);
     } else {
       const normalized = normalizeOptions(attributes);

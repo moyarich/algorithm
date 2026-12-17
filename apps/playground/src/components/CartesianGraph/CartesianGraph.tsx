@@ -23,7 +23,7 @@ import { CartesianGraphContext, type CartesianGraphContextValue } from "./Cartes
 export { useCartesianGraph, useJSXGraphBoard } from "./CartesianGraphContext.js";
 export type { CartesianGraphContextValue } from "./CartesianGraphContext.js";
 export { GraphElement } from "./GraphElement.js";
-export type { GraphElementProps, GraphElementEvents, NativeElement } from "./GraphElement.js";
+export type { GraphElementProps, GraphElementFactoryProps, GraphElementEvents, NativeElement } from "./GraphElement.js";
 export { GraphPoint } from "./GraphPoint.js";
 export type { GraphPointProps, GraphPointPosition } from "./GraphPoint.js";
 import "./CartesianGraph.css";
