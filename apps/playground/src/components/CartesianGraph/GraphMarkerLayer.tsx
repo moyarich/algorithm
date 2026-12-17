@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { collectGraphMarkers, type GraphMarker } from "./graphMarkers.js";
-import { graphTransform } from "./graphViewport.js";
+import type { GraphBoard } from "./jsxGraphEngine.js";
+import { nativeGraphTransform } from "./nativeGraphTransform.js";
 import type { CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 
 function markerColors(markers: readonly GraphMarker[]) {
@@ -8,18 +9,19 @@ function markerColors(markers: readonly GraphMarker[]) {
   return `conic-gradient(${markers.map((marker,i) => `${marker.value.color} ${100*i/markers.length}% ${100*(i+1)/markers.length}%`).join(", ")})`;
 }
 
-export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndpoints }: {
+export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndpoints, board }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
   size: {w:number;h:number};
   showEndpoints: boolean;
+  board: GraphBoard | null;
 }) {
   const active = useMemo(() => values.filter(value => !hidden.includes(value.id)), [values,hidden]);
   const groups = useMemo(() => collectGraphMarkers(active,view,showEndpoints), [active,view,showEndpoints]);
-  const {px,py} = graphTransform(view,size);
-  if (!size.w || !size.h) return null;
+  if (!board || !size.w || !size.h) return null;
+  const {px,py} = nativeGraphTransform(board);
   const focusedVisible = active.some(value=>value.id===focused);
   return <div className="cartesian-graph-markers" aria-hidden="true">
     {groups.map(group => {

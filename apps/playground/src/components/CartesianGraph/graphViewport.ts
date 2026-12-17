@@ -8,12 +8,6 @@ export function zoomBounds(view: GraphBounds, factor: number, axis: "both" | "x"
   return [x+(l-x)*sx,y+(t-y)*sy,x+(r-x)*sx,y+(b-y)*sy];
 }
 
-export function tickStep(range: number, pixels: number) {
-  const raw = range / Math.max(2,pixels/65);
-  const base = 10 ** Math.floor(Math.log10(raw));
-  return ([1,2,5,10].find(n => n*base >= raw) ?? 10)*base;
-}
-
 export const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
 
 export const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];

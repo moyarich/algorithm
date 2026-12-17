@@ -1,5 +1,5 @@
 import JXG from "jsxgraph";
-import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions, GraphAxisAttributes } from "./graphTypes.js";
+import type { CompiledGraphValue, GraphAxesConfig, GraphAxis, GraphBounds, GraphGridConfig, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 import { isGraphBounds } from "./graphViewport.js";
@@ -99,6 +99,8 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     board.suspendUpdate();
     const xAxis = board.create("axis", [[0, 0], [1, 0]], axisAttributes(theme, axes?.x));
     const yAxis = board.create("axis", [[0, 0], [0, 1]], axisAttributes(theme, axes?.y));
+    // Register the native axes for JSXGraph features such as snap-to-grid and automatic ticks.
+    board.defaultAxes = { x: xAxis, y: yAxis };
     const gridElement = board.create("grid", [xAxis, yAxis], gridAttributes(theme, grid) as JXG.GridAttributes);
     board.unsuspendUpdate();
     return { board, xAxis, yAxis, grid: gridElement, curves: new Map() };

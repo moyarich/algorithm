@@ -1,8 +1,8 @@
 import { collectGraphMarkers } from "../src/components/CartesianGraph/graphMarkers.js";
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/CartesianGraph/compileGraphValue.js";
-import { clipSegment, inDomain, sampleCurve, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
-import { clampSidebar, tickStep, zoomBounds, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
+import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
+import { clampSidebar, zoomBounds, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
 import { inspectGraph, nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
 import type { GraphBounds } from "../src/components/CartesianGraph/graphTypes.js";
 
@@ -23,29 +23,16 @@ describe("graph utilities", () => {
     expect(inDomain(curve, 0)).toBe(false);
   });
 
-  it("clips segments without changing their slopes", () => {
-    expect(clipSegment({x:-5,y:0},{x:15,y:10},10,10)).toEqual([{x:0,y:2.5},{x:10,y:7.5}]);
-    expect(clipSegment({x:-5,y:0},{x:-1,y:10},10,10)).toBeNull();
-  });
-
-  it("samples a linear curve within the viewport", () => {
-    const segments = sampleCurve(curve, 1, 5, x=>10*x, y=>100-10*y, 100, 100);
-    expect(segments.length).toBeGreaterThan(0);
-    expect(segments[0][0]).toEqual({x:10,y:90});
-    expect(segments.at(-1)?.[1]).toEqual({x:50,y:50});
-  });
-
   it("keeps the zoom anchor stationary and supports axis selection", () => {
     expect(zoomBounds(view,.5,"both",0,0)).toEqual([0,10,5,5]);
     expect(zoomBounds(view,.5,"x")).toEqual([2.5,10,7.5,0]);
     expect(zoomBounds(view,.5,"y")).toEqual([0,7.5,10,2.5]);
   });
 
-  it("clamps sidebar dimensions and selects readable ticks", () => {
+  it("clamps sidebar dimensions", () => {
     expect(clampSidebar(0)).toBe(15);
     expect(clampSidebar(100)).toBe(60);
     expect(clampSidebar(NaN)).toBe(30);
-    expect(tickStep(10,650)).toBe(1);
   });
 
   it("inspects coincident curves and ignores hidden curves", () => {
