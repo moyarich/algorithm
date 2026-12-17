@@ -22,13 +22,15 @@ export type GraphSidebarConfig = {
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
-function SidebarItem({ value, config, visible, onToggle, onFocusCurve, debugKeepTooltips }: {
+function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, selected, debugKeepTooltips }: {
   value: GraphValue;
   config: GraphSidebarConfig;
   visible: boolean;
   debugKeepTooltips?: boolean;
   onToggle: () => void;
-  onFocusCurve: (id: string | null) => void;
+  onHoverCurve: (id: string | null) => void;
+  onSelectCurve: () => void;
+  selected: boolean;
 }) {
   const tooltipId = useId();
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -42,10 +44,13 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve, debugKeep
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const Icon = visible ? Eye : EyeOff;
-  return <div className="function-graph-expression" data-hidden={!visible} onMouseEnter={() => onFocusCurve(value.id)} onMouseLeave={() => onFocusCurve(null)} onFocus={() => onFocusCurve(value.id)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) onFocusCurve(null); }}>
+  return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--expression-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
-    <div className="function-graph-fields function-graph-tooltip-trigger"
-      tabIndex={enabled ? 0 : undefined}
+    <button type="button" className="function-graph-fields function-graph-tooltip-trigger"
+      aria-label={`Select ${value.label}`}
+      aria-pressed={selected}
+      disabled={!visible}
+      onClick={onSelectCurve}
       aria-describedby={anchor && enabled ? tooltipId : undefined}
       onMouseEnter={event => setAnchor(event.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => { if (!debugKeepTooltips) setAnchor(null); }}
@@ -53,7 +58,7 @@ function SidebarItem({ value, config, visible, onToggle, onFocusCurve, debugKeep
       onBlur={() => { if (!debugKeepTooltips) setAnchor(null); }}
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
-    </div>
+    </button>
     {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
     {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
@@ -76,6 +81,6 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onF
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} onFocusCurve={onFocusCurve} />)}</div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} />)}</div>
   </aside>;
 }
