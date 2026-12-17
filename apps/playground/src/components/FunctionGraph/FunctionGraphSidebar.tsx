@@ -25,7 +25,7 @@ export type GraphSidebarConfig = {
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
-function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, selected, debugKeepTooltips }: {
+function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, selected, debugKeepTooltips }: {
   value: GraphValue;
   config: GraphSidebarConfig;
   visible: boolean;
@@ -35,6 +35,8 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   onSelectCurve: () => void;
   onSetVisible: (visible: boolean) => void;
   onSetSelected: (selected: boolean) => void;
+  onRemove: () => boolean;
+  canRemove: boolean;
   selected: boolean;
 }) {
   const tooltipId = useId();
@@ -71,7 +73,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
     </button>
-    {actions.length > 0 && <GraphSidebarActions actions={actions} context={{ value, visible, selected, setVisible: onSetVisible, setSelected: onSetSelected, toggleVisibility: onToggle, toggleSelection: onSelectCurve }} />}
+    {actions.length > 0 && <GraphSidebarActions actions={actions} context={{ value, visible, selected, setVisible: onSetVisible, setSelected: onSetSelected, toggleVisibility: onToggle, toggleSelection: onSelectCurve, canRemove, remove: onRemove }} />}
     {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
         ...tooltipTheme,
@@ -83,7 +85,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, selected, debugKeepTooltips }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, selected, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
@@ -94,10 +96,12 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onH
   onSelectCurve: (id: string) => void;
   onSetVisible: (id: string, visible: boolean) => void;
   onSetSelected: (id: string, selected: boolean) => void;
+  onRemove: (id: string) => boolean;
+  canRemove: boolean;
   selected: string | null;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} />)}</div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} canRemove={canRemove} onRemove={() => onRemove(value.id)} />)}</div>
   </aside>;
 }
