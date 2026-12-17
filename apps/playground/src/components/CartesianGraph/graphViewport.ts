@@ -5,15 +5,6 @@ export const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.i
 export const defaultBounds: [number, number, number, number] = [-4, 24, 24, -6];
 
 
-export function graphTransform([l,t,r,b]: GraphBounds, {w,h}: {w:number;h:number}) {
-  return {
-    px: (x:number) => (x-l)*w/(r-l),
-    py: (y:number) => (t-y)*h/(t-b),
-    x: (px:number) => l+px*(r-l)/w,
-    y: (py:number) => t-py*(t-b)/h,
-  };
-}
-
 /** Reject non-finite, reversed, degenerate or numerically unusable coordinate ranges. */
 export function isGraphBounds(bounds: GraphBounds): boolean {
   const [left, top, right, bottom] = bounds;

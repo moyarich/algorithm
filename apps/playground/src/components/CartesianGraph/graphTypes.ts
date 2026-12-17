@@ -124,8 +124,6 @@ export type GraphInteractionConfig = {
   hover?: boolean;
   /** Allow persistent sidebar selection. @default true */
   selection?: boolean;
-  /** Hit distance in CSS pixels. @default 9 */
-  hitTolerance?: number;
   /** Significant digits in coordinate labels (1–15). @default 5 */
   coordinatePrecision?: number;
 };

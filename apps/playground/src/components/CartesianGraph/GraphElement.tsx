@@ -81,7 +81,7 @@ function captureTargets(element: unknown, defaults: Record<string,unknown>, seen
     const native = element as unknown as JXG.GeometryElement;
     return [{element:native, defaults}];
   }
-  if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,seen));
+  if ("elements" in element && element.elements && typeof element.elements === "object") return Object.values(element.elements).flatMap(child => captureTargets(child,defaults,seen));
   return [];
 }
 

@@ -54,7 +54,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
       window.removeEventListener("blur", blur);
     };
   }, []);
-  const inspected = inspectGraph(values, hidden, view, size, interaction?.hover === false ? null : hover, interaction?.hitTolerance, board, curves, markers);
+  const inspected = inspectGraph(board, curves, markers, interaction?.hover === false ? null : hover, hidden);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
   const [retained, setRetained] = useState<typeof nearest>();
   useEffect(() => {

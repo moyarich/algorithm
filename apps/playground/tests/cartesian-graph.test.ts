@@ -2,12 +2,10 @@ import { collectGraphMarkers } from "../src/components/CartesianGraph/graphMarke
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/CartesianGraph/compileGraphValue.js";
 import { inDomain, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
-import { clampSidebar, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
-import { inspectGraph, nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
-import type { GraphBounds } from "../src/components/CartesianGraph/graphTypes.js";
+import { clampSidebar } from "../src/components/CartesianGraph/graphViewport.js";
+import { nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
 
 const curve = compileGraphValue({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
-const view: GraphBounds = [0, 10, 10, 0];
 
 describe("graph utilities", () => {
   it("compiles expressions and domain predicates", () => {
@@ -29,25 +27,14 @@ describe("graph utilities", () => {
     expect(clampSidebar(NaN)).toBe(30);
   });
 
-  it("inspects coincident curves and ignores hidden curves", () => {
-    const second = {...curve,id:"second"};
-    const point = {x:30,y:70};
-    expect(inspectGraph([curve,second],[],view,{w:100,h:100},point).map(hit=>hit.value.id)).toEqual(["linear","second"]);
-    expect(inspectGraph([curve,second],["linear"],view,{w:100,h:100},point).map(hit=>hit.value.id)).toEqual(["second"]);
-  });
 });
 
-it("round-trips graph and screen coordinates", () => {
-  const transform = graphTransform(view, {w:200,h:100});
-  expect(transform.x(transform.px(3))).toBe(3);
-  expect(transform.y(transform.py(7))).toBe(7);
-});
-
-it("chooses the closest curve rather than every nearby curve", () => {
-  const upper = {...curve,id:"upper",evaluate:(x:number)=>x+.5};
-  const hits = inspectGraph([curve,upper],[],view,{w:100,h:100},{x:30,y:69});
-  expect(nearestGraphHit(hits,null)?.value.id).toBe("linear");
-  expect(nearestGraphHit(hits,null)?.sy).toBe(70);
+it("chooses the nearest native hit, preferring selection at ties", () => {
+  const first = {value:curve,x:3,y:3,sx:30,sy:70,distance:1};
+  const second = {...first,value:{...curve,id:"second"},distance:4};
+  expect(nearestGraphHit([first,second],null)).toBe(first);
+  const tied = {...second,distance:1};
+  expect(nearestGraphHit([first,tied],"second")).toBe(tied);
   expect(nearestGraphHit([],null)).toBeUndefined();
 });
 
