@@ -13,9 +13,9 @@ export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionCon
 export { GraphSidebar, GraphSidebarRow } from "./CartesianGraphSidebar.js";
 export type { GraphSidebarConfig } from "./CartesianGraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
-import { GraphToolbar, type GraphToolbarConfig } from "./CartesianGraphControls.js";
-export { GraphToolbar } from "./CartesianGraphControls.js";
-export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin, GraphToolbarPosition } from "./CartesianGraphControls.js";
+import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
+export { GraphToolbar } from "./GraphToolbar.js";
+export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin, GraphToolbarPosition } from "./GraphToolbar.js";
 import { CartesianGraphContext, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 export { useCartesianGraph, useJSXGraphBoard } from "./CartesianGraphContext.js";
 export type { CartesianGraphContextValue } from "./CartesianGraphContext.js";
