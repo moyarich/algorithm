@@ -34,7 +34,31 @@
   border-radius: 6px;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-.function-graph-expression:hover, .function-graph-expression:focus-within { background: var(--fg-accent); }
+.function-graph-expression:hover { background: var(--fg-muted); }
+.function-graph-expression[data-selected="true"] {
+  background: color-mix(in srgb, var(--expression-color) 12%, var(--fg-surface));
+  border-color: var(--expression-color);
+  box-shadow: inset 3px 0 var(--expression-color);
+}
+.function-graph-expression[data-selected="true"]:hover {
+  background: color-mix(in srgb, var(--expression-color) 20%, var(--fg-surface));
+}
+.function-graph .function-graph-expression button.function-graph-fields {
+  display: flex;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+}
+.function-graph .function-graph-expression button.function-graph-fields:hover { background: transparent; color: inherit; }
+.function-graph .function-graph-expression button.function-graph-fields:disabled { cursor: default; }
 .function-graph-expression[data-hidden="true"] .function-graph-fields { opacity: .5; }
 .function-graph .function-graph-expression button { width: 28px; height: 28px; }
 .function-graph-tooltip {
