@@ -43,16 +43,16 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
     ? Math.max(0, Math.min(height - measured.height - 4, hit.sy + 10))
     : Math.min(height, Math.max(measured.height + 4, hit.sy - 10));
   return <>
-    {showPoint && <span aria-hidden="true" className="function-graph-coordinate-point" style={{left:hit.sx,top:hit.sy, "--_fg-curve-color":hit.value.color} as CSSProperties} />}
-    <div ref={tooltip} role="tooltip" className="function-graph-hit-tooltip" data-curve-id={hit.value.id} data-custom={!!renderTooltip} data-below={below} style={{
-      "--_fg-curve-color":hit.value.color,
+    {showPoint && <span aria-hidden="true" className="cartesian-graph-coordinate-point" style={{left:hit.sx,top:hit.sy, "--_cg-curve-color":hit.value.color} as CSSProperties} />}
+    <div ref={tooltip} role="tooltip" className="cartesian-graph-hit-tooltip" data-curve-id={hit.value.id} data-custom={!!renderTooltip} data-below={below} style={{
+      "--_cg-curve-color":hit.value.color,
       left,
-      "--_fg-arrow-offset": `${hit.sx-left}px`,
+      "--_cg-arrow-offset": `${hit.sx-left}px`,
       top,
     } as CSSProperties}>
       {renderTooltip ? custom : <>
-      {showDetails && <div className="function-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
-      {showCoordinates && <span className="function-graph-hit-coordinates">({Number(hit.x.toPrecision(precision))}, {Number(hit.y.toPrecision(precision))})</span>}
+      {showDetails && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
+      {showCoordinates && <span className="cartesian-graph-hit-coordinates">({Number(hit.x.toPrecision(precision))}, {Number(hit.y.toPrecision(precision))})</span>}
       </>}
     </div>
   </>;

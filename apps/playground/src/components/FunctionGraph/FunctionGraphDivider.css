@@ -1,7 +1,0 @@
-.function-graph-divider { --_fg-divider-color: var(--function-graph-divider-color, var(--_fg-border)); --_fg-divider-hover: var(--function-graph-divider-hover-background, var(--_fg-accent)); position: relative; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; user-select: none; }
-.function-graph-divider::before { content: ""; position: absolute; inset-block: 0; width: 1px; background: var(--_fg-divider-color); }
-.function-graph-divider span { z-index: 1; width: 6px; height: 24px; border: 1px solid var(--_fg-border); border-radius: 3px; background: var(--_fg-muted); }
-.function-graph-divider:hover, .function-graph-divider:focus-visible { background: var(--_fg-divider-hover); }
-.function-graph-stacked .function-graph-divider { cursor: row-resize; }
-.function-graph-stacked .function-graph-divider::before { inset-block: auto; inset-inline: 0; width: auto; height: 1px; }
-.function-graph-stacked .function-graph-divider span { width: 24px; height: 6px; }

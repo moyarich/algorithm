@@ -1,7 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { clampSidebar } from "./graphViewport.js";
 
-export function FunctionGraphDivider({ id, container, sidebarSize, setSidebarSize, stacked, resizeDrag, initialWidth }: {
+export function CartesianGraphDivider({ id, container, sidebarSize, setSidebarSize, stacked, resizeDrag, initialWidth }: {
   id: string;
   container: RefObject<HTMLDivElement | null>;
   sidebarSize: number;
@@ -11,11 +11,11 @@ export function FunctionGraphDivider({ id, container, sidebarSize, setSidebarSiz
   initialWidth: number;
 }) {
   return <div
-      className="function-graph-divider"
+      className="cartesian-graph-divider"
       role="separator"
       tabIndex={0}
       aria-label="Resize graph sidebar"
-      aria-controls={`function-graph-sidebar-${id}`}
+      aria-controls={`cartesian-graph-sidebar-${id}`}
       aria-orientation={stacked ? "horizontal" : "vertical"}
       aria-valuemin={15}
       aria-valuemax={60}

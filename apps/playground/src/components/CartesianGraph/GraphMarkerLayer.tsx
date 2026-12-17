@@ -21,7 +21,7 @@ export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndp
   const {px,py} = graphTransform(view,size);
   if (!size.w || !size.h) return null;
   const focusedVisible = active.some(value=>value.id===focused);
-  return <div className="function-graph-markers" aria-hidden="true">
+  return <div className="cartesian-graph-markers" aria-hidden="true">
     {groups.map(group => {
       const {x,y} = group[0];
       const selected = group.filter(marker=>marker.value.id===focused);
@@ -31,11 +31,11 @@ export function GraphMarkerLayer({ values, hidden, focused, view, size, showEndp
       const endpoint = shown.some(marker=>marker.kind==="endpoint");
       const closedEndpoint = shown.some(marker=>marker.kind==="endpoint" && !marker.open);
       const discrete = shown.some(marker=>marker.kind==="discrete");
-      return <span key={`${x}:${y}`} className={`function-graph-point${endpoint?" function-graph-endpoint":""}${discrete?" function-graph-discrete-point":""}${open.length?" function-graph-open-endpoint":""}${closedEndpoint?" function-graph-closed-endpoint function-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
-        left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? "var(--_fg-dimmed-opacity)" : 1,
-        "--_fg-point-fill":closed.length?markerColors(closed):"var(--function-graph-open-endpoint-background, var(--_fg-background))",
-        "--_fg-point-ring":open.length?markerColors(open):"transparent",
-      } as CSSProperties}><span className="function-graph-point-center" /></span>;
+      return <span key={`${x}:${y}`} className={`cartesian-graph-point${endpoint?" cartesian-graph-endpoint":""}${discrete?" cartesian-graph-discrete-point":""}${open.length?" cartesian-graph-open-endpoint":""}${closedEndpoint?" cartesian-graph-closed-endpoint cartesian-graph-closed-point":""}`} data-x={x} data-y={y} data-curves={group.map(marker=>marker.value.id).join(" ")} style={{
+        left:px(x),top:py(y),opacity:focusedVisible && !selected.length ? "var(--_cg-dimmed-opacity)" : 1,
+        "--_cg-point-fill":closed.length?markerColors(closed):"var(--cartesian-graph-open-endpoint-background, var(--_cg-background))",
+        "--_cg-point-ring":open.length?markerColors(open):"transparent",
+      } as CSSProperties}><span className="cartesian-graph-point-center" /></span>;
     })}
   </div>;
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "./render.js";
-import { FunctionGraph, compileGraphValue, type GraphValue } from "../src/components/FunctionGraph/FunctionGraph.js";
+import { CartesianGraph, compileGraphValue, type GraphValue } from "../src/components/CartesianGraph/CartesianGraph.js";
 import { GrowthComparison, growthValue } from "../src/components/GrowthSimulator/GrowthComparison.js";
 import { GrowthSimulator } from "../src/components/GrowthSimulator/GrowthSimulator.js";
 import { IceCreamCombinations } from "../src/components/GrowthSimulator/IceCreamCombinations.js";
@@ -75,7 +75,7 @@ const sidebarValues: readonly GraphValue[] = [
 ];
 
 test("sidebar supports selected fields and rows", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["label", "description"], ids: ["a"], showVisibility: false, showColor: false }} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{ fields: ["label", "description"], ids: ["a"], showVisibility: false, showColor: false }} />);
   const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
   await expect.element(sidebar.getByText("Linear function", { exact: true })).toBeVisible();
   await expect.element(sidebar.getByText("Linear growth", { exact: true })).toBeVisible();
@@ -84,13 +84,13 @@ test("sidebar supports selected fields and rows", async () => {
 });
 
 test("sidebar can be hidden without removing the graph", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={false} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={false} />);
   await expect.element(page.getByRole("complementary", { name: "Graph expressions" })).not.toBeInTheDocument();
   await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" })).toBeVisible();
 });
 
 test("sidebar divider supports keyboard resizing within configured limits", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25 }} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{ initialWidth: 25 }} />);
   const divider = page.getByRole("separator", { name: "Resize graph sidebar" });
   await expect.element(divider).toHaveAttribute("aria-valuenow", "25");
   (divider.element() as HTMLElement).focus();
@@ -101,12 +101,12 @@ test("sidebar divider supports keyboard resizing within configured limits", asyn
 });
 
 test("sidebar resizing can be disabled", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25, resizable: false }} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{ initialWidth: 25, resizable: false }} />);
   await expect.element(page.getByRole("separator", { name: "Resize graph sidebar" })).not.toBeInTheDocument();
 });
 
 test("sidebar defaults to concise labels and rich learning tooltips", async () => {
-  render(<FunctionGraph values={sidebarValues} />);
+  render(<CartesianGraph values={sidebarValues} />);
   const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
   const label = sidebar.getByText("Linear function", { exact: true });
   await expect.element(label).toBeVisible();
@@ -117,7 +117,7 @@ test("sidebar defaults to concise labels and rich learning tooltips", async () =
 });
 
 test("sidebar and tooltip fields can be configured independently", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["description"], tooltipFields: ["equation"], ids: ["a"] }} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{ fields: ["description"], tooltipFields: ["equation"], ids: ["a"] }} />);
   const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
   await sidebar.getByText("Linear growth", { exact: true }).hover();
   const tooltip = page.getByRole("tooltip");
@@ -126,7 +126,7 @@ test("sidebar and tooltip fields can be configured independently", async () => {
 });
 
 test("sidebar tooltips can be disabled", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ tooltipFields: false }} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{ tooltipFields: false }} />);
   await page.getByRole("complementary", { name: "Graph expressions" }).getByText("Linear function", { exact: true }).hover();
   await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
 });
@@ -141,7 +141,7 @@ test("math expressions compile to the correct real-valued function and LaTeX", (
 });
 
 test("function graph uses a canvas surface", async () => {
-  render(<FunctionGraph values={sidebarValues} />);
+  render(<CartesianGraph values={sidebarValues} />);
   await expect.element(page.getByRole("img", { name: "Interactive Cartesian graph" }).locator("canvas")).toBeVisible();
 });
 
@@ -153,7 +153,7 @@ test("inline domain restrictions and y= expressions evaluate correctly", () => {
 });
 
 test("sidebar selection persists independently of hover and visibility", async () => {
-  render(<FunctionGraph values={sidebarValues} />);
+  render(<CartesianGraph values={sidebarValues} />);
   const linear = page.getByRole("button", { name: "Select Linear function", exact: true });
   const constant = page.getByRole("button", { name: "Select Constant function", exact: true });
   await linear.click();
@@ -171,7 +171,7 @@ test("sidebar selection persists independently of hover and visibility", async (
 });
 
 test("custom sidebar actions can change visibility and selection independently", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{ actions: [
+  render(<CartesianGraph values={sidebarValues} sidebar={{ actions: [
     { id: "hide", label: ({value}) => `Hide ${value.label}`, visible: ({visible}) => visible, onClick: ({setVisible}) => setVisible(false) },
     { id: "restore", label: ({value}) => `Restore ${value.label}`, visible: ({visible}) => !visible, onClick: ({setVisible}) => setVisible(true) },
     { id: "select", label: ({value}) => `Pin ${value.label}`, active: ({selected}) => selected, disabled: ({visible}) => !visible, onClick: ({toggleSelection}) => toggleSelection() },
@@ -188,7 +188,7 @@ test("custom sidebar actions can change visibility and selection independently",
 });
 
 test("sidebar actions can be empty or combine built-in and custom buttons", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[]}} />);
+  render(<CartesianGraph values={sidebarValues} sidebar={{actions:[]}} />);
   await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).not.toBeInTheDocument();
   await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toBeVisible();
 });
@@ -196,7 +196,7 @@ test("sidebar actions can be empty or combine built-in and custom buttons", asyn
 test("custom removal updates the controlled expression list and removes graph markers", async () => {
   function EditableGraph() {
     const [values,setValues] = useState<readonly GraphValue[]>(sidebarValues);
-    return <FunctionGraph values={values} onValuesChange={setValues} sidebar={{actions:[
+    return <CartesianGraph values={values} onValuesChange={setValues} sidebar={{actions:[
       "visibility",
       {id:"remove",label:({value})=>`Remove ${value.label}`,disabled:({canRemove})=>!canRemove,onClick:({remove})=>{remove();}},
     ]}} />;
@@ -212,7 +212,7 @@ test("custom removal updates the controlled expression list and removes graph ma
 });
 
 test("custom removal is unavailable for a read-only expression list", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[
+  render(<CartesianGraph values={sidebarValues} sidebar={{actions:[
     {id:"remove",label:({value})=>`Remove ${value.label}`,disabled:({canRemove})=>!canRemove,onClick:({remove})=>{remove();}},
   ]}} />);
   await expect.element(page.getByRole("button",{name:"Remove Linear function",exact:true})).toBeDisabled();
@@ -221,7 +221,7 @@ test("custom removal is unavailable for a read-only expression list", async () =
 test("empty reset options restore deleted expressions and interaction state", async () => {
   function EditableGraph() {
     const [values,setValues] = useState<readonly GraphValue[]>(sidebarValues);
-    return <FunctionGraph values={values} onValuesChange={setValues} resetOptions={{}} sidebar={{actions:[
+    return <CartesianGraph values={values} onValuesChange={setValues} resetOptions={{}} sidebar={{actions:[
       "visibility",
       {id:"remove",label:({value})=>`Remove ${value.label}`,onClick:({remove})=>{remove();}},
     ]}} />;
@@ -237,7 +237,7 @@ test("empty reset options restore deleted expressions and interaction state", as
 });
 
 test("custom reset with specific options preserves other interaction state", async () => {
-  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[
+  render(<CartesianGraph values={sidebarValues} sidebar={{actions:[
     "visibility",
     {id:"reset",label:({value})=>`Reset visibility from ${value.label}`,onClick:({reset})=>reset({visibility:true})},
   ]}} />);

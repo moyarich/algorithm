@@ -1,10 +1,10 @@
-import { collectGraphMarkers } from "../src/components/FunctionGraph/graphMarkers.js";
+import { collectGraphMarkers } from "../src/components/CartesianGraph/graphMarkers.js";
 import { describe, expect, it } from "vitest";
-import { compileGraphValue } from "../src/components/FunctionGraph/compileGraphValue.js";
-import { clipSegment, inDomain, sampleCurve, graphEndpoints } from "../src/components/FunctionGraph/graphGeometry.js";
-import { clampSidebar, tickStep, zoomBounds, graphTransform } from "../src/components/FunctionGraph/graphViewport.js";
-import { inspectGraph, nearestGraphHit } from "../src/components/FunctionGraph/inspectGraph.js";
-import type { GraphBounds } from "../src/components/FunctionGraph/graphTypes.js";
+import { compileGraphValue } from "../src/components/CartesianGraph/compileGraphValue.js";
+import { clipSegment, inDomain, sampleCurve, graphEndpoints } from "../src/components/CartesianGraph/graphGeometry.js";
+import { clampSidebar, tickStep, zoomBounds, graphTransform } from "../src/components/CartesianGraph/graphViewport.js";
+import { inspectGraph, nearestGraphHit } from "../src/components/CartesianGraph/inspectGraph.js";
+import type { GraphBounds } from "../src/components/CartesianGraph/graphTypes.js";
 
 const curve = compileGraphValue({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
 const view: GraphBounds = [0, 10, 10, 0];

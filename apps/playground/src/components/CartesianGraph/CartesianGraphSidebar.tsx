@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { FunctionSquare } from "lucide-react";
 import { GraphSidebarActions, type GraphSidebarActionEntry } from "./GraphSidebarActions.js";
@@ -60,24 +60,18 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
   const openTooltip = (element: HTMLButtonElement) => {
     const computed = getComputedStyle(element);
-    const tokens = ["--_fg-tooltip-background", "--_fg-tooltip-foreground", "--_fg-tooltip-border", "--_fg-tooltip-radius", "--_fg-tooltip-shadow", "--_fg-muted-foreground"];
+    const tokens = ["--_cg-tooltip-background", "--_cg-tooltip-foreground", "--_cg-tooltip-border", "--_cg-tooltip-radius", "--_cg-tooltip-shadow", "--_cg-muted-foreground", "--_cg-tooltip-z-index"];
     setTooltipTheme(Object.fromEntries(tokens.map(token => [token, computed.getPropertyValue(token)])) as CSSProperties);
     setAnchor(element.getBoundingClientRect());
   };
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
-  useEffect(() => {
-    if (!debugKeepTooltips) return;
-    const clear = (event: KeyboardEvent) => { if (event.key === "Escape") setAnchor(null); };
-    window.addEventListener("keydown", clear);
-    return () => window.removeEventListener("keydown", clear);
-  }, [debugKeepTooltips]);
   const fields = config.fields ?? defaultSidebarFields;
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const actions = config.actions ?? (config.showVisibility === false ? [] : ["visibility"] as const);
-  return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_fg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
-    {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
-    <button type="button" className="function-graph-button function-graph-fields function-graph-tooltip-trigger"
+  return <div className="cartesian-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_cg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
+    {config.showColor !== false && <span className="cartesian-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
+    <button type="button" className="cartesian-graph-button cartesian-graph-fields cartesian-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
       aria-pressed={selected}
       aria-disabled={!visible}
@@ -92,7 +86,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
     </button>
     {actions.length > 0 && <GraphSidebarActions actions={actions} context={{ ...graphActions, value, visible, selected, setVisible: onSetVisible, setSelected: onSetSelected, toggleVisibility: onToggle, toggleSelection: onSelectCurve, canRemove, remove: onRemove }} />}
     {anchor && enabled && createPortal(
-      <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
+      <div id={tooltipId} role="tooltip" className="cartesian-graph-tooltip" style={{
         ...tooltipTheme,
         left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
         ...(anchor.bottom + 180 < window.innerHeight ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }),
@@ -102,7 +96,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, graphActions, inspectionReset, selected, debugKeepTooltips }: {
+export function CartesianGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, graphActions, inspectionReset, selected, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
@@ -119,8 +113,8 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onH
   inspectionReset: number;
   selected: string | null;
 }) {
-  return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
-    <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={`${value.id}:${inspectionReset}`} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} graphActions={graphActions} canRemove={canRemove} onRemove={() => onRemove(value.id)} />)}</div>
+  return <aside id={id} className="cartesian-graph-sidebar" aria-label="Graph expressions">
+    <div className="cartesian-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
+    <div className="cartesian-graph-sidebar-items">{values.map(value => <SidebarItem key={`${value.id}:${inspectionReset}`} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} graphActions={graphActions} canRemove={canRemove} onRemove={() => onRemove(value.id)} />)}</div>
   </aside>;
 }

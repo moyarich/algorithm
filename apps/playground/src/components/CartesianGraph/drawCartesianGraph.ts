@@ -2,7 +2,7 @@ import type { CompiledGraphValue, GraphBounds, GraphAxesConfig, GraphGridConfig 
 import { sampleCurve } from "./graphGeometry.js";
 import { tickStep, graphTransform } from "./graphViewport.js";
 
-export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, axes?: GraphAxesConfig, grid?: GraphGridConfig) {
+export function drawCartesianGraph(el: HTMLCanvasElement, size: {w:number;h:number}, view: GraphBounds, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, axes?: GraphAxesConfig, grid?: GraphGridConfig) {
   const {w,h} = size;
   const [l,t,r,b] = view;
   if (!w || !h || !view.every(Number.isFinite) || r<=l || t<=b) return;
@@ -13,7 +13,7 @@ export function drawFunctionGraph(el: HTMLCanvasElement, size: {w:number;h:numbe
   ctx.setTransform(el.width/w,0,0,el.height/h,0,0);
   const {px,py} = graphTransform(view,size);
   const style = getComputedStyle(el);
-  const token = (name:string,fallback:string) => style.getPropertyValue("--_fg-"+name).trim() || fallback;
+  const token = (name:string,fallback:string) => style.getPropertyValue("--_cg-"+name).trim() || fallback;
   const num = (name:string,fallback:number,min=0,max=1000) => {
     const value = Number.parseFloat(token(name,String(fallback)));
     return Number.isFinite(value) ? Math.max(min,Math.min(max,value)) : fallback;

@@ -1,4 +1,4 @@
-import { FunctionGraph, type GraphValue } from "../FunctionGraph/FunctionGraph.js";
+import { CartesianGraph, type GraphValue } from "../CartesianGraph/CartesianGraph.js";
 import type { Growth } from "./GrowthCount.js";
 
 // Plot representative mathematical functions, not rounded algorithm-specific counts.
@@ -28,7 +28,7 @@ const values: readonly GraphValue[] = [
 
 export function GrowthComparison() {
   return <section aria-label="Complexity growth comparison">
-    <FunctionGraph values={values} />
+    <CartesianGraph values={values} />
     <small>Representative growth functions for x ≥ 1. The factorial curve uses the gamma function between integer inputs.</small>
   </section>;
 }

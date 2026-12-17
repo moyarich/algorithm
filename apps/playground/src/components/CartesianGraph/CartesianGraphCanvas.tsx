@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { drawFunctionGraph } from "./drawFunctionGraph.js";
+import { drawCartesianGraph } from "./drawCartesianGraph.js";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphAxesConfig, GraphGridConfig } from "./graphTypes.js";
@@ -9,7 +9,7 @@ import { GraphMarkerLayer } from "./GraphMarkerLayer.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useGraphPointerNavigation } from "./useGraphPointerNavigation.js";
 
-export function FunctionGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, axes, grid }: {
+export function CartesianGraphCanvas({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, axes, grid }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -35,12 +35,7 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
   useEffect(() => {
     if (debugKeepTooltips && nearest) setRetained(previous => previous?.value === nearest.value && previous.x === nearest.x && previous.y === nearest.y ? previous : nearest);
   }, [debugKeepTooltips, nearest]);
-  useEffect(() => {
-    if (!debugKeepTooltips) { setRetained(undefined); return; }
-    const clear = (event: KeyboardEvent) => { if (event.key === "Escape") setRetained(undefined); };
-    window.addEventListener("keydown", clear);
-    return () => window.removeEventListener("keydown", clear);
-  }, [debugKeepTooltips]);
+  useEffect(() => { if (!debugKeepTooltips) setRetained(undefined); }, [debugKeepTooltips]);
   const transform = graphTransform(view,size);
   const saved = debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
     ? {...retained,sx:transform.px(retained.x),sy:transform.py(retained.y)} : undefined;
@@ -63,10 +58,10 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
     const el = canvas.current;
     const {w,h} = size;
     if (!el || !w || !h) return;
-    drawFunctionGraph(el, size, view, values, hidden, focused, axes, grid);
+    drawCartesianGraph(el, size, view, values, hidden, focused, axes, grid);
   },[size,view,values,hidden,focused,axes,grid]);
-  return <div className="function-graph-canvas-wrap">
-    <canvas ref={canvas} className="function-graph-canvas"
+  return <div className="cartesian-graph-canvas-wrap">
+    <canvas ref={canvas} className="cartesian-graph-canvas"
       style={{touchAction: interaction?.pan === false && interaction?.pinchZoom === false ? "auto" : undefined}}
       data-cursor={dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : "grab"}
       {...pointerHandlers} />
