@@ -1,0 +1,49 @@
+.function-graph-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fg-surface);
+  border-inline-end: 1px solid var(--fg-border);
+}
+.function-graph-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--fg-border);
+  color: var(--fg-muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .015em;
+}
+.function-graph-sidebar-header svg { flex: none; }
+.function-graph-sidebar-header span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.function-graph-sidebar-header small { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.function-graph-sidebar-items { flex: 1; min-height: 0; overflow: auto; padding: 4px; scrollbar-width: thin; }
+.function-graph-expression {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.function-graph-expression:hover, .function-graph-expression:focus-within { background: var(--fg-accent); }
+.function-graph-expression[data-hidden="true"] .function-graph-expression button { width: 28px; height: 28px; }
+.function-graph-tooltip {
+  box-sizing: border-box;
+  color: var(--popover-foreground, var(--foreground, #262626));
+  background: var(--popover, var(--background, #fff));
+  border: 1px solid var(--border, color-mix(in srgb, currentColor 15%, transparent));
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  pointer-events: none;
+}
+.function-graph-tooltip { position: fixed; z-index: 1100; display: flex; flex-direction: column; gap: 5px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; }
+.function-graph-tooltip .function-graph-equation { font-size: 17px; overflow: hidden; }
