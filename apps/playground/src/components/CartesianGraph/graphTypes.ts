@@ -96,7 +96,6 @@ export type GraphResetOptions = {
   selection?: boolean;
   /** Restore the configured initial sidebar size. */
   sidebar?: boolean;
-  /** Restore zoom on both axes. */
   /** Exit expanded fullscreen layout. */
   fullscreen?: boolean;
 };
