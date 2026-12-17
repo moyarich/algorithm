@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { compileGraphValue } from "../src/components/FunctionGraph/compileGraphValue.js";
 import { clipSegment, inDomain, sampleCurve } from "../src/components/FunctionGraph/graphGeometry.js";
-import { clampSidebar, tickStep, zoomBounds } from "../src/components/FunctionGraph/graphViewport.js";
-import { inspectGraph } from "../src/components/FunctionGraph/inspectGraph.js";
+import { clampSidebar, tickStep, zoomBounds, graphTransform } from "../src/components/FunctionGraph/graphViewport.js";
+import { inspectGraph, nearestGraphHit } from "../src/components/FunctionGraph/inspectGraph.js";
 import type { GraphBounds } from "../src/components/FunctionGraph/graphTypes.js";
 
 const curve = compileGraphValue({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
@@ -53,4 +53,18 @@ describe("graph utilities", () => {
     expect(inspectGraph([curve,second],[],view,{w:100,h:100},point).map(hit=>hit.value.id)).toEqual(["linear","second"]);
     expect(inspectGraph([curve,second],["linear"],view,{w:100,h:100},point).map(hit=>hit.value.id)).toEqual(["second"]);
   });
+});
+
+it("round-trips graph and screen coordinates", () => {
+  const transform = graphTransform(view, {w:200,h:100});
+  expect(transform.x(transform.px(3))).toBe(3);
+  expect(transform.y(transform.py(7))).toBe(7);
+});
+
+it("chooses the closest curve rather than every nearby curve", () => {
+  const upper = {...curve,id:"upper",evaluate:(x:number)=>x+.5};
+  const hits = inspectGraph([curve,upper],[],view,{w:100,h:100},{x:30,y:69});
+  expect(nearestGraphHit(hits,null)?.value.id).toBe("linear");
+  expect(nearestGraphHit(hits,null)?.sy).toBe(70);
+  expect(nearestGraphHit([],null)).toBeUndefined();
 });
