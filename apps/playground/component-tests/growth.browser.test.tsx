@@ -103,3 +103,29 @@ test("sidebar resizing can be disabled", async () => {
   render(<FunctionGraph values={sidebarValues} sidebar={{ initialWidth: 25, resizable: false }} />);
   await expect.element(page.getByRole("separator", { name: "Resize graph sidebar" })).not.toBeInTheDocument();
 });
+
+test("sidebar defaults to concise labels and rich learning tooltips", async () => {
+  render(<FunctionGraph values={sidebarValues} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  const label = sidebar.getByText("Linear function", { exact: true });
+  await expect.element(label).toBeVisible();
+  await label.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect.element(tooltip).toHaveTextContent("Linear growth");
+  await expect.element(tooltip.locator(".katex")).toHaveLength(2);
+});
+
+test("sidebar and tooltip fields can be configured independently", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ fields: ["description"], tooltipFields: ["equation"], ids: ["a"] }} />);
+  const sidebar = page.getByRole("complementary", { name: "Graph expressions" });
+  await sidebar.getByText("Linear growth", { exact: true }).hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect.element(tooltip.locator(".katex")).toHaveLength(1);
+  await expect.element(tooltip).not.toHaveTextContent("Linear growth");
+});
+
+test("sidebar tooltips can be disabled", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ tooltipFields: false }} />);
+  await page.getByRole("complementary", { name: "Graph expressions" }).getByText("Linear function", { exact: true }).hover();
+  await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
+});
