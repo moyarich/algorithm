@@ -552,3 +552,16 @@ test("toolbar zoom delegates to native configured zoom factors", async () => {
   await page.getByRole("button",{name:"Zoom out",exact:true}).click();
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-6);
 });
+
+test("expression endpoints and integer samples are native JSXGraph points", async () => {
+  const values: GraphValue[] = [
+    {id:"open",label:"Open",color:"#2563eb",expression:"x",domain:[1,3],openStart:true},
+    {id:"integer",label:"Integer",color:"#16a34a",expression:"x^2",domain:[1,2],integerOnly:true},
+  ];
+  render(<CartesianGraph values={values} options={{boundingbox:[0,6,6,0]}} />);
+  const native = page.locator("[data-engine=jsxgraph]");
+  await expect.element(native.locator('svg [data-curves~="open"][data-marker="open"]')).toBeVisible();
+  await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).toBeVisible();
+  await page.getByRole("button",{name:"Integer",exact:true}).click();
+  await expect.element(native.locator('svg [data-curves~="integer"][data-x="2"]')).not.toBeInTheDocument();
+});

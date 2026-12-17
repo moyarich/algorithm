@@ -1,15 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardReadyHandler } from "./jsxGraphEngine.js";
-import { collectGraphMarkers } from "./graphMarkers.js";
 import { nativeGraphTransform } from "./nativeGraphTransform.js";
-import { GraphMarkerLayer } from "./GraphMarkerLayer.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useJSXGraphEngine } from "./useJSXGraphEngine.js";
 
-/** Native JSXGraph surface with independently rendered React marker and tooltip layers. */
+/** Native JSXGraph surface with a React educational tooltip layer. */
 export function CartesianGraphBoard({ values, hidden, focused, view, setView, axis, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
@@ -30,7 +28,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport });
+  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, axis, onBoardReady, boardOptions, controlledViewport, showEndpoints });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -56,7 +54,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
       window.removeEventListener("blur", blur);
     };
   }, []);
-  const inspected = inspectGraph(values, hidden, view, size, interaction?.hover === false ? null : hover, interaction?.hitTolerance, board, curves);
+  const inspected = inspectGraph(values, hidden, view, size, interaction?.hover === false ? null : hover, interaction?.hitTolerance, board, curves, markers);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
   const [retained, setRetained] = useState<typeof nearest>();
   useEffect(() => {
@@ -68,8 +66,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
   const saved = transform && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
     ? { ...retained, sx: transform.px(retained.x), sy: transform.py(retained.y) } : undefined;
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
-  const markerGroups = useMemo(() => collectGraphMarkers(values.filter(value => !hidden.includes(value.id)), view, showEndpoints), [values, hidden, view, showEndpoints]);
-  const hasMarker = !!hit && markerGroups.some(group => group.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
+  const hasMarker = !!hit && !!markers && [...markers.values()].some(native => native.markers.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
   const cursor = dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap"
     onPointerDownCapture={event => {
@@ -81,7 +78,6 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, ax
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className="cartesian-graph-board" data-engine="jsxgraph" data-cursor={cursor}
       style={{ touchAction: boardOptions?.pan?.enabled === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
-    <GraphMarkerLayer values={values} hidden={hidden} focused={focused} view={view} size={size} showEndpoints={showEndpoints} board={board} />
     {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }

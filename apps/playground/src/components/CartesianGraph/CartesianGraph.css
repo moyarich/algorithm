@@ -4,7 +4,6 @@
 @import "./CartesianGraphControls.css";
 @import "./CartesianGraphDivider.css";
 @import "./GraphCurveTooltip.css";
-@import "./GraphMarkers.css";
 
 /* Public tokens are optional overrides; private tokens resolve defaults locally. */
 .cartesian-graph {
@@ -40,6 +39,10 @@
   --_cg-grid-density: var(--cartesian-graph-grid-density, 1.35);
   --_cg-curve-width: var(--cartesian-graph-curve-width, 1.8);
   --_cg-selected-curve-width: var(--cartesian-graph-selected-curve-width, 3);
+  --_cg-endpoint-size: var(--cartesian-graph-endpoint-size, 8px);
+  --_cg-discrete-size: var(--cartesian-graph-discrete-point-size, 7px);
+  --_cg-open-ring-width: var(--cartesian-graph-open-endpoint-ring-width, 1.5px);
+  --_cg-endpoint-background: var(--cartesian-graph-open-endpoint-background, var(--_cg-background));
   --_cg-dimmed-opacity: var(--cartesian-graph-dimmed-opacity, .35);
   --_cg-fullscreen-inset: var(--cartesian-graph-fullscreen-inset, 12px);
   --_cg-fullscreen-z-index: var(--cartesian-graph-fullscreen-z-index, 1000);

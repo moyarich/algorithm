@@ -1,6 +1,7 @@
 import JXG from "jsxgraph";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
+import { reconcileNativeMarkers, type NativeMarker } from "./nativeGraphMarkers.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
 import { isGraphBounds } from "./graphViewport.js";
 
@@ -14,6 +15,7 @@ export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ManagedCurve>;
   defaultGrids: JXG.Grid[];
+  markers: Map<string, NativeMarker>;
 };
 
 export function navigationOptions(axis: GraphAxis, options?: GraphBoardOptions) {
@@ -97,7 +99,7 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     resize: { enabled: false, throttle: 0 },
     ...navigationOptions(axis,options),
   } as Partial<JXG.BoardAttributes>);
-  return { board, curves: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
+  return { board, curves: new Map(), markers: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
 }
 
 function domainInView(value: CompiledGraphValue, view: GraphBounds): [number, number] | null {
@@ -123,7 +125,7 @@ function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Function
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions) {
+export function updateGraphEngine(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions, showEndpoints = true) {
   const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
@@ -163,6 +165,7 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
         visible: !hidden.includes(value.id) && domainInView(value, view) !== null,
       });
     }
+    reconcileNativeMarkers(board,engine.markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
   } finally {
     board.unsuspendUpdate();
   }

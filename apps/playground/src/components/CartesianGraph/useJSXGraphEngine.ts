@@ -14,6 +14,7 @@ type EngineOptions = {
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
+  showEndpoints: boolean;
 };
 
 /** Own the native board lifetime, synchronize its viewport and reconcile managed graph objects. */
@@ -61,7 +62,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
             pendingFrame = requestAnimationFrame(() => {
               if (!owned) return;
               syncing.current = true;
-              try { if (!sameGraphBounds(board.getBoundingBox(), current.current.view)) board.setBoundingBox(current.current.view, false, "update"); }
+              try { if (!sameGraphBounds(board.getBoundingBox(), current.current.view)) board.setBoundingBox(current.current.view, board.keepaspectratio, "update"); }
               finally { syncing.current = false; }
             });
           }
@@ -93,7 +94,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [host]);
 
-  const { view, values, hidden, focused, axis, onBoardReady, boardOptions } = options;
+  const { view, values, hidden, focused, axis, onBoardReady, boardOptions, showEndpoints } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -109,8 +110,8 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    updateGraphEngine(engine, values, hidden, focused, view, theme, boardOptions);
-  }, [engine, values, hidden, focused, view, theme, boardOptions]);
+    updateGraphEngine(engine, values, hidden, focused, view, theme, boardOptions, showEndpoints);
+  }, [engine, values, hidden, focused, view, theme, boardOptions, showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
@@ -128,5 +129,5 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [engine, onBoardReady]);
 
-  return { size, board: engine?.board ?? null, curves: engine?.curves };
+  return { size, board: engine?.board ?? null, curves: engine?.curves, markers: engine?.markers };
 }

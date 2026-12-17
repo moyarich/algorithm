@@ -13,6 +13,10 @@ export type GraphBoardTheme = {
   curveWidth: number;
   selectedCurveWidth: number;
   dimmedOpacity: number;
+  endpointSize: number;
+  discreteSize: number;
+  endpointRingWidth: number;
+  endpointBackground: string;
 };
 
 export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
@@ -39,5 +43,9 @@ export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
     curveWidth: number("curve-width", 1.8, .1),
     selectedCurveWidth: number("selected-curve-width", 3, .1),
     dimmedOpacity: number("dimmed-opacity", .35, 0, 1),
+    endpointSize: number("endpoint-size",8,1),
+    discreteSize: number("discrete-size",7,1),
+    endpointRingWidth: number("open-ring-width",1.5,.1),
+    endpointBackground: token("endpoint-background",token("background","#fff")),
   };
 }
