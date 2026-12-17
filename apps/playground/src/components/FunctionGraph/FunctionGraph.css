@@ -28,6 +28,22 @@
   --_fg-tooltip-border: var(--function-graph-tooltip-border, var(--_fg-border));
   --_fg-tooltip-radius: var(--function-graph-tooltip-radius, 8px);
   --_fg-tooltip-shadow: var(--function-graph-tooltip-shadow, 0 4px 12px color-mix(in srgb, var(--_fg-foreground) 10%, transparent));
+  --_fg-grid-color: var(--function-graph-grid-color, var(--_fg-foreground));
+  --_fg-axis-color: var(--function-graph-axis-color, var(--_fg-foreground));
+  --_fg-tick-color: var(--function-graph-tick-color, var(--_fg-foreground));
+  --_fg-grid-opacity: var(--function-graph-grid-opacity, .10);
+  --_fg-axis-opacity: var(--function-graph-axis-opacity, .45);
+  --_fg-tick-opacity: var(--function-graph-tick-opacity, .65);
+  --_fg-tick-font: var(--function-graph-tick-font, 11px system-ui);
+  --_fg-axis-dash: var(--function-graph-axis-dash, 4 3);
+  --_fg-grid-width: var(--function-graph-grid-width, 1);
+  --_fg-grid-density: var(--function-graph-grid-density, 1.35);
+  --_fg-curve-width: var(--function-graph-curve-width, 1.8);
+  --_fg-selected-curve-width: var(--function-graph-selected-curve-width, 3);
+  --_fg-dimmed-opacity: var(--function-graph-dimmed-opacity, .35);
+  --_fg-fullscreen-inset: var(--function-graph-fullscreen-inset, 12px);
+  --_fg-fullscreen-z-index: var(--function-graph-fullscreen-z-index, 1000);
+  --_fg-tooltip-z-index: var(--function-graph-tooltip-z-index, 1100);
   display: grid;
   grid-template-columns: minmax(0, var(--_fg-sidebar-size, 30%)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -40,7 +56,7 @@
   box-shadow: var(--_fg-shadow);
   font-family: inherit;
 }
-.function-graph button {
+.function-graph .function-graph-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,18 +71,18 @@
   cursor: pointer;
   transition: background-color var(--_fg-transition) ease, color var(--_fg-transition) ease;
 }
-.function-graph button:hover { background: var(--_fg-accent); color: var(--_fg-foreground); }
-.function-graph button:focus-visible, .function-graph-divider:focus-visible, .function-graph-tooltip-trigger:focus-visible {
+.function-graph .function-graph-button:hover { background: var(--_fg-accent); color: var(--_fg-foreground); }
+.function-graph .function-graph-button:focus-visible, .function-graph-divider:focus-visible, .function-graph-tooltip-trigger:focus-visible {
   outline: 2px solid var(--_fg-ring);
   outline-offset: -2px;
 }
-.function-graph button[aria-pressed="true"]:not(.function-graph-expression button) {
+.function-graph .function-graph-button[aria-pressed="true"]:not(.function-graph-expression button) {
   background: var(--_fg-accent);
   color: var(--accent-foreground, var(--_fg-foreground));
   border-color: var(--_fg-border);
 }
 .function-graph-main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
-.function-graph-expanded { position: fixed; inset: 12px; height: auto; z-index: 1000; }
+.function-graph-expanded { position: fixed; inset: var(--_fg-fullscreen-inset); height: auto; z-index: var(--_fg-fullscreen-z-index); }
 .function-graph-resizable { grid-template-columns: minmax(0, calc(var(--_fg-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
 .function-graph-resizable .function-graph-sidebar { border: 0; }
 .function-graph-stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--_fg-sidebar-size, 30%)) minmax(0, 1fr); height: var(--_fg-stacked-height); }
@@ -76,5 +92,5 @@
 .function-graph-stacked.function-graph-resizable .function-graph-sidebar { border-bottom: 0; }
 .function-graph-no-sidebar { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) {
-  .function-graph button, .function-graph-expression { transition: none; }
+  .function-graph .function-graph-button, .function-graph-expression { transition: none; }
 }
