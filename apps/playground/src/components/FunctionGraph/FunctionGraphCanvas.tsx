@@ -3,6 +3,7 @@ import { drawFunctionGraph } from "./drawFunctionGraph.js";
 import { inspectGraph, nearestGraphHit } from "./inspectGraph.js";
 import { type GraphTextField } from "./GraphValueText.js";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer } from "./graphTypes.js";
+import { GraphMarkers } from "./GraphMarkers.js";
 import { GraphCurveTooltip } from "./GraphCurveTooltip.js";
 import { useGraphPointerNavigation } from "./useGraphPointerNavigation.js";
 
@@ -37,12 +38,13 @@ export function FunctionGraphCanvas({ values, hidden, focused, view, setView, ax
     const el = canvas.current;
     const {w,h} = size;
     if (!el || !w || !h) return;
-    drawFunctionGraph(el, size, view, values, hidden, focused, showEndpoints);
-  },[size,view,values,hidden,focused,showEndpoints]);
+    drawFunctionGraph(el, size, view, values, hidden, focused);
+  },[size,view,values,hidden,focused]);
   return <div className="function-graph-canvas-wrap">
     <canvas ref={canvas} className="function-graph-canvas"
       data-cursor={dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields?.length) ? "none" : "grab"}
       {...pointerHandlers} />
+    <GraphMarkers values={values} hidden={hidden} focused={focused} view={view} size={size} showEndpoints={showEndpoints} />
     {nearest && <GraphCurveTooltip hit={nearest} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }
