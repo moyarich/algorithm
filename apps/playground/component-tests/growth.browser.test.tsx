@@ -597,3 +597,22 @@ test("native functiongraph receives its mathematical domain, independent of the 
   expect(curve()?.minX?.()).toBe(2);
   expect(curve()?.maxX?.()).toBe(4);
 });
+
+test("native container resize preserves the navigated viewport", async () => {
+  let board: GraphBoard | undefined;
+  function Example() {
+    const [width,setWidth] = useState(700);
+    return <div style={{width}}>
+      <CartesianGraph options={{boundingbox:[-5,5,5,-5]}} onBoardReady={native => { board = native; }} />
+      <button onClick={() => setWidth(560)}>Resize graph</button>
+    </div>;
+  }
+  render(<Example />);
+  await expect.poll(() => !!board).toBe(true);
+  board?.setBoundingBox([1,7,9,-1]);
+  const before = board?.canvasWidth ?? 0;
+  await page.getByRole("button",{name:"Resize graph"}).click();
+  await expect.poll(() => board?.canvasWidth).not.toBe(before);
+  await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(1);
+  expect(board?.getBoundingBox()[2]).toBeCloseTo(9);
+});

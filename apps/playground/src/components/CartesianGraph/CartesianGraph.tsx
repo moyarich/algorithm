@@ -52,7 +52,7 @@ export type CartesianGraphProps = {
    * The component owns the board lifetime, viewport, axes and managed expression curves.
    */
   onBoardReady?: GraphBoardReadyHandler;
-  /** Native JSXGraph initBoard options. React owns container resizing and controlled viewport synchronization. */
+  /** Native JSXGraph initBoard options. JSXGraph resizes the surface; React synchronizes layout and controlled viewport state. */
   options?: GraphBoardOptions;
   /**
    * Receives a new expression array when a custom action removes or restores values.

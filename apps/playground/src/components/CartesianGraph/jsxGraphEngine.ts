@@ -3,7 +3,6 @@ import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } fr
 import type { GraphBoardTheme } from "./graphBoardTheme.js";
 import { reconcileNativeMarkers, type NativeMarker } from "./nativeGraphMarkers.js";
 import { graphEndpoints, safeEvaluate } from "./graphGeometry.js";
-import { isGraphBounds } from "./graphViewport.js";
 
 /** Native JSXGraph board. Use this only for functionality not exposed by CartesianGraph. */
 export type GraphBoard = JXG.Board;
@@ -169,17 +168,6 @@ export function updateGraphEngine(engine: GraphEngine, values: readonly Compiled
 /** Avoid feeding native floating-point roundoff back into the board on every update. */
 export function sameGraphBounds(a: GraphBounds, b: GraphBounds) {
   return a.every((value, i) => Math.abs(value - b[i]) <= 1e-10 * Math.max(1, Math.abs(value), Math.abs(b[i])));
-}
-
-export function resizeGraphEngine(engine: GraphEngine, size: { w: number; h: number }, view: GraphBounds) {
-  if (!isGraphBounds(view) || size.w <= 0 || size.h <= 0) return;
-  const { board } = engine;
-  if (Math.abs(board.canvasWidth - size.w) > .01 || Math.abs(board.canvasHeight - size.h) > .01) {
-    board.resizeContainer(size.w, size.h, true, true);
-    board.setBoundingBox(view, board.keepaspectratio, "keep");
-  } else if (!sameGraphBounds(board.getBoundingBox(), view)) {
-    board.setBoundingBox(view, board.keepaspectratio, "update");
-  }
 }
 
 const boardCleanups = new WeakMap<GraphBoard, Set<() => void>>();

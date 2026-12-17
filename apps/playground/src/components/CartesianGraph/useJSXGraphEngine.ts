@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { createGraphEngine, disposeGraphEngine, navigationOptions, resizeGraphEngine, sameGraphBounds, updateGraphEngine, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
+import { createGraphEngine, disposeGraphEngine, navigationOptions, sameGraphBounds, updateGraphEngine, type GraphBoardReadyHandler, type GraphEngine } from "./jsxGraphEngine.js";
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphBoardTheme.js";
 import { isGraphBounds } from "./graphViewport.js";
 import type { CompiledGraphValue, GraphAxis, GraphBounds, GraphBoardOptions } from "./graphTypes.js";
@@ -42,7 +42,13 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
       if (w <= 0 || h <= 0) return;
       setSize(previous => previous.w === w && previous.h === h ? previous : { w, h });
       const resolvedTheme = refreshTheme();
-      if (!owned) {
+      if (owned) {
+        const board = owned.board;
+        // Native resizeContainer preserves the existing bounding box.
+        if (current.current.boardOptions?.resize?.enabled !== false && (board.canvasWidth !== w || board.canvasHeight !== h)) {
+          board.resizeContainer(w,h,true);
+        }
+      } else {
         const initial = current.current;
         owned = createGraphEngine(element, initial.view, resolvedTheme, initial.axis, initial.boardOptions);
         const board = owned.board;
@@ -99,9 +105,12 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   useLayoutEffect(() => {
     if (!engine) return;
     syncing.current = true;
-    try { resizeGraphEngine(engine, size, view); }
+    try {
+      const board = engine.board;
+      if (isGraphBounds(view) && !sameGraphBounds(board.getBoundingBox(),view)) board.setBoundingBox(view,board.keepaspectratio,"update");
+    }
     finally { syncing.current = false; }
-  }, [engine, size, view]);
+  }, [engine, view]);
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -111,7 +120,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   useLayoutEffect(() => {
     if (!engine || !theme) return;
     updateGraphEngine(engine, values, hidden, focused, theme, boardOptions, showEndpoints);
-  }, [engine, values, hidden, focused, view, theme, boardOptions, showEndpoints]);
+  }, [engine, values, hidden, focused, view, size, theme, boardOptions, showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
