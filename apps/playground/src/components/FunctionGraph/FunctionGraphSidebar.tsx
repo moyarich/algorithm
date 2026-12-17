@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, FunctionSquare } from "lucide-react";
 import type { GraphValue, SidebarTooltipRenderer } from "./graphTypes.js";
@@ -33,6 +33,13 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   selected: boolean;
 }) {
   const tooltipId = useId();
+  const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
+  const openTooltip = (element: HTMLButtonElement) => {
+    const computed = getComputedStyle(element);
+    const tokens = ["--_fg-tooltip-background", "--_fg-tooltip-foreground", "--_fg-tooltip-border", "--_fg-tooltip-radius", "--_fg-tooltip-shadow", "--_fg-muted-foreground"];
+    setTooltipTheme(Object.fromEntries(tokens.map(token => [token, computed.getPropertyValue(token)])) as CSSProperties);
+    setAnchor(element.getBoundingClientRect());
+  };
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   useEffect(() => {
     if (!debugKeepTooltips) return;
@@ -52,9 +59,9 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
       aria-disabled={!visible}
       onClick={() => { if (visible) onSelectCurve(); }}
       aria-describedby={anchor && enabled ? tooltipId : undefined}
-      onMouseEnter={event => setAnchor(event.currentTarget.getBoundingClientRect())}
+      onMouseEnter={event => openTooltip(event.currentTarget)}
       onMouseLeave={() => { if (!debugKeepTooltips) setAnchor(null); }}
-      onFocus={event => setAnchor(event.currentTarget.getBoundingClientRect())}
+      onFocus={event => openTooltip(event.currentTarget)}
       onBlur={() => { if (!debugKeepTooltips) setAnchor(null); }}
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
@@ -62,6 +69,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
     {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
     {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
+        ...tooltipTheme,
         left: Math.max(8, Math.min(anchor.left, window.innerWidth - Math.min(320, window.innerWidth - 16) - 8)),
         ...(anchor.bottom + 180 < window.innerHeight ? { top: anchor.bottom + 6 } : { bottom: window.innerHeight - anchor.top + 6 }),
       }}>
