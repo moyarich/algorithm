@@ -168,3 +168,26 @@ test("sidebar selection persists independently of hover and visibility", async (
   await page.getByRole("button", { name: "Linear function", exact: true }).click();
   await expect.element(linear).toHaveAttribute("aria-pressed", "false");
 });
+
+test("custom sidebar actions can change visibility and selection independently", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{ actions: [
+    { id: "hide", label: ({value}) => `Hide ${value.label}`, visible: ({visible}) => visible, onClick: ({setVisible}) => setVisible(false) },
+    { id: "restore", label: ({value}) => `Restore ${value.label}`, visible: ({visible}) => !visible, onClick: ({setVisible}) => setVisible(true) },
+    { id: "select", label: ({value}) => `Pin ${value.label}`, active: ({selected}) => selected, disabled: ({visible}) => !visible, onClick: ({toggleSelection}) => toggleSelection() },
+  ] }} />);
+  const pin = page.getByRole("button", {name:"Pin Linear function",exact:true});
+  await pin.click();
+  await expect.element(pin).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Hide Linear function",exact:true}).click();
+  await expect.element(pin).toBeDisabled();
+  await expect.element(pin).toHaveAttribute("aria-pressed","false");
+  await page.getByRole("button",{name:"Restore Linear function",exact:true}).click();
+  await expect.element(pin).toBeEnabled();
+  await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).not.toBeInTheDocument();
+});
+
+test("sidebar actions can be empty or combine built-in and custom buttons", async () => {
+  render(<FunctionGraph values={sidebarValues} sidebar={{actions:[]}} />);
+  await expect.element(page.getByRole("button",{name:"Linear function",exact:true})).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button",{name:"Select Linear function",exact:true})).toBeVisible();
+});
