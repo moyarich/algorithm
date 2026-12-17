@@ -35,7 +35,8 @@
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 .function-graph-expression:hover, .function-graph-expression:focus-within { background: var(--fg-accent); }
-.function-graph-expression[data-hidden="true"] .function-graph-expression button { width: 28px; height: 28px; }
+.function-graph-expression[data-hidden="true"] .function-graph-fields { opacity: .5; }
+.function-graph .function-graph-expression button { width: 28px; height: 28px; }
 .function-graph-tooltip {
   box-sizing: border-box;
   color: var(--popover-foreground, var(--foreground, #262626));
