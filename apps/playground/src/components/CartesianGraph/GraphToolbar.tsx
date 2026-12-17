@@ -41,7 +41,7 @@ export type GraphToolbarConfig = {
   className?: string;
 };
 
-const defaultActions: readonly GraphToolbarActionEntry[] = ["fullscreen", "zoom-x", "zoom-y", "separator", "zoom-in", "zoom-out", "separator", "reset"];
+const defaultActions: readonly GraphToolbarActionEntry[] = ["fullscreen", "pan-left", "pan-right", "pan-up", "pan-down", "separator", "zoom-x", "zoom-y", "zoom-in", "zoom-out", "zoom-100", "fit-points", "separator", "clear-traces", "screenshot", "reset"];
 
 function resolve<T>(option: ActionOption<T> | undefined, graph: CartesianGraphContextValue, fallback: T): T {
   return option === undefined ? fallback : typeof option === "function" ? (option as (graph: CartesianGraphContextValue) => T)(graph) : option;
