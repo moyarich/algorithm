@@ -51,8 +51,6 @@ export type CartesianGraphProps = {
   onBoardReady?: GraphBoardReadyHandler;
   /** Native JSXGraph initialization options. Use the board API for subsequent native configuration changes. */
   options?: GraphBoardOptions;
-  /** Use JSXGraph's own board defaults, themes and resize policy without CartesianGraph board styling. The React toolbar, sidebar and expression features remain available. @default false */
-  nativeBoard?: boolean;
   /**
    * Receives a new expression array when a custom action removes or restores values.
    * Update `values` to accept the change. Omit for a read-only expression list.
@@ -131,7 +129,7 @@ export type CartesianGraphProps = {
  */
 const emptyValues: readonly GraphValue[] = [];
 
-export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, options, nativeBoard = false, initialValues, onValuesChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, compileValue = compileGraphValue, values: inputValues = emptyValues, onBoardReady, options, initialValues, onValuesChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
   const bounds = options?.boundingbox ?? options?.boundingBox ?? defaultBounds;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -170,7 +168,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
     const enabled = (key: keyof GraphResetOptions) => all || options[key] === true;
-    if (enabled("view")) setView([...(nativeBoard && nativeInitialBounds.current ? nativeInitialBounds.current : isGraphBounds(bounds) ? bounds : defaultBounds)]);
+    if (enabled("view")) setView([...(nativeInitialBounds.current ? nativeInitialBounds.current : isGraphBounds(bounds) ? bounds : defaultBounds)]);
     if (enabled("values") && onValuesChange) onValuesChange([...(initialValues ?? originalValues.current)]);
     if (enabled("visibility")) setHidden([]);
     if (enabled("selection")) { setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); }
@@ -204,7 +202,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard nativeBoard={nativeBoard} inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>

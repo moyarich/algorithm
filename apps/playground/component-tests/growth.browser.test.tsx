@@ -712,9 +712,9 @@ test("narrow toolbar wraps actions without clipping or scrolling", async () => {
   }
 });
 
-test("native board mode retains JSXGraph defaults and consumer-owned axis styling", async () => {
+test("native options retain consumer-owned axis styling", async () => {
   let board: GraphBoard | undefined;
-  render(<CartesianGraph nativeBoard toolbar={false} options={{axis:true,grid:false,boundingbox:[-3,4,7,-2],showNavigation:false,resize:{enabled:false,throttle:0},defaultAxes:{x:{strokeColor:"#123456"}}}}
+  render(<CartesianGraph toolbar={false} options={{axis:true,grid:false,boundingbox:[-3,4,7,-2],showNavigation:false,resize:{enabled:false,throttle:0},defaultAxes:{x:{strokeColor:"#123456"}}}}
     onBoardReady={native => {board=native;}} />);
   await expect.poll(() => board?.getBoundingBox()[0]).toBeCloseTo(-3);
   expect(board?.grids.length).toBe(0);
@@ -724,9 +724,9 @@ test("native board mode retains JSXGraph defaults and consumer-owned axis stylin
   expect(axis?.getAttribute("strokeColor")).toBe("#654321");
 });
 
-test("native board mode does not force CartesianGraph axes or grid defaults", async () => {
+test("native options disable CartesianGraph axes and grid defaults", async () => {
   let board: GraphBoard | undefined;
-  render(<CartesianGraph nativeBoard toolbar={false} options={{showNavigation:false}}
+  render(<CartesianGraph toolbar={false} options={{showNavigation:false,axis:false,grid:false}}
     onBoardReady={native => {board=native;}} />);
   await expect.poll(() => !!board).toBe(true);
   expect(board?.grids.length).toBe(0);
