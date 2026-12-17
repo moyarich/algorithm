@@ -732,3 +732,13 @@ test("native options disable CartesianGraph axes and grid defaults", async () =>
   expect(board?.grids.length).toBe(0);
   expect((board?.defaultAxes as unknown as {x?:unknown} | undefined)?.x).toBeUndefined();
 });
+
+test("native theme and zoom settings can be supplied without a separate mode", async () => {
+  let board: GraphBoard | undefined;
+  render(<CartesianGraph options={{theme:"default",axis:false,grid:false,zoom:{factorX:2,factorY:1.5},boundingbox:[-6,6,6,-6]}}
+    onBoardReady={native => {board=native;}} />);
+  await expect.poll(() => !!board).toBe(true);
+  board?.zoomIn();
+  await expect.poll(() => board?.getBoundingBox()[2]).toBeCloseTo(3);
+  expect(board?.getBoundingBox()[1]).toBeCloseTo(4);
+});

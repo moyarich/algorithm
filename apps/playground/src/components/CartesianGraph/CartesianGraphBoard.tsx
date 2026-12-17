@@ -70,20 +70,7 @@ export type GraphEngine = {
   markers: Map<string, NativeMarker>;
 };
 
-/** Initial UI defaults. Native options take precedence. */
-function navigationOptions(options?: GraphBoardOptions) {
-  return {
-    pan: { enabled: true, needShift: false, needTwoFingers: false, ...options?.pan },
-    zoom: { enabled: options?.zoom !== false, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25, pinch: true, pinchHorizontal: false, pinchVertical: false, ...(typeof options?.zoom === "object" ? options.zoom : {}) },
-  };
-}
-
-// Native merge preserves functions and geometry references and handles nested attributes.
-const nativeOptions = JXG as unknown as {
-  mergeAttr: (defaults:object, overrides:object, toLower:boolean, ignoreUndefined:boolean) => void;
-};
-
-function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, common?: JXG.AxisAttributes): JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes } {
+function axisAttributes(theme: GraphBoardTheme) {
   const defaults = {
     name: "",
     withLabel: false,
@@ -110,17 +97,12 @@ function axisAttributes(theme: GraphBoardTheme, native?: JXG.AxisAttributes, com
       label: { display: "internal" as const, fontSize: theme.tickFontSize, strokeColor: theme.tickColor, highlight: false },
     },
   };
-  nativeOptions.mergeAttr(defaults, common ?? {}, false, true);
-  nativeOptions.mergeAttr(defaults, native ?? {}, false, true);
-  return defaults as ReturnTypeAxis;
+  return defaults;
 }
 
-type ReturnTypeAxis = JXG.AxisAttributes & { firstArrow: boolean; highlight: boolean; ticks: JXG.TicksOptions & JXG.TicksAttributes };
-
-function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]) {
+function gridAttributes(theme: GraphBoardTheme) {
   const defaults = { visible: true, highlight: false, fixed: true, majorStep: "auto", minorElements: 0,
     major: { face: "line", strokeColor: theme.gridColor, strokeOpacity: theme.gridOpacity, strokeWidth: theme.gridWidth, drawZero: false } };
-  if (typeof grid === "object") nativeOptions.mergeAttr(defaults,grid,false,true);
   return defaults;
 }
 
@@ -133,7 +115,8 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     showNavigation: false, showCopyright: false, showInfobox: false,
     showFullscreen: false, showScreenshot: false,
     boundingbox: [...view],
-    ...navigationOptions(),
+    pan: { enabled: true, needShift: false, needTwoFingers: false },
+    zoom: { enabled: true, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25 },
     defaultAxes: { x: axisAttributes(theme), y: axisAttributes(theme) },
     grid: gridAttributes(theme),
     ...native,
