@@ -4,6 +4,7 @@ import { zoomBounds } from "./graphViewport.js";
 
 export function useGraphPointerNavigation(canvas: RefObject<HTMLCanvasElement | null>, size: {w:number;h:number}, axis: GraphAxis, setView: Dispatch<SetStateAction<GraphBounds>>) {
   const pointers = useRef(new Map<number,{x:number;y:number}>());
+  const [dragging,setDragging] = useState(false);
   const [hover,setHover] = useState<{x:number;y:number} | null>(null);
   useEffect(()=>{
     const el=canvas.current;
@@ -12,17 +13,17 @@ export function useGraphPointerNavigation(canvas: RefObject<HTMLCanvasElement | 
     el.addEventListener("wheel",wheel,{passive:false});
     return ()=>el.removeEventListener("wheel",wheel);
   },[axis,setView]);
-  const removePointer = (id:number) => { pointers.current.delete(id); };
+  const removePointer = (id:number) => { pointers.current.delete(id); setDragging(pointers.current.size > 0); };
 
   const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) =>{
         if(event.button!==0)return;
         pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
-        event.currentTarget.setPointerCapture(event.pointerId);setHover(null);
+        event.currentTarget.setPointerCapture(event.pointerId);setHover(null);setDragging(true);
       };
   const onPointerMove = (event: PointerEvent<HTMLCanvasElement>) =>{
         const p=pointers.current.get(event.pointerId);
         const rect=event.currentTarget.getBoundingClientRect();
-        if(!p){if(event.pointerType==="mouse")setHover({x:event.clientX-rect.left,y:event.clientY-rect.top});return;}
+        if(!p){if(pointers.current.size===0 && event.pointerType==="mouse")setHover({x:event.clientX-rect.left,y:event.clientY-rect.top});return;}
         if(!size.w||!size.h)return;
         const others=[...pointers.current.entries()].filter(([id])=>id!==event.pointerId);
         const next={x:event.clientX,y:event.clientY};
@@ -40,6 +41,13 @@ export function useGraphPointerNavigation(canvas: RefObject<HTMLCanvasElement | 
           });
         }
       };
-  const onPointerEnd = (event: PointerEvent<HTMLCanvasElement>) => removePointer(event.pointerId);
-  return { hover, pointerHandlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd, onLostPointerCapture: onPointerEnd, onPointerLeave: () => setHover(null) } };
+  const onPointerEnd = (event: PointerEvent<HTMLCanvasElement>) => {
+    removePointer(event.pointerId);
+    if (event.type === "pointerup" && event.pointerType === "mouse" && pointers.current.size === 0) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      setHover(x >= 0 && x <= rect.width && y >= 0 && y <= rect.height ? {x,y} : null);
+    } else if (event.type === "pointercancel") setHover(null);
+  };
+  return { hover, dragging, pointerHandlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd, onLostPointerCapture: onPointerEnd, onPointerLeave: () => setHover(null) } };
 }
