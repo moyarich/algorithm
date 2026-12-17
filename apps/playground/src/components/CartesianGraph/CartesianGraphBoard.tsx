@@ -58,7 +58,7 @@ export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
   };
 }
 
-/** Native JSXGraph board. Use this only for functionality not exposed by CartesianGraph. */
+/** Native JSXGraph board. All native operations are available. */
 export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
@@ -126,7 +126,7 @@ function gridAttributes(theme: GraphBoardTheme, grid?: GraphBoardOptions["grid"]
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
-export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions): GraphEngine {
+export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme: GraphBoardTheme, options?: GraphBoardOptions, nativeBoard = false, controlledViewport = false): GraphEngine {
   // JSXGraph initializes its own default axes and grid, including their dependencies.
   const { boundingBox: _alias, boundingbox: _initial, ...native } = options ?? {};
   const attributes = {
@@ -136,7 +136,7 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     ...native,
   };
   // Pass all native options through; only layout, theme and UI navigation are adapted.
-  const board = JXG.JSXGraph.initBoard(host, {
+  const board = JXG.JSXGraph.initBoard(host, (nativeBoard ? { ...options, ...(controlledViewport ? {boundingbox:[...view]} : {}) } : {
     ...attributes,
     boundingbox: [...view],
     // Common axis overrides must precede per-axis overrides.
@@ -144,7 +144,7 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     grid: options?.grid === false ? false : gridAttributes(theme,options?.grid),
     resize: { enabled: false, throttle: 0 },
     ...navigationOptions(options),
-  } as Partial<JXG.BoardAttributes>);
+  }) as Partial<JXG.BoardAttributes>);
   return { board, curves: new Map(), markers: new Map(), defaultGrids: [...board.grids] as JXG.Grid[] };
 }
 
@@ -208,6 +208,7 @@ type EngineOptions = {
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
+  nativeBoard?: boolean;
   showEndpoints: boolean;
 };
 
@@ -220,6 +221,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   const [theme, setTheme] = useState<GraphBoardTheme | null>(null);
   const syncing = useRef(false);
   const releaseConsumer = useRef<(() => void) | undefined>(undefined);
+  const appliedView = useRef<{board:GraphBoard; view:GraphBounds} | null>(null);
 
   useLayoutEffect(() => {
     const element = host.current;
@@ -238,13 +240,16 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
       if (owned) {
         const board = owned.board;
         // Native resizeContainer preserves the existing bounding box.
-        if (current.current.boardOptions?.resize?.enabled !== false && (board.canvasWidth !== w || board.canvasHeight !== h)) {
+        if (!current.current.nativeBoard && current.current.boardOptions?.resize?.enabled !== false && (board.canvasWidth !== w || board.canvasHeight !== h)) {
           board.resizeContainer(w,h,true);
         }
       } else {
         const initial = current.current;
-        owned = createGraphEngine(element, initial.view, refreshTheme(), initial.boardOptions);
+        owned = createGraphEngine(element, initial.view, refreshTheme(), initial.boardOptions, initial.nativeBoard, initial.controlledViewport);
         const board = owned.board;
+        // Adopt the actual native viewport (including unit/origin, aspect ratio and limits).
+        appliedView.current = {board,view:initial.view};
+        if (!initial.controlledViewport) initial.setView(board.getBoundingBox());
         board.on("boundingbox", () => {
           if (syncing.current) return;
           const next = board.getBoundingBox();
@@ -291,25 +296,28 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
         setEngine(null);
       }
     };
-  }, [host]);
+  }, [host, options.nativeBoard]);
 
-  const { view, values, hidden, focused, onBoardReady, boardOptions, showEndpoints } = options;
+  const { view, values, hidden, focused, onBoardReady, boardOptions, showEndpoints, nativeBoard } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
     syncing.current = true;
     try {
       const board = engine.board;
+      const previous = appliedView.current;
+      appliedView.current = {board,view};
+      if (previous?.board === board && previous.view === view && !options.controlledViewport) return;
       if (isGraphBounds(view) && !sameGraphBounds(board.getBoundingBox(),view)) board.setBoundingBox(view,board.keepaspectratio,"update");
     }
     finally { syncing.current = false; }
-  }, [engine, view]);
+  }, [engine, view, options.controlledViewport]);
 
 
   useLayoutEffect(() => {
-    if (!engine || !theme) return;
+    if (!engine || !theme || nativeBoard) return;
     updateGraphTheme(engine,theme,boardOptions);
-  }, [engine,theme,boardOptions]);
+  }, [engine,theme,boardOptions,nativeBoard]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
@@ -350,7 +358,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 }
 
 /** Native JSXGraph surface with a React educational tooltip layer. */
-export function CartesianGraphBoard({ values, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+export function CartesianGraphBoard({ values, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport, nativeBoard }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
   focused: string | null;
@@ -366,10 +374,11 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   boardOptions?: GraphBoardOptions;
   inspectionReset: number;
   controlledViewport?: boolean;
+  nativeBoard?: boolean;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
+  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, nativeBoard, showEndpoints });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -418,7 +427,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className="cartesian-graph-board" data-engine="jsxgraph" data-cursor={cursor}
-      style={{ touchAction: boardOptions?.pan?.enabled === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
+      style={nativeBoard ? undefined : { touchAction: boardOptions?.pan?.enabled === false && (typeof boardOptions?.zoom === "object" && boardOptions.zoom.pinch === false) ? "auto" : "none" }} />
     {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }
