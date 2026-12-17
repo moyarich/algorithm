@@ -23,12 +23,12 @@ const values: readonly GraphValue[] = [
   { id: "n-log-n", description: "Work grows slightly faster than linear.", label: "O(n log n)", equation: String.raw`y = x\log_2(x)`, color: "#f47721", expression: "x * log2(x)", domain: [1] },
   { id: "square", description: "Doubling the input quadruples the work.", label: "O(n²)", equation: "y = x^2", color: "#af8bea", expression: "x^2", domain: [1] },
   { id: "subsets", description: "Each additional input doubles the work.", label: "O(2ⁿ)", equation: "y = 2^x", color: "#ef9da9", expression: "2^x", domain: [1] },
-  { id: "permutations", description: "Work grows as the product of the integers from 1 to x.", label: "O(n!)", equation: "y = x!", color: "#c74383", expression: "x!", domain: [1, 170], integerOnly: true },
+  { id: "permutations", description: "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.", label: "O(n!)", equation: String.raw`y = \Gamma(x+1)`, color: "#c74383", expression: "gamma(x + 1)", domain: [1] },
 ];
 
 export function GrowthComparison() {
   return <section aria-label="Complexity growth comparison">
     <FunctionGraph values={values} />
-    <small>Representative growth functions for x ≥ 1. Factorial is plotted at integer inputs.</small>
+    <small>Representative growth functions for x ≥ 1. The factorial curve uses the gamma function between integer inputs.</small>
   </section>;
 }
