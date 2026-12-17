@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Eye, EyeOff, FunctionSquare } from "lucide-react";
+import { FunctionSquare } from "lucide-react";
+import { GraphSidebarActions, type GraphSidebarActionEntry } from "./GraphSidebarActions.js";
 import type { GraphValue, SidebarTooltipRenderer } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
@@ -14,6 +15,8 @@ export type GraphSidebarConfig = {
   ids?: readonly string[];
   showColor?: boolean;
   showVisibility?: boolean;
+  /** Ordered actions. Omit for default visibility; [] hides all actions. */
+  actions?: readonly GraphSidebarActionEntry[];
   /** Initial sidebar size as a percentage of available space (15–60). */
   initialWidth?: number;
   resizable?: boolean;
@@ -22,7 +25,7 @@ export type GraphSidebarConfig = {
 const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
-function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, selected, debugKeepTooltips }: {
+function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, selected, debugKeepTooltips }: {
   value: GraphValue;
   config: GraphSidebarConfig;
   visible: boolean;
@@ -30,6 +33,8 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   onToggle: () => void;
   onHoverCurve: (id: string | null) => void;
   onSelectCurve: () => void;
+  onSetVisible: (visible: boolean) => void;
+  onSetSelected: (selected: boolean) => void;
   selected: boolean;
 }) {
   const tooltipId = useId();
@@ -50,7 +55,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const fields = config.fields ?? defaultSidebarFields;
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
-  const Icon = visible ? Eye : EyeOff;
+  const actions = config.actions ?? (config.showVisibility === false ? [] : ["visibility"] as const);
   return <div className="function-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_fg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="function-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <button type="button" className="function-graph-fields function-graph-tooltip-trigger"
@@ -66,7 +71,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
       onKeyDown={event => { if (event.key === "Escape") setAnchor(null); }}>
       <GraphValueText value={value} fields={fields} />
     </button>
-    {config.showVisibility !== false && <button type="button" aria-label={value.label} aria-pressed={visible} title={visible ? "Hide curve" : "Show curve"} onClick={onToggle}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></button>}
+    {actions.length > 0 && <GraphSidebarActions actions={actions} context={{ value, visible, selected, setVisible: onSetVisible, setSelected: onSetSelected, toggleVisibility: onToggle, toggleSelection: onSelectCurve }} />}
     {anchor && enabled && createPortal(
       <div id={tooltipId} role="tooltip" className="function-graph-tooltip" style={{
         ...tooltipTheme,
@@ -78,7 +83,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, selected, debugKeepTooltips }: {
+export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, selected, debugKeepTooltips }: {
   id: string;
   values: readonly GraphValue[];
   config: GraphSidebarConfig;
@@ -87,10 +92,12 @@ export function FunctionGraphSidebar({ id, values, config, hidden, onToggle, onH
   onToggle: (id: string) => void;
   onHoverCurve: (id: string | null) => void;
   onSelectCurve: (id: string) => void;
+  onSetVisible: (id: string, visible: boolean) => void;
+  onSetSelected: (id: string, selected: boolean) => void;
   selected: string | null;
 }) {
   return <aside id={id} className="function-graph-sidebar" aria-label="Graph expressions">
     <div className="function-graph-sidebar-header"><FunctionSquare size={15} aria-hidden="true" /><span>Expressions</span><small aria-label={`${values.filter(value => !hidden.includes(value.id)).length} of ${values.length} visible`}>{values.filter(value => !hidden.includes(value.id)).length}/{values.length}</small></div>
-    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} />)}</div>
+    <div className="function-graph-sidebar-items">{values.map(value => <SidebarItem key={value.id} value={value} config={config} debugKeepTooltips={debugKeepTooltips} visible={!hidden.includes(value.id)} onToggle={() => onToggle(value.id)} selected={selected === value.id} onHoverCurve={onHoverCurve} onSelectCurve={() => onSelectCurve(value.id)} onSetVisible={visible => onSetVisible(value.id, visible)} onSetSelected={selected => onSetSelected(value.id, selected)} />)}</div>
   </aside>;
 }
