@@ -79,7 +79,7 @@ test("sidebar supports selected fields and rows", async () => {
   await expect.element(sidebar.getByText("Linear function", { exact: true })).toBeVisible();
   await expect.element(sidebar.getByText("Linear growth", { exact: true })).toBeVisible();
   await expect.element(sidebar.getByText("Constant function", { exact: true })).not.toBeInTheDocument();
-  await expect.element(sidebar.getByRole("button", { name: "Linear function" })).not.toBeInTheDocument();
+  await expect.element(sidebar.getByRole("button", { name: "Linear function", exact: true })).not.toBeInTheDocument();
 });
 
 test("sidebar can be hidden without removing the graph", async () => {
@@ -149,4 +149,22 @@ test("inline domain restrictions and y= expressions evaluate correctly", () => {
   expect(curve.evaluate(1)).toBe(1);
   expect(curve.evaluate(3)).toBe(9);
   expect(Number.isNaN(curve.evaluate(0))).toBe(true);
+});
+
+test("sidebar selection persists independently of hover and visibility", async () => {
+  render(<FunctionGraph values={sidebarValues} />);
+  const linear = page.getByRole("button", { name: "Select Linear function", exact: true });
+  const constant = page.getByRole("button", { name: "Select Constant function", exact: true });
+  await linear.click();
+  await constant.hover();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "true");
+  await expect.element(constant).toHaveAttribute("aria-pressed", "false");
+  await constant.click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "false");
+  await expect.element(constant).toHaveAttribute("aria-pressed", "true");
+  await constant.click();
+  await expect.element(constant).toHaveAttribute("aria-pressed", "false");
+  await linear.click();
+  await page.getByRole("button", { name: "Linear function", exact: true }).click();
+  await expect.element(linear).toHaveAttribute("aria-pressed", "false");
 });
