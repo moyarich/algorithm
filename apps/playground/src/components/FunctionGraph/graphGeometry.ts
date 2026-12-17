@@ -29,7 +29,8 @@ export function clipSegment(a: Point, b: Point, w: number, h: number): [Point, P
 /** Refine intervals whose midpoint deviates from their screen-space chord. */
 export function sampleCurve(value: CompiledGraphValue, min: number, max: number, px: (x:number)=>number, py: (y:number)=>number, w:number,h:number) {
   const segments: [Point,Point][] = [];
-  const evaluate = (x:number):Point => ({x:px(x),y:py(safeEvaluate(value,x))});
+  const endpoints = graphEndpoints(value);
+  const evaluate = (x:number):Point => ({x:px(x),y:py(endpoints.find(point => point.x === x)?.y ?? safeEvaluate(value,x))});
   function visit(x0:number,x1:number,a:Point,b:Point,depth:number) {
     const xm = (x0+x1)/2, m = evaluate(xm);
     const finite = [a.y,m.y,b.y].every(Number.isFinite);
@@ -46,7 +47,7 @@ export function sampleCurve(value: CompiledGraphValue, min: number, max: number,
   const steps = Math.max(1,Math.min(2048,Math.ceil(Math.abs(px(max)-px(min))/6)));
   let x0=min,a=evaluate(min);
   for(let i=1;i<=steps;i++){
-    const x1=min+(max-min)*i/steps,b=evaluate(x1);
+    const x1=i===steps ? max : min+(max-min)*i/steps,b=evaluate(x1);
     visit(x0,x1,a,b,0);x0=x1;a=b;
   }
   return segments;
@@ -59,7 +60,7 @@ export function graphEndpoints(value: CompiledGraphValue) {
   return ([[min,!!value.openStart],[max,!!value.openEnd]] as const).flatMap(([x,open]) => {
     if (x === undefined || !Number.isFinite(x)) return [];
     let y: number;
-    try { y = (value.evaluateEndpoint ?? value.evaluate)(x); } catch { return []; }
+    try { y = open ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x); } catch { return []; }
     return Number.isFinite(y) ? [{x,y,open}] : [];
   });
 }
