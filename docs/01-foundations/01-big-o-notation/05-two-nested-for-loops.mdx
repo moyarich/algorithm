@@ -6,7 +6,7 @@ Choose two ice cream scoops from n flavors, allowing repeats and counting order.
 
 <IceCreamCombinations />
 
-:::preview-code-editor[Two-scoop combinations]{direction="vertical"}
+:::preview-code-editor[Two-scoop combinations]{direction="vertical" defaultOutputOpen=true}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
@@ -38,7 +38,7 @@ console.log("Pairs:", checks);
 
 Five cup sizes per flavor give 5n choices, or O(n).
 
-:::preview-code-editor[Five cup sizes per flavor]{direction="vertical"}
+:::preview-code-editor[Five cup sizes per flavor]{direction="vertical" defaultOutputOpen=true}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
@@ -57,7 +57,7 @@ Pairing n flavors with m toppings gives O(nm).
 
 Distinct unordered pairs number n(n−1)/2, still O(n²). But if an inner pointer never resets, count its total movement across the whole run.
 
-:::preview-code-editor[Two pointers]{direction="vertical"}
+:::preview-code-editor[Two pointers]{direction="vertical" defaultOutputOpen=true}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
