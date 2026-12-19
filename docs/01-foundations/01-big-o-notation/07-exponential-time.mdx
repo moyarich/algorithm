@@ -1,0 +1,25 @@
+---
+title: "Exponential time: O(2ⁿ)"
+---
+
+Each optional pizza topping doubles the number of possible selections. Two toppings give four pizzas; three give eight. With n toppings there are 2ⁿ subsets.
+
+<GrowthSimulator kind="subsets" />
+
+:::preview-code-editor[Count inclusion and exclusion choices]{direction="vertical" showOutput=true}
+
+```python filename="example.py"
+def count_choices(n):
+    if n == 0:
+        return 1
+    return count_choices(n - 1) + count_choices(n - 1)
+
+print(count_choices(3))  # 8
+```
+
+:::
+
+A full binary recursion tree of depth n has 2ⁿ leaves and 2^(n+1)−1 calls. With constant work per call, time is Θ(2ⁿ) and stack space O(n). Explicitly storing every subset requires Θ(n·2ⁿ) output space.
+
+
+Increasing n by one doubles the number of leaves.

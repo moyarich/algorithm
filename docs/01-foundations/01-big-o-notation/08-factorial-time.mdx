@@ -1,0 +1,26 @@
+---
+title: "Factorial time: O(n!)"
+---
+
+To visit n distinct delivery addresses in every possible order, choose among n first stops, n−1 second stops, and so on. There are n! orderings. Three addresses give 6; five give 120; ten give 3,628,800.
+
+<GrowthSimulator kind="permutations" />
+
+Generating every full ordering requires Θ(n·n!) output work. Counting the number of orderings does not require generating them. 
+## Count every ordering
+
+:::preview-code-editor[Visit every ordering]{direction="vertical" showOutput=true}
+
+```python filename="example.py"
+def visit(remaining):
+    if not remaining:
+        return 1
+    return sum(visit(remaining[:i] + remaining[i+1:])
+               for i in range(len(remaining)))
+
+print(visit([1, 2, 3, 4]))  # 24
+```
+
+:::
+
+There are 24 leaves for four items. This example counts leaves by exploring all orderings; copying lists adds work, so the leaf count alone is not an exact runtime bound. An implementation with constant work per recursion node takes Θ(n!) time. Adding one item multiplies the number of orderings by n+1.
