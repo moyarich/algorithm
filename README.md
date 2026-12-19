@@ -48,7 +48,7 @@ See [LICENSE](LICENSE).
 
 ## Runnable examples
 
-Use MoyaForge’s `:::preview-code-editor` directive for complete runnable programs. Set `defaultOutputOpen=true` on examples that write to the console (including Python `print`). Keep explanatory fragments, pseudocode and unsupported languages in ordinary code fences.
+Use MoyaForge’s `:::preview-code-editor` directive for complete runnable programs. Set `showOutput=true` on examples that write to the console (including Python `print`). Keep explanatory fragments, pseudocode and unsupported languages in ordinary code fences.
 
 ## Diagrams
 

@@ -4,7 +4,7 @@ title: "Trie insertion and search"
 
 Store a dictionary of children at each node. To insert a word, follow its characters, creating missing nodes, then mark the last node terminal. To search, follow the same path; a missing edge means failure. A prefix query only needs the path to exist, while exact search also requires the terminal marker.
 
-:::preview-code-editor[Store words by sharing their prefixes]{direction="vertical" defaultOutputOpen=true}
+:::preview-code-editor[Store words by sharing their prefixes]{direction="vertical" showOutput=true}
 
 ```python filename="tries-and-prefix-search.py"
 root = {"children": {}, "end": False}
