@@ -3,20 +3,18 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "workspaces": [
-    "apps/*"
-  ],
   "engines": {
     "node": ">=22.20.0"
   },
   "scripts": {
-    "dev": "npm run dev --workspace apps/playground",
-    "build": "npm run build --workspace apps/playground",
-    "build:playground": "npm run build --workspace apps/playground",
-    "typecheck": "npm run typecheck --workspace apps/playground",
-    "test:watch": "npm run test:watch --workspace apps/playground",
-    "test": "npm run test --workspace apps/playground",
-    "test:e2e": "npm run test:browser --workspace apps/playground",
-    "test:components": "npm run test:components --workspace apps/playground"
-  }
+    "dev": "pnpm --filter algorithm-moyaforge run dev",
+    "build": "pnpm --filter algorithm-moyaforge run build",
+    "build:playground": "pnpm --filter algorithm-moyaforge run build",
+    "typecheck": "pnpm --filter algorithm-moyaforge run typecheck",
+    "test:watch": "pnpm --filter algorithm-moyaforge run test:watch",
+    "test": "pnpm --filter algorithm-moyaforge run test",
+    "test:e2e": "pnpm --filter algorithm-moyaforge run test:browser",
+    "test:components": "pnpm --filter algorithm-moyaforge run test:components"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

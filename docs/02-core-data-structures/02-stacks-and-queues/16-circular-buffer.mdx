@@ -8,7 +8,7 @@ Treat an array as a ring. Track front and size; enqueue at (front + size) % capa
 
 <QueuePatternSimulator mode="ring" />
 
-:::preview-code-editor[Reuse freed queue slots]{direction="vertical" showOutput=true}
+:::preview-code-editor[Reuse freed queue slots]{direction="vertical"}
 
 ```python filename="example.py"
 capacity = 3
@@ -98,7 +98,7 @@ Keep references to the first and last nodes. Append at the tail and remove from 
 
 <QueuePatternSimulator mode="linked-queue" />
 
-:::preview-code-editor[Maintain head and tail together]{direction="vertical" showOutput=true}
+:::preview-code-editor[Maintain head and tail together]{direction="vertical"}
 
 ```python filename="example.py"
 class Node:

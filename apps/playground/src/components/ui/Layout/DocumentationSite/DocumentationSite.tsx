@@ -1,6 +1,5 @@
 import "./DocumentationSite.css";
 import { PanelLeft } from "lucide-react";
-import { EditPageLink } from "../../EditPageLink/index.js";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -13,7 +12,10 @@ import type {
   DocumentationSitePage,
   DocumentationSiteProps,
 } from "./DocumentationSite.types.js";
-import { getDocumentationNavigation } from "./documentation-site-utils.js";
+import {
+  getDocumentationNavigation,
+  getRepositoryEditUrl,
+} from "./documentation-site-utils.js";
 import { useMobileNavigation } from "./use-mobile-navigation.js";
 
 const defaultSearchShortcut = {
@@ -109,6 +111,11 @@ export function DocumentationSite({
     breadcrumbs: defaultBreadcrumbs,
   } = getDocumentationNavigation(pages, currentPath);
   const breadcrumbItems = breadcrumbs ?? defaultBreadcrumbs;
+  const contributeHref = getRepositoryEditUrl(
+    repository,
+    repositoryBranch,
+    current?.sourcePath,
+  );
   const navigate = (path: string) => {
     setMenu(false);
     onNavigate?.(path);
@@ -332,12 +339,14 @@ export function DocumentationSite({
               )}
               {children}
               <footer className="mf-page-footer">
-                {repository && current?.sourcePath ? (
-                  <EditPageLink
-                    repository={repository}
-                    branch={repositoryBranch}
-                    path={current.sourcePath}
-                  />
+                {repository ? (
+                  <a
+                    href={contributeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Contribute on GitHub ↗
+                  </a>
                 ) : null}
                 <div>
                   {previous

@@ -10,7 +10,7 @@ For increasing timestamps, retain calls in the inclusive interval [t - 3000, t].
 
 <QueuePatternSimulator mode="recent" />
 
-:::preview-code-editor[Count requests in the last 3000 ms]{direction="vertical" showOutput=true}
+:::preview-code-editor[Count requests in the last 3000 ms]{direction="vertical"}
 
 ```python filename="example.py"
 from collections import deque
@@ -52,7 +52,7 @@ For a positive window size k, keep at most k readings. Add the incoming value to
 
 <QueuePatternSimulator mode="average" />
 
-:::preview-code-editor[Maintain a running total]{direction="vertical" showOutput=true}
+:::preview-code-editor[Maintain a running total]{direction="vertical"}
 
 ```python filename="example.py"
 from collections import deque

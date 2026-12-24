@@ -4,23 +4,24 @@ An interactive course in data structures and algorithms, with Python examples an
 
 ## Getting started
 
-Use Node.js 22.20 or newer and npm.
+Use Node.js 22.20 or newer and pnpm (see `packageManager` in `package.json`).
 
 ```sh
-npm ci
-npm run dev
+corepack enable
+pnpm install
+pnpm dev
 ```
 
 ## Development
 
 ```sh
-npm run typecheck
-npm test --workspaces --if-present
-npm run build
-npm run test:watch
+pnpm run typecheck
+pnpm test
+pnpm run build
+pnpm run test:watch
 ```
 
-The production site is generated in `apps/playground/dist`. GitHub Pages uses the shared Pages workflow.
+The production site is generated in `apps/playground/dist`. GitHub Pages builds with pnpm.
 
 ## Repository structure
 
@@ -37,7 +38,7 @@ Write chapter overviews as `page.mdx` and individual lessons as numbered MDX fil
 To regenerate Python execution traces after changing the source examples, run:
 
 ```sh
-npm run trace:generate --workspace apps/playground
+pnpm --filter algorithm-moyaforge run trace:generate
 ```
 
 The Python trace player displays recorded execution states generated from the example sources; it does not execute arbitrary Python in the browser.

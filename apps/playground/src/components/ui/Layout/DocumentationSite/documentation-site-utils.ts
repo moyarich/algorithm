@@ -50,3 +50,13 @@ function parentRoute(path: string): string | null {
   const separator = path.lastIndexOf("/");
   return separator > 0 ? path.slice(0, separator) : null;
 }
+
+/** Build an encoded edit link using the configured branch and repository source path. */
+export function getRepositoryEditUrl(
+  repository?: string,
+  branch = "main",
+  sourcePath?: string,
+): string | undefined {
+  if (!repository || !sourcePath) return repository;
+  return `${repository.replace(/\/$/, "")}/edit/${encodeURIComponent(branch)}/${sourcePath.split("/").map(encodeURIComponent).join("/")}`;
+}

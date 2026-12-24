@@ -10,13 +10,6 @@ import { DocOutline, DocOutlineShell } from "@/ui/DocOutline/index.js";
 import registry from "../registry.config.js";
 import { SearchAdapter } from "./SearchAdapter.js";
 
-// Registry filenames are relative to their content source, not to the route.
-// Both configured sources (docs and games) are repository-root directories.
-const pages = routes.map((page) => ({
-  ...page,
-  sourcePath: `${page.source}/${page.file}`,
-}));
-
 export function PlaygroundShell({
   page,
   children,
@@ -36,8 +29,7 @@ export function PlaygroundShell({
   return (
     <DocumentationSite
       title="Algorithm"
-      repository="https://github.com/moyarich/algorithm"
-      pages={pages}
+      pages={routes}
       currentPath={page?.path}
       onNavigate={navigate}
       onSearch={SearchAdapter}

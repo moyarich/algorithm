@@ -22,7 +22,7 @@ For A—B—C and D—E, there are two components. Add isolated F and there are 
 
 Graphs can contain cycles, so mark discovered vertices before exploring their neighbors.
 
-:::preview-code-editor[Explore a road network without revisiting junctions]{direction="vertical" showOutput=true}
+:::preview-code-editor[Explore a road network without revisiting junctions]{direction="vertical"}
 
 ```python filename="example.py"
 roads = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"], "D": []}

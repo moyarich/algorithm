@@ -1,5 +1,5 @@
 ---
-title: "Logarithmic time: O(log n)"
+title: "Logarithmic time: halving the search space"
 ---
 
 Guess a secret number between 1 and 16 using yes/no questions that halve the possibilities. For secret 13, ask whether it exceeds 8, 12, 14 and 13. Four answers narrow the range to one number.
@@ -12,7 +12,7 @@ A logarithm counts how many doublings reach a size: log₂16=4. Repeatedly halvi
 
 Inspect the middle of a sorted array and discard the half that cannot contain the target. Repeat until found or the range is empty.
 
-:::preview-code-editor[Binary search]{direction="vertical" showOutput=true}
+:::preview-code-editor[Binary search]{direction="vertical"}
 
 ```python filename="example.py"
 numbers = [2, 4, 6, 8, 10, 12, 14, 16]

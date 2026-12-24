@@ -1,12 +1,12 @@
 ---
-title: "Quadratic time: O(n²)"
+title: "Quadratic and linearithmic time: counting nested work"
 ---
 
 Choose two ice cream scoops from n flavors, allowing repeats and counting order. Each first scoop has n possible second scoops, giving n² pairs. Four flavors give 16 pairs; eight give 64. Doubling n quadruples quadratic work.
 
 <IceCreamCombinations />
 
-:::preview-code-editor[Two-scoop combinations]{direction="vertical" showOutput=true}
+:::preview-code-editor[Two-scoop combinations]{direction="vertical"}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
@@ -38,7 +38,7 @@ console.log("Pairs:", checks);
 
 Five cup sizes per flavor give 5n choices, or O(n).
 
-:::preview-code-editor[Five cup sizes per flavor]{direction="vertical" showOutput=true}
+:::preview-code-editor[Five cup sizes per flavor]{direction="vertical"}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
@@ -57,7 +57,7 @@ Pairing n flavors with m toppings gives O(nm).
 
 Distinct unordered pairs number n(n−1)/2, still O(n²). But if an inner pointer never resets, count its total movement across the whole run.
 
-:::preview-code-editor[Two pointers]{direction="vertical" showOutput=true}
+:::preview-code-editor[Two pointers]{direction="vertical"}
 
 ```python filename="example.py"
 flavors = ["vanilla", "chocolate", "mint", "strawberry"]
@@ -72,3 +72,8 @@ print("Left pointer:", left)
 
 Here the outer loop and inner pointer each advance at most n times, giving O(n) total.
 
+## O(n log n)
+
+Merge sort splits cards into halves until each pile has one card, then merges sorted piles. Eight cards have three merging levels, each moving eight cards: 8×3=24 modeled moves. Linear work at each of logarithmically many levels gives O(n log n).
+
+<GrowthSimulator kind="n-log-n" />
