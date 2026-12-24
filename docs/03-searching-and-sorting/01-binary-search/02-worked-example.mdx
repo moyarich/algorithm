@@ -4,7 +4,7 @@ title: "Lower bound"
 
 Find the first index whose value is at least the target (lower bound). In [2,4,4,8], target 4 gives index 1; target 5 gives index 3. Start with lo=0 and hi=n. While lo is less than hi, inspect mid. If the value is smaller than the target, set lo=mid+1; otherwise set hi=mid. Return lo, which may equal n.
 
-:::preview-code-editor[Find the first valid insertion position]{direction="vertical"}
+:::preview-code-editor[Find the first valid insertion position]{direction="vertical" showOutput=true}
 
 ```python filename="binary-search.py"
 numbers = [2, 4, 4, 8]

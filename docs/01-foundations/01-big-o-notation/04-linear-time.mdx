@@ -1,10 +1,10 @@
 ---
-title: "Linear time: one item at a time"
+title: "Linear time: O(n)"
 ---
 
 Adding every price in a shopping cart requires one visit per item. Doubling the cart doubles the visits. A full array scan takes Θ(n) work, hence O(n).
 
-:::preview-code-editor[Sum shopping cart prices]{direction="vertical"}
+:::preview-code-editor[Sum shopping cart prices]{direction="vertical" showOutput=true}
 
 ```python filename="example.py"
 prices = [4, 2, 9, 7]
@@ -35,7 +35,7 @@ console.log("Total:", total, "Checks:", checks);
 
 ## Half a scan is still linear
 
-:::preview-code-editor[Visit half the array]{direction="vertical"}
+:::preview-code-editor[Visit half the array]{direction="vertical" showOutput=true}
 
 ```python filename="example.py"
 prices = [4, 2, 9, 7]
@@ -51,7 +51,7 @@ Scanning n/2 items is O(n), because the work still doubles as n doubles.
 
 ## Sequential loops
 
-:::preview-code-editor[Two sequential scans]{direction="vertical"}
+:::preview-code-editor[Two sequential scans]{direction="vertical" showOutput=true}
 
 ```python filename="example.py"
 prices = [4, 2, 9, 7]
@@ -67,7 +67,7 @@ Two full scans cost n+n=2n, or O(n).
 
 ## Early stopping
 
-:::preview-code-editor[Search for a price]{direction="vertical"}
+:::preview-code-editor[Search for a price]{direction="vertical" showOutput=true}
 
 ```python filename="example.py"
 def contains_price(prices, target):

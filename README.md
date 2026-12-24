@@ -46,6 +46,10 @@ The Python trace player displays recorded execution states generated from the ex
 
 See [LICENSE](LICENSE).
 
+## Runnable examples
+
+Use MoyaForge’s `:::preview-code-editor` directive for complete runnable programs. Set `showOutput=true` on examples that write to the console (including Python `print`). Keep explanatory fragments, pseudocode and unsupported languages in ordinary code fences.
+
 ## Diagrams
 
 Use fenced `mermaid` blocks in MDX for diagrams. Ordinary code fences retain syntax highlighting.

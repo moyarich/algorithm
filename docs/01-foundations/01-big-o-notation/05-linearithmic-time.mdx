@@ -1,0 +1,26 @@
+---
+title: "Linearithmic time: O(n log n)"
+---
+
+Merge sort splits cards into halves until each pile has one card, then merges sorted piles. Eight cards have three merging levels, each moving eight cards: 8×3=24 modeled moves. Linear work at each of logarithmically many levels gives O(n log n).
+
+<GrowthSimulator kind="n-log-n" />
+
+## Count work at each level
+
+:::preview-code-editor[Linear work at logarithmically many levels]{direction="vertical" showOutput=true}
+
+```python filename="example.py"
+n = 8
+width = 1
+checks = 0
+while width < n:
+    for i in range(n):
+        checks += 1
+    print("Width:", width, "Total checks:", checks)
+    width *= 2
+```
+
+:::
+
+The outer loop doubles its width three times for n=8. Each level visits all eight items, giving 24 checks. For powers of two the count is exactly n log₂ n. Unlike quadratic work, doubling n adds only one additional level; it does not quadruple the work.

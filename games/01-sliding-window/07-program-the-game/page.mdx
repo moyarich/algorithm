@@ -6,7 +6,8 @@ title: Program the Game
 
 Implement the treasure collector. Replace the missing update so each move reuses the previous total. The expected maximum is 17.
 
-:::preview-code-editor
+:::preview-code-editor[Program the Game]{showOutput=true}
+
 ```javascript
 function maxGold(coins, k) {
   let total = coins.slice(0, k).reduce((a, b) => a + b, 0);
@@ -19,6 +20,7 @@ function maxGold(coins, k) {
 }
 console.log(maxGold([2,5,1,8,3,6,4,2,7], 3));
 ```
+
 :::
 
 [Sliding window overview](/docs/algorithm-design/sliding-window)

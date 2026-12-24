@@ -8,7 +8,7 @@ When all values are available, build the heap bottom up instead of pushing them 
 
 About half the nodes are leaves, a quarter can move down one level, and an eighth two levels. Summing these shrinking groups gives O(n) total work, rather than O(n log n) for repeated insertion in the worst case.
 
-:::preview-code-editor[Build a heap from unordered input]{direction="vertical"}
+:::preview-code-editor[Build a heap from unordered input]{direction="vertical" showOutput=true}
 
 ```python filename="example.py"
 from heapq import heapify, heappop
