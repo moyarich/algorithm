@@ -13,7 +13,7 @@ export default {
       base: "../../docs",
       include: ["**/*.{md,mdx}"],
       pageFiles: "all",
-      exclude: ["**/{README,readme}.{md,mdx}"],
+      exclude: ["**/{README,readme}.{md,mdx}", "**/.docs/**", "**/.meta/**"],
       navigation: { label: "Course", order: 1 },
     },
   },
